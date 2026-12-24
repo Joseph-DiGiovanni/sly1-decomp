@@ -295,4 +295,6 @@ src/sdk/mpeg_bit_reader.cpp
 src/sdk/ipu_transfer.cpp
 src/sdk/ipu_reset.cpp
 src/sdk/frame_info_registration.cpp
+src/custom/kiiplo_model.cpp
+src/custom/kiiplo.cpp
 src/vu/section.vsm

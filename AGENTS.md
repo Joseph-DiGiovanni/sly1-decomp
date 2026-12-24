@@ -43,6 +43,8 @@ Paths are relative to the repository's root.
 | `src/game/`, `src/sdk/` under `VERSION_EU` | PAL's code, in the shared file at the smallest unit that differs: a few lines of a body, a whole definition (`#ifdef VERSION_EU`, PAL's, `#else`, US's, `#endif`), what only one version has (`#ifdef`/`#ifndef VERSION_EU` where that version has it); types and constants that differ are defined per version in their headers or at the file's top (matching/docs/VERSIONS.md, "PAL's own C") | you |
 | `src/eu/only/` | whole files only PAL links | you |
 | `src/asm/<file>.{c,cpp,s}` | the build's definitions of the functions the original wrote in assembly, written from what they do (docs/BUILDING.md) | you |
+| `src/custom/` | what the game's build adds of its own and retail has nothing of (docs/BUILDING.md, "The kiiplo"); the matching build does not compile it | you |
+| `art/kiiplo.glb` | the mesh `tools/kiiplo_model.py` writes as `src/custom/kiiplo_model.cpp` | you |
 | `src/vu/*.vsm` | the build's VU microprograms, our own, and the `.vutext` section around them (docs/VU_MICROCODE.md) | you |
 | `tools/`, `tests/` | the build's tools, the checks of the source, and their unit tests | by hand |
 | `docs/` | building, porting, the game's structure and data, the VU microcode, naming, plans | by hand |

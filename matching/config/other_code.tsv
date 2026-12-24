@@ -3,3 +3,11 @@
 # retail's code and has no row here; src/asm/ and the VU section are our own and need none.
 # version: us or eu; function: the readable name (no argument types); file: the source file.
 version	function	file	reason
+us	LoadPalettes	src/game/material.cpp	the table has room for the palettes of Sly's kiiplo (KIIPLO, src/custom/)
+us	LoadImages	src/game/material.cpp	the table has room for the image of Sly's kiiplo (KIIPLO)
+us	LoadGraphics	src/game/material.cpp	adds the material of Sly's kiiplo (KIIPLO)
+us	LoadPlacedObject	src/game/placed_object.cpp	reads models through ReadModelOrKiiplo, which replaces Sly's cane by the kiiplo (KIIPLO)
+eu	LoadPalettes	src/game/material.cpp	the table has room for the palettes of Sly's kiiplo (KIIPLO, src/custom/)
+eu	LoadImages	src/game/material.cpp	the table has room for the image of Sly's kiiplo (KIIPLO)
+eu	LoadGraphics	src/game/material.cpp	adds the material of Sly's kiiplo (KIIPLO)
+eu	LoadPlacedObject	src/game/placed_object.cpp	reads models through ReadModelOrKiiplo, which replaces Sly's cane by the kiiplo (KIIPLO)

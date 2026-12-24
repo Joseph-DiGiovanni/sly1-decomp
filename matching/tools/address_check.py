@@ -20,7 +20,7 @@ one that holds the address of one of retail's functions as a plain number, or co
 one without a relocation, is reported: it stays retail's address where the build moved the
 function.
 
-A function of our own (src/asm/) has no retail place to compare with: one with no retail name,
+A function of our own (src/asm/, src/custom/) has no retail place to compare with: one with no retail name,
 and an original-assembly one written again whose code is not retail's word for word. `--own`
 lists the addresses they use. Every other function must be retail's code (AGENTS.md, "Rules"):
 one that is not, whatever its size, is a problem unless matching/config/other_code.tsv gives
@@ -129,6 +129,8 @@ STATIC_LOCAL = re.compile(r"^(\w+)\.\d+$")
 TEXT_LINE = re.compile(r"^ \.text\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) (\S+\.o)$", re.M)
 # The object of the game's generated constructor lists, and retail's file of those lists.
 CONSTRUCTOR_LISTS = {"constructors": "src/sdk/constructor_list.cpp"}
+# The game's additions of our own, which retail has nothing of: their data is own as their functions are.
+CUSTOM = "src/custom/"
 # An object's data section in the link map: section, address, size, object.
 MAP_LINE = re.compile(r"^ (\.rodata|\.data|\.bss|\.gcc_except_table)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) (\S+\.o)$", re.M)
 
@@ -166,6 +168,9 @@ class Mapping:
         for sec, addr, size, obj in MAP_LINE.findall(ours.map.read_text()):
             rel = Path(obj).resolve().relative_to(ours.out.resolve()).as_posix()[:-2]
             rel = CONSTRUCTOR_LISTS.get(rel, rel)
+            if rel.startswith(CUSTOM) and int(size, 16):
+                self.own.append((int(addr, 16), int(addr, 16) + int(size, 16), rel))
+                continue
             retail = files.get(rel, {}).get(column[sec])
             if retail is None or not int(size, 16):
                 continue
@@ -335,6 +340,7 @@ def check(key, limit, show_own=False):
     functions = layout_tables.read_functions(paths.table(key, "functions.tsv"))
     problems = []
     stats = {"relocations": 0, "words": 0, "own": 0}
+    allowed = other_code(key)
     gp_ours = ours.syms["_gp"]["value"] if "_gp" in ours.syms else None
 
     # The places of the build that retail has at the same offset: functions of retail's size
@@ -375,6 +381,9 @@ def check(key, limit, show_own=False):
             same = [r for r in same if all(
                 (ours.word(p) ^ retail.word(r + p - start)) & text_relocs.get(p, 0xFFFFFFFF) == 0
                 for p in range(start, end, 4))]
+            source = next((f for a, z, f in ours.text_files if a <= start < z), "?")
+            if (readable(name), source) in allowed:
+                same = []   # it has a reason to differ: what it calls may be our own too
             # A function of retail's C (not one src/asm/ writes again), whatever its size now.
             if not same and m and not any(r in hand_written for r in m):
                 differs[name] = start
@@ -391,9 +400,11 @@ def check(key, limit, show_own=False):
         m = mapping(addr)
         return None if m is None else m[0]
 
-    def lui_of(his_by_addr, p, w):
-        """The `lui` (a %hi) of the register w adds to, in p's function: the latest before p,
-        else the first after it."""
+    hi_symbols = {}     # where a section's %hi are, and the symbol of each
+
+    def lui_of(his_by_addr, p, w, key=None):
+        """The `lui` (a %hi) of the register w adds to, in p's function: the latest before p, else
+        the first after it; one of the symbol `key` before any other."""
         k = bisect.bisect_right(starts, p) - 1
         if k < 0 or not sym_at[k][0] <= p < sym_at[k][1]:
             return None
@@ -402,7 +413,8 @@ def check(key, limit, show_own=False):
         i = bisect.bisect_left(his_by_addr, (p, 0))
         lo = bisect.bisect_left(his_by_addr, (start, 0))
         hi = bisect.bisect_left(his_by_addr, (end, 0))
-        for j in list(range(i - 1, lo - 1, -1)) + list(range(i, hi)):
+        order = list(range(i - 1, lo - 1, -1)) + list(range(i, hi))
+        for j in sorted(order, key=lambda j: hi_symbols.get(his_by_addr[j][0]) != key):
             hp, hw = his_by_addr[j]
             if (hw >> 16) & 31 == rs:
                 rp = place(hp)
@@ -444,6 +456,7 @@ def check(key, limit, show_own=False):
                     twins.setdefault((None, sym_key(sym), ours.word(offset) & 0xFFFF), hits[-1])
             pending = []
         his_by_addr = sorted((o, ours.word(o)) for o, t, _s in relocs if t == R_MIPS_HI16)
+        hi_symbols = {o: sym_key(s) for o, t, s in relocs if t == R_MIPS_HI16}
 
         def hi_entry(hp):
             hrp = place(hp)
@@ -469,7 +482,7 @@ def check(key, limit, show_own=False):
                 hi = None
                 if hp is None and sym["type"] == elf.STT_SECTION:
                     # A section's symbol is every object's: the `lui` of the register it adds to.
-                    hi = lui_of(his_by_addr, p, w)
+                    hi = lui_of(his_by_addr, p, w, sym_key(sym))
                 if hp is None and hi is None:
                     hp = twins.get((None, sym_key(sym), w & 0xFFFF))
                 if hp is not None:
@@ -480,7 +493,7 @@ def check(key, limit, show_own=False):
                     # No pair to go by: the `lui` of the register it adds to in its function,
                     # else (of a name) the address of its low half nearest the name. Only the
                     # low half is compared.
-                    hi = lui_of(his_by_addr, p, w)
+                    hi = lui_of(his_by_addr, p, w, sym_key(sym))
                     low_only = True
                 if hi is None and sym["type"] != elf.STT_SECTION and sym["name"]:
                     target = sym["value"] + sext16((w - sym["value"]) & 0xFFFF)
@@ -598,11 +611,9 @@ def check(key, limit, show_own=False):
         print("compiled to other code than retail's: %d functions (%s)" % (len(differs), ", ".join(sorted(differs))))
     # The game's build compiles to retail's code but for src/asm/, the VU section and the
     # functions matching/config/other_code.tsv gives a reason for (AGENTS.md, "Rules").
-    allowed = other_code(key)
     for name, start in sorted(differs.items()):
         source = next((f for a, z, f in ours.text_files if a <= start < z), "?")
-        cut = name.find("__", 1)    # the argument types, after the name (which may start with __)
-        if (name[:cut] if cut > 0 else name, source) not in allowed:
+        if (readable(name), source) not in allowed:
             problems.append((start, "compiled to other code than retail's (%s), with no reason in "
                              "matching/config/other_code.tsv" % source, ours.word(start), None))
     print("%d problems" % len(problems))
@@ -612,6 +623,12 @@ def check(key, limit, show_own=False):
             break
         print("%-36s %08X %s %s" % (where(at), w, "--------" if rw is None else "%08X" % rw, what))
     return 1 if problems else 0
+
+
+def readable(name):
+    """A function's name without its argument types (the name may start with __)."""
+    cut = name.find("__", 1)
+    return name[:cut] if cut > 0 else name
 
 
 def other_code(key):

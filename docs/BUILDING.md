@@ -92,6 +92,20 @@ computed for the new code.
   source are shared; the section is assembled with `--version eu`, which changes only the
   clipper's guard-band constant (15.8 in PAL, 18.1 in US).
 
+## The kiiplo
+
+This branch's game gives Sly a silver kiiplo in place of his cane, in his hand, on his back and in
+the scenes that have one, with a silver trail. The disc's data stays as it is: as a level loads,
+`ReadModelOrKiiplo` (`src/custom/kiiplo.cpp`) tells the level's canes by the size and center of
+their models, forgets them and has the same reader take the kiiplo. The model that casts Sly's shadow
+is one mesh with the cane: the cane's triangles are switched off and the kiiplo is added to it.
+
+- `art/kiiplo.glb` is the mesh; `python3 tools/kiiplo_model.py` writes it as `src/custom/kiiplo_model.cpp`
+  (`--check` says whether the two agree). The tool's text says how a mesh must stand to fit Sly's
+  hand, and its tables hold the metal's colors.
+- The Makefile defines `KIIPLO`, which the matching build does not: that one stays retail's. The
+  four functions that differ for it are in `matching/config/other_code.tsv`.
+
 ## The files of src/asm/
 
 They replace retail's assembly, and what binds them is doing what retail's function does. Plain C

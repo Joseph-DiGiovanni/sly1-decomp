@@ -48,6 +48,7 @@
 #include "functions/matrix.h"
 #include "functions/activation_group.h"
 #include "functions/placed_object_model.h"
+#include "kiiplo.h"
 #include "functions/object_list.h"
 #include "functions/shadow_caster.h"
 #include "functions/texture_projector.h"
@@ -2055,7 +2056,11 @@ void LoadPlacedObject(PlacedObject* self, BufferedStream* stream)
         self->innerFadeDistance = Lesser(self->outerFadeDistance, DEFAULT_INNER_FADE_DISTANCE);
     }
     ReadPropertyRecords(self, stream);
+#ifdef KIIPLO
+    ReadModelOrKiiplo(&self->model, stream, self);
+#else
     ReadPlacedObjectModel(&self->model, stream, self);
+#endif
     LoadLinkRecord(self, stream);
     RecomputeObjectFrame(self);
     self->morphPresetCount = ReadStreamU8(stream);

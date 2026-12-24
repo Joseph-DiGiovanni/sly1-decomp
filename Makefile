@@ -27,6 +27,10 @@ else
 $(error VERSION is us or eu)
 endif
 
+# Sly has a kiiplo (art/kiiplo.glb) in place of the levels' cane. The matching build, which must be
+# retail's, compiles the same source without this.
+DEFINES += -D KIIPLO
+
 BUILD ?= build/$(VERSION)
 SOURCES := $(shell grep -v '^[[:punct:]]' link/$(VERSION).txt)
 OBJECTS := $(SOURCES:%=$(BUILD)/%.o)

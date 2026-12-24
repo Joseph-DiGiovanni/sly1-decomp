@@ -13,6 +13,7 @@
 #include "texture_set.h"
 #include "texture_upload_packet.h"
 #include "bump_allocator.h"
+#include "kiiplo.h"
 #include "gs_color.h"
 #include "functions/material.h"
 #include "functions/material_animator.h"
@@ -175,7 +176,7 @@ void ReadPalette(BufferedStream* stream, PaletteRecord* palette)
 void LoadPalettes(BufferedStream* stream)
 {
     g_paletteCount = ReadStreamU16(stream);
-    g_palettes = (PaletteRecord*)AllocateZeroedFrontMemory(g_paletteCount * sizeof(PaletteRecord));
+    g_palettes = (PaletteRecord*)AllocateZeroedFrontMemory((g_paletteCount + ADDED_PALETTE_COUNT) * sizeof(PaletteRecord));
     g_paletteSlotCount = 0;
     for (s32 i = 0; i < g_paletteCount; i++) {
         ReadPalette(stream, &g_palettes[i]);
@@ -200,7 +201,7 @@ void ReadImage(BufferedStream* stream, ImageRecord* image)
 void LoadImages(BufferedStream* stream)
 {
     g_imageCount = ReadStreamU16(stream);
-    g_images = (ImageRecord*)AllocateZeroedFrontMemory(g_imageCount * sizeof(ImageRecord));
+    g_images = (ImageRecord*)AllocateZeroedFrontMemory((g_imageCount + ADDED_IMAGE_COUNT) * sizeof(ImageRecord));
     g_imageSlotCount = 0;
     for (s32 i = 0; i < g_imageCount; i++) {
         ReadImage(stream, &g_images[i]);
@@ -358,7 +359,7 @@ void LoadGraphics(BufferedStream* stream)
     LoadPalettes(stream);
     LoadImages(stream);
     g_materialCount = ReadStreamU16(stream);
-    g_materials = (Material*)AllocateZeroedFrontMemory(g_materialCount * sizeof(Material));
+    g_materials = (Material*)AllocateZeroedFrontMemory((g_materialCount + ADDED_MATERIAL_COUNT) * sizeof(Material));
     g_materialAnimatorCount = ReadStreamU16(stream);
     g_materialAnimators = (MaterialAnimator**)AllocateZeroedFrontMemory(g_materialAnimatorCount * sizeof(MaterialAnimator*));
     MaterialAnimator** nextAnimator = g_materialAnimators;
@@ -373,6 +374,10 @@ void LoadGraphics(BufferedStream* stream)
         ReadMaterialTextureSets(stream, material);
         AllocateMaterialPasses(material);
     }
+
+#ifdef KIIPLO
+    AddKiiploMaterial();
+#endif
 
     LoadFonts(stream);
     // The animators look up the materials they move, now that all are read.
