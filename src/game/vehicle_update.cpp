@@ -571,9 +571,11 @@ void HandleVehicleActivation(Vehicle* self, s32 active)
 void HandleVehicleNotification(Vehicle* self, s32 kind, void* arg)
 {
     HandleControllableNotification(self, kind, arg);
-    if (kind == OBJECT_NOTIFY_BROKEN && ((ContactBreakable*)arg)->id == VEHICLE_TALLY_COLLIDER_ID) {
-        if (g_vanTallyCaption.ownCount < g_vehicleTallyGoal && g_fireSlugTallyCaption.ownCount < g_vehicleTallyGoal) {
-            if (((ContactBreakable*)arg)->toucher->root == self) {
+    if (kind == OBJECT_NOTIFY_BROKEN) {
+        ContactBreakable* broken = (ContactBreakable*)arg;
+        if (broken->id == VEHICLE_TALLY_COLLIDER_ID && g_vanTallyCaption.ownCount < g_vehicleTallyGoal
+            && g_fireSlugTallyCaption.ownCount < g_vehicleTallyGoal) {
+            if (broken->toucher->root == self) {
                 g_vanTallyCaption.ownCount++;
             } else {
                 g_fireSlugTallyCaption.ownCount++;
