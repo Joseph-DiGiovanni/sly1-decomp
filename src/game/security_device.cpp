@@ -245,7 +245,7 @@ void AddSecurityDeviceAcceptedClassId(SecurityDevice* self, s32 classId)
     AddToIdList(&self->acceptedClassIds, classId);
 }
 
-void AddSecurityDeviceExcludedClassId(SecurityDevice* self, u32 classId)
+void AddSecurityDeviceExcludedClassId(SecurityDevice* self, s32 classId)
 {
     AddToIdList(&self->excludedClassIds, classId);
 }

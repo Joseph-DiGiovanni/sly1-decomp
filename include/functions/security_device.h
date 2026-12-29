@@ -29,7 +29,7 @@ void UpdateSecurityDevice(SecurityDevice* self, f32 dt);
 void AddSecurityDeviceAcceptedObjectId(SecurityDevice* self, s32 id);
 void AddSecurityDeviceExcludedObjectId(SecurityDevice* self, s32 id);
 void AddSecurityDeviceAcceptedClassId(SecurityDevice* self, s32 classId);
-void AddSecurityDeviceExcludedClassId(SecurityDevice* self, u32 classId);
+void AddSecurityDeviceExcludedClassId(SecurityDevice* self, s32 classId);
 void InitLaser(Laser* self);
 void LoadLaser(Laser* self, BufferedStream* stream);
 void PostLoadLaser(Laser* self);
