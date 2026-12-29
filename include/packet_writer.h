@@ -45,7 +45,7 @@ public:
     VifWriter();
 
     s32 mask;               // the STMASK mask in effect, 0 for none (WriteVifStmask)
-    u32 registerCount;      // unused
+    u32 registerCount;      // set but never read
 };
 
 typedef char check_GifWriter[sizeof(GifWriter) == 0x28 ? 1 : -1];

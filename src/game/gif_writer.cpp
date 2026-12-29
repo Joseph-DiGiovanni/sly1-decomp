@@ -51,6 +51,7 @@ void GifWriter::Close(s32 endPacket)
     openGifTag = NULL;
 }
 
+// The format of the tag an entry is added to.
 enum GifEntryFormat {
     GIF_ENTRY_REGLIST = 0,
     GIF_ENTRY_PACKED = 1,

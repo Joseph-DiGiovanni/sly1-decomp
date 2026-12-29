@@ -33,7 +33,7 @@ PacketWriter::PacketWriter()
     ClearPacketBuffer(this);
 }
 
-// Lets go of the buffer.
+// Leaves the writer without a buffer.
 void ClearPacketBuffer(PacketWriter* self)
 {
     self->end = NULL;
@@ -49,7 +49,7 @@ void RewindPacketBuffer(PacketWriter* self)
     self->cur = self->begin;
 }
 
-// Has the writer write into size bytes of memory from now on.
+// Makes size bytes of memory the writer's buffer.
 static inline void SetPacketBuffer(PacketWriter* self, void* memory, u32 size)
 {
     u8* buffer = (u8*)memory;
@@ -79,7 +79,7 @@ void AllocateBackPacketBuffer(PacketWriter* self, s32 quadwordCount)
     SetPacketBuffer(self, AllocateBackMemory(size), size);
 }
 
-// The same in memory of the caller's.
+// Gives the writer quadwordCount quadwords of the caller's own memory as its buffer.
 void UsePacketBufferMemory(PacketWriter* self, s32 quadwordCount, void* memory)
 {
     SetPacketBuffer(self, memory, quadwordCount * QUADWORD_SIZE);
