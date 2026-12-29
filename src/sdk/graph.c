@@ -108,7 +108,7 @@ s32 WaitGsPaths(s32 mode, s32 timeout)
 #define GS_DISPFB_PSM_SHIFT 15          /* DISPFB: the pixel format */
 #define GS_FRAME_FBW_SHIFT 16           /* FRAME: the width in 64 pixels */
 #define GS_FRAME_PSM_SHIFT 24           /* FRAME: the pixel format */
-/* The bit that tells the 16-bit pixel formats. */
+/* A bit that only the 16-bit pixel formats have. */
 #define GS_PSM_16BIT_FLAG 0x2
 
 /* The visible screen's origin in each video mode, in the GS's units. */
@@ -191,7 +191,8 @@ void WriteDisplayRegisters(DisplayRegisterWords* env)
 /* How often SendDrawRegisterWrites polls a busy DMA channel before it gives up. */
 #define GIF_DMA_WAIT_LIMIT 0x1000000
 
-/* Sends a packet of register writes, its GIF tag and the tag's nloop quadwords, to the GS. */
+/* Sends a packet of register writes, a GIF tag and its nloop quadwords, to the GS. Returns 0, or -1 when the
+ * DMA channel stays busy. */
 s32 SendDrawRegisterWrites(GifTag* packet)
 {
     u32 polls = 0;
@@ -248,7 +249,8 @@ void FillDisplayDoubleBuffer(DisplayDoubleBuffer* self, s16 psm, s16 w, s16 h, s
     }
 }
 
-/* Shows one half of a double buffer and sets up the GS to draw to the other. */
+/* Shows one half of a double buffer and sets up the GS to draw to the other. Returns SendDrawRegisterWrites'
+ * result. */
 s32 FlipDisplayDoubleBuffer(DisplayDoubleBuffer* self, s32 field)
 {
     s32 half = field & 1;
@@ -299,7 +301,7 @@ s32 GetGsInterruptMask(void)
  * up. */
 #define MAGH(w) (((w) + 0x9FF) / (w))
 
-/* DISPLAY for a frame of width w at (dx, dy) of a screen whose origin is given. */
+/* DISPLAY for FillDisplayRegisterWords' frame, w wide and at (dx, dy) on a screen with this origin. */
 #define SCREEN_DISPLAY(originX, originY, lastLine) \
     GS_DISPLAY(((u64)(dx * MAGH(w)) + (originX)) & 0xFFF, (dy + (originY)) & 0xFFF, \
                MAGH(w) - 1, MAGH(w) * w - 1, lastLine)
