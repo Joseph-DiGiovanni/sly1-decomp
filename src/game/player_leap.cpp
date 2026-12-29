@@ -39,9 +39,9 @@
 #include "libm.h"
 #include "scalar_math.h"
 
-// The time between the points at which ChooseTargetArcTime tests a leap, in seconds.
+// ChooseTargetArcTime tests a leap in pieces of this many seconds.
 #define TARGET_ARC_STEP 0.25f
-// The length of a leap that a landing is first judged by.
+// The seconds a leap is taken to last while its landing is judged.
 #define TARGET_ARC_TRIAL_DURATION 0.7f
 
 // The costs of a bad landing (ScoreTargetCandidate); over LANDING_COST_ACCEPTABLE the safe places are tried.
@@ -128,7 +128,7 @@ void ComputeTargetArc(Player* self, TargetHit* target, f32 duration, Vec4* outLa
         parent = NULL;
         endPos = target->point;
     }
-    // The target moves on during the leap
+    // The target moves on during the leap.
     endVelocity = g_zeroVector;
     TransformStateAhead(parent, NULL, duration, &endPos, NULL, &endVelocity, NULL);
     Vu0::Q(endPos) = Vu0::Add(Vu0::Q(endPos), Vu0::Q(endOffset));
@@ -169,8 +169,8 @@ void TossPlayerAtTarget(Player* self, TargetHit* target, f32 duration)
     SetPlayerState(self, PLAYER_STATE_HURT, PLAYER_SUBSTATE_TOSSED_TO_SAFETY);
 }
 
-// Chooses the duration of the leap to a target: the one for which the length of the leap inside geometry, plus 1,
-// times the speed he leaves with is least.
+// Chooses how long to leap to a target for, among g_targetArcDurations: the time with the least cost, which is the
+// speed he leaves with times 1 plus the length of the path that runs inside geometry.
 void ChooseTargetArcTime(Player* self, TargetHit* target, s32 count, Collider** list, f32* out)
 {
     Vec4 start = self->worldPos;
@@ -209,7 +209,7 @@ void ChooseTargetArcTime(Player* self, TargetHit* target, s32 count, Collider** 
 // The cost of landing at a point for a guard nearby.
 static inline f32 CostOfGuardNearby(Character* guard, const Vec4& point)
 {
-    // Where the guard's position would be if it stood there
+    // Where the guard's position would be if it stood there.
     Vec4 at;
     if (guard->mesh.verts) {
         f32 drop = -guard->probeDepth - guard->mesh.verts[guard->probeIndex].z;
@@ -241,7 +241,7 @@ f32 ScoreTargetCandidate(Player* self, TargetHit* candidate, s32 guardCount, Cha
     Collider** list;
     GatherCollidersInBox(self->world, self, &lo, &hi, NULL, NULL, &count, &list);
     TargetHit hit = *candidate;
-    // An object to land on is good as it is; a bare point needs a floor, headroom and footing
+    // An object to land on is good as it is; a bare point needs a floor, headroom and footing.
     if (!candidate->obj) {
         Vec4 top;
         Vec4 bottom;
@@ -380,15 +380,15 @@ static inline void SearchTargetCandidates(Player* self, s32 itemCount, BaseObjec
     }
 }
 
-// Chooses the best of some objects to land on and how long to leap for, the nearest of the good ones first or,
-// if they are all bad, one of Sly's safe places. With none of either he drops straight down.
+// Chooses the best of some objects to land on and how long to leap for: the nearest good one or, when they are all bad,
+// the best of them and of Sly's safe places. With nothing to choose from he drops straight down.
 void ChooseBestTargetCandidate(Player* self, s32 itemCount, BaseObject** items, TargetHit* out, f32* outTime)
 {
     SearchTargetCandidates(self, itemCount, items, out, outTime);
     PopBackMemoryMark();
 }
 
-// Moves one of the safe places up to second; those between move down.
+// Moves one of the safe places up to second; those in between move down.
 static inline void MoveSafePlaceToSecond(Player* self, s32 i)
 {
     TargetHit saved = self->safePlaces[i];
@@ -494,8 +494,8 @@ void RecordPlayerSafePlace(Player* self)
         curveDistance = self->climbPos;
         break;
     }
-    // If he is back at one of the places before the current one, that entry moves up to second, so that going back
-    // and forth does not fill the list; otherwise the place he was at becomes the second
+    // The first entry is the place he is at. When he is back at one of the later ones, that entry moves up to second,
+    // so that going back and forth does not fill the list; otherwise the place he was at becomes the second.
     s32 i;
     for (i = 1; i < self->safePlaceCount; i++) {
         TargetHit* place = &self->safePlaces[i];
