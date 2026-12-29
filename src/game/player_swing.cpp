@@ -343,11 +343,11 @@ static inline s32 ChooseSwingSubState(Player* self, s32 toward, s32 away, f32 sw
         if (away) {
             subState = PLAYER_SUBSTATE_SWING_PUSH_AWAY;
         } else if (toward) {
-            if (g_swingTowardPushMaxTime < g_gameClock.time - self->subStateStartTime) {
+            if (g_gameClock.time - self->subStateStartTime > g_swingTowardPushMaxTime) {
                 self->swingSpentPush = subState;
                 subState = PLAYER_SUBSTATE_SWING;
             }
-        } else if (g_swingPushReleaseDelay < g_gameClock.time - self->swingPushTime) {
+        } else if (g_gameClock.time - self->swingPushTime > g_swingPushReleaseDelay) {
             subState = PLAYER_SUBSTATE_SWING;
         }
         break;
@@ -355,11 +355,11 @@ static inline s32 ChooseSwingSubState(Player* self, s32 toward, s32 away, f32 sw
         if (toward) {
             subState = PLAYER_SUBSTATE_SWING_PUSH_TOWARD;
         } else if (away) {
-            if (g_swingAwayPushMaxTime < g_gameClock.time - self->subStateStartTime) {
+            if (g_gameClock.time - self->subStateStartTime > g_swingAwayPushMaxTime) {
                 self->swingSpentPush = subState;
                 subState = PLAYER_SUBSTATE_SWING;
             }
-        } else if (g_swingPushReleaseDelay < g_gameClock.time - self->swingPushTime) {
+        } else if (g_gameClock.time - self->swingPushTime > g_swingPushReleaseDelay) {
             subState = PLAYER_SUBSTATE_SWING;
         }
         break;
