@@ -405,8 +405,8 @@ void SteerAgentAlongPatrolClip(Agent* self)
     SetAgentFacingAngles(self, heading, pitch);
 }
 
-// Has an agent whose squad is not alerted go for the player's decoy once it sees it. It gives the decoy up when that is
-// gone or the squad is not alerted.
+// Makes the player's decoy the agent's target if it sees one while its squad is not alerted. The agent drops the decoy
+// when that is gone, or if the squad is still not alerted at the next update.
 static inline void UpdateAgentDecoyTarget(Agent* self)
 {
     if (!self->decoyTarget) {
@@ -873,8 +873,8 @@ void FaceAgentTowardGoalPoint(Agent* self)
     SetAgentFacingAngles(self, heading, pitch);
 }
 
-// Keeps the goal of the agent's state: its target when it is after one; and, set on entering the state, its
-// patrol route, or its starting point without one, when it goes back, and its search spot when it searches.
+// Sets the goal of the agent's state. While it is after a target, that is the target. When it starts to go back, it is
+// a point of its patrol route, or its starting point if it has no patrol; when it starts to search, its search spot.
 void UpdateAgentGoal(Agent* self, s32 onEntry)
 {
     Vec4 goal;
@@ -1262,7 +1262,8 @@ s32 GetAgentSquadState(Agent* self)
     return self->squad->state;
 }
 
-// The clip the level gives the agent for a kind of attack, null for that of its state. The one added last counts.
+// Returns the clip the level has the agent play when this kind of attack hits it, the last one added if there are
+// several. Null if there is none, and the clip of its new state plays.
 static inline Animation* FindAgentHitClip(Agent* self, ObjectEvent* ev)
 {
     Animation* hitClip = NULL;
@@ -1479,8 +1480,8 @@ static inline void StopAgentAtPatrolStop(Agent* self, PatrolStop* reachedStop)
     SetPatrolStopState(self->patrolStop, state);
 }
 
-// Has the agent move as its clip's own motion does at a time: sets its heading velocity to that motion reversed, and
-// its velocity to the motion turned to its heading.
+// Gives the agent the velocity of its clip's own motion at a time, turned to its heading. Its heading velocity becomes
+// that motion reversed.
 static inline void TakeRootMotionVelocity(Agent* self, PositionCurve* curve, f32 time, f32 speed)
 {
     Vec4 trackVel;
@@ -2039,8 +2040,8 @@ static inline void HitControllableWithAttackPart(Agent* self, Controllable* targ
     target->descriptor()->applyHit(target, &request);
 }
 
-// The player wins an exchange of blows: an attack of his on the agent keeps him safe for
-// AGENT_PLAYER_ATTACK_GRACE.
+// Hits the first thing the attack parts touched, and takes the parts out of the world. The player wins an exchange of
+// blows: for AGENT_PLAYER_ATTACK_GRACE after he attacks the agent, it cannot hit him.
 static inline void HitAttackContacts(Agent* self, PlacedObject* target)
 {
     if (self->contactsDisabled || !self->attackContacts) {
@@ -2092,7 +2093,7 @@ static inline void HitAttackContacts(Agent* self, PlacedObject* target)
             ev.attackMask = ATTACK_KIND_CANE;
             DeliverObjectEvent(&ev, 0, NULL);
         }
-        // As RemoveAgentAttackParts
+        // The parts are done, as in RemoveAgentAttackParts
         for (i = 0; i < self->attackPartCount; i++) {
             self->attackParts[i].part->desc->removeFromParent(self->attackParts[i].part);
         }
