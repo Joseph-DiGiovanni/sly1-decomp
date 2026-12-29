@@ -1,34 +1,20 @@
 // SPDX-License-Identifier: CC0-1.0
-// The parts of the program's start-up (src/game/entry.cpp) that need assembly: the entry
-// EnterProgram, the exit ExitProgram, and EndMainThread, the main thread's return address.
+// The program's start and end.
 //
-// EnterProgram is the ELF's entry point. It is a short assembly prologue, because nothing of C
-// can run before $gp and $sp hold something, and because C cannot change $sp under itself:
-//   1. $gp gets the program's global pointer (g_globalPointer), and $sp a boot stack, the
-//      BOOT_STACK_SIZE bytes above _end: memory past the program that nothing uses yet (the
-//      heap starts there, and is set up later). No stack of the program's own exists yet: the
-//      main thread's lies right after .bss and is cleared with it next.
-//   2. SetUpMainThread (C, on the boot stack) clears .bss and makes the main thread, and
-//      returns the stack pointer the kernel gives it.
-//   3. $sp takes that stack pointer, and the prologue jumps to RunProgram (C), which does all
-//      the rest and never returns.
-// The order of step 2 is the kernel's: the main thread's stack is part of what is cleared, so the
-// clear comes before the kernel makes the thread, not after. The block the kernel writes the
-// program's arguments into (g_programArguments) is not: this compiler puts it in .data, as zeros
-// the executable holds. The kernel probably fills the block as it makes the thread: the entry only
-// reads it afterwards.
+// EnterProgram, the executable's entry point, is a few instructions of assembly: no C can run before
+// $gp and $sp hold something, and C cannot change $sp under itself. It
+//   1. sets $gp to the program's global pointer and $sp to a boot stack just above the program, in
+//      memory that becomes the heap;
+//   2. calls SetUpMainThread, which clears .bss and the main thread's stack, makes the main thread and
+//      returns the stack pointer the kernel gives it. The kernel may write to that stack, so the clear
+//      comes first;
+//   3. takes that stack pointer and jumps to RunProgram, which never returns.
 //
-// The kernel calls without a stub in src/sdk/system_calls.cpp (system calls 0x3C, 0x3D and
-// 0x23) have stubs of the same form here, at file scope: C cannot issue `syscall`.
-//
-// Symbols the linker script defines:
-//   _bss_start   start of .bss, 16-byte aligned
-//   _stack       lowest address of the main thread's stack, right after .bss
+// The linker script (link/sly1.ld) defines
+//   _bss_start   the start of .bss, 16-byte aligned
+//   _stack       the lowest address of the main thread's stack, right after .bss
 //   _stack_size  the stack's size, an absolute symbol
-//   _end         _stack + _stack_size: the end of the stack and the start of the heap
-//
-// Registers are written by number: $2 is
-// $v0, $3 $v1, $28 $gp, $29 $sp and $31 $ra.
+//   _end         the end of the stack and the start of the heap
 #include "common.h"
 #include "functions/command_channel.h"
 #include "functions/iop_reset.h"
@@ -40,7 +26,7 @@
 #define STRINGIFY_(x) #x
 #define STRINGIFY(x) STRINGIFY_(x)
 
-// The boot stack's size: SetUpMainThread's frame and the stub it calls need far less.
+// The boot stack's size. SetUpMainThread and the kernel call it makes need far less.
 #define BOOT_STACK_SIZE 1024
 
 extern "C" u8 _bss_start[];
@@ -48,9 +34,8 @@ extern "C" u8 _stack[];
 extern "C" u8 _stack_size[];
 extern "C" u8 _end[];
 
-// The block the kernel writes the program's arguments into when it makes the main thread: their
-// count, then the words RunMainLoop takes the address of, with room for the 0x148 bytes the
-// kernel may write.
+// The program's arguments, which the kernel probably writes as it makes the main thread: 0x148 bytes at
+// most.
 struct ProgramArguments {
     s32 count;
     char* words[81];
@@ -59,18 +44,16 @@ extern "C" {
 ProgramArguments g_programArguments;
 }
 
-// System call 0x3C: makes the calling program's main thread with the global pointer, the stack
-// (base and size) and the argument block given, returning to `end` when its code returns, and
-// gives back the stack pointer the thread is to use.
+// Makes the program's main thread, which goes to `end` when its code returns. Gives back the stack
+// pointer the thread is to use.
 extern "C" u8* KernelSetUpMainThread(u8* globalPointer, u8* stack, s32 stackSize,
                                      ProgramArguments* arguments, void (*end)(void));
-// System call 0x3D: the heap starts at `start`; a size of -1 probably gives it the rest of memory.
+// Sets the heap's place. A size of -1 probably gives it the rest of memory.
 extern "C" void KernelSetUpHeap(u8* start, s32 size);
-// System call 0x23: ends the calling thread. It does not return.
+// Ends the calling thread. It does not return.
 extern "C" void KernelEndThread(void) __attribute__((noreturn));
 
-// One kernel call: the call number into $v1, `syscall`, the result back in $v0, as the stubs of
-// src/asm/system_calls.s. The arguments stay in $4 to $8 where the caller put them.
+// The stub of a kernel call, as include/syscall_stub.inc makes them. $3 is $v1, and $31 $ra.
 #define KERNEL_CALL(name, number) \
     "\t.align 3\n" \
     #name ":\n" \
@@ -82,16 +65,15 @@ extern "C" void KernelEndThread(void) __attribute__((noreturn));
 __asm__(
     "\t.text\n"
     "\t.set noreorder\n"
-    // EnterProgram (see the top of the file).
     "\t.globl EnterProgram\n"
     "\t.type EnterProgram, @function\n"
     "\t.align 3\n"
     "EnterProgram:\n"
-    "\tla $28, g_globalPointer\n"                            // $gp: g_globalPointer
-    "\tla $29, _end + " STRINGIFY(BOOT_STACK_SIZE) "\n" // $sp: the boot stack
+    "\tla $28, g_globalPointer\n"                       // $gp
+    "\tla $29, _end + " STRINGIFY(BOOT_STACK_SIZE) "\n" // $sp: the boot stack's top
     "\tjal SetUpMainThread\n"
     "\tnop\n"
-    "\tmove $29, $2\n"                                  // $sp: the main thread's
+    "\tmove $29, $2\n"                                  // $sp: the main thread's, from $v0
     "\tj RunProgram\n"
     "\tnop\n"
     "\t.size EnterProgram, . - EnterProgram\n"
@@ -107,8 +89,8 @@ static void ZeroRange(u8* start, u8* end)
         *at = 0;
 }
 
-// EnterProgram's first part, on the boot stack: clears .bss and the main thread's stack after it,
-// then makes the main thread and returns its stack pointer.
+// Clears .bss and the main thread's stack after it, makes the main thread and returns its stack
+// pointer. Runs on the boot stack.
 extern "C" u8* SetUpMainThread(void)
 {
     ZeroRange(_bss_start, _end);
@@ -116,14 +98,10 @@ extern "C" u8* SetUpMainThread(void)
                                  EndMainThread);
 }
 
-// EnterProgram's second part, on the main thread's stack. The order matters:
-//   - the boot stack is cleared, so that the heap's start holds zeros (the
-//     clear of .bss runs 16 bytes past _end) and nothing of the boot stack stays behind;
-//   - the heap is set up before the kernel library starts, which may use it;
-//   - the whole data cache is written back once the clears above are done;
-//   - interrupts are enabled only once the kernel library has installed its handlers;
-//   - RunMainLoop gets the arguments the kernel wrote. It never returns; were it to, the
-//     program would end with status 0.
+// Runs the program on the main thread's stack. The boot stack's memory is cleared before the heap takes
+// it, the heap is there before the kernel library starts, the data cache is written back once the
+// clears are done, and interrupts are enabled once the kernel library has installed its handlers.
+// RunMainLoop never returns; if it did, the program would end with status 0.
 extern "C" void RunProgram(void)
 {
     ZeroRange(_end, _end + BOOT_STACK_SIZE);
@@ -135,14 +113,13 @@ extern "C" void RunProgram(void)
     TerminateProgram(0);
 }
 
-// Ends the program with status 0, whatever status it is given (the C library's abort passes 1).
+// Ends the program, with status 0 whatever status it is given (the C library's abort passes 1).
 extern "C" void ExitProgram(s32 status)
 {
     TerminateProgram(0);
 }
 
-// Where the main thread goes if its code returns (it never does: RunProgram leaves through
-// TerminateProgram). Ends the thread.
+// Ends the main thread. The thread comes here if its code returns, which RunProgram never does.
 extern "C" void EndMainThread(void)
 {
     KernelEndThread();

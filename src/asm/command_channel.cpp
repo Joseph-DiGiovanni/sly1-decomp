@@ -1,12 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// A routine of the command channel (src/sdk/command_channel.cpp), written in C with inline asm:
-// WriteBackDataCacheRange, which writes back and invalidates the data cache lines that hold a
-// buffer, so that a DMA transfer out of the buffer reads what the CPU wrote and a later read of
-// it misses the cache. The callers use it before handing a buffer to the IOP.
-//
-// The cache operation is one `cache` instruction, which C cannot emit; it is a one-instruction
-// helper below, and the loop around it is plain C. Every cache operation is surrounded with
-// `sync` (sync.l: all earlier loads and stores complete), which this keeps.
+// The command channel's write-back of the data cache; src/sdk/command_channel.cpp has the rest.
 #include "common.h"
 #include "system.h"
 #include "functions/command_channel.h"
@@ -15,20 +8,20 @@
 #define DATA_CACHE_LINE_SIZE 64
 #define DATA_CACHE_GROUP_SIZE (8 * DATA_CACHE_LINE_SIZE)
 
-// cache 0x18 (DHWBIN, data cache hit writeback invalidate): if the line holding the address
-// (plus a constant offset) is in the data cache, writes it back to memory when dirty and
-// invalidates it; otherwise does nothing. Every store to the buffer before it
-// completes first (the memory clobber).
+// If the line at the address plus a constant offset is in the data cache, writes it back to memory when
+// it was changed and drops it from the cache. The clobber completes every store to the buffer first.
 static __inline__ void WriteBackInvalidateDataLine(u32 address, s32 offset)
 {
     __asm__ volatile("cache 0x18, %1(%0)" : : "r"(address), "i"(offset) : "memory");
 }
 
-// Writes back and invalidates every data cache line that holds a byte of [data, data + size).
-// Nothing happens for a size of 0 or less. Every cache operation has a sync right before and
-// after it. Groups of eight lines go first, one sync between two operations serving as both (as
-// in a group of eight); the rest go one at a time. The usual buffer spans one to three
-// lines: the groups' code is placed after, out of its way.
+// Writes the data cache's lines that hold a byte of [data, data + size) back to memory and drops them
+// from the cache, so that the IOP's DMA reads what the program wrote and the program later reads what is
+// in memory. A size of 0 or less does nothing.
+//
+// Each cache operation has a sync right before it and one right after. Groups of eight lines go first,
+// where one sync serves the two operations it lies between, and the other lines go one at a time. The
+// usual buffer has one to three lines, so the groups' code is out of its way at the end.
 extern "C" void WriteBackDataCacheRange(void* data, s32 size)
 {
     if (size <= 0)
