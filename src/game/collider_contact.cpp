@@ -297,9 +297,9 @@ void MeasurePointToSegment(const Vec4* p, const Vec4* a, const Vec4* b, f32* t, 
     Vu0::StoreX(*dist, Vu0::Sqrt(distSq));
 }
 
-// Collects the spans of self's mesh edges inside the other mesh (tree, its cut), at most cap, each with
-// its edge. Returns the count.
-s32 CollectMeshEdgeSpans(Collider* other, Collider* self, FaceTreeNode* tree, s32 cap, ColliderSpan* out)
+// Collects the spans of self's mesh edges inside another mesh, given by its tree or a cut of it, at most cap, each
+// with its edge. Returns the count.
+s32 CollectMeshEdgeSpans(Collider*, Collider* self, FaceTreeNode* tree, s32 cap, ColliderSpan* out)
 {
     s32 i = self->meshCopy.edgeCount;
     s32 total = 0;
@@ -1007,7 +1007,7 @@ void FindPartSupportPoint(Collider* part, Vec4* normal, Vec4* out, f32* outDepth
 
 // Sweeps a part's motion of this frame against other's mesh (tree, its cut): when it went in through a
 // face, adds a contact at the part's deepest point behind that face. Returns whether it did.
-s32 AddSweptPartMeshContact(Collider* part, Collider* other, s32 nodeCount, FaceTreeNode* nodes, FaceTreeNode* tree,
+s32 AddSweptPartMeshContact(Collider* part, Collider* other, s32, FaceTreeNode*, FaceTreeNode* tree,
                             BodyContact** contacts)
 {
     ColliderSpan spans[2];
