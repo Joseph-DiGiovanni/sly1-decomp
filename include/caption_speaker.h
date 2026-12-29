@@ -11,7 +11,9 @@
 #include "shapes.h"
 #include "point2.h"
 
-struct StateWalker;
+struct StateGraph;     // state_graph.h
+struct StateWalker;    // state_walker.h
+
 struct CaptionSpeaker : PlacedObject {
     Rgba color;             // of its caption text; COLOR_UNTINTED at set-up
     f32 portraitFieldOfView; // the camera's field of view for the portrait; 0.5 at set-up
@@ -28,7 +30,7 @@ struct CaptionSpeaker : PlacedObject {
     f32 closeUpScreenY;     // and up it; 0.5 at set-up
     f32 closeUpRoll;        // the close-up camera's roll about its forward axis
     s32 stateGraphId;       // among its descendants (SetCaptionSpeakerStateGraph); -1 at set-up
-    BaseObject* unusedStateGraph; // the state graph found for stateGraphId
+    StateGraph* unusedStateGraph; // the state graph found for stateGraphId
     StateWalker* stateWalker; // its walker on that state graph, or none
 };
 

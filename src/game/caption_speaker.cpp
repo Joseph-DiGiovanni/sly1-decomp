@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "object_finder.h"
 #include "pose_source.h"
+#include "state_graph.h"
 #include "state_walker.h"
 #include "functions/placed_object.h"
 #include "functions/state_walker.h"
@@ -43,11 +44,11 @@ void StartCaptionSpeaker(CaptionSpeaker* self)
 void SetCaptionSpeakerStateGraph(CaptionSpeaker* self, s32 id)
 {
     DestroyAndClearStateWalker(&self->stateWalker);
-    BaseObject* target = FindFirstObjectById(self->world, OBJECT_SEARCH_UNATTACHED | OBJECT_SEARCH_DESCENDANTS,
-                                             id, self);
-    self->unusedStateGraph = target;
-    if (target) {
-        self->stateWalker = CreateStateWalker((StateGraph*)target, self, STATE_WALKER_KEY_NONE,
+    StateGraph* graph = (StateGraph*)FindFirstObjectById(
+        self->world, OBJECT_SEARCH_UNATTACHED | OBJECT_SEARCH_DESCENDANTS, id, self);
+    self->unusedStateGraph = graph;
+    if (graph) {
+        self->stateWalker = CreateStateWalker(graph, self, STATE_WALKER_KEY_NONE,
                                               ANIMATION_PLAYER_FOLLOW_CURVES);
     }
     self->stateGraphId = id;
