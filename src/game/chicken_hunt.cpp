@@ -262,16 +262,16 @@ s32 ChooseBombRoosterState(BombRooster* self)
     if (next == AGENT_STATE_DEFEATED) {
         return next;
     }
+    HitRequest hit;
     Controllable* player = GetActiveControllable();
     if (player && AreCollidersTouching(self, player)) {
-        HitRequest hit;
-        ListFrame frame;
         InitHitRequest(&hit, HIT_KIND_KNOCKBACK, self);
         next = AGENT_STATE_DEFEATED;
         player->descriptor()->applyHit(player, &hit);
     }
-    for (ChickenHuntAgent* other = (ChickenHuntAgent*)self->world->chickenHuntAgents.head; other;
-         other = other->listLink.next) {
+    SimpleListWalk<ChickenHuntAgent> walk;
+    for (ChickenHuntAgent* other = walk.First(&self->world->chickenHuntAgents); other;
+         other = walk.Next(other->listLink.next)) {
         if (other != self && IsObjectOfKind(other, CLASS_BOMB_ROOSTER_AGENT) && AreCollidersTouching(self, other)) {
             ChangeAgentState(other, AGENT_STATE_DEFEATED, NULL);
         }

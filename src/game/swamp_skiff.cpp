@@ -476,7 +476,6 @@ void ShowSwampSkiffDisplays(SwampSkiff* self)
 // Has the first piranha that is not out leap from a random free spawn point, once its time has come.
 void SpawnPiranhaAtRandomPoint(SwampSkiff* self)
 {
-    ListFrame frame;
     if (g_gameClock.time < self->nextPiranhaSpawnTime) {
         return;
     }
@@ -490,9 +489,10 @@ void SpawnPiranhaAtRandomPoint(SwampSkiff* self)
     }
     Piranha* piranha = self->piranhas[i];
     s32 skip = RandomIntInRange(0, CountListItems(&self->freeSpawnPoints) - 1);
-    SpawnPoint* point = (SpawnPoint*)self->freeSpawnPoints.head;
+    SimpleListWalk<SpawnPoint> walk;
+    SpawnPoint* point = walk.First(&self->freeSpawnPoints);
     for (s32 j = 0; j < skip; j++) {
-        point = point->link.next;
+        point = walk.Next(point->link.next);
     }
     if (!point) {
         return;

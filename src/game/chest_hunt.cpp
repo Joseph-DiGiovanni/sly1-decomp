@@ -14,7 +14,6 @@
 #include "pause_menu_page.h"
 #include "tuning_blend.h"
 #include "vu0.h"
-#include "list_iter.h"
 #include "effect_spawner.h"
 #include "triggered_effect.h"
 #include "crab.h"
@@ -422,7 +421,7 @@ static inline StepSequence* FindChestHuntSequence(ChestHuntManager* self, s32 se
 
 void SetChestHuntState(ChestHuntManager* self, s32 state)
 {
-    ListFrame frame;
+    SimpleListWalk<Crab> walk;
     if (self->state == state) {
         return;
     }
@@ -464,7 +463,7 @@ void SetChestHuntState(ChestHuntManager* self, s32 state)
         }
         // Bug: leaving CRAB_HIT moves a crab to the end of spareCrabs, so its next is null: this walk stops there and
         // the crabs after it keep their state.
-        for (Crab* crab = (Crab*)self->activeCrabs.head; crab; crab = crab->crabLink.next) {
+        for (Crab* crab = walk.First(&self->activeCrabs); crab; crab = walk.Next(crab->crabLink.next)) {
             SetCrabState(crab, CRAB_HUNT_WON);
         }
         ResetAssist(&g_assistController);
@@ -478,7 +477,7 @@ void SetChestHuntState(ChestHuntManager* self, s32 state)
         }
         // The crabs carrying a chest go on with it.
         // Bug: the walk stops at a crab in CRAB_HIT, as above.
-        for (Crab* crab = (Crab*)self->activeCrabs.head; crab; crab = crab->crabLink.next) {
+        for (Crab* crab = walk.First(&self->activeCrabs); crab; crab = walk.Next(crab->crabLink.next)) {
             TreasureChest* chest = crab->chest;
             if (!chest || chest->parent != crab) {
                 SetCrabState(crab, CRAB_HUNT_LOST);
@@ -568,7 +567,6 @@ void DropTreasureChest(ChestHuntManager* self)
     }
     TreasureChest* chest = (TreasureChest*)self->spareChests.head;
     Vec4 spot;
-    ListFrame frame;
     s32 i;
     for (i = 0; i < CHEST_DROP_TRIES; i++) {
         f32 angle = RandomFloatInRange(0.0f, TWO_PI);
@@ -580,18 +578,22 @@ void DropTreasureChest(ChestHuntManager* self)
         if (submarine && AreSpotsWithinReach(spot, submarine->worldPos, chest, submarine)) {
             continue;
         }
-        Crab* crab;
-        for (crab = (Crab*)self->activeCrabs.head; crab; crab = crab->crabLink.next) {
-            if (AreSpotsWithinReach(spot, crab->worldPos, crab, chest)) {
-                break;
+        {
+            SimpleListWalk<Crab> walk;
+            Crab* crab;
+            for (crab = walk.First(&self->activeCrabs); crab; crab = walk.Next(crab->crabLink.next)) {
+                if (AreSpotsWithinReach(spot, crab->worldPos, crab, chest)) {
+                    break;
+                }
+            }
+            if (crab) {
+                continue;
             }
         }
-        if (crab) {
-            continue;
-        }
         // The chests on the ground; one a crab carries is its child and does not count.
+        SimpleListWalk<TreasureChest> walk;
         TreasureChest* other;
-        for (other = (TreasureChest*)self->claimedChests.head; other; other = other->chestLink.next) {
+        for (other = walk.First(&self->claimedChests); other; other = walk.Next(other->chestLink.next)) {
             if (!other->parent && AreSpotsWithinReach(spot, other->worldPos, chest, other)) {
                 break;
             }
@@ -599,7 +601,7 @@ void DropTreasureChest(ChestHuntManager* self)
         if (other) {
             continue;
         }
-        for (other = (TreasureChest*)self->waitingChests.head; other; other = other->chestLink.next) {
+        for (other = walk.First(&self->waitingChests); other; other = walk.Next(other->chestLink.next)) {
             if (other != chest && AreSpotsWithinReach(spot, other->worldPos, chest, other)) {
                 break;
             }
@@ -810,13 +812,13 @@ void RemoveHitCrab(ChestHuntManager* self, Crab* crab)
 // Sends a crab after the nearest waiting chest. Returns 0 when none waits.
 s32 PairCrabWithNearestChest(ChestHuntManager* self, Crab* crab)
 {
-    ListFrame frame;
     if (IsListEmpty(&self->waitingChests)) {
         return 0;
     }
     f32 nearestDistance = F32_MAX;
     TreasureChest* nearest;
-    for (TreasureChest* chest = (TreasureChest*)self->waitingChests.head; chest; chest = chest->chestLink.next) {
+    SimpleListWalk<TreasureChest> walk;
+    for (TreasureChest* chest = walk.First(&self->waitingChests); chest; chest = walk.Next(chest->chestLink.next)) {
         f32 distance = Vu0::DistanceXY(chest->worldPos, crab->worldPos);
         if (distance < nearestDistance) {
             nearestDistance = distance;
@@ -860,10 +862,10 @@ void LinkCrabAndChest(ChestHuntManager* self, Crab* crab, TreasureChest* chest)
 // Sends the nearest wandering crab after a waiting chest. Returns 0 when no crab is free.
 s32 PairChestWithNearestCrab(ChestHuntManager* self, TreasureChest* chest)
 {
-    ListFrame frame;
     f32 nearestDistance = F32_MAX;
     Crab* nearest = NULL;
-    for (Crab* crab = (Crab*)self->activeCrabs.head; crab; crab = crab->crabLink.next) {
+    SimpleListWalk<Crab> walk;
+    for (Crab* crab = walk.First(&self->activeCrabs); crab; crab = walk.Next(crab->crabLink.next)) {
         if (!crab->chest && crab->state == CRAB_WANDERING) {
             f32 distance = Vu0::DistanceXY(chest->worldPos, crab->worldPos);
             if (distance < nearestDistance) {
@@ -885,13 +887,13 @@ s32 PairChestWithNearestCrab(ChestHuntManager* self, TreasureChest* chest)
 // Assigns a crab with a chest the nearest free tube to carry it to. Returns 0 when none is free.
 s32 AssignNearestTubeToCrab(ChestHuntManager* self, Crab* crab)
 {
-    ListFrame frame;
     if (IsListEmpty(&self->freeTubes)) {
         return 0;
     }
     f32 nearestDistance = F32_MAX;
     SpawnPoint* nearest = NULL;
-    for (SpawnPoint* tube = (SpawnPoint*)self->freeTubes.head; tube; tube = tube->link.next) {
+    SimpleListWalk<SpawnPoint> walk;
+    for (SpawnPoint* tube = walk.First(&self->freeTubes); tube; tube = walk.Next(tube->link.next)) {
         f32 distance = Vu0::DistanceXY(tube->worldPos, crab->worldPos);
         if (distance < nearestDistance) {
             nearestDistance = distance;
@@ -1395,12 +1397,12 @@ void CopySpawnPoint(SpawnPoint* self, SpawnPoint* src)
 
 void StartSpawnPoint(SpawnPoint* self)
 {
-    ListFrame frame;
     StartPlacedObject(self);
     if (self->stateGraph) {
         self->stateWalker = CreateStateWalker(self->stateGraph, self, STATE_WALKER_KEY_NONE, ANIMATION_PLAYER_FOLLOW_CURVES);
     }
-    for (BaseObject* child = (BaseObject*)self->children.head; child; child = child->next) {
+    SimpleListWalk<BaseObject> walk;
+    for (BaseObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (IsObjectOfKind(child, CLASS_POINT_OBJECT)) {
             self->exitPoint = (PointObject*)child;
             break;
