@@ -53,7 +53,7 @@ struct Explosive : Collider {
     s32 debrisCount;
     Collider* debris[EXPLOSIVE_DEBRIS_CAPACITY]; // its children the blast scatters
     TriggeredEffect* blastEffect; // the effects of the blast
-    f32 blastEffectScale;
+    f32 blastEffectScale;   // their size; 0 for the blast radius taken as a percentage
     PaddedQuadratic debrisSpeedCurve; // the debris's top speed and spin by the blast radius
     ValueRange debrisSpeedRange;
     PaddedQuadratic debrisSpinCurve;

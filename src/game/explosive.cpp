@@ -485,7 +485,7 @@ void DetonateExplosive(Explosive* self)
             ObjectMessage msg;
             msg.flags = SPAWN_MESSAGE_TARGET | SPAWN_MESSAGE_SCALE;
             msg.scale = self->blastEffectScale;
-            msg.radius = self->blastRadius;
+            msg.percent = self->blastRadius;
             msg.owner = self;
             self->blastEffect->desc->receiveMessage(self->blastEffect, &msg);
         } else {

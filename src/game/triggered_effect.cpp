@@ -71,7 +71,7 @@ void TriggerEffect(TriggeredEffect* self)
 
 // Triggers an effect with some of its settings replaced (SpawnMessageFlag).
 void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* owner, Vec4* direction, Vec4* point, f32 scale,
-                              f32 radius)
+                              f32 percent)
 {
     ObjectMessage message;
     message.flags = flags;
@@ -79,7 +79,7 @@ void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* ow
     message.direction = *direction;
     message.point = *point;
     message.scale = scale;
-    message.radius = radius;
+    message.percent = percent;
     self->desc->receiveMessage(self, &message);
 }
 

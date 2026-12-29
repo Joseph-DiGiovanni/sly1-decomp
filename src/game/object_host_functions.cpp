@@ -841,10 +841,10 @@ ScriptValue TriggerEffectWithMessageFromScript(EffectBurst* obj, s32 count, Scri
     s32 flags;
     PlacedObject* owner;
     f32 scale;
-    f32 radius;
+    f32 percent;
 
-    result = StoreScriptArgumentsVa(6, args, kinds, &flags, &owner, &direction, &point, &scale, &radius);
-    TriggerEffectWithMessage(obj, flags, owner, &direction, &point, scale, radius);
+    result = StoreScriptArgumentsVa(6, args, kinds, &flags, &owner, &direction, &point, &scale, &percent);
+    TriggerEffectWithMessage(obj, flags, owner, &direction, &point, scale, percent);
     SetScriptValueTag(&result, SCRIPT_TAG_NOTHING);
     return result;
 }
@@ -867,10 +867,10 @@ ScriptValue TriggerEffectGroupWithMessageFromScript(TriggeredEffectGroup* obj, s
     s32 flags;
     PlacedObject* owner;
     f32 scale;
-    f32 radius;
+    f32 percent;
 
-    result = StoreScriptArgumentsVa(6, args, kinds, &flags, &owner, &direction, &point, &scale, &radius);
-    TriggerEffectWithMessage(obj, flags, owner, &direction, &point, scale, radius);
+    result = StoreScriptArgumentsVa(6, args, kinds, &flags, &owner, &direction, &point, &scale, &percent);
+    TriggerEffectWithMessage(obj, flags, owner, &direction, &point, scale, percent);
     SetScriptValueTag(&result, SCRIPT_TAG_NOTHING);
     return result;
 }

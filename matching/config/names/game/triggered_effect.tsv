@@ -2,7 +2,7 @@ symbol	name	evidence
 func_001585F8	StartTriggeredEffect	TriggeredEffect's start method: runs StartObject, then the object's removeFromParent method
 func_00158630	ComputeTriggeredEffectFrame	writes a triggered effect's position and rotation in its parent's frame by composing its pos and rot with those of each group along the chain of group links; GenerateSpawnEndPoints and SpawnEffectBurst call it
 func_00158730	TriggerEffect	builds a zeroed ObjectMessage and passes it to the object's receiveMessage method
-func_00158778	TriggerEffectWithMessage	fills a ObjectMessage with two words (kind, owner), two 16-byte vectors (direction, point) and two floats (scale, radius) and passes it to receiveMessage
+func_00158778	TriggerEffectWithMessage	fills a ObjectMessage with two words (kind, owner), two 16-byte vectors (direction, point) and two floats (scale, percent) and passes it to receiveMessage
 func_001587C0	ReceiveTriggeredEffectMessage	TriggeredEffect's receiveMessage method: does nothing (TriggeredEffectGroup and CLASS_EFFECT_BURST override it)
 func_001587C8	LoadTriggeredEffectGroup	TriggeredEffectGroup's load method: for each entry in the stream creates an object with CreateObject, loads it and keeps it (or its members) as a group member when it is of class CLASS_TRIGGERED_EFFECT_GROUP or CLASS_EFFECT_BURST, up to TRIGGERED_EFFECT_GROUP_CAPACITY (8)
 func_00158980	CopyTriggeredEffectGroup	TriggeredEffectGroup's copyFrom method: replaces each member by a copy made with CreateObjectCopy, calls the copy's removeFromParent and points its group back at itself

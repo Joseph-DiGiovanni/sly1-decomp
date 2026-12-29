@@ -23,7 +23,7 @@ struct World;
 void StartTriggeredEffect(TriggeredEffect* self);
 void ComputeTriggeredEffectFrame(TriggeredEffect* self, Vec4* pos, Mat3* rot);
 void TriggerEffect(TriggeredEffect* self);
-void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* owner, Vec4* direction, Vec4* point, f32 scale, f32 radius);
+void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* owner, Vec4* direction, Vec4* point, f32 scale, f32 percent);
 void ReceiveTriggeredEffectMessage();
 void LoadTriggeredEffectGroup(TriggeredEffectGroup* self, BufferedStream* stream);
 void CopyTriggeredEffectGroup(TriggeredEffectGroup* self, TriggeredEffectGroup* src);
