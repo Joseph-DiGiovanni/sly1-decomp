@@ -85,12 +85,12 @@ void SelectVertexBatchLights(VertexBatch* batch, const Vec4* center, f32 radius)
         batch->lightCount = 0;
         batch->lightingMode = LIGHTING_MODE_UNLIT;
         batch->staticLightCount = 0;
-    } else {
-        batch->brightestTone = CollectLightsForSphere(g_currentWorld, center, radius, LIGHT_GROUP_STATIC,
-                                                      ARRAY_COUNT(batch->lights),
-                                                       &batch->staticLightCount, &batch->lightCount, batch->lights);
-        batch->lightingMode = LIGHTING_MODE_GROUPED;
+        return;
     }
+    batch->brightestTone = CollectLightsForSphere(g_currentWorld, center, radius, LIGHT_GROUP_STATIC,
+                                                  ARRAY_COUNT(batch->lights), &batch->staticLightCount,
+                                                  &batch->lightCount, batch->lights);
+    batch->lightingMode = LIGHTING_MODE_GROUPED;
 }
 
 // Empties the batch: no vertices and no material.
