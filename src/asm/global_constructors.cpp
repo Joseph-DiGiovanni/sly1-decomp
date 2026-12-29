@@ -62,7 +62,7 @@ static SavedContext s_savedContext;
 
 // COP0 Status's bits the restore changes.
 #define STATUS_IE 0x01          // interrupts are enabled
-#define STATUS_EXL 0x02         // an exception is being handled
+#define STATUS_EXL 0x02         // the exception level
 #define STATUS_KSU 0x18         // the mode, 0 for the kernel's
 #define STATUS_KSU_USER 0x10
 
