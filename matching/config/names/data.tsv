@@ -851,8 +851,8 @@ D_00262240	g_beeFadeInCurve	quadratic curve (0, 2, 0) DrawBee evaluates at the s
 D_00262250	g_fontEscapeKeys	the characters '0','2','1','3','4': FindFontByKeyChar maps a key character to a font slot and screen_element.cpp writes entries 3 and 4 into text escapes
 D_00262258	g_glyphUOffset	-8: the font draw adds it to the glyph's u (in 1/16 pixels) for both corners
 D_0026225C	g_glyphVOffset	-8: the font draw adds it to the glyph's v (in 1/16 pixels) for both corners
-D_00262260	g_fontCount	number of font records: set by LoadFonts (material.cpp) from ReadStreamU16, which then allocates g_fontRecords with it; looped over in UploadAllFontImages
-D_00262264	g_fontRecords	array allocated with new for g_fontCount entries; LoadFont initializes each and registers it by id in g_fonts; UploadAllFontImages loops over it
+D_00262260	g_fontCount	number of font records: set by LoadFonts (material.cpp) from ReadStreamU16, which then allocates g_fontRecords with it; looped over in BuildAllFontUploadPackets
+D_00262264	g_fontRecords	array allocated with new for g_fontCount entries; LoadFont initializes each and registers it by id in g_fonts; BuildAllFontUploadPackets loops over it
 D_00262268	g_fonts	five font pointers by id, filled by LoadFont and read by GetFontById
 D_0026227C	g_defaultFont	font GetFontById returns when an id has none; set from GetFontById(0) and read by screen_element.cpp as the default font
 D_00262280	g_gsPacketWriter	writer DrawColoredCircle and DrawRaccoonLogoWipe emit GS packets into; BeginRenderFrame points it at the build frame's gsPacket (0x8000 quadwords)

@@ -541,9 +541,9 @@ void LoadFont(Font* font, BufferedStream* stream)
     ReadStreamBytes(stream, font->glyphCount * sizeof(FontGlyph), font->glyphs);
 }
 
-// Places the font's image and palette in video memory, and builds the packets that upload them for
-// AddFontImagesToFrame.
-void UploadFontImages(Font* self, BumpAllocator* vram)
+// Places the font's image and palette in video memory, and builds the packets that upload them, which
+// AddFontImagesToFrame sends.
+void BuildFontUploadPackets(Font* self, BumpAllocator* vram)
 {
     GifWriter packet;
     Quad16 memory[16];
@@ -1294,13 +1294,14 @@ void DrawAlignedText(TextReader* self, TextBoxLayout* layout, Vec4U* clip, GifWr
 }
 #endif
 
-// Places the images of every loaded font in the video memory of a frame's uploads, one after another.
-void UploadAllFontImages(void)
+// Places the images of every loaded font in the video memory of a frame's uploads, one after another, and builds their
+// upload packets.
+void BuildAllFontUploadPackets(void)
 {
     BumpAllocator allocator;
     InitBumpAllocator(&allocator, TEXTURE_UPLOAD_BLOCK_START, GS_IMAGE_BLOCK_START);
     for (s32 i = 0; i < g_fontCount; i++) {
-        UploadFontImages(&g_fontRecords[i], &allocator);
+        BuildFontUploadPackets(&g_fontRecords[i], &allocator);
     }
 }
 

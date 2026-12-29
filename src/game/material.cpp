@@ -334,7 +334,7 @@ static inline void AllocateMaterialPasses(Material* material)
 }
 
 // Gives the resident images their places at the start of GS memory, whose rest is for the visibility areas' images, and
-// builds their materials' packets; does the same for the fonts, and sets up the screen elements; and builds the
+// builds their materials' packets; builds the fonts' upload packets and sets up the screen elements; and builds the
 // packets that send the images of the warp pages and the sky.
 static inline void SetUpLevelImages(void)
 {
@@ -343,7 +343,7 @@ static inline void SetUpLevelImages(void)
     PlaceMaskedImages(IMAGE_MASK_RESIDENT, &residentBlocks, NULL);
     BuildMaterialPackets(IMAGE_MASK_RESIDENT);
     InitBumpAllocator(&g_levelImageAllocator, residentBlocks.next, GS_MEMORY_BLOCKS);
-    UploadAllFontImages();
+    BuildAllFontUploadPackets();
     SetUpScreenElements();
     for (s32 group = 0; group < WARP_PAGE_IMAGE_GROUP_COUNT; group++) {
         g_warpPageImageUploads[group] = BuildMaskedImagesVifPacket((1 << group) | IMAGE_MASK_WARP_PAGE);

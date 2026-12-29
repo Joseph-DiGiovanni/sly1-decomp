@@ -3792,7 +3792,7 @@
 #define DrawFontQuad                                func_0015D338
 #define DrawFontFrame                               func_0015D4E0
 #define LoadFont                                    func_0015D8A8
-#define UploadFontImages                            func_0015D998
+#define BuildFontUploadPackets                      func_0015D998
 #define FindFontGlyph                               func_0015DAB8
 #define InitTextReader                              func_0015DB28
 #define RewindTextReader                            func_0015DB80
@@ -3806,7 +3806,7 @@
 #define MeasureTextWidth                            func_0015E1F0
 #define MeasureText                                 func_0015E290
 #define DrawAlignedText                             func_0015E318
-#define UploadAllFontImages                         func_0015E5F0
+#define BuildAllFontUploadPackets                   func_0015E5F0
 #define CaptureStaticLighting                       func_0015E6A8
 #define InitRenderFrames                            func_0015E810
 #define BeginRenderFrame                            func_0015E9F0

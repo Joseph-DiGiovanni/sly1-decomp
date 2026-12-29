@@ -24,7 +24,7 @@ func_0015CF70	DrawFontGlyphTurned	the turned draw method of the font table: like
 func_0015D338	DrawFontQuad	writes a color (alpha scaled) and two corner texture-and-screen points of a sprite into the packet
 func_0015D4E0	DrawFontFrame	method of the font table: draws a rectangle frame as nine DrawFontQuad pieces (four corners, four edges and a center) from one glyph of the font
 func_0015D8A8	LoadFont	reads a 16-byte header from the data, registers the font under its id in g_fonts, links the two images from the tables g_images and g_palettes and copies the glyph table
-func_0015D998	UploadFontImages	gives the font's image (and palette) a place in video memory and builds the GS packets that upload them, recording the register word in texWord and the packets in imagePacketQwc, imagePacket, palettePacketQwc and palettePacket
+func_0015D998	BuildFontUploadPackets	gives the font's image (and palette) a place in video memory and builds the GS packets that upload them, recording the register word in texWord and the packets in imagePacketQwc, imagePacket, palettePacketQwc and palettePacket
 func_0015DAB8	FindFontGlyph	binary search of the font's glyph table (8-byte entries sorted by key) for the key
 func_0015DB28	InitTextReader	stores the text and default font in the reader, sets its four colors to 0xFF808080, points the inline font at the font vtable and rewinds it
 func_0015DB80	RewindTextReader	puts the cursor back at the text's start, the font back to the default one and the colors back to the default color
@@ -38,7 +38,7 @@ func_0015E1B0	MeasureTextHeight	multiplies the default font's height times its s
 func_0015E1F0	MeasureTextWidth	rewinds the text reader (RewindTextReader) and sums each character's advance from the font's glyph-width callback until a newline (0xA), returning the widest line; MeasureText and RebuildTitlePromptText call it
 func_0015E290	MeasureText	counts the lines, asks MeasureTextWidth for the width and writes the width and the lines times the default font's line height through its two out pointers
 func_0015E318	DrawAlignedText	measures each line of the reader's text then draws every character with the font inside a layout rectangle, aligning each line left, center or right and the block top, center or bottom
-func_0015E5F0	UploadAllFontImages	for each of the g_fontCount fonts at g_fontRecords (0x88 bytes apart) calls UploadFontImages
+func_0015E5F0	BuildAllFontUploadPackets	for each of the g_fontCount fonts at g_fontRecords (0x88 bytes apart) calls BuildFontUploadPackets
 func_eu_0015DC58	InitByteTextReader	only in PAL: sets a text reader up for an 8-bit text (kind PAL_TEXT_KIND_BYTES, the text in start, the font, the button glyphs' font table and the four default colors) and rewinds it (RewindTextReader); US has the single byte-text InitTextReader, which PAL replaces with this and InitWideTextReader; DrawSavingIconElement calls it
 func_eu_0015DCB8	InitWideTextReader	only in PAL: InitByteTextReader with kind 1, a 16-bit text; PAL's panel, menu and screen-element code (DrawBinocucomScreen, SetBinocucomText, BuildPauseMenuPage, SetScreenElementWideText and others) sets its readers up with it
 func_eu_0015DD18	InitTextReaderFromTextTable	only in PAL: sets a reader up like InitWideTextReader (kind PAL_TEXT_KIND_WIDE) for entry id of the loaded text table (GetTextTableEntry); BuildPauseMenuPage, DrawPauseMenu, DrawBinocucomCompass, DrawBinocucomZoomGaugeAndStickHints and SetupBinocucomScreen call it
