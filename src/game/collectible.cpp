@@ -106,7 +106,7 @@ void LoadCollectible(Collectible* self, BufferedStream* stream)
     LoadCollider(self, stream);
     FindOrGroupTriggeredEffects(&self->collectEffect, self);
     ListWalk walk(&self->children);
-    for (BaseObject* child = NextInList<BaseObject>(&walk); child; child = NextInList<BaseObject>(&walk)) {
+    while (BaseObject* child = NextInList<BaseObject>(&walk)) {
         if (child->desc->flags & CLASS_FLAG_ANIMATION) {
             self->animations[self->animationCount++] = (Animation*)child;
             StartAndDetachObject(child);
@@ -183,8 +183,7 @@ void UpdateCollectible(Collectible* self, f32 dt)
 // Plays its collect animations.
 static inline void PlayCollectAnimations(Collectible* self)
 {
-    s32 i = self->animationCount;
-    while (--i >= 0) {
+    for (s32 i = self->animationCount; --i >= 0;) {
         FindOrCreateSeekedAnimationPlayer(self->animations[i], NULL, ANIM_SEEK_RELATIVE, 0, 0.0f, 1.0f);
     }
 }
@@ -454,10 +453,7 @@ void UpdateClueBottle(ClueBottle* self, f32 dt)
         return;
     }
     PickupCollector* collector = GetActivePickupCollector();
-    if (collector->pickupReachActive == 0) {
-        return;
-    }
-    if (!collector->pickupReachObject) {
+    if (collector->pickupReachActive == 0 || !collector->pickupReachObject) {
         return;
     }
     if (Vu0::DistanceSquared(collector->pickupReachObject->worldPos, self->worldPos)
