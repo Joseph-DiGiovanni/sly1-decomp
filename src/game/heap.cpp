@@ -58,9 +58,10 @@ void* ReservePermanentMemory(s32 size)
     if (size == 0) {
         return NULL;
     }
-    u8* result = g_permanentCursor;
-    g_frontResetMark = g_frontCursor = g_permanentCursor = result + ALIGN_UP(size, HEAP_ALIGNMENT);
-    return result;
+    void* block = g_permanentCursor;
+    g_permanentCursor += ALIGN_UP(size, HEAP_ALIGNMENT);
+    g_frontResetMark = g_frontCursor = g_permanentCursor;
+    return block;
 }
 
 // Checks nothing: a block of any size is taken as fitting.
@@ -75,9 +76,9 @@ void* AllocateFrontMemory(s32 size)
         return NULL;
     }
     CheckAllocationSize(size);
-    u8* result = g_frontCursor;
-    g_frontCursor = result + ALIGN_UP(size, HEAP_ALIGNMENT);
-    return result;
+    void* block = g_frontCursor;
+    g_frontCursor += ALIGN_UP(size, HEAP_ALIGNMENT);
+    return block;
 }
 
 // Frees all the front memory.
@@ -120,9 +121,8 @@ void* AllocateBackMemory(s32 size)
         return NULL;
     }
     CheckAllocationSize(size);
-    u8* result = g_backCursor - ALIGN_UP(size, HEAP_ALIGNMENT);
-    g_backCursor = result;
-    return result;
+    g_backCursor -= ALIGN_UP(size, HEAP_ALIGNMENT);
+    return g_backCursor;
 }
 
 // Takes a block of back memory filled with zeros. null for no bytes.
