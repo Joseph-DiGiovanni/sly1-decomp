@@ -747,8 +747,8 @@ void ConvertRgbToHsv(Vec4* rgb, Vec4* hsv)
     f32 r = ClampBetween(rgb->x, 0.0f, 1.0f);
     f32 g = ClampBetween(rgb->y, 0.0f, 1.0f);
     f32 b = ClampBetween(rgb->z, 0.0f, 1.0f);
-    f32 max = (r > g) ? MaxF(b, r) : MaxF(b, g);
-    f32 min = (r < g) ? MinF(b, r) : MinF(b, g);
+    f32 max = MaxOfThree(r, g, b);
+    f32 min = MinOfThree(r, g, b);
     f32 delta = max - min;
     f32 saturation = (max == 0.0f) ? 0.0f : delta / max;
     f32 hue;

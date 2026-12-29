@@ -291,8 +291,7 @@ static inline void MeasureEffectSpawnerBox(EffectSpawner* self)
         f32 dx = fabsf(box[1].x - box[0].x);
         f32 dy = fabsf(box[1].y - box[0].y);
         f32 dz = fabsf(box[1].z - box[0].z);
-        f32 largest = dy < dx ? MaxF(dz, dx) : MaxF(dz, dy);
-        self->wrapMargin = largest * 0.5f;
+        self->wrapMargin = MaxOfThree(dx, dy, dz) * 0.5f;
     }
     if (self->scaleByVolume != 0) {
         if (self->targetCount != 0.0f) {

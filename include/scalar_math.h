@@ -13,6 +13,9 @@ inline f32 MaxF(f32 a, f32 b) { return a >? b; }
 inline f32 Lesser(f32 a, f32 b) { return b <? a; }
 inline f32 Greater(f32 a, f32 b) { return b >? a; }
 
+inline f32 MinOfThree(f32 a, f32 b, f32 c) { return a < b ? MinF(c, a) : MinF(c, b); }
+inline f32 MaxOfThree(f32 a, f32 b, f32 c) { return a > b ? MaxF(c, a) : MaxF(c, b); }
+
 // v clamped between lo and hi.
 inline s32 ClampInt(s32 v, s32 lo, s32 hi)
 {
