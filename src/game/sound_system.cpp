@@ -1337,8 +1337,8 @@ void PopReverb(World* self)
     if (self->reverbCount >= 2) {
         self->reverbCount--;
         SetIopReverbType(IOP_SECOND_CORE, g_reverbTypes[self->reverbs[self->reverbCount - 1].typeIndex]);
-        SetIopReverbDepth(IOP_SECOND_CORE, self->reverbs[self->reverbCount - 1].depth,
-                          self->reverbs[self->reverbCount - 1].depth);
+        s32 depth = self->reverbs[self->reverbCount - 1].depth;
+        SetIopReverbDepth(IOP_SECOND_CORE, depth, depth);
     }
 }
 
