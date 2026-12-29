@@ -229,8 +229,8 @@ void ReadAnimationEvents(Animation* self, BufferedStream* stream, s32 timed, s32
             SoundChoice choice;
             s32 merged = 0;
             ReadSoundChoice(stream, &choice);
-            // The sound's id joins the nearest earlier sound event at the same time, and this event is dropped (dropped
-            // too, without its id, when that one already holds six).
+            // The sound's id joins the nearest earlier sound event at the same time, and this event is dropped. When
+            // that one already holds six ids, this one is lost.
             // Bug: the time is read before j is tested, so a search that runs off the start of the list reads just
             // ahead of it. It ends there either way, so this does no harm.
             for (s32 j = i - 1;; j--) {
@@ -390,7 +390,7 @@ void PlayAutoStartAnimation(Animation* self)
     } else {
         object = NULL;
     }
-    AnimationPlayer* player;
+    AnimationPlayer* player;    // not used
     CreateAnimationPlayerForObject(self, object, 0.0f, 1.0f, 0, &player);
 }
 
@@ -612,9 +612,9 @@ s32 HasAnimationScreenFade(Animation* self)
     return 0;
 }
 
-// The time at which the path the animation gives owner is nearest to a point: sampled every tenth
-// of its length (at least 0.5 s), then refined. For an owner whose track has no position curve it is time 0,
-// at the owner's position.
+// Finds the time at which the path the animation gives owner is nearest to a point. The path is sampled every
+// tenth of its length (at least 0.5 s) and the best time refined. A track without a position curve gives time 0
+// and the owner's position.
 // Bug: an owner without a counted track, such as one moved by the root motion track, is read through a null track.
 void FindNearestAnimationPathTime(Animation* self, PlacedObject* owner, f32 start, Vec4* point, f32* outT, Vec4* outPos,
                                   Vec4* outDir)
@@ -919,7 +919,7 @@ static inline BaseObject* GetEventScope(AnimationPlayer* self)
     return self->object ? self->object : self->anim;
 }
 
-// The same, for where the animation is at hand.
+// The same, given the player's animation.
 static inline BaseObject* GetEventScope(AnimationPlayer* self, Animation* anim)
 {
     return self->object ? self->object : anim;
@@ -931,7 +931,7 @@ static inline BaseObject* FindEventObject(World* world, BaseObject* scope, s32 i
     return FindFirstObjectById(world, OBJECT_SEARCH_UNATTACHED | OBJECT_SEARCH_NEAREST, id, scope);
 }
 
-// Whether an event of an on/off pair turns its thing on. Passed backwards, each of the two does the other's work.
+// Whether an event of an on/off pair turns its thing on. When the events run backward, the two swap.
 static inline s32 TurnsEventOn(AnimEvent* event, s32 onKind, s32 reversed)
 {
     s32 on = event->kind == onKind;
@@ -1015,8 +1015,8 @@ static inline void SetEventColliderAnchors(AnimationPlayer* self, World* world, 
     }
 }
 
-// Starts or ends the slowing of the player by the distance of an object from its track, in position or in rotation. The
-// player goes on watching the object while either is left.
+// Makes the player slow down as an object falls behind its track, in position or in rotation, or stops that. The player
+// watches the object as long as one of the two is on.
 static inline void SetDriveFalloff(AnimationPlayer* self, AnimEvent* event)
 {
     s32 key;
@@ -1069,8 +1069,8 @@ static inline void StartEventAnimation(Animation* anim, World* world, AnimEvent*
     }
 }
 
-// Has the pose source an event names give its track's scale or morph weights, or stop giving them. When that changes
-// something, the object chooses its pose sources again.
+// Turns the scale or the morph weights of the track an event names on or off. The object chooses its pose sources
+// again when that changes something.
 static inline void SetEventTrackPart(AnimationPlayer* self, Animation* anim, AnimEvent* event)
 {
     TrackPoseSource* source = FindAnimationPlayerPoseSource(self, event->firstArg.i);
@@ -1172,8 +1172,8 @@ static inline void SetSpawnMessageTarget(ObjectMessage* message, BaseObject* tar
     }
 }
 
-// Has an effect spawner spawn as an event says: at the event's target, or without one at the spawner's parent, or at
-// the spawner itself when it has no parent in the scene.
+// Sends an effect spawner the message to spawn at the event's target. Without a target it spawns at its parent, or at
+// itself when it has no parent in the scene.
 static inline void SendEventSpawnMessage(World* world, EventSpawnMessage* spawn, BaseObject* scope)
 {
     BaseObject* spawner = FindEventObject(world, scope, spawn->spawnerId);
@@ -1211,7 +1211,7 @@ static inline void SendEventSpawnMessage(World* world, EventSpawnMessage* spawn,
     spawner->desc->receiveMessage(spawner, &message);
 }
 
-// Has the object an event names steer after its track itself, or no longer.
+// Lets the object an event names steer after its track by itself, or puts it back on the track.
 static inline void SetEventSelfDriven(AnimationPlayer* self, AnimEvent* event, s32 reversed)
 {
     TrackPoseSource* source = FindAnimationPlayerPoseSource(self, event->firstArg.i);
@@ -1639,7 +1639,7 @@ f32 GetDriveFalloffScale(AnimEvent* event, f32 distance)
 }
 
 // Brings a time past either end of the animation back by its end mode: held at the end, wrapped
-// around, or bounced back with the speed reversed. True when the time was past an end, or at the last one.
+// around, or bounced back with the speed reversed. True when the time was past an end, or exactly at the last.
 s32 ApplyAnimationLoopMode(AnimationPlayer* self, f32* time, f32* speed)
 {
     s32 outside = 0;
@@ -1723,10 +1723,9 @@ static inline void TakeAnimationDelay(AnimationPlayer* self, f32* dt)
 }
 
 // Runs an animation player for a frame. It waits while an object it poses is frozen, but not in Mz. Ruby's
-// level, and slows down while its driven object lags behind (GetDriveFalloffScale). The listeners are told when it
-// reaches the end of an animation that holds there, and each time around for one that loops, when
-// the objects whose curves do not close are put at once where the wrapped time has them. The objects read
-// their tracks when they move.
+// level, and slows down while its driven object lags behind (GetDriveFalloffScale). The listeners are told when an
+// animation that holds reaches its end, and each time a looping one starts over. An object whose curve does not end
+// where it began then jumps to its place at the new time. The other objects read their tracks when they move.
 void UpdateAnimationPlayer(AnimationPlayer* self, f32 dt)
 {
     SimpleListWalk<TrackPoseSource> walk;
@@ -1805,7 +1804,7 @@ void UpdateAnimationPlayer(AnimationPlayer* self, f32 dt)
     if (stop) {
         return;
     }
-    // The roots may move again; a loop puts the followers of open curves at once where the wrapped time has them
+    // The roots may move again. After a loop, the objects on open curves jump to where the wrapped time puts them
     for (s32 i = 0; i < self->roots.count; i++) {
         ResetRootRestFrames(self->roots.objects[i]);
     }
@@ -1869,7 +1868,7 @@ void SeekAnimationPlayer(AnimationPlayer* self, s32 mode, f32 time, f32 speed)
     }
 }
 
-// Poses at once the objects that snap to the player's tracks, and with force set all of them.
+// Poses at once the objects that snap to the player's tracks, or with force all of them.
 void ApplyAnimationPlayerPoseSources(AnimationPlayer* self, s32 force)
 {
     SimpleListWalk<TrackPoseSource> walk;
@@ -1879,7 +1878,7 @@ void ApplyAnimationPlayerPoseSources(AnimationPlayer* self, s32 force)
     }
 }
 
-// Has the objects of the player's tracks approach them again.
+// Makes the objects of the player's tracks approach them again.
 void UnsettleAnimationPlayerPoseSources(AnimationPlayer* self)
 {
     SimpleListWalk<TrackPoseSource> walk;
@@ -1891,8 +1890,8 @@ void UnsettleAnimationPlayerPoseSources(AnimationPlayer* self)
 
 // The time near t at which a track's path passes closest to a point: where the point's offset from
 // the path turns from ahead of the path's direction to behind it. Steps of 0.2 bracket it, halving
-// narrows the bracket to 0.05 and a linear step finds the time. For a point farther than radius at t it is
-// t itself.
+// narrows the bracket to 0.05 and a linear step finds the time. When the point is farther than radius from the
+// path at t, the result is t itself.
 void RefineNearestAnimationPathTime(f32 end, f32 radius, AnimationTrack* track, PlacedObject* owner, Vec4* point, f32 t,
                                     f32* outT, Vec4* outPos, Vec4* outDir)
 {
@@ -2039,13 +2038,13 @@ void NotifyAnimationPlayerCallbacks(AnimationPlayer* self, s32 kind, void* arg)
     }
 }
 
-// Has a function called with the player's notifications, and with ctx.
+// Registers a callback for the player's notifications, called with ctx.
 void AddAnimationPlayerCallback(AnimationPlayer* self, NotificationFn fn, void* ctx)
 {
     AddCallbackNode(self->anim->world, &self->callbacks, fn, ctx);
 }
 
-// Has an object told of the player's notifications.
+// Registers an object for the player's notifications.
 void AddAnimationPlayerListener(AnimationPlayer* self, BaseObject* listener)
 {
     AddCallbackNode(self->anim->world, &self->callbacks, (NotificationFn)listener->desc->handleNotification, listener);
