@@ -23,6 +23,7 @@ f32 SineKernel(s32 hasTail, f32 x, f32 y)
 
     FLOAT_TO_BITS(bits, x);
     magnitude = bits & FLOAT_ABS_MASK;
+    /* The second test is always true. */
     if (magnitude < SINE_TINY_BITS && (s32)x == 0) {
         return x;
     }

@@ -27,6 +27,7 @@ f32 TangentKernel(f32 x, f32 y, s32 sign)
 
     FLOAT_TO_BITS(bits, x);
     magnitude = bits & FLOAT_ABS_MASK;
+    /* The second test is always true. */
     if (magnitude < TANGENT_TINY_BITS && (s32)x == 0) {
         if ((magnitude | (sign + 1)) == 0) {
             return g_one / AbsoluteValue(x);
