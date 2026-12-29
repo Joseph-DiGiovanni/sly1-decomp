@@ -84,7 +84,7 @@ void StartChunkRead(StreamReader* self)
     if (IsReadPending(self) || !self->remaining) {
         return;
     }
-    s32 length = MinInt(self->remaining, STREAM_CHUNK_SIZE);
+    u32 length = MinInt(self->remaining, STREAM_CHUNK_SIZE);
     u8* dest = self->buffer;
     if (self->readyStart == dest) {
         dest += STREAM_CHUNK_SIZE;
@@ -97,7 +97,7 @@ void StartChunkRead(StreamReader* self)
         break;
     case STREAM_SOURCE_DISC:
         // Whole sectors
-        StartLowLevelDiscReadUntilAccepted(self->sector, (u32)(length + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE, dest);
+        StartLowLevelDiscReadUntilAccepted(self->sector, (length + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE, dest);
         break;
     }
 }

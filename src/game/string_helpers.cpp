@@ -67,8 +67,8 @@ void* CopyWideString(void* dst, const u16* src)
 
 u16* AppendWideString(u16* dst, const u16* src)
 {
-    s32 dstLength = GetWideStringLength(dst);
-    s32 srcLength = GetWideStringLength(src);
+    u32 dstLength = GetWideStringLength(dst);
+    u32 srcLength = GetWideStringLength(src);
     CopyMemory(dst + dstLength, src, (srcLength + 1) * sizeof(u16));
     return dst;
 }
