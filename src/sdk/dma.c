@@ -60,7 +60,9 @@ DmaSettings g_dmaSettings = { 0 };
 /* Sets count bytes to 0. */
 void ClearBytes(u8* dst, s32 count)
 {
-    while (--count != -1) {
+    s32 i;
+
+    for (i = count - 1; i != -1; i--) {
         *dst++ = 0;
     }
 }
