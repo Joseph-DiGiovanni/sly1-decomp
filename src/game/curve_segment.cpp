@@ -49,11 +49,12 @@ void EvaluateBezierSegment(f32 duration, f32 time, f32 rateScale, f32 startValue
         f32 startTimeTangent = startHandleTime * 3.0f;
         f32 lo = 0.0f;
         f32 hi = 1.0f;
-        f32 timeCubic[4];
-        timeCubic[0] = startTimeTangent - endTimeTangent + duration;
-        timeCubic[1] = endTimeTangent - startTimeTangent - startTimeTangent;
-        timeCubic[2] = startTimeTangent;
-        timeCubic[3] = -time;
+        f32 timeCubic[4] = {
+            startTimeTangent - endTimeTangent + duration,
+            endTimeTangent - startTimeTangent - startTimeTangent,
+            startTimeTangent,
+            -time,
+        };
         for (s32 step = 0; step < BEZIER_BISECTIONS; step++) {
             f32 mid = lo + 1.0f / (1 << (step + 1));
             f32 residual = EvaluateCubic(timeCubic, mid);
@@ -70,11 +71,12 @@ void EvaluateBezierSegment(f32 duration, f32 time, f32 rateScale, f32 startValue
     if (outValue) {
         f32 startHandleTerm = startHandleValue * 3.0f;
         f32 endHandleTerm = endHandleValue * 3.0f;
-        f32 valueCubic[4];
-        valueCubic[0] = startHandleTerm - startValue - endHandleTerm + endValue;
-        valueCubic[1] = startValue * 3.0f - startHandleValue * 6.0f + endHandleTerm;
-        valueCubic[2] = startValue * -3.0f + startHandleTerm;
-        valueCubic[3] = startValue;
+        f32 valueCubic[4] = {
+            startHandleTerm - startValue - endHandleTerm + endValue,
+            startValue * 3.0f - startHandleValue * 6.0f + endHandleTerm,
+            startValue * -3.0f + startHandleTerm,
+            startValue,
+        };
         *outValue = EvaluateCubic(valueCubic, param);
     }
     // The slope is the value's derivative over the time's.
