@@ -1015,10 +1015,9 @@ static inline void FlyKeysToPadlocks(Player* self, ObjectNotice* notice)
         if (keyEffect) {
             keyEffect->vt->init(keyEffect, &self->collector.trailSources[0]->worldPos, g_keyEffectScale, NULL);
             AddEffectListener(keyEffect, self);
-            PlacedObject* target = padlock->keyTarget;
             f32 distance = MaxF(KEY_EFFECT_MIN_DISTANCE,
-                                Vu0::Distance(target->worldPos, self->collector.trailSources[0]->worldPos));
-            keyEffect->object = target;
+                                Vu0::Distance(padlock->keyTarget->worldPos, self->collector.trailSources[0]->worldPos));
+            keyEffect->object = padlock->keyTarget;
             keyEffect->life = MinF(timeLeft, distance * (1.0f / KEY_EFFECT_OUT_SPEED));
             keyEffect->velocityStep.acceleration = g_currentWorld->gravity;
             keyEffect->source = self->collector.trailSources[0];
@@ -1088,11 +1087,10 @@ static inline void OpenKeyLock(Player* self)
             f32 distance = MaxF(KEY_EFFECT_MIN_DISTANCE,
                                 Vu0::Distance(padlock->keyTarget->worldPos, self->collector.trailSources[0]->worldPos));
             keyEffect->object = self->collector.trailSources[0];
-            f32 life = MinF(timeLeft, distance * (1.0f / KEY_EFFECT_BACK_SPEED));
-            keyEffect->life = life;
+            keyEffect->life = MinF(timeLeft, distance * (1.0f / KEY_EFFECT_BACK_SPEED));
             keyEffect->velocityStep.acceleration = g_currentWorld->gravity;
             keyEffect->source = padlock->keyTarget;
-            keyEffect->start = g_gameClock.time + (timeLeft - life);
+            keyEffect->start = g_gameClock.time + (timeLeft - keyEffect->life);
         }
     }
 }
