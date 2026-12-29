@@ -24,6 +24,7 @@
 #include "game_char.h"
 #include "common.h"
 #include "gs_color.h"
+#include "math_constants.h"
 #include "screen_to_gs.h"
 #include "shapes.h"
 #include "text_reader.h"       // TEXT_COLOR_NO_TINT, TEXT_GOLD
@@ -286,7 +287,7 @@ enum TimerState {
 };
 
 // TimerElement::warnAt for no warning.
-#define TIMER_NO_WARNING 3.4028235e+38f
+#define TIMER_NO_WARNING TIME_NEVER
 // The stopwatch of the counters' font, the first character of the timer's text.
 #define TIMER_GLYPH_CLOCK 'T'
 
