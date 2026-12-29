@@ -4521,7 +4521,6 @@ void ApplyPlayerAttackHits(Player* self)
     ObjectEvent* event;
     Collider* volume;
     s32 attackKind;
-    s32 count;
     if (self->state != PLAYER_STATE_HURT) {
         if (self->subState == PLAYER_SUBSTATE_JUMP_ATTACK) {
             volume = self->attackVolumes[ATTACK_VOLUME_JUMP_ATTACK];
@@ -4544,7 +4543,7 @@ void ApplyPlayerAttackHits(Player* self)
         } else {
             goto dropContacts; // he makes no attack
         }
-        count = 0;
+        s32 count = 0;
         if (IsObjectAttached(volume)) {
             SimpleListWalk<AimSpot> walk;
             Vec4 pos;
