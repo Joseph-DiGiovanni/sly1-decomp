@@ -111,8 +111,8 @@ void InitCameraModule(void)
 {
 }
 
-// Computes the point ahead of the target that its pose asks the camera to lead it by, as an offset from it. The
-// pose's heading is the camera's side of the target, so that ahead is the other way.
+// Computes the offset from the target to the point its pose has the camera look ahead to. The pose's heading points
+// behind the target, to the camera's side, so ahead is half a turn from it.
 void ComputeTargetLookAheadOffset(Camera* camera, Collider* target, CameraTargetPose* targetPose, Vec4* out)
 {
     ComputePolarOffset(out, targetPose->pose.heading + PI, targetPose->pose.lookAheadDistance, 0.0f);
@@ -134,8 +134,8 @@ void SpringCameraVector(Camera* self, Vec4* pos, Vec4* vel, const Vec4* target, 
     Vu0::Q(*pos) = Vu0::MulAddX(Vu0::Q(*pos), Vu0::Q(*vel), Vu0::Scalar(dt));
 }
 
-// Sets the look-ahead point of the target's pose. The point is sprung, so that it lags behind a turn; what Sly
-// is doing sets how (his cameraSpringMode).
+// Sets the look-ahead point of the target's pose. The point is sprung, so that it lags behind a turn; for Sly, his
+// cameraSpringMode picks the springs.
 void TrackCameraTarget(Camera* self, Collider* target, f32 dt, CameraTargetPose* targetPose)
 {
     Vec4 lookAhead;
@@ -372,8 +372,8 @@ void SetCameraDistanceScale(Camera* self, f32 scale)
     UpdateCameraProjection(g_camera);
 }
 
-// Leaves the camera with the idle controller alone, snapping, for a new level; placeAtStart also moves it to
-// its first place.
+// Resets the camera for a new level: only the idle controller is left, and the camera snaps. placeAtStart also moves
+// it to its first place.
 void ResetCamera(Camera* self, s32 placeAtStart)
 {
     if (placeAtStart != 0) {
@@ -558,7 +558,7 @@ void UnprojectCameraPoint(Camera* camera, const Vec4* screen, Vec4* out)
     Vu0::Q(*out) = Vu0::Add(Vu0::Rotate(camera->rotationMatrix, Vu0::Q(local)), Vu0::Q(camera->position));
 }
 
-// Computes where a world point is on the screen: x to the right and y up, from -1 to 1, and its depth in z.
+// Computes where a world point is on the screen: x to the right and y up, from -1 to 1 in view, and its depth in z.
 void ProjectPointToCamera(Camera* camera, const Vec4* point, Vec4* out)
 {
     Vec4 local;
@@ -622,8 +622,8 @@ void BuildFrustumSideNormals(Mat3* axes, Vec4* out, f32 halfWidth, f32 halfHeigh
     Vu0::Q(out[3]) = Vu0::Cross(Vu0::Q(axes->r[1]), TiltAxis(axes->r[0], axes->r[2], -halfHeight));
 }
 
-// Rebuilds the matrices and side planes of the view after the camera moved or turned. A shaking camera only
-// draws the shake, a roll that dies away: its own place and rotation stay as they are.
+// Rebuilds the matrices and side planes of the view after the camera moved or turned. A shake, a roll that dies away,
+// goes into the matrices only: the camera's own position and rotation stay as they are.
 void UpdateCameraMatrices(Camera* self)
 {
     Vec4 pos;
@@ -693,11 +693,10 @@ void PlaceCameraLookingAt(Camera* self, const Vec4* eye, const Vec4* focus)
     UpdateOrbitCameraPlacement(self, 0, eye, focus, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
-// Closer to its focus than this, an orbit's angles turn no faster than they would here.
+// The least distance ComputeOrbitRates works out the angles' rates for, as they grow without limit near the focus.
 #define CAMERA_ORBIT_MIN_RADIUS 100.0f
 
 // Turns a velocity at eye into the rates of an orbit around focus: of its heading, its pitch and its distance.
-// Near the focus the angles' rates are held down.
 void ComputeOrbitRates(const Vec4* focus, const Vec4* eye, const Vec4* velocity, f32* headingRate, f32* pitchRate,
                        f32* distanceRate)
 {
@@ -744,7 +743,7 @@ void MoveCameraOrbitFocus(Camera* self, const Vec4* focus)
 
 // Where position and view each have more than this to turn, in opposite ways, one goes the other way round.
 #define CAMERA_ORBIT_FAR_TURN 2.0f
-// The farthest the orbit's springs may pull at once: turns in radians, the distance in units.
+// The most the orbit's springs are given to go at once: turns in radians, the distance in units.
 #define CAMERA_ORBIT_MAX_TURN 1.5f
 #define CAMERA_ORBIT_MAX_PITCH 0.75f
 #define CAMERA_ORBIT_MAX_DISTANCE 500.0f
@@ -764,7 +763,8 @@ static inline void SpringOrbitRate(f32* rate, f32 delta, f32 stiffness, f32 damp
     *rate += (delta * stiffness + *rate * damping) * dt;
 }
 
-// Returns how many times too far an orbit's springs would pull with this much left to go, at least 1.
+// Takes how far each of an orbit's springs has to go, and returns how many times over its limit the worst one is, at
+// least 1.
 static inline f32 ComputeOrbitOvershoot(f32 heading, f32 pitch, f32 distance, f32 yaw, f32 tilt)
 {
     f32 overshoot = 1.0f;
@@ -1035,8 +1035,8 @@ void SnapCameraWithoutAngle(Camera* self)
     SnapCamera(self, NULL);
 }
 
-// Makes the camera ease from what it shows at (screenX, screenY) now to point, for a controller that takes
-// over: the aim starts off point by as far as it is from there.
+// Has the aim ease from what the camera shows at (screenX, screenY) now to point, for a controller that takes over:
+// sets the aim offset to the gap between the two.
 void SetCameraAimOffsetFromScreenPoint(Camera* self, Vec4* point, f32 screenX, f32 screenY)
 {
     Vec4 dir;
@@ -1197,8 +1197,8 @@ s32 HasCameraTree(void* context, Collider* collider)
     return collider->cameraTree.nodes != NULL;
 }
 
-// The clearance of a hit of the moving camera (MeshHitClearanceFn): how much faster its velocity leaves the hit
-// than the speed that eases it out to its near clearance.
+// The clearance of a hit of the moving camera (MeshHitClearanceFn): its speed away from the mesh, less the speed that
+// eases it out to its near clearance.
 f32 ComputeCameraHitClearance(Camera* self, Vec4* center, Vec4* velocity, MeshHitEntry* hit)
 {
     f32 wantedSpeed;
