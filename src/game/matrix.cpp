@@ -608,7 +608,7 @@ void BuildShortestArcRotation(const Vec4* from, const Vec4* to, Mat3* out)
             sine = Vu0::ToFloat(Vu0::Length(Vu0::Q(axis)));
         }
     }
-    Vu0::Set(axis, Vu0::DivX(Vu0::Vec::Of(axis).q, Vu0::Scalar(sine)));
+    Vu0::Set(axis, Vu0::DivX(Vu0::Vec::Of(axis), Vu0::Vec::Scalar(sine)));
     f32 angle = Arccosine(Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(fromUnit), Vu0::Q(toUnit))));
     BuildAxisAngleMatrix(&axis, angle, out);
 }

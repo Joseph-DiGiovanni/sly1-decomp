@@ -263,7 +263,7 @@ void ApplyColliderPendingImpulseHalfStep(Collider* self, s32 parentMoved)
     if (!IsVectorNegligible(Vu0::Q(self->pendingAngular), 0.0001f)) {
         Vec4 halfStepTurn;
         Mat3 turn;
-        Vu0::Q(self->spin) = Vu0::Add(Vu0::Vec::Of(self->spin), Vu0::Vec::Of(self->pendingAngular)).q;
+        Vu0::V(self->spin) = Vu0::Add(Vu0::Vec::Of(self->spin), Vu0::Vec::Of(self->pendingAngular));
         Vu0::Q(halfStepTurn) = Vu0::MulX(Vu0::Q(self->pendingAngular), Vu0::Scalar(g_gameClock.dt * 0.5f));
         BuildRotationFromVector(&halfStepTurn, &turn);
         MulRotationInto(&self->rot, turn, self->rot);
@@ -359,10 +359,10 @@ void UpdateColliderBounds(Collider* self)
         return;
     }
     self->outerRadius = outer;
-    Vu0::Q(self->boundsMin) = lo.q;
-    Vu0::Q(self->boundsMax) = hi.q;
+    Vu0::V(self->boundsMin) = lo;
+    Vu0::V(self->boundsMax) = hi;
     Vu0::Vec center = Vu0::PointBetweenAsVec(lo, hi, 0.5f);
-    Vu0::Q(self->boundsCenter) = center.q;
+    Vu0::V(self->boundsCenter) = center;
     f32 radius = 0.0f;
     // Bug: not set until a part reaches past radius, so a first part of no size at the box's center is
     // compared with garbage (docs/PORTING.md).
@@ -393,7 +393,7 @@ void TransformMeshToWorld(CollisionMesh* mesh, CollisionMesh* out, Vu0::Vec posi
         return;
     }
     for (s32 i = 0; i < mesh->vertCount; i++) {
-        Vu0::Q(out->verts[i]) = Vu0::Add(position, Vu0::Vec::Of(Vu0::Rotate(*rotation, Vu0::Q(mesh->verts[i])))).q;
+        Vu0::V(out->verts[i]) = Vu0::Add(position, Vu0::Rotate(*rotation, Vu0::Vec::Of(mesh->verts[i])));
     }
     for (s32 i = 0; i < mesh->faceCount; i++) {
         MeshFace* face = &out->faces[i];
@@ -401,7 +401,7 @@ void TransformMeshToWorld(CollisionMesh* mesh, CollisionMesh* out, Vu0::Vec posi
         u128 normal = Vu0::Rotate(*rotation, Vu0::Q(src->normal));
         Vu0::Q(face->normal) = normal;
         Vu0::StoreX(face->dist, Vu0::Dot(normal, Vu0::Q(out->verts[face->ref])));
-        Vu0::Q(out->faceCenters[i]) = Vu0::Add(position, Vu0::Vec::Of(Vu0::Rotate(*rotation, Vu0::Q(mesh->faceCenters[i])))).q;
+        Vu0::V(out->faceCenters[i]) = Vu0::Add(position, Vu0::Rotate(*rotation, Vu0::Vec::Of(mesh->faceCenters[i])));
     }
 }
 
@@ -544,7 +544,7 @@ void AddContactVertexBlendVelocity(Collider* self, BodyContact* contact, s32 end
             Vec edgeEnd = Vec::Of(verts[corners[i + 1]]);
             Vec cornerWeight = Vec::Scalar(1.0f);
             Vec corner = Vec::Of(verts[corners[(i + 2) % 3]]);
-            Vu0::Q(sum) = Vu0::MulXSum3(edgeStart, startWeight, edgeEnd, endWeight, corner, cornerWeight).q;
+            Vu0::V(sum) = Vu0::MulXSum3(edgeStart, startWeight, edgeEnd, endWeight, corner, cornerWeight);
             weights[i] = ComputeSegmentParameter(&verts[corners[i]], &sum, &end->point);
         }
         weights[0] = ClampBetween(weights[0], 0.0f, 1.0f);
@@ -561,7 +561,7 @@ void AddContactVertexBlendVelocity(Collider* self, BodyContact* contact, s32 end
         Vu0::Q(sum) = Vu0::MulAddX(Vu0::Q(sum), Vu0::Q(self->meshMotion->velocity[corners[n]]), Vu0::LoadScalar(weights[n]));
     }
     TransformDirectionBetweenFrames(self, NULL, &sum, &sum);
-    Vu0::Q(end->velocity) = Vu0::Add(Vec::Of(end->velocity), Vec::Of(sum)).q;
+    Vu0::V(end->velocity) = Vu0::Add(Vec::Of(end->velocity), Vec::Of(sum));
 }
 
 // Applies the inverse inertia to a world vector.
@@ -1205,7 +1205,7 @@ void ApplyColliderLiquidContact(Collider* self, LiquidVolume* liquid, f32 dt)
         upright = MulRotation(tilt, upright);
         f32 angle = Arccosine(Vu0::ToFpuFloat(Vu0::Dot(Vu0::Vec::Of(self->worldRot.r[2]), Vu0::Vec::Of(upright.r[2]))));
         Vu0::Set(axis, Vu0::NormalizeOr(Vu0::Cross(Vu0::Q(self->worldRot.r[2]), Vu0::Q(upright.r[2])), Vu0::Q(g_unitXVector)));
-        Vu0::Q(torque) = Vu0::MulX(Vu0::Vec::Of(axis), Vu0::Vec::Scalar(angle * (buoyancy * 3.0f) * immersion)).q;
+        Vu0::V(torque) = Vu0::MulX(Vu0::Vec::Of(axis), Vu0::Vec::Scalar(angle * (buoyancy * 3.0f) * immersion));
         AddColliderTorque(self, &torque);
     }
     // It splashes while it breaks a nearly level surface.
@@ -1711,8 +1711,8 @@ void AdvanceColliderMeshMotion(Collider* self, f32 dt)
     Vec4* acc = self->meshMotion->accel;
     f32 farthestSq = 0.0f;
     for (s32 i = 0; i < self->mesh.vertCount; i++) {
-        Vu0::Q(verts[i]) = Vu0::MulAddX2WeightFirst(Vu0::Vec::Of(verts[i]), Vu0::Vec::Scalar(dt), Vu0::Vec::Of(vel[i]),
-                                                    Vu0::Vec::Scalar(dt * (dt * 0.5f)), Vu0::Vec::Of(acc[i])).q;
+        Vu0::V(verts[i]) = Vu0::MulAddX2WeightFirst(Vu0::Vec::Of(verts[i]), Vu0::Vec::Scalar(dt), Vu0::Vec::Of(vel[i]),
+                                                    Vu0::Vec::Scalar(dt * (dt * 0.5f)), Vu0::Vec::Of(acc[i]));
         u128 velocity = Vu0::Q(vel[i]);
         u128 step = Vu0::Scalar(dt);
         u128 accel = Vu0::Q(acc[i]);
@@ -1949,8 +1949,8 @@ void ComputeColliderImpulseResponse(Collider* self, s32 passFlags, BodyContact* 
 // Adds a motion to a part's row.
 static inline void AddToImpulseRow(ImpulseRow* row, const Vec4& linear, const Vec4& angular)
 {
-    Vu0::Q(row->linear) = Vu0::Add(Vu0::Vec::Of(row->linear), Vu0::Vec::Of(linear)).q;
-    Vu0::Q(row->angular) = Vu0::Add(Vu0::Vec::Of(row->angular), Vu0::Vec::Of(angular)).q;
+    Vu0::V(row->linear) = Vu0::Add(Vu0::Vec::Of(row->linear), Vu0::Vec::Of(linear));
+    Vu0::V(row->angular) = Vu0::Add(Vu0::Vec::Of(row->angular), Vu0::Vec::Of(angular));
 }
 
 // Collider's child-rows method: adds to each part's row the motion its parent's row gives it: the parent's
@@ -1978,23 +1978,23 @@ void AddParentVelocityToChildRows(Collider* self, s32 passFlags, s32 partCount, 
         }
         ConstrainColliderWorldVector(part, &part->linearAnchor, &vel, NULL, &vel);
         ConstrainColliderWorldVector(part, &part->angularAnchor, &parentRow->angular, NULL, &spin);
-        if (part->angularAnchor.mode != ANCHOR_LOCKED && !IsVectorNegligible(Vu0::Vec::Of(part->offset).q, 0.0001f)) {
+        if (part->angularAnchor.mode != ANCHOR_LOCKED && !IsVectorNegligible(Vu0::V(part->offset).q, 0.0001f)) {
             // The axis the velocity turns the offset about, in the part's frame...
-            Vu0::Q(localVel) = Vu0::RotateTransposed(part->worldRot, Vu0::Vec::Of(vel)).q;
-            Vu0::Q(axis) = Vu0::Cross(Vu0::Vec::Of(part->offset), Vu0::Vec::Of(localVel)).q;
+            Vu0::V(localVel) = Vu0::RotateTransposed(part->worldRot, Vu0::Vec::Of(vel));
+            Vu0::V(axis) = Vu0::Cross(Vu0::Vec::Of(part->offset), Vu0::Vec::Of(localVel));
             // ...and the spin about it: (v x r) / |r|^2, scaled by m / (m + I_axis / |offset|^2).
             if (NormalizeVector(axis, g_zeroVector) > 0.0001f) {
-                Vu0::Q(inertiaAxis) = Vu0::RotateXyz(part->inertia, Vu0::Vec::Of(axis)).q;
+                Vu0::V(inertiaAxis) = Vu0::RotateXyz(part->inertia, Vu0::Vec::Of(axis));
                 f32 axisInertia = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Vec::Of(inertiaAxis), Vu0::Vec::Of(axis)));
                 f32 offsetSq = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Vec::Of(part->offset), Vu0::Vec::Of(part->offset)));
                 f32 mass = part->mass;
-                Vu0::Q(worldOffset) = Vu0::Rotate(part->worldRot, Vu0::Vec::Of(part->offset)).q;
+                Vu0::V(worldOffset) = Vu0::Rotate(part->worldRot, Vu0::Vec::Of(part->offset));
                 f32 worldOffsetSq = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Vec::Of(worldOffset), Vu0::Vec::Of(worldOffset)));
-                Vu0::Q(swing) = Vu0::Cross(Vu0::Vec::Of(vel), Vu0::Vec::Of(worldOffset)).q;
-                Vu0::Q(swing) = Vu0::MulX(Vu0::Vec::Of(swing),
-                                          Vu0::Vec::Scalar(mass / (mass + axisInertia / offsetSq) / worldOffsetSq)).q;
+                Vu0::V(swing) = Vu0::Cross(Vu0::Vec::Of(vel), Vu0::Vec::Of(worldOffset));
+                Vu0::V(swing) = Vu0::MulX(Vu0::Vec::Of(swing),
+                                          Vu0::Vec::Scalar(mass / (mass + axisInertia / offsetSq) / worldOffsetSq));
                 ConstrainColliderWorldVector(part, &part->angularAnchor, &swing, &swing, NULL);
-                Vu0::Q(spin) = Vu0::Add(Vu0::Vec::Of(spin), Vu0::Vec::Of(swing)).q;
+                Vu0::V(spin) = Vu0::Add(Vu0::Vec::Of(spin), Vu0::Vec::Of(swing));
             }
         }
         AddToImpulseRow(row, vel, spin);

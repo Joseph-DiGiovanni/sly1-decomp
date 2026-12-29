@@ -464,12 +464,11 @@ void RecomputeCharacterFrame(Character* self)
 static inline void AddWalkVelocity(Character* self, BodyContact* contact, s32 side, f32 push)
 {
     ContactEnd* end = &contact->end[side];
-    Vu0::Q(end->velocity) =
-        Vu0::MulAddX2WeightFirst(Vu0::Vec::Of(end->velocity).q, Vu0::Scalar(-push),
-                                 Vu0::Vec::Of(self->worldRot.r[2]).q, Vu0::LoadScalar(self->headingWeight),
-                                 Vu0::PartAcross(Vu0::RotateVecRows(self->headingMatrix,
-                                                                    Vu0::Vec::Of(self->headingVelocity).q),
-                                                 Vu0::Vec::Of(contact->normal).q));
+    Vu0::V(end->velocity) = Vu0::MulAddX2WeightFirst(
+        Vu0::Vec::Of(end->velocity), Vu0::Vec::Scalar(-push), Vu0::Vec::Of(self->worldRot.r[2]),
+        Vu0::Vec::LoadScalar(self->headingWeight),
+        Vu0::PartAcross(Vu0::Vec::Of(Vu0::RotateVecRows(self->headingMatrix, Vu0::Q(self->headingVelocity))),
+                        Vu0::Vec::Of(contact->normal)));
 }
 
 // Walks on the ground: gives the character's end of the contact the velocity it walks with, and has the contact lift
