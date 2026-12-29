@@ -24,8 +24,8 @@
 // The spins between two tries at binding the file service.
 #define FILE_BIND_RETRY_SPINS 0x100000
 
-// The file service's functions; a reply carries its request's as its type. The client has no calls
-// for those from FILE_REQUEST_READ_DIRECTORY on, only their replies' handling.
+// The file service's functions. A reply's type is the function of its request. The client has no calls for
+// those from FILE_REQUEST_READ_DIRECTORY to FILE_REQUEST_CONTROL_26, but handles their replies.
 enum FileRequestCode {
     FILE_REQUEST_OPEN = 0,
     FILE_REQUEST_CLOSE = 1,
@@ -672,7 +672,7 @@ s32 WriteFile(s32 handle, void* buffer, s32 size)
 s32 ControlFile(s32 handle, s32 mode, u32* out)
 {
     FileControlRequest* request = &g_fileRequest.control;
-    s32 result = 1;
+    s32 result = 1;     // not used: written again below
     FileHandleEntry* entry = FindFileHandle(handle);
     LockFileRequests(FILE_REQUEST_CONTROL);
     g_fileControlOutput = out;
