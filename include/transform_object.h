@@ -48,8 +48,8 @@ struct ArrivalPoint : TransformObject {
     Vec4 arrivalVelocity;
     s32 isFallback;         // taken when the point asked for is not found
     s32 isMapArrival;       // taken instead when the player comes by the map
-    s32 hasHeading;         // the camera is put behind it, turned by headingOffset; without, behind the player
-    f32 headingOffset;
+    s32 hasHeading;         // the camera is put at headingOffset around the player; else where its controller chooses
+    f32 headingOffset;      // from the way the point faces: at 0 the camera is in front of him
     s32 animationCount;     // the animations it plays
     Animation** animations;
     s32 removedObjectCount; // the objects it takes out of the level

@@ -30,9 +30,8 @@
 #include "functions/controllable.h"
 #include "functions/world.h"
 
-// Finds the arrival point the player comes to: the object with the id under the one with the scope id, or an
-// arrival point that has it as its arrivalId. Without either it is the level's map arrival when he comes by the
-// map, or its fallback one.
+// Finds the arrival point the player comes to: the object with this id under the one with the scope id, else the
+// arrival point whose arrivalId it is, else the level's map arrival when he comes by the map, else its fallback.
 ArrivalPoint* FindArrivalPoint(s32 id, s32 scopeId)
 {
     ArrivalPoint* found = NULL;
@@ -120,9 +119,9 @@ void StartArrivalPoint(ArrivalPoint* self)
 // How far behind the arrival point the camera stands when there is no player.
 #define ARRIVAL_CAMERA_DISTANCE 300.0f
 
-// Puts the player at an arrival point, facing as it does, plays its animations and has the level as it should be
-// when he comes: its walkers' states, the objects it removes, and the exits, which must not take him until he has
-// left them. The camera is put behind him. Without a player only the camera goes there.
+// Puts the player at an arrival point, facing as it does, plays its animations and sets the level up for him: sends
+// its walkers to their states, removes its objects, and has the exits wait until he is outside them. The camera
+// snaps to him, at the point's own angle if it has one. Without a player only the camera goes there.
 void PlacePlayerAtArrivalPoint(ArrivalPoint* self)
 {
     Vec4 pos;
