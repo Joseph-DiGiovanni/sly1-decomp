@@ -170,8 +170,8 @@ s5/s4) mean those two never were pseudos:
   to Q by reference, which copies its address into a pseudo; CSE then uses that pseudo for the later
   `&s` argument, and PRE hoists it. Stored as `*(Vu0::Vec*)&s.r[i] = ...` the address stays a
   constant in the memory reference.
-- **Not a struct assignment.** `rot = s` of two Mat3 is moved by pieces (lq/sq), of two Mat3U by
-  ldl/sdl pieces, and an inline returning a Mat3 by value copies it by pieces too: none calls
+- **Not a struct assignment.** `rot = s` of two Mat3 is moved by pieces (lq/sq), of two structs
+  aligned to 4 bytes by ldl/sdl pieces, and an inline returning a Mat3 by value copies it by pieces too: none calls
   CopyBytes (memcpy), so retail's call was written.
 
 - **The scale as a spilled Vec value (2026-11-10, w16-191AC8).** Held as a `Vu0::Vec` value

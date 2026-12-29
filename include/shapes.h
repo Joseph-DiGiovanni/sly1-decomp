@@ -83,12 +83,6 @@ struct Vec4U {
     f32 w;
 };
 
-// Three rows of four floats at 4-byte alignment: the shape of Mat3 where the data is not 16-aligned.
-// Unused.
-struct Mat3U {
-    f32 m[3][4];
-};
-
 // Four rows of four floats at 4-byte alignment (the lit vertex packet).
 struct Mat4 {
     f32 m[4][4];
@@ -113,7 +107,6 @@ typedef char check_AlignedRgba[sizeof(AlignedRgba) == 4 && __alignof__(AlignedRg
 typedef char check_WordColor[sizeof(WordColor) == 4 && __alignof__(WordColor) == 4 ? 1 : -1];
 typedef char check_Vec3[sizeof(Vec3) == 0xC ? 1 : -1];
 typedef char check_Vec4U[sizeof(Vec4U) == 0x10 && __alignof__(Vec4U) == 4 ? 1 : -1];
-typedef char check_Mat3U[sizeof(Mat3U) == 0x30 && __alignof__(Mat3U) == 4 ? 1 : -1];
 typedef char check_Mat4[sizeof(Mat4) == 0x40 && __alignof__(Mat4) == 4 ? 1 : -1];
 typedef char check_Mat4A[sizeof(Mat4A) == 0x40 && __alignof__(Mat4A) == 16 ? 1 : -1];
 typedef char check_PaddedMat4A[sizeof(PaddedMat4A) == 0x70 ? 1 : -1];
