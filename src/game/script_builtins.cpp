@@ -1474,18 +1474,8 @@ ScriptValue SetScriptRandomSeed(s32 count, ScriptValue* args, ScriptScope* scope
 ScriptValue GetScriptRandomFloat(s32 count, ScriptValue* args, ScriptScope* scope)
 {
     ScriptValue result;
-    f32 low;
-    f32 high;
-    if (args[0].tag == SCRIPT_TAG_INT) {
-        low = (f32)args[0].i;
-    } else {
-        low = args[0].f;
-    }
-    if (args[1].tag == SCRIPT_TAG_INT) {
-        high = (f32)args[1].i;
-    } else {
-        high = args[1].f;
-    }
+    f32 low = args[0].tag == SCRIPT_TAG_INT ? (f32)args[0].i : args[0].f;
+    f32 high = args[1].tag == SCRIPT_TAG_INT ? (f32)args[1].i : args[1].f;
     SetScriptValueFloat(&result, RandomFloatInRange(low, high));
     return result;
 }
@@ -2223,12 +2213,7 @@ ScriptValue FindScriptObjectsInSphere(s32 count, ScriptValue* args, ScriptScope*
     ScriptValue result;
     s32 foundCount;
     Collider** found;
-    f32 radius;
-    if (args[1].tag == SCRIPT_TAG_INT) {
-        radius = (f32)args[1].i;
-    } else {
-        radius = args[1].f;
-    }
+    f32 radius = args[1].tag == SCRIPT_TAG_INT ? (f32)args[1].i : args[1].f;
     PushBackMemoryMark();
     GatherCollidersInSphere(g_currentWorld, NULL, radius, args[0].vector, NULL, NULL, &foundCount, &found);
     result = MakeScriptObjectList(foundCount, (void**)found);
