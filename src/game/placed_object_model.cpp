@@ -53,20 +53,20 @@
 
 // Where a pointer into a block points once the block has moved from start to to.
 template <class T>
-static inline T* MovedPointer(T* p, u8* start, u8* to)
+static inline T* MovedPointer(T* p, u8* start, u8* dest)
 {
-    return (T*)((u8*)p + (to - start));
+    return (T*)((u8*)p + (dest - start));
 }
 
 // Moves a pointer along with the block of size bytes that it points into, from start to to. One that points elsewhere,
 // or a null p, is left alone.
 template <class T>
-static inline void FixMovedPointer(T** p, u32 size, u8* start, u8* to)
+static inline void FixMovedPointer(T** p, u32 size, u8* start, u8* dest)
 {
     if (p) {
         u8* v = (u8*)*p;
         if (v >= start && v < start + size) {
-            *p = MovedPointer(*p, start, to);
+            *p = MovedPointer(*p, start, dest);
         }
     }
 }
