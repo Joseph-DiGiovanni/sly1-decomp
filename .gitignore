@@ -7,10 +7,6 @@
 /matching/assets/
 /matching/build/
 /build/
-# Where these were before the matching build moved under matching/: move them there.
-/baserom/
-/asm/
-/assets/
 *.iso
 *.img
 *.bin
@@ -19,14 +15,7 @@
 
 # Compiler supplied by each contributor (see docs/TOOLCHAIN.md)
 /toolchain
-/toolchain/
 /wibo
-
-# Stale splat output from before its macro-file generation was disabled
-# (matching/config/splat/, generate_asm_macros_files). The project maintains
-# include/macro.inc itself.
-/include/include_asm.h
-/include/labels.inc
 
 # Third-party tools fetched locally and never redistributed (decomp-permuter)
 /matching/tools/ext/
