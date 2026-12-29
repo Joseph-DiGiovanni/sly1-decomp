@@ -455,8 +455,8 @@ void GetKeyedPositionCurveTimes(KeyedPositionCurve* self, s32* outCount, f32** o
     GetVectorKeyTimes(self->count, self->keys, outCount, outTimes);
 }
 
-// The spin is worked out at the angles, and both rotation curves sample those only when the rotation is asked for:
-// outSpin needs outRotation.
+// The spin is worked out from the angles, which are sampled only when outRotation is given, so outSpin needs
+// outRotation too. The keyed and the blended rotation curve have the same limit.
 void EvaluateAxisRotationCurve(AxisRotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
                                Mat3* outRotation, Vec4* outSpin)
 {
