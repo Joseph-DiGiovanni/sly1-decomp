@@ -28,7 +28,7 @@ bool AddTriggerClipId(TriggerIdList* list, s32 id);
 void InitTrigger(Trigger* self);
 void LoadTrigger(Trigger* self, Collider* collider);
 void StartTrigger(Trigger* self);
-void RestoreTrigger(Trigger* self, s32 pass);
+void RestoreTrigger(Trigger* self, s32 requeued);
 void SetTriggerWalkerTarget(Trigger* self, s32 isOn, s32 id, s32 graphId, s32 state);
 void SetTriggerMode(Trigger* self, s32 mode);
 s32 SetWalkerTargetState(WalkerTarget* table, s32 capacity, s32* count, s32 isOn, s32 id, s32 graphId, s32 state);

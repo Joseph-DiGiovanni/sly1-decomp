@@ -57,9 +57,8 @@
 // The state of the disc's sector check (disc_access.cpp).
 s32 g_discSectorCheckState = 0;
 
-// The pass of the world's queued calls a trigger turned on before a reload is restored in, after the
-// level has settled.
-#define TRIGGER_RESTORE_PASS 0xC
+// RestoreTrigger's second argument once it has queued itself again. It is only tested against 0.
+#define TRIGGER_RESTORE_REQUEUED 0xC
 
 // Finds the clips one side of a trigger lists, looking from context, and starts each.
 void FindTriggerClips(World* world, TriggerClips* side, BaseObject* context)
@@ -137,11 +136,12 @@ void StartTrigger(Trigger* self)
     }
 }
 
-// Queued by StartTrigger: waits for TRIGGER_RESTORE_PASS, then turns the trigger on as restored.
-void RestoreTrigger(Trigger* self, s32 pass)
+// Queued by StartTrigger: turns the trigger on as restored. It first queues itself once more, to run after the
+// calls that are already waiting.
+void RestoreTrigger(Trigger* self, s32 requeued)
 {
-    if (pass == 0) {
-        AppendQueuedCall(self->owner->world, (QueuedCallFn)RestoreTrigger, self, TRIGGER_RESTORE_PASS, 0);
+    if (requeued == 0) {
+        AppendQueuedCall(self->owner->world, (QueuedCallFn)RestoreTrigger, self, TRIGGER_RESTORE_REQUEUED, 0);
     } else {
         TurnTriggerOn(self, 1, 1);
     }
