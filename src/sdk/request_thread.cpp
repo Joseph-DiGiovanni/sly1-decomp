@@ -100,17 +100,16 @@ s32 StartRequestThread(void)
 // running. Returns a negative number when it cannot.
 s32 WakeThreadOrQueueWake(s32 thread)
 {
-    s32 current = CurrentThreadIdFromInterrupt();
-    if (current != thread) {
+    if (CurrentThreadIdFromInterrupt() != thread) {
         return WakeThreadFromInterrupt(thread);
     }
-    if ((u32)current >= REQUEST_OPERAND_LIMIT || g_requestThreadId == 0) {
+    if ((u32)thread >= REQUEST_OPERAND_LIMIT || g_requestThreadId == 0) {
         return -1;
     }
     u32 index = g_requestRing.tail & (REQUEST_RING_SIZE - 1);
     g_requestRing.tail = index + 1;
     g_requestRing.entries[index].kind = THREAD_REQUEST_WAKE;
-    g_requestRing.entries[index].operand = current;
+    g_requestRing.entries[index].operand = thread;
     PostSemaphoreFromInterrupt(g_requestSemaphore);
-    return current;
+    return thread;
 }
