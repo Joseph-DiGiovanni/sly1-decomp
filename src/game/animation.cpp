@@ -1553,24 +1553,20 @@ void RunAnimationEventsToTime(AnimationPlayer* self, Animation* anim, s32* stop)
     }
     for (;;) {
         // The next event is behind the time (or at it, playing forward): run it and step forward
-        if (self->nextEventIndex < anim->timedEventCount) {
-            if (anim->timedEvents[self->nextEventIndex].time.f < self->time
-                || (self->time == anim->timedEvents[self->nextEventIndex].time.f && self->speed > 0.0f)) {
-                RunAnimationEvent(self, &anim->timedEvents[self->nextEventIndex++], stop);
-                if (*stop) {
-                    return;
-                }
-                continue;
+        if (self->nextEventIndex < anim->timedEventCount
+            && (anim->timedEvents[self->nextEventIndex].time.f < self->time
+                || (self->time == anim->timedEvents[self->nextEventIndex].time.f && self->speed > 0.0f))) {
+            RunAnimationEvent(self, &anim->timedEvents[self->nextEventIndex++], stop);
+            if (*stop) {
+                return;
             }
+            continue;
         }
         // The previous event is ahead of the time (or at it, playing backward): step back and run it
-        if (self->nextEventIndex <= 0) {
-            return;
-        }
-        if (self->time < anim->timedEvents[self->nextEventIndex - 1].time.f
-            || (self->time == anim->timedEvents[self->nextEventIndex - 1].time.f && self->speed < 0.0f)) {
-            self->nextEventIndex--;
-            RunAnimationEvent(self, &anim->timedEvents[self->nextEventIndex], stop);
+        if (self->nextEventIndex > 0
+            && (self->time < anim->timedEvents[self->nextEventIndex - 1].time.f
+                || (self->time == anim->timedEvents[self->nextEventIndex - 1].time.f && self->speed < 0.0f))) {
+            RunAnimationEvent(self, &anim->timedEvents[--self->nextEventIndex], stop);
             if (*stop) {
                 return;
             }
