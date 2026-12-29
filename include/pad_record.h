@@ -86,7 +86,7 @@ struct PadRecord {
     s32 connectionStep;     // a PadConnectionStep
     f32 connectionChangeTime; // the time of the last change of mode or step
     f32 lastReadTime;       // the time of the last read that worked, 0 until then
-    f32 lastActiveTime;     // the time of the last read with a button down or a stick pushed
+    f32 lastActiveTime;     // the time of the last read with a button down or a stick pushed; never read
     s32 stepX;              // the direction being held in a menu, -1, 0 or 1, and when it repeats
     s32 stepY;
     f32 nextStepTimeX;

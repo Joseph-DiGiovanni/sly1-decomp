@@ -23,7 +23,7 @@ public:
     s32 Read(s32 count, void* dst);
 };
 
-// A source with no bytes: Read always returns 0.
+// A source with no bytes: Read always returns 0. Unused.
 class EmptySource : public ByteSource {
 public:
     s32 Read(s32 count, void* dst);

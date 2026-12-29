@@ -751,7 +751,7 @@ void AdvanceButtonCodes(PadRecord* self, u16 previousButtons)
 }
 
 // Judges the buttons entered, once their time has come: runs the longest code they complete, with a
-// sound, and starts all the codes over. Also takes the codes marked for it off the list.
+// sound, and starts all the codes over. It would also unlink the codes marked to be dropped, but none ever is.
 void RunCompletedButtonCode(void)
 {
     if (g_buttonCodeTimer == 0.0f || !(g_buttonCodeTimer <= g_gameClock.elapsed)) {

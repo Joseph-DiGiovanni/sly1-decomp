@@ -25,7 +25,7 @@ struct ButtonCode {
     ButtonCodeFn fn;        // run when the whole sequence has been pressed
     s32 arg;                // its argument
     s32 pos;                // how many buttons of the sequence matched so far
-    s32 drop;               // set to have RunCompletedButtonCode unlink the record
+    s32 drop;               // has RunCompletedButtonCode unlink the record; never set
     ButtonCode* next;       // the next record in g_buttonCodes
 };
 
