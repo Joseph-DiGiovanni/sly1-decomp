@@ -29,13 +29,13 @@ struct ImageRecord {
     u32 flags;
     u8 pixelFormat;
     u8 bufferWidth;
-    u16 bumpSize;           // the video memory it takes
+    u16 gsBlockCount;       // the GS memory it takes, in blocks of 256 bytes
     u32 bytes;
     union {
         s32 dataOffset;     // as stored: where the pixels are in the level's image data
         u8* data;           // once loaded: the pixels
     };
-    s32 blockCount;         // the pixels' size in 16-byte blocks
+    s32 quadwordCount;      // the pixels' size in quadwords
     u64 texWord;            // its TEX0 register
 };
 typedef char check_ImageRecord[sizeof(ImageRecord) == 0x20 ? 1 : -1];
@@ -44,12 +44,12 @@ typedef char check_ImageRecord[sizeof(ImageRecord) == 0x20 ? 1 : -1];
 struct PaletteRecord {
     u32 flags;
     u16 colorCount;
-    u16 bumpSize;           // the video memory it takes
+    u16 gsBlockCount;       // the GS memory it takes, in blocks of 256 bytes
     union {
         s32 dataOffset;     // as stored: where the colors are in the level's image data
         u8* data;           // once loaded: the colors
     };
-    s32 blockCount;         // the colors' size in 16-byte blocks
+    s32 quadwordCount;      // the colors' size in quadwords
     u64 texWord;            // the palette's part of a TEX0 register
 };
 typedef char check_PaletteRecord[sizeof(PaletteRecord) == 0x18 ? 1 : -1];

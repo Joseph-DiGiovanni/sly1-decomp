@@ -1,9 +1,9 @@
 symbol	name	evidence
 func_001B2988	GetTextureTex0	returns the image's texWord ORed with the texWord of the pass's palette; AddTextureRegisters and DrawTitleElement send it as GS register 6 (TEX0_1)
 func_001B29E0	AddTextureRegisters	writes GS_TEX0_1, GS_TEX1_1 and GS_CLAMP_1, or those of context 2 for MATERIAL_KIND_RENDER_TO_TEXTURE, through AddGifRegisterWrite: GetTextureTex0's value, bilinear filters and the wrap modes of the texture set's flags
-func_001B2B50	ReadPalette	reads a 12-byte palette record from the stream, rebases its dataOffset by g_levelImageData into data and stores its size in quadwords (4 bytes a color) in blockCount; the texWord it is given when placed is ORed into TEX0 as CBP
+func_001B2B50	ReadPalette	reads a 12-byte palette record from the stream, rebases its dataOffset by g_levelImageData into data and stores its size in quadwords (4 bytes a color) in quadwordCount; the texWord it is given when placed is ORed into TEX0 as CBP
 func_001B2BA8	LoadPalettes	reads the count, allocates g_palettes (0x18 bytes each) and reads each with ReadPalette, then keeps in g_paletteSlotCount the larger of those with IMAGE_MASK_RESIDENT and the rest
-func_001B2CA8	ReadImage	reads a 0x14-byte image record from the stream, keeps its size in quadwords in blockCount and rebases its dataOffset by g_levelImageData into data; LoadImages calls it for each record
+func_001B2CA8	ReadImage	reads a 0x14-byte image record from the stream, keeps its size in quadwords in quadwordCount and rebases its dataOffset by g_levelImageData into data; LoadImages calls it for each record
 func_001B2CF8	LoadImages	reads the count, allocates g_images (0x20 bytes each) and reads each with ReadImage, then keeps in g_imageSlotCount the larger of those with IMAGE_MASK_RESIDENT and the rest
 func_001B2DF8	LoadFonts	reads a u16 count, allocates that many font records, loads each with LoadFont, tags it with bit i, then sets the default font to font 0
 func_001B2F00	ReadTextureSet	reads a material's 0x14-byte texture set: six bytes, then imageCount indexes into g_images and paletteCount indexes into g_palettes (TEXTURE_PALETTE_NONE for none), each table on front memory

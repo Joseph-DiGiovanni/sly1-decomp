@@ -108,7 +108,7 @@ void StartPaletteUpload(PaletteRecord* palette, s32 address, GifWriter* writer)
 {
     s32 rowWidth = (palette->colorCount > PALETTE_4BIT_COLORS) ? PALETTE_ROW_WIDTH : PALETTE_4BIT_ROW_WIDTH;
     s32 rows = ALIGN_UP(palette->colorCount, rowWidth) / rowWidth;
-    BeginImageTransfer(address, 1, GS_PSMCT32, rowWidth, rows, palette->blockCount, writer);
+    BeginImageTransfer(address, 1, GS_PSMCT32, rowWidth, rows, palette->quadwordCount, writer);
 }
 
 // Fills the image's fields of TEX0.
@@ -126,7 +126,8 @@ void BuildImageTexRegister(ImageRecord* self, u32 address)
 // Starts uploading an image to a GS block.
 void StartImageUpload(ImageRecord* image, u32 address, GifWriter* writer)
 {
-    BeginImageTransfer(address, image->bufferWidth, image->pixelFormat, image->width, image->height, image->blockCount, writer);
+    BeginImageTransfer(address, image->bufferWidth, image->pixelFormat, image->width, image->height,
+                       image->quadwordCount, writer);
 }
 
 // Ends a GIF packet with a flush of the texture cache.
@@ -145,11 +146,11 @@ s32 PlaceMaskedImages(s32 mask, BumpAllocator* allocator, GifWriter* packet)
     for (s32 i = 0; i < g_paletteCount; i++) {
         PaletteRecord* record = &g_palettes[i];
         if ((record->flags & mask) == mask) {
-            s32 address = AllocateBump(allocator, record->bumpSize);
+            s32 address = AllocateBump(allocator, record->gsBlockCount);
             BuildPaletteTexRegister(record, address);
             if (packet) {
                 StartPaletteUpload(record, address, packet);
-                AddDmaRefTag(packet, record->blockCount, record->data);
+                AddDmaRefTag(packet, record->quadwordCount, record->data);
             }
         }
     }
@@ -166,11 +167,11 @@ s32 PlaceMaskedImages(s32 mask, BumpAllocator* allocator, GifWriter* packet)
                     AllocateBump(allocator, GS_PAGE_BLOCKS - pastPage);
                 }
             }
-            s32 address = AllocateBump(allocator, record->bumpSize);
+            s32 address = AllocateBump(allocator, record->gsBlockCount);
             BuildImageTexRegister(record, address);
             if (packet) {
                 StartImageUpload(record, address, packet);
-                AddDmaRefTag(packet, record->blockCount, record->data);
+                AddDmaRefTag(packet, record->quadwordCount, record->data);
             }
         }
     }
@@ -359,13 +360,13 @@ void* BuildMaskedImagesVifPacket(u32 mask)
         if ((record->flags & mask) == mask) {
             RewindPacketBuffer(&gifWriter);
             UsePacketBufferMemory(&gifWriter, ARRAY_COUNT(scratch), scratch);
-            s32 address = AllocateBump(&blocks, record->bumpSize);
+            s32 address = AllocateBump(&blocks, record->gsBlockCount);
             BuildPaletteTexRegister(record, address);
             StartPaletteUpload(record, address, &gifWriter);
             MarkLastGifTag(&gifWriter);
             DetachPacketBuffer(&gifWriter, &packetCount, &packetBegin);
             WriteVifDirect(&vifWriter, packetCount, packetBegin, 0);
-            WriteVifDirectRef(&vifWriter, record->blockCount, record->data, 0);
+            WriteVifDirectRef(&vifWriter, record->quadwordCount, record->data, 0);
             KeepOnlyWarpPageMask(record);
         }
     }
@@ -374,13 +375,13 @@ void* BuildMaskedImagesVifPacket(u32 mask)
         if ((record->flags & mask) == mask) {
             RewindPacketBuffer(&gifWriter);
             UsePacketBufferMemory(&gifWriter, ARRAY_COUNT(scratch), scratch);
-            s32 address = AllocateBump(&blocks, record->bumpSize);
+            s32 address = AllocateBump(&blocks, record->gsBlockCount);
             BuildImageTexRegister(record, address);
             StartImageUpload(record, address, &gifWriter);
             MarkLastGifTag(&gifWriter);
             DetachPacketBuffer(&gifWriter, &packetCount, &packetBegin);
             WriteVifDirect(&vifWriter, packetCount, packetBegin, 0);
-            WriteVifDirectRef(&vifWriter, record->blockCount, record->data, 0);
+            WriteVifDirectRef(&vifWriter, record->quadwordCount, record->data, 0);
             KeepOnlyWarpPageMask(record);
         }
     }

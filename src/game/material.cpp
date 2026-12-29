@@ -167,7 +167,7 @@ void ReadPalette(BufferedStream* stream, PaletteRecord* palette)
 {
     ReadStreamBytes(stream, PALETTE_STREAM_SIZE, palette);
     palette->data = g_levelImageData + palette->dataOffset;
-    palette->blockCount = BytesToQuadwords(palette->colorCount * sizeof(Rgba));
+    palette->quadwordCount = BytesToQuadwords(palette->colorCount * sizeof(Rgba));
 }
 
 // Reads the level's palettes and finds how many an upload packet needs room for: the resident ones are
@@ -193,7 +193,7 @@ void ReadImage(BufferedStream* stream, ImageRecord* image)
 {
     ReadStreamBytes(stream, IMAGE_STREAM_SIZE, image);
     image->data = g_levelImageData + image->dataOffset;
-    image->blockCount = BytesToQuadwords(image->bytes);
+    image->quadwordCount = BytesToQuadwords(image->bytes);
 }
 
 // Reads the level's images, as LoadPalettes does the palettes.

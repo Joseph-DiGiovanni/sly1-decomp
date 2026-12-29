@@ -363,10 +363,10 @@ s32 AddFontImagesToFrame(Font* self, GifWriter* writer)
     if (added) {
         CloseDmaTag(writer);
         AddDmaRefTag(writer, self->imagePacketQwc, self->imagePacket);
-        AddDmaRefTag(writer, self->image->blockCount, self->image->data);
+        AddDmaRefTag(writer, self->image->quadwordCount, self->image->data);
         if (self->palette) {
             AddDmaRefTag(writer, self->palettePacketQwc, self->palettePacket);
-            AddDmaRefTag(writer, self->palette->blockCount, self->palette->data);
+            AddDmaRefTag(writer, self->palette->quadwordCount, self->palette->data);
         }
         BeginDmaTag(writer);
         g_buildFrame->uploadedFonts |= self->uploadMask;
@@ -548,14 +548,14 @@ void UploadFontImages(Font* self, BumpAllocator* vram)
     GifWriter packet;
     Quad16 memory[16];
 
-    s32 address = AllocateBump(vram, self->image->bumpSize);
+    s32 address = AllocateBump(vram, self->image->gsBlockCount);
     BuildImageTexRegister(self->image, address);
     self->texWord = self->image->texWord;
     UsePacketBufferMemory(&packet, ARRAY_COUNT(memory), memory);
     StartImageUpload(self->image, address, &packet);
     DetachPacketBufferCopy(&packet, &self->imagePacketQwc, NULL, &self->imagePacket, PACKET_MEMORY_TEXTURE);
     if (self->palette) {
-        address = AllocateBump(vram, self->palette->bumpSize);
+        address = AllocateBump(vram, self->palette->gsBlockCount);
         BuildPaletteTexRegister(self->palette, address);
         self->texWord |= self->palette->texWord;
         UsePacketBufferMemory(&packet, ARRAY_COUNT(memory), memory);
