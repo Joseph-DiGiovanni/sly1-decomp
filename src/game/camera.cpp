@@ -71,7 +71,9 @@
 #define CAMERA_SLOW_TRACK_DAMPING -10.0f
 // A shake start long enough ago that no shake is running.
 #define CAMERA_NO_SHAKE_TIME -10.0f
-// How far into a stretch free of colliders FindNearestFreePointAround puts its point.
+// FindNearestFreePointAround tries this many rings of directions, and puts its point this far into a stretch free of
+// colliders.
+#define CAMERA_FREE_POINT_RING_COUNT 9
 #define CAMERA_FREE_POINT_DEPTH 5.0f
 // How long a part stays faded once it is out of the way.
 #define CAMERA_PART_FADE_TIME 0.1f
@@ -94,7 +96,9 @@ Vec4 g_cameraShakeProjectionScale = { 0.0f, 0.0f, 0.0f, 0.0f };
 Vec4 g_cameraShakeProjectionShift = { 0.0f, 0.0f, 0.0f, 0.0f };
 f32 g_cameraAimSpringStiffness = 15.0f;
 f32 g_cameraAimSpringDamping = -8.0f;
-f32 g_freePointRingSamples[] = { 1.0f, 5.0f, 10.0f, 12.0f, 15.0f, 12.0f, 10.0f, 5.0f, 1.0f };
+f32 g_freePointRingSamples[CAMERA_FREE_POINT_RING_COUNT] = {
+    1.0f, 5.0f, 10.0f, 12.0f, 15.0f, 12.0f, 10.0f, 5.0f, 1.0f,
+};
 f32 g_cameraProbeRadius = 250.0f;
 f32 g_cameraProbeLimitMargin = 1500.0f;
 RampProfile g_cameraClearanceRamp = { 2500.0f, 0.0f, 0.25f, 0.0f };
@@ -1123,9 +1127,9 @@ void FindNearestFreePointAround(s32 count, Collider** colliders, Vec4* origin, V
     f32 nearest = F32_MAX;
     best = *origin;
     // Rings from straight down to straight up, with more directions nearer the level
-    for (s32 i = 0; i < (s32)ARRAY_COUNT(g_freePointRingSamples); i++) {
+    for (s32 i = 0; i < CAMERA_FREE_POINT_RING_COUNT; i++) {
         f32 sampleCount = g_freePointRingSamples[i];
-        f32 pitch = (i - (s32)ARRAY_COUNT(g_freePointRingSamples) / 2) * (PI / 8.0f);
+        f32 pitch = (i - CAMERA_FREE_POINT_RING_COUNT / 2) * (PI / (CAMERA_FREE_POINT_RING_COUNT - 1));
         for (s32 j = 0; j < sampleCount; j++) {
             ComputeDirectionFromAngles(&dir, j * PI / sampleCount, pitch, radius);
             Vu0::Q(candidate) = Vu0::Add(Vu0::Q(*origin), Vu0::Q(dir));
