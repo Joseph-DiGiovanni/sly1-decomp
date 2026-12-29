@@ -184,8 +184,8 @@ void LoadVu1Microprograms()
 }
 
 // Runs the startup initializers. It reports the steps left to a loading bar, which is never shown
-// (load_progress.h), from the first step at which the display could draw one.
-// Bug: US starts the count without the steps before that one, yet counts them down as well, so it goes below 0.
+// (load_progress.h), once the DMA channels it would be drawn through are set up.
+// Bug: US starts the count without the steps before that, yet counts them down as well, so it goes below 0.
 void RunStartupInitializers(void)
 {
     LoadProgress progress;
