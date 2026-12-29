@@ -480,28 +480,28 @@ void EmitBeeEffect(Bee* self)
 s32 FindBeeLandingPoint(Bee* self, Vec4* landingPoint)
 {
     SimpleListWalk<PerchCurve> walk;
-    Vec4 hit;
+    Vec4 perchPoint;
     f32 best = F32_MAX;
-    for (PerchCurve* entry = walk.First(&self->world->perchCurves); entry; entry = walk.Next(entry->link.next)) {
+    for (PerchCurve* perch = walk.First(&self->world->perchCurves); perch; perch = walk.Next(perch->link.next)) {
         Vec4 from;
         Vec4 nearest;
-        TransformPointBetweenFrames(NULL, entry->parent, &self->worldPos, &from);
-        FIND_NEAREST_CURVE_POINT(entry->curve, &from, NULL, &nearest, NULL, NULL, NULL);
+        TransformPointBetweenFrames(NULL, perch->parent, &self->worldPos, &from);
+        FIND_NEAREST_CURVE_POINT(perch->curve, &from, NULL, &nearest, NULL, NULL, NULL);
         f32 distance = Vu0::Distance(from, nearest);
         if (distance < best) {
             best = distance;
-            TransformPointBetweenFrames(entry->parent, NULL, &nearest, &hit);
+            TransformPointBetweenFrames(perch->parent, NULL, &nearest, &perchPoint);
         }
     }
     if (best < F32_MAX) {
         ColliderSpan span;
         s32 count;
-        Collider** list;
+        Collider** colliders;
         PushBackMemoryMark();
-        GatherCollidersInSphere(self->world, self, BEE_LANDING_DROP, &hit, NULL, NULL, &count, &list);
-        Vec4 below = hit;
+        GatherCollidersInSphere(self->world, self, BEE_LANDING_DROP, &perchPoint, NULL, NULL, &count, &colliders);
+        Vec4 below = perchPoint;
         below.z -= BEE_LANDING_DROP;
-        Collider* ground = FindFirstColliderOnSegment(0, &hit, &below, count, list, &span);
+        Collider* ground = FindFirstColliderOnSegment(0, &perchPoint, &below, count, colliders, &span);
         PopBackMemoryMark();
         if (ground) {
             *landingPoint = span.point[0];
@@ -568,12 +568,12 @@ s32 IsBeeUnsupported(Bee* self)
     }
     PushBackMemoryMark();
     s32 count;
-    Collider** list;
+    Collider** colliders;
     GatherCollidersInSphere(self->world, NULL, self->searchRadius, &self->worldPos,
-                            (ColliderFilterFn)IsBeeGroundCandidate, self, &count, &list);
+                            (ColliderFilterFn)IsBeeGroundCandidate, self, &count, &colliders);
     Vec4 below = self->worldPos;
     below.z -= self->searchRadius;
-    Collider* ground = FindFirstColliderOnSegment(0, &self->worldPos, &below, count, list, NULL);
+    Collider* ground = FindFirstColliderOnSegment(0, &self->worldPos, &below, count, colliders, NULL);
     PopBackMemoryMark();
     self->lastSupportCheckTime = g_gameClock.time;
     return ground == NULL;
