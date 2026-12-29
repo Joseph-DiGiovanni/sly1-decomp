@@ -1121,7 +1121,7 @@ ScriptValue PushSoundLevelFromScript(World* obj, s32 count, ScriptValue* args)
     s32 level;
     s32 kinds[] = { ARG_INT };
     result = StoreScriptArgumentsVa(1, args, kinds, &level);
-    SetScriptValueInt(&result, (s32)PushSoundLevelBuiltin(obj, level));
+    SetScriptValueInt(&result, (s32)PushWorldSoundLevel(obj, level));
     return result;
 }
 
@@ -1131,7 +1131,7 @@ ScriptValue RemoveSoundLevelFromScript(World* obj, s32 count, ScriptValue* args)
     SoundLevelEntry* handle; // the handle PushSoundLevelFromScript returned as an int
     s32 kinds[] = { ARG_INT };
     result = StoreScriptArgumentsVa(1, args, kinds, &handle);
-    RemoveSoundLevelBuiltin(obj, handle);
+    RemoveWorldSoundLevel(obj, handle);
     SetScriptValueTag(&result, SCRIPT_TAG_NOTHING);
     return result;
 }
@@ -3139,7 +3139,7 @@ void RegisterObjectProperties()
     TARGET_FIELD_PROPERTY(ARG_INT, GetAssistController, AssistController, coinsMin);
     TARGET_FIELD_PROPERTY(ARG_INT, GetAssistController, AssistController, coinsMax);
     CALLABLE_PROPERTY(ARG_FUNCTION, ScatterRandomCoinsFromScript, 3);
-    PROPERTY_2(ARG_FLOAT, GET_FUNCTION(GetAssistLevelBuiltin), SET_FUNCTION(SetAssistLevelBuiltin));
+    PROPERTY_2(ARG_FLOAT, GET_FUNCTION(GetCurrentAssistLevel), SET_FUNCTION(SetCurrentAssistLevel));
     PROPERTY_2(ARG_FLOAT, GET_FUNCTION(GetExtraLifeMeter), SET_FUNCTION(SetExtraLifeMeter));
     SETTER_PROPERTY(ARG_SOUND_ID, AddWorldSoundEntry);
     SETTER_PROPERTY(ARG_PAIR, SetLastWorldSoundEntryDistance);

@@ -5782,8 +5782,8 @@
 #define IsBossBeaten                                func_001DD908
 #define GetSaveCompletionPercent                    func_001DD928
 #define ScatterRandomCoins                          func_001DD950
-#define SetAssistLevelBuiltin                       func_001DD9A0
-#define GetAssistLevelBuiltin                       func_001DD9C0
+#define SetCurrentAssistLevel                       func_001DD9A0
+#define GetCurrentAssistLevel                       func_001DD9C0
 #define SetExtraLifeMeter                           func_001DD9D8
 #define GetExtraLifeMeter                           func_001DDA08
 #define AcquirePadSelectFlag                        func_001DDA20
@@ -5796,8 +5796,8 @@
 #define ShowPauseMenuPageForWalker                  func_001DDB20
 #define ShowLetterbox                               func_001DDB58
 #define HideLetterbox                               func_001DDBB8
-#define PushSoundLevelBuiltin                       func_001DDBF8
-#define RemoveSoundLevelBuiltin                     func_001DDC18
+#define PushWorldSoundLevel                         func_001DDBF8
+#define RemoveWorldSoundLevel                       func_001DDC18
 #define SetWorldHudOwner                            func_001DDC38
 #define UpdateWorldHud                              func_001DDC40
 #define AllowWorldVaultReward                       func_001DDC78

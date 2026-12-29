@@ -15,8 +15,8 @@ func_001DD8E8	IsEpisodeVisited	the script built-in IsEpisodeVisitedFromScript ca
 func_001DD908	IsBossBeaten	the script built-in IsBossBeatenFromScript calls it: EPISODE_FLAG_BOSS_BEATEN of episode n, which MarkBossBeaten sets
 func_001DD928	GetSaveCompletionPercent	the script built-in GetSaveCompletionPercentFromScript calls: runs ComputeCompletionPercent on the save data g_saveData
 func_001DD950	ScatterRandomCoins	picks a count with RandomIntInRange(a, b) and, if nonzero, calls ScatterPickups on the current world with that count
-func_001DD9A0	SetAssistLevelBuiltin	passes its value to SetAssistLevel on g_assistController, for the script built-ins (RegisterObjectProperties)
-func_001DD9C0	GetAssistLevelBuiltin	reads the level's assist level (LevelProgress::assistLevel) through its out pointer
+func_001DD9A0	SetCurrentAssistLevel	passes its value to SetAssistLevel on g_assistController, which sets it as the current level's; the setter of a property of the scripts (RegisterObjectProperties)
+func_001DD9C0	GetCurrentAssistLevel	writes the current level's assist level (LevelProgress::assistLevel) through its out pointer; the getter of the same property
 func_001DD9D8	SetExtraLifeMeter	clamps its value to g_unitRange (ClampToRange) and stores it in g_currentLevel's extraLifeMeter, for the script built-ins
 func_001DDA08	GetExtraLifeMeter	writes g_currentLevel's extraLifeMeter through its out pointer, for the script built-ins
 func_001DDA20	AcquirePadSelectFlag	increments World::padSelectHolds and on the 0 to 1 transition sets PAD_SELECT_SCENE (SetPadSelectFlags), which takes the pad from the player's control, the camera and the pause; an in-engine cutscene (SetStepSequenceState), paths, animation players and scripts take it; its pair is ReleasePadSelectFlag
@@ -29,8 +29,8 @@ func_001DDAD0	PopActiveSequenceElement	when g_activeStepSequence exists, is not 
 func_001DDB20	ShowPauseMenuPageForWalker	the script built-in ShowPauseMenuPageForWalkerFromScript calls: stores the state walker in the pause menu element's walker and sets its layer page with SetPauseMenuLayerPage
 func_001DDB58	ShowLetterbox	increments World::letterboxHolds and on reaching 1 shows g_letterboxElement, the letterbox bars, with a hold time of 0 (its show method); a step sequence's STEP_SHOW_LETTERBOX step, the scene builtins and SetPlayerClimbDrive call it
 func_001DDBB8	HideLetterbox	decrements World::letterboxHolds and on reaching 0 hides g_letterboxElement (its hide method); ShowLetterbox's pair (STEP_HIDE_LETTERBOX)
-func_001DDBF8	PushSoundLevelBuiltin	passes the record to PushSoundLevel, for the script built-ins
-func_001DDC18	RemoveSoundLevelBuiltin	calls ReleaseSoundLevelGradually on the record, for the script built-ins
+func_001DDBF8	PushWorldSoundLevel	takes the world and a level, passes the level to PushSoundLevel and returns its record, for the script method PushSoundLevelFromScript
+func_001DDC18	RemoveWorldSoundLevel	takes the world and a record of PushWorldSoundLevel, and calls ReleaseSoundLevelGradually on it, for the script method RemoveSoundLevelFromScript
 func_001DDC38	SetWorldHudOwner	stores the object whose showScreenElements method draws the HUD, in World::hudOwner; HandleVehicleActivation passes the activated vehicle
 func_001DDC40	UpdateWorldHud	calls the showScreenElements method of World::hudOwner, when it has one (UpdateWorld calls it)
 func_001DDC78	AllowWorldVaultReward	sets bit n in World::allowedVaultRewards, the mask GetUsableVaultRewards puts over the saved vault rewards; the script built-in AllowVaultRewardFromScript calls it

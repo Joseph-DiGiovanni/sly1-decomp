@@ -175,13 +175,13 @@ void ScatterRandomCoins(void* unused, s32 minCount, s32 maxCount, Vec4* center)
 }
 
 // Script property: sets the current level's assist level.
-void SetAssistLevelBuiltin(f32 level)
+void SetCurrentAssistLevel(f32 level)
 {
     SetAssistLevel(&g_assistController, level);
 }
 
 // Script property: the current level's assist level.
-void GetAssistLevelBuiltin(void* unused, f32* out)
+void GetCurrentAssistLevel(void* unused, f32* out)
 {
     *out = g_currentLevel->assistLevel;
 }
@@ -276,13 +276,13 @@ void HideLetterbox(World* self)
 }
 
 // Script method: pushes a sound level.
-SoundLevelEntry* PushSoundLevelBuiltin(World* self, s32 level)
+SoundLevelEntry* PushWorldSoundLevel(World* self, s32 level)
 {
     return PushSoundLevel(level);
 }
 
-// Script method: removes a sound level PushSoundLevelBuiltin returned.
-void RemoveSoundLevelBuiltin(World* self, SoundLevelEntry* entry)
+// Script method: removes a sound level PushWorldSoundLevel returned.
+void RemoveWorldSoundLevel(World* self, SoundLevelEntry* entry)
 {
     ReleaseSoundLevelGradually(entry);
 }

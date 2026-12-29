@@ -100,7 +100,7 @@ another platform stop at them. Most are marked `// Bug:` where they are.
   What still carries an address in 32 bits (built for a 64-bit target, Clang reports each cast from
   a pointer to a smaller type):
   - **script values.** The script machine's integer (`ScriptValue::i`, tag 0x14) holds object
-    and sound-level handles (PushSoundLevelBuiltin, ReadPropertyValue's property references):
+    and sound-level handles (PushWorldSoundLevel, ReadPropertyValue's property references):
     a port makes the value's word pointer-sized or hands scripts a handle table;
   - **queued calls.** `QueuedCall::thirdArg` (include/queued_call.h) is an `s32` in one word with the
     pointer `eventArgs`, and `TriggerScriptEvent` (src/game/base_object.cpp) passes a script event's

@@ -84,8 +84,8 @@ func_00103E10	PopActiveSequenceElementFromScript	builtin: no arguments, calls Po
 func_00103EB0	ShowPauseMenuPageForWalkerFromScript	builtin: two arguments forwarded to ShowPauseMenuPageForWalker, empty result
 func_00103F80	ShowLetterboxFromScript	builtin without arguments: calls ShowLetterbox (one more hold on the letterbox bars), empty result
 func_00104020	HideLetterboxFromScript	builtin without arguments: calls HideLetterbox (one less hold on the letterbox bars), empty result
-func_001040C0	PushSoundLevelFromScript	builtin: one argument, the result of PushSoundLevelBuiltin returned as a script int
-func_00104170	RemoveSoundLevelFromScript	builtin: one argument forwarded to RemoveSoundLevelBuiltin, empty result
+func_001040C0	PushSoundLevelFromScript	builtin: one argument, the result of PushWorldSoundLevel returned as a script int
+func_00104170	RemoveSoundLevelFromScript	builtin: one argument forwarded to RemoveWorldSoundLevel, empty result
 func_00104220	SetMusicParamFromScript	builtin: two arguments forwarded to SetMusicParamBuiltin, empty result
 func_001042F0	GetMusicParamFromScript	builtin: one argument, the result of GetMusicParamBuiltin returned as a script int
 func_001043A0	ReadBackMusicParamFromScript	builtin: two arguments forwarded to ReadBackMusicParamBuiltin, empty result
