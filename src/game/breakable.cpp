@@ -255,7 +255,7 @@ void BreakOpen(Breakable* self)
             if (content->kind == BREAKABLE_CONTENT_IGNORED) {
                 continue;
             }
-            ObjectNotice msg;
+            ObjectNotice notice;
             PlacedObject* object = content->object;
             if (!object || IsWorldBodyLimitReached(self->world, object, MatchesObjectId(object, self->alwaysReleasedId))) {
                 continue;
@@ -291,9 +291,9 @@ void BreakOpen(Breakable* self)
                     }
                 }
             }
-            msg.source = self;
-            msg.object = (Collider*)object;
-            object->desc->sendNotification(object, OBJECT_NOTIFY_RELEASED, &msg);
+            notice.source = self;
+            notice.object = (Collider*)object;
+            object->desc->sendNotification(object, OBJECT_NOTIFY_RELEASED, &notice);
         }
         if (!wasBroken) {
             f32 radius;
