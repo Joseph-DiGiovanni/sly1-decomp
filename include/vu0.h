@@ -914,7 +914,7 @@ template <class M> inline u128 Vu0::RotateTransposedVecRows(const M& m, u128 v)
     return out;
 }
 
-// The result is named in the signature (a GCC extension), so that its rows are written in place.
+// Writes the rows straight into the result, out.
 inline Vu0::Rows Vu0::Transpose(const Rows& m) return out
 {
     u128 xy01, zw01, xy2, zw2;
