@@ -366,24 +366,24 @@ s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* hea
         if (payload != 0) {
             SkipBytes(reader, payload);
         }
-    } else {
+    } else if (header->id == MPEG_STREAM_ID(MPEG_STREAM_PROGRAM_MAP)
+               || header->id == MPEG_STREAM_ID(MPEG_STREAM_PRIVATE_2)
+               || header->id == MPEG_STREAM_ID(MPEG_STREAM_ECM) || header->id == MPEG_STREAM_ID(MPEG_STREAM_EMM)
+               || header->id == MPEG_STREAM_ID(MPEG_STREAM_DIRECTORY)
+               || header->id == MPEG_STREAM_ID(MPEG_STREAM_DSMCC)
+               || header->id == MPEG_STREAM_ID(MPEG_STREAM_TYPE_E)) {
         // Private stream 2 also starts with a sub-stream id.
-        if (header->id == MPEG_STREAM_ID(MPEG_STREAM_PROGRAM_MAP) || header->id == MPEG_STREAM_ID(MPEG_STREAM_PRIVATE_2)
-            || header->id == MPEG_STREAM_ID(MPEG_STREAM_ECM) || header->id == MPEG_STREAM_ID(MPEG_STREAM_EMM)
-            || header->id == MPEG_STREAM_ID(MPEG_STREAM_DIRECTORY) || header->id == MPEG_STREAM_ID(MPEG_STREAM_DSMCC)
-            || header->id == MPEG_STREAM_ID(MPEG_STREAM_TYPE_E)) {
-            s32 remaining = header->length;
-            if (header->id == MPEG_STREAM_ID(MPEG_STREAM_PRIVATE_2)) {
-                header->id |= ReadBits(reader, 32);
-                remaining -= 4;
-            }
-            if (remaining != 0) {
-                SkipBytes(reader, remaining);
-            }
-        } else if (header->id == MPEG_STREAM_ID(MPEG_STREAM_PADDING)) {
-            if (header->length != 0) {
-                SkipBytes(reader, header->length);
-            }
+        s32 remaining = header->length;
+        if (header->id == MPEG_STREAM_ID(MPEG_STREAM_PRIVATE_2)) {
+            header->id |= ReadBits(reader, 32);
+            remaining -= 4;
+        }
+        if (remaining != 0) {
+            SkipBytes(reader, remaining);
+        }
+    } else if (header->id == MPEG_STREAM_ID(MPEG_STREAM_PADDING)) {
+        if (header->length != 0) {
+            SkipBytes(reader, header->length);
         }
     }
     return 1;
