@@ -187,8 +187,9 @@ void SpawnObjectPoolCopies(ObjectPool* self)
 
 // Makes the pool a copy of another, sharing the other's objects when it shares them, or else with entries of
 // its own.
-// Bug: a copy of a sharer is added to the sharer's own list of sharers, which it does not have. That overwrites its
-// prototype and link, and it no longer knows which objects the other pools have chosen.
+// Bug: a copy of a sharer is added to the sharer's own list of sharers, but a sharer's record holds its prototype and
+// link in that place. The link is overwritten, and so is the prototype of the owner's last sharer, which
+// IsPoolObjectFree then follows to a share record as if it were a pool.
 // Bug: the entries of a pool that has spawned its objects are copied with their totals, and SpawnObjectPoolCopies
 // goes on from there: it stores the new pool's objects past the ends of its arrays.
 void CopyObjectPool(ObjectPool* self, ObjectPool* other)
