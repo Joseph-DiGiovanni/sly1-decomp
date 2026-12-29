@@ -21,8 +21,8 @@
 // - Blending rounds the average up in 16-bit arithmetic. The chroma rows, and the right half of the luma
 //   rows with a half pixel in one direction only, round up only where the sum is positive as a signed
 //   halfword. For the values a Fetch routine leaves both are (a + b + 1) / 2.
-// - A loop tests its count after a row, so a count of zero or less still makes one row, but where the count
-//   is tested ahead of the loop (the routines with a vertical half pixel).
+// - A loop tests its count after a row, so a count of zero or less still makes one row, except where the
+//   count is tested ahead of the loop (the routines with a vertical half pixel).
 // - The chroma routines with a vertical half pixel take rows from the macroblock below only when the low
 //   16 bits of `rest` are not zero.
 // - 16-byte loads and stores ignore an address's low four bits.
@@ -312,7 +312,7 @@ void FetchLumaBlock(MpegBlockPart* part)
     }
 }
 
-// FetchChromaBlock for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlock.
 static __inline__ void FetchChromaComponent(MpegBlockPart* part, s32 component, Shift sa)
 {
     const u8* src0 = part->src0 + component * CHROMA_BLOCK_BYTES;
@@ -338,7 +338,7 @@ static __inline__ void FetchChromaComponent(MpegBlockPart* part, s32 component, 
     }
 }
 
-// The same for the two chroma blocks.
+// Predicts the two chroma blocks at a whole pixel.
 void FetchChromaBlock(MpegBlockPart* part)
 {
     Shift sa = SetShift(part->offset);
@@ -388,7 +388,7 @@ void FetchLumaBlockHalfVertical(MpegBlockPart* part)
     }
 }
 
-// FetchChromaBlockHalfVertical for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlockHalfVertical.
 static __inline__ void FetchChromaComponentHalfVertical(MpegBlockPart* part, s32 component,
                                                         u128 ones, Shift sa)
 {
@@ -422,7 +422,7 @@ static __inline__ void FetchChromaComponentHalfVertical(MpegBlockPart* part, s32
     }
 }
 
-// The same for the two chroma blocks.
+// Predicts the two chroma blocks halfway between two rows.
 void FetchChromaBlockHalfVertical(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -464,7 +464,7 @@ void FetchLumaBlockHalfHorizontal(MpegBlockPart* part)
     }
 }
 
-// FetchChromaBlockHalfHorizontal for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlockHalfHorizontal.
 static __inline__ void FetchChromaComponentHalfHorizontal(MpegBlockPart* part, s32 component,
                                                           u128 ones, Shift sa)
 {
@@ -494,7 +494,7 @@ static __inline__ void FetchChromaComponentHalfHorizontal(MpegBlockPart* part, s
     }
 }
 
-// The same for the two chroma blocks.
+// Predicts the two chroma blocks halfway between two columns.
 void FetchChromaBlockHalfHorizontal(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -504,7 +504,7 @@ void FetchChromaBlockHalfHorizontal(MpegBlockPart* part)
     FetchChromaComponentHalfHorizontal(part, 1, ones, sa);
 }
 
-// Predicts a luma block halfway between both, the mean of four pixels.
+// Predicts a luma block halfway between two rows and two columns, the mean of four pixels.
 void FetchLumaBlockHalfBoth(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -545,7 +545,7 @@ void FetchLumaBlockHalfBoth(MpegBlockPart* part)
     }
 }
 
-// FetchChromaBlockHalfBoth for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlockHalfBoth.
 static __inline__ void FetchChromaComponentHalfBoth(MpegBlockPart* part, s32 component, u128 twos,
                                                     Shift sa)
 {
@@ -582,7 +582,7 @@ static __inline__ void FetchChromaComponentHalfBoth(MpegBlockPart* part, s32 com
     }
 }
 
-// The same for the two chroma blocks.
+// Predicts the two chroma blocks halfway between two rows and two columns.
 void FetchChromaBlockHalfBoth(MpegBlockPart* part)
 {
     u128 twos = AddH(OnesH(), OnesH());
@@ -623,7 +623,7 @@ void BlendLumaBlock(MpegBlockPart* part)
     }
 }
 
-// BlendChromaBlock for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlock.
 static __inline__ void BlendChromaComponent(MpegBlockPart* part, s32 component, Shift sa)
 {
     const u8* src0 = part->src0 + component * CHROMA_BLOCK_BYTES;
@@ -649,7 +649,7 @@ static __inline__ void BlendChromaComponent(MpegBlockPart* part, s32 component, 
     }
 }
 
-// The same for the two chroma blocks.
+// Averages what FetchChromaBlock predicts with the prediction already there.
 void BlendChromaBlock(MpegBlockPart* part)
 {
     Shift sa = SetShift(part->offset);
@@ -699,7 +699,7 @@ void BlendLumaBlockHalfVertical(MpegBlockPart* part)
     }
 }
 
-// BlendChromaBlockHalfVertical for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlockHalfVertical.
 static __inline__ void BlendChromaComponentHalfVertical(MpegBlockPart* part, s32 component,
                                                         u128 ones, Shift sa)
 {
@@ -733,7 +733,7 @@ static __inline__ void BlendChromaComponentHalfVertical(MpegBlockPart* part, s32
     }
 }
 
-// The same for the two chroma blocks.
+// Averages what FetchChromaBlockHalfVertical predicts with the prediction already there.
 void BlendChromaBlockHalfVertical(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -775,7 +775,7 @@ void BlendLumaBlockHalfHorizontal(MpegBlockPart* part)
     }
 }
 
-// BlendChromaBlockHalfHorizontal for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlockHalfHorizontal.
 static __inline__ void BlendChromaComponentHalfHorizontal(MpegBlockPart* part, s32 component,
                                                           u128 ones, Shift sa)
 {
@@ -805,7 +805,7 @@ static __inline__ void BlendChromaComponentHalfHorizontal(MpegBlockPart* part, s
     }
 }
 
-// The same for the two chroma blocks.
+// Averages what FetchChromaBlockHalfHorizontal predicts with the prediction already there.
 void BlendChromaBlockHalfHorizontal(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -858,7 +858,7 @@ void BlendLumaBlockHalfBoth(MpegBlockPart* part)
     }
 }
 
-// BlendChromaBlockHalfBoth for one of the two, component 0 (Cb) or 1 (Cr).
+// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlockHalfBoth.
 static __inline__ void BlendChromaComponentHalfBoth(MpegBlockPart* part, s32 component, u128 twos,
                                                     Shift sa)
 {
@@ -895,7 +895,7 @@ static __inline__ void BlendChromaComponentHalfBoth(MpegBlockPart* part, s32 com
     }
 }
 
-// The same for the two chroma blocks.
+// Averages what FetchChromaBlockHalfBoth predicts with the prediction already there.
 void BlendChromaBlockHalfBoth(MpegBlockPart* part)
 {
     u128 twos = AddH(OnesH(), OnesH());
