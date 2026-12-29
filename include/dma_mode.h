@@ -11,8 +11,8 @@ enum DmaWaitMode {
 
 // ResetDmaController's mode.
 enum DmaResetMode {
-    DMA_RESET_KEEP_DISABLED = 0,    // the controller is left as the reset leaves it
-    DMA_RESET_ENABLE = 1,           // the controller is enabled after the reset (D_CTRL's DMAE)
+    DMA_RESET_KEEP_ENABLE = 0,      // whether the controller is enabled (D_CTRL's DMAE) stays as it was
+    DMA_RESET_ENABLE = 1,           // the controller is enabled after the reset
 };
 
 #endif
