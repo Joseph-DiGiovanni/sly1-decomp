@@ -207,25 +207,24 @@ void UpdateLiquidVolume(LiquidVolume* self, f32 dt)
         link->target = collider;
         link->nextOwn = self->floaters;
         self->floaters = link;
-        if (self->splashes == 0 || !(collider->velocity.z < -MIN_SPLASH_FALL_SPEED)) {
-            continue;
+        if (self->splashes != 0 && collider->velocity.z < -MIN_SPLASH_FALL_SPEED) {
+            // It fell in: splash where the path of its lowest point crossed the surface, both without the
+            // waves.
+            Vec4 from;
+            Vec4 to;
+            ColliderSpan spans[LIQUID_SPAN_CAPACITY];
+            Vec4 waveOffset;
+            GetWaveOffset(self, collider, &waveOffset);
+            Vu0::Q(from) = Vu0::Sub(Vu0::Q(collider->previousPos), Vu0::Q(waveOffset));
+            Vu0::Q(to) = Vu0::Sub(Vu0::Q(collider->worldPos), Vu0::Q(waveOffset));
+            f32 lowest = GetLowestPointOffset(collider);
+            from.z += lowest;
+            to.z += lowest;
+            if (CollectFaceTreeSpans(self->tree.nodes, &from, &to, NULL, ARRAY_COUNT(spans), spans) > 0
+                && spans[0].entryFace) {
+                SplashFallingCollider(self, collider, &spans[0].point[0], waveOffset);
+            }
         }
-        // It fell in: splash where the path of its lowest point crossed the surface, both without the
-        // waves.
-        Vec4 from;
-        Vec4 to;
-        ColliderSpan spans[LIQUID_SPAN_CAPACITY];
-        Vec4 waveOffset;
-        GetWaveOffset(self, collider, &waveOffset);
-        Vu0::Q(from) = Vu0::Sub(Vu0::Vec::Of(collider->previousPos), Vu0::Vec::Of(waveOffset)).q;
-        Vu0::Q(to) = Vu0::Sub(Vu0::Vec::Of(collider->worldPos), Vu0::Vec::Of(waveOffset)).q;
-        f32 lowest = GetLowestPointOffset(collider);
-        from.z += lowest;
-        to.z += lowest;
-        if (CollectFaceTreeSpans(self->tree.nodes, &from, &to, NULL, ARRAY_COUNT(spans), spans) <= 0 || !spans[0].entryFace) {
-            continue;
-        }
-        SplashFallingCollider(self, collider, &spans[0].point[0], waveOffset);
     }
     for (link = self->floaters; link; link = link->nextOwn) {
         collider = link->target;
