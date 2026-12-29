@@ -92,7 +92,8 @@ ObjectLink g_swampSkiffLoadLinks[] = {
     { 0, FLAMETHROWER_GRAPH_ID, offsetof(SwampSkiff, flamethrowerGraph) },
 };
 ObjectLink g_swampSkiffStartLinks[] = {
-    { OBJECT_LINK_NO_START | OBJECT_LINK_SEARCH_UNATTACHED, SWAMP_SKIFF_RUN_OVER_ZONE_ID, offsetof(SwampSkiff, runOverZone) },
+    { OBJECT_LINK_NO_START | OBJECT_LINK_SEARCH_UNATTACHED, SWAMP_SKIFF_RUN_OVER_ZONE_ID,
+      offsetof(SwampSkiff, runOverZone) },
     { OBJECT_LINK_SEARCH_UNATTACHED, SWAMP_SKIFF_FLAME_ZONE_ID, offsetof(SwampSkiff, flameZone) },
     { 0, SWAMP_SKIFF_GROUND_PROBE0_ID, offsetof(SwampSkiff, groundProbes[0]) },
     { 0, SWAMP_SKIFF_GROUND_PROBE1_ID, offsetof(SwampSkiff, groundProbes[1]) },
@@ -103,7 +104,8 @@ ObjectLink g_swampSkiffStartLinks[] = {
     { 0, SWAMP_SKIFF_FLAME_SPAWNER_ID, offsetof(SwampSkiff, flameSpawner) },
     { 0, SWAMP_SKIFF_SPRAY_SPAWNER_ID, offsetof(SwampSkiff, spraySpawner) },
     { OBJECT_LINK_NO_START, SWAMP_SKIFF_AHEAD_TARGET_ID, offsetof(SwampSkiff, aheadTarget) },
-    { OBJECT_LINK_NO_START | OBJECT_LINK_SEARCH_UNATTACHED, SWAMP_SKIFF_AHEAD_FLAME_END_ID, offsetof(SwampSkiff, aheadFlameEnd) },
+    { OBJECT_LINK_NO_START | OBJECT_LINK_SEARCH_UNATTACHED, SWAMP_SKIFF_AHEAD_FLAME_END_ID,
+      offsetof(SwampSkiff, aheadFlameEnd) },
     { OBJECT_LINK_SEARCH_WORLD, SWAMP_SKIFF_STAGE_GRAPH_ID, offsetof(SwampSkiff, stageGraph) },
 };
 RampProfile g_swampSkiffTurnRamp = { { 7.0f, 0.0f, 0.1f }, 0.0f };
@@ -271,8 +273,10 @@ void UpdateSwampSkiff(SwampSkiff* self, f32 dt)
         Collider** colliders;
         ColliderSpan span;
         PushBackMemoryMark();
-        GatherCollidersInBox(self->world, NULL, &top, &bottom, CanColliderCarrySwampSkiff, self, &colliderCount, &colliders);
-        Collider* hit = FindFirstColliderOnSegment(NEAREST_SPAN_SKIP_START, &top, &bottom, colliderCount, colliders, &span);
+        GatherCollidersInBox(self->world, NULL, &top, &bottom, CanColliderCarrySwampSkiff, self, &colliderCount,
+                             &colliders);
+        Collider* hit = FindFirstColliderOnSegment(NEAREST_SPAN_SKIP_START, &top, &bottom, colliderCount, colliders,
+                                                   &span);
         Vec4 normal;
         if (hit) {
             normal = span.normal[0];
@@ -330,10 +334,12 @@ TikiTorch* FindUnlitTorchAhead(SwampSkiff* self)
                                  &frameRot, NULL, NULL);
         ConvertPositionToWorld(torch->aimPoint, &aimNow);
         Vu0::Q(aimNow) = Vu0::Add(Vu0::Q(aimNow), Vu0::Q(reachMove));
-        Vu0::Q(aimAhead) = Vu0::Add(Vu0::Rotate(frameRot, Vu0::Vec::Of(torch->aimPoint->pos)), Vu0::Vec::Of(framePos)).q;
+        Vu0::Q(aimAhead) = Vu0::Add(Vu0::Rotate(frameRot, Vu0::Vec::Of(torch->aimPoint->pos)),
+                                    Vu0::Vec::Of(framePos)).q;
         MeasurePointToSegment(&reachAhead, &aimNow, &aimAhead, &segmentT, &distance);
         if (distance < nearest) {
-            if (fabsf(WrapAngle(GetHeadingBetween(self->worldPos, aimNow) - self->heading)) > g_swampSkiffTorchMaxAngle) {
+            if (fabsf(WrapAngle(GetHeadingBetween(self->worldPos, aimNow) - self->heading))
+                > g_swampSkiffTorchMaxAngle) {
                 continue;
             }
             nearest = distance;

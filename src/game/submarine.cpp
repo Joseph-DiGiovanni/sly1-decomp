@@ -104,7 +104,8 @@ void StartSubmarine(Submarine* self)
                                                      ANIMATION_PLAYER_FOLLOW_CURVES);
         }
         self->wakeSpawnerCount = GatherObjectsOfClass(g_currentWorld, OBJECT_SEARCH_DESCENDANTS, CLASS_EFFECT_SPAWNER,
-                                                      self->wakeRoot, SUBMARINE_WAKE_SPAWNER_CAPACITY, self->wakeSpawners);
+                                                      self->wakeRoot, SUBMARINE_WAKE_SPAWNER_CAPACITY,
+                                                      self->wakeSpawners);
         SetSubmarineState(self, SUBMARINE_STATE_STARTING);
         SetSubmarineAimState(self, SUBMARINE_AIM_RESTING);
     } else {
@@ -255,7 +256,8 @@ void SetSubmarineState(Submarine* self, s32 state)
         SendStateWalker(self->stateWalker, walkerKey, oldState);
     }
     if (animation) {
-        CreateAnimationPlayerForObject(animation, self, 0.0f, 1.0f, ANIMATION_PLAYER_FOLLOW_CURVES, &self->stateAnimPlayer);
+        CreateAnimationPlayerForObject(animation, self, 0.0f, 1.0f, ANIMATION_PLAYER_FOLLOW_CURVES,
+                                       &self->stateAnimPlayer);
     }
     if (self->engineSound) {
         if (loopSound == self->engineSound->entry) {

@@ -188,7 +188,8 @@ static inline void FinishHoverBlasterHitClip(HoverBlaster* self, PadRecord* pad,
 // never fires.
 static inline void AimHoverBlaster(HoverBlaster* self, PadRecord* pad)
 {
-    if (!IsTopCameraController(&g_camera->idleController) && pad->rightStick.magnitude > HOVER_BLASTER_AIM_STICK_THRESHOLD) {
+    if (!IsTopCameraController(&g_camera->idleController)
+        && pad->rightStick.magnitude > HOVER_BLASTER_AIM_STICK_THRESHOLD) {
         ComputeCameraRelativeStickHeading(g_camera, pad, CAMERA_RELATIVE_STICK_RIGHT, &self->heading);
         if (fabsf(WrapAngle(self->heading - GetRotationHeading(self->rot))) < HOVER_BLASTER_FIRE_MAX_ANGLE
             && !g_movieChecksumFailed) {
@@ -226,7 +227,8 @@ void ControlHoverBlaster(HoverBlaster* self, PadRecord* pad, f32 dt)
     if (currentKey != HOVER_BLASTER_KEY_STAND && currentKey != HOVER_BLASTER_KEY_FIRE) {
         return;
     }
-    if (targetKey != STATE_WALKER_KEY_NONE && targetKey != HOVER_BLASTER_KEY_STAND && targetKey != HOVER_BLASTER_KEY_FIRE) {
+    if (targetKey != STATE_WALKER_KEY_NONE && targetKey != HOVER_BLASTER_KEY_STAND
+        && targetKey != HOVER_BLASTER_KEY_FIRE) {
         return;
     }
     HandleStepSequenceSkipButtons(self, pad);
@@ -262,7 +264,8 @@ void ControlHoverBlaster(HoverBlaster* self, PadRecord* pad, f32 dt)
     self->riderHeadPose->rot = riderRot;
     // The rider sways the way the blaster moves and the way the stick points.
     f32 speedSway = GetHoverBlasterSpeedSway(Vu0::ToFloat(Vu0::Length(Vu0::Q(self->velocity))));
-    f32 stickSway = g_hoverBlasterStickSway * g_unitRange.Limit(g_hoverBlasterStickSwayCurve.Eval(pad->leftStick.magnitude));
+    f32 stickSway = g_hoverBlasterStickSway
+        * g_unitRange.Limit(g_hoverBlasterStickSwayCurve.Eval(pad->leftStick.magnitude));
     ComputePolarOffset(&axis, stickHeading, 1.0f, 0.0f);
     Vec4 sway;
     Vu0::Q(sway) = Vu0::MulXSum(Vu0::Q(self->velocity), Vu0::Scalar(speedSway), Vu0::Q(axis), Vu0::Scalar(stickSway));
@@ -311,7 +314,8 @@ void ApplyHoverBlasterPendingImpulse(HoverBlaster* self, s32 parentMoved)
     PlacedObject* torso = self->riderTorso;
     Vu0::Q(local) = Vu0::RotateTransposed(torso->parent->worldRot, Vu0::Q(self->pendingLinear));
     Vu0::Set(torso->velocity, Vu0::Sub(Vu0::Vec::Of(torso->velocity),
-                                       Vu0::MulX(Vu0::Vec::Of(local), Vu0::Vec::LoadScalar(g_hoverBlasterRiderImpulseScale))));
+                                       Vu0::MulX(Vu0::Vec::Of(local),
+                                                 Vu0::Vec::LoadScalar(g_hoverBlasterRiderImpulseScale))));
     ApplyColliderPendingImpulse(self, parentMoved);
 }
 

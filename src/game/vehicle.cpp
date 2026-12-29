@@ -161,17 +161,20 @@ static inline void StartVehicleSounds(Vehicle* self)
     // The engine of a rival sounds different from the player's
     switch (g_currentWorld->soundBank) {
     case 3:
-        revSound = self->enabled ? SOUND_EFFECT_BANK3_VEHICLE_ENGINE_REV_PLAYER : SOUND_EFFECT_BANK3_VEHICLE_ENGINE_REV_RIVAL;
+        revSound = self->enabled ? SOUND_EFFECT_BANK3_VEHICLE_ENGINE_REV_PLAYER
+                                 : SOUND_EFFECT_BANK3_VEHICLE_ENGINE_REV_RIVAL;
         idleSound = SOUND_EFFECT_BANK3_VEHICLE_ENGINE_IDLE;
         slideSound = SOUND_EFFECT_BANK3_VEHICLE_SLIDE;
         break;
     case 5:
-        revSound = self->enabled ? SOUND_EFFECT_BANK5_VEHICLE_ENGINE_REV_PLAYER : SOUND_EFFECT_BANK5_VEHICLE_ENGINE_REV_RIVAL;
+        revSound = self->enabled ? SOUND_EFFECT_BANK5_VEHICLE_ENGINE_REV_PLAYER
+                                 : SOUND_EFFECT_BANK5_VEHICLE_ENGINE_REV_RIVAL;
         idleSound = SOUND_EFFECT_BANK5_VEHICLE_ENGINE_IDLE;
         slideSound = SOUND_EFFECT_BANK5_VEHICLE_SLIDE;
         break;
     case 6:
-        revSound = self->enabled ? SOUND_EFFECT_BANK6_VEHICLE_ENGINE_REV_PLAYER : SOUND_EFFECT_BANK6_VEHICLE_ENGINE_REV_RIVAL;
+        revSound = self->enabled ? SOUND_EFFECT_BANK6_VEHICLE_ENGINE_REV_PLAYER
+                                 : SOUND_EFFECT_BANK6_VEHICLE_ENGINE_REV_RIVAL;
         idleSound = SOUND_EFFECT_BANK6_VEHICLE_ENGINE_IDLE;
         slideSound = SOUND_EFFECT_BANK6_VEHICLE_SLIDE;
         break;
@@ -235,7 +238,8 @@ static inline f32 NormalizeInto(Vec4& out, Vec4 v)
 // Turns a body that has not stood upright for a while upright, but not soon after a push.
 static inline void TurnVehicleUpright(Vehicle* self, f32 dt)
 {
-    if (g_gameClock.time - self->uprightTime > g_uprightSteerDelay && g_gameClock.time - self->pushedTime > g_pushRecoveryTime) {
+    if (g_gameClock.time - self->uprightTime > g_uprightSteerDelay
+        && g_gameClock.time - self->pushedTime > g_pushRecoveryTime) {
         Mat3 upright;
         RotateMatrixUpright(&self->rot, NULL, &upright);
         SteerColliderTowardRotation(self, &upright, g_uprightGains.c, NULL, NULL, dt);
@@ -341,7 +345,8 @@ void StepVehicle(Vehicle* self, f32 dt)
         f32 compressionRaw = Vu0::ToFloat(Vu0::Dot(Vu0::Sub(Vu0::Q(wheel->contactPoint), Vu0::Q(wheelRest)),
                                                    Vu0::Q(dir))) / strutLength;
         f32 compression = ClampBetween(compressionRaw, 0.0f, 1.0f);
-        f32 closingSpeed = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Sub(Vu0::Q(wheel->groundVelocity), Vu0::Q(motion)), Vu0::Q(dir)));
+        f32 closingSpeed = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Sub(Vu0::Q(wheel->groundVelocity), Vu0::Q(motion)),
+                                                    Vu0::Q(dir)));
         f32 depth = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Sub(Vu0::Q(wheel->contactPoint), Vu0::Q(wheelRest)), Vu0::Q(dir)));
         f32 push = GetSuspensionDamping(closingSpeed, compression) + GetSuspensionSpring(depth, compression);
         if (push < 0.0f) {
@@ -381,7 +386,8 @@ void StepVehicle(Vehicle* self, f32 dt)
     f32 steerRate = steerFactor * self->steerAngle;
     Vec4 localSpin;
     Vu0::Q(localSpin) = Vu0::RotateTransposed(self->rot, Vu0::Q(self->spin));
-    f32 torqueArm = self->mass * fabsf(self->wheels[VEHICLE_WHEEL_FRONT_RIGHT].part->initialPos.x) / self->inertia.r[2].z;
+    f32 torqueArm = self->mass * fabsf(self->wheels[VEHICLE_WHEEL_FRONT_RIGHT].part->initialPos.x)
+        / self->inertia.r[2].z;
     Vec4 localTorque;
     localTorque.x = localTorque.y = 0.0f;
     localTorque.z = ClampToMagnitude((frontSideSpeed / wheelbase + steerRate * g_steerRateGain - localSpin.z) / dt,
@@ -412,7 +418,8 @@ void StepVehicle(Vehicle* self, f32 dt)
     Vec4 delta;
     Vec4 worldAccel;
     Vec4 localAccel;
-    Vu0::Q(delta) = Vu0::DivX(Vu0::Sub(Vu0::Vec::Of(wantedVelocity), Vu0::Vec::Of(localVelocity)), Vu0::Vec::ScalarInGpr(dt)).q;
+    Vu0::Q(delta) = Vu0::DivX(Vu0::Sub(Vu0::Vec::Of(wantedVelocity), Vu0::Vec::Of(localVelocity)),
+                              Vu0::Vec::ScalarInGpr(dt)).q;
     delta.z = 0.0f;
     ClampVectorLength(&delta, &localAccel, MaxF(gripLimit, nitroAccel));
     if (self->targetSpeed != 0.0f && self->kind == VEHICLE_KIND_RACE) {
@@ -425,7 +432,8 @@ void StepVehicle(Vehicle* self, f32 dt)
         wheel = &self->wheels[i];
         if (wheel->contactStamp == self->contactStamp) {
             wheel->spinParticlesOwed +=
-                g_wheelSpinRange.Limit(g_wheelSpinCurve.Eval(Vu0::ToFloat(Vu0::Length(Vu0::Q(delta))) * dt)) * g_gameClock.dt;
+                g_wheelSpinRange.Limit(g_wheelSpinCurve.Eval(Vu0::ToFloat(Vu0::Length(Vu0::Q(delta))) * dt))
+                * g_gameClock.dt;
         }
     }
     // The force acts below the center of mass, so it pitches the body
@@ -571,7 +579,8 @@ void ChooseVehicleSideOffset(Vehicle* self, s32* aheadCount)
     span->lo = self->sideLimit;
     span->hi = 1e6f;
     // Where the racing line crosses the track a little ahead
-    self->path->curve->vt->timeAtLength(self->path->curve, self->pathDistance + g_pathLookAhead);  // the result is not used
+    // The result is not used
+    self->path->curve->vt->timeAtLength(self->path->curve, self->pathDistance + g_pathLookAhead);
     SAMPLE_CURVE_AT_LENGTH(self->path->curve, self->pathDistance + g_pathLookAhead, &pathPoint, &tangent);
     Vu0::Q(sideDir) = Vu0::Normalize(Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Q(tangent)));
     Vu0::Q(rightEnd) = Vu0::MulAddX(Vu0::Q(pathPoint), Vu0::Q(sideDir), Vu0::LoadScalar(g_sideOffsetRange.lo));
@@ -596,7 +605,8 @@ void AimVehicleAlongPath(Vehicle* self)
     }
     SAMPLE_CURVE_AT_LENGTH(self->path->curve, self->pathDistance + g_pathLookAhead, &pathPoint, &tangent);
     Vu0::Q(side) = Vu0::Normalize(Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Q(tangent)));
-    Vu0::Q(pathPoint) = Vu0::MulAddX(Vu0::Vec::Of(pathPoint), Vu0::Vec::Of(side), Vu0::Vec::LoadScalar(self->sideTarget)).q;
+    Vu0::Q(pathPoint) = Vu0::MulAddX(Vu0::Vec::Of(pathPoint), Vu0::Vec::Of(side),
+                                     Vu0::Vec::LoadScalar(self->sideTarget)).q;
     Vu0::Q(toAim) = Vu0::Sub(Vu0::Q(pathPoint), Vu0::Q(self->pos));
     self->targetHeading = ArctangentOfRatio(toAim.y, toAim.x);
     // The path's direction further ahead shows the bend

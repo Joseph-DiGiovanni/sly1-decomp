@@ -508,7 +508,8 @@ void UpdateVehicleBounds(Vehicle* self)
         if (wheel->part) {
             Vec4 center = wheel->part->initialPos;
             TransformPointBetweenFrames(self, NULL, &center, &center);
-            ExpandColliderBoundsBySphere(self, &center, IsFrontWheel(i) ? self->frontWheelRadius : self->rearWheelRadius);
+            ExpandColliderBoundsBySphere(self, &center,
+                                         IsFrontWheel(i) ? self->frontWheelRadius : self->rearWheelRadius);
         }
     }
 }
@@ -692,8 +693,8 @@ static inline Quadword LoadQuadratic(const PaddedQuadratic& curve)
 }
 
 // Sets a quadratic to the weighted sum of two others.
-static inline void BlendQuadratics(PaddedQuadratic& out, f32 firstWeight, const PaddedQuadratic& first, f32 secondWeight,
-                                   const PaddedQuadratic& second)
+static inline void BlendQuadratics(PaddedQuadratic& out, f32 firstWeight, const PaddedQuadratic& first,
+                                   f32 secondWeight, const PaddedQuadratic& second)
 {
     StoreQuadword((u128*)&out, AddWeightedVectors(MakeWeight(firstWeight), LoadQuadratic(first),
                                                   MakeWeight(secondWeight), LoadQuadratic(second)));
@@ -713,7 +714,8 @@ void ResetVehicle(Vehicle* self)
     // The race's pace: the hard and the easy one blended by the level's assist level.
     f32 easyWeight = g_unitRange.Limit(self->assistCurve.Eval(g_currentLevel->assistLevel));
     f32 hardWeight = 1.0f - easyWeight;
-    BlendQuadratics(self->racePace.curve, hardWeight, self->basePaces.hard.curve, easyWeight, self->basePaces.easy.curve);
+    BlendQuadratics(self->racePace.curve, hardWeight, self->basePaces.hard.curve, easyWeight,
+                    self->basePaces.easy.curve);
     self->racePace.range.Blend(hardWeight, self->basePaces.hard.range, easyWeight, self->basePaces.easy.range);
     f32 pace = self->racePace.range.Limit(self->racePace.curve.c[0]);
     self->paceTarget = pace;
