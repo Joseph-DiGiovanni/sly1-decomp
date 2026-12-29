@@ -303,33 +303,33 @@ static inline void MeasureEffectSpawnerBox(EffectSpawner* self)
     }
 }
 
-// Adds the spawner to the instances of the shared spawner of its shared id. The first to start makes that one, as a copy of
-// itself.
+// Adds the spawner to the instances of the shared spawner its sharedId names. The first to start creates that one as a copy
+// of itself.
 static inline void JoinSharedEffectSpawner(EffectSpawner* self)
 {
-    EffectSpawner* copy = (EffectSpawner*)FindDescendantById(self->world, self->sharedId, NULL);
-    if (!copy) {
-        copy = (EffectSpawner*)CreateObject(CLASS_EFFECT_SPAWNER, self->world, NULL, self->sharedId, SCRIPT_ENTRY_NONE);
-        copy->settings = (SpawnSettings*)AllocateFrontMemory(sizeof(SpawnSettings));
-        *copy->settings = *self->settings;
-        copy->settings->shape.target = NULL;
-        copy->mode = self->mode;
-        copy->remaining = self->remaining;
-        copy->rateRange = self->rateRange;
-        copy->scaleByVolume = self->scaleByVolume;
-        copy->chance = self->chance;
-        copy->holdTime = self->holdTime;
-        copy->targetCount = self->targetCount;
-        copy->triggered = self->triggered;
-        copy->flags |= PLACED_FLAG_HIDDEN;
-        ForceGroupOn(copy);
-        copy->rot = copy->worldRot = self->rot;
-        if (copy->desc->postLoad) {
-            copy->desc->postLoad(copy);
+    EffectSpawner* shared = (EffectSpawner*)FindDescendantById(self->world, self->sharedId, NULL);
+    if (!shared) {
+        shared = (EffectSpawner*)CreateObject(CLASS_EFFECT_SPAWNER, self->world, NULL, self->sharedId, SCRIPT_ENTRY_NONE);
+        shared->settings = (SpawnSettings*)AllocateFrontMemory(sizeof(SpawnSettings));
+        *shared->settings = *self->settings;
+        shared->settings->shape.target = NULL;
+        shared->mode = self->mode;
+        shared->remaining = self->remaining;
+        shared->rateRange = self->rateRange;
+        shared->scaleByVolume = self->scaleByVolume;
+        shared->chance = self->chance;
+        shared->holdTime = self->holdTime;
+        shared->targetCount = self->targetCount;
+        shared->triggered = self->triggered;
+        shared->flags |= PLACED_FLAG_HIDDEN;
+        ForceGroupOn(shared);
+        shared->rot = shared->worldRot = self->rot;
+        if (shared->desc->postLoad) {
+            shared->desc->postLoad(shared);
         }
     }
     self->changed = 0;
-    AppendToList(&copy->instances, self);
+    AppendToList(&shared->instances, self);
     InheritAreaVisibilityMask(self);
 }
 
