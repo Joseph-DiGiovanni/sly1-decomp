@@ -84,7 +84,7 @@ void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* ow
 }
 
 // The triggered effect's message method: this class spawns nothing.
-void ReceiveTriggeredEffectMessage()
+void ReceiveTriggeredEffectMessage(TriggeredEffect* self, ObjectMessage* message)
 {
 }
 
@@ -218,7 +218,7 @@ void ResolveEffectSourceLinks(EffectSource* self)
 }
 
 // The effect source's message method: it spawns nothing itself.
-void ReceiveEffectSourceMessage(void)
+void ReceiveEffectSourceMessage(EffectSource* self, ObjectMessage* message)
 {
 }
 
