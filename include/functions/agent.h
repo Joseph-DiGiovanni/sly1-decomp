@@ -83,7 +83,7 @@ void StoreAgentTarget(Agent* self, PlacedObject** out);
 void AssignAgentTarget(Agent* self, PlacedObject* target);
 void PickAgentAssignedTarget(Agent* self);
 void SetAgentDecoyTarget(Agent* self, PlacedObject* decoy);
-void ComputeAgentContactMaterial(Agent* self, BodyContact* out, s32 side);
+void ComputeAgentContactMaterial(Agent* self, BodyContact* contact, s32 side);
 void ClampAgentContactLimit(Agent* self, s32 flags, ActiveSetItem* item);
 void SetAgentAttackAngleDegrees(Agent* self, f32 degrees);
 void AddAgentAlarm(Agent* self, Alarm* alarm);

@@ -1913,17 +1913,17 @@ void SetAgentDecoyTarget(Agent* self, PlacedObject* decoy)
 
 // An agent on its feet is held by the ground alone and slides along everything else; one that is down drags on all it
 // touches, though on level ground only in the half-step solve (ClampAgentContactLimit).
-void ComputeAgentContactMaterial(Agent* self, BodyContact* out, s32 side)
+void ComputeAgentContactMaterial(Agent* self, BodyContact* contact, s32 side)
 {
     if (self->contactsDisabled) {
-        out->friction = g_agentDisabledContactFriction;
-        out->bounce = g_agentDisabledContactBounce;
-    } else if (self->descriptor()->isGroundContact(self, out, side)) {
-        out->friction = self->groundFriction;
-        out->bounce = 0.0f;
+        contact->friction = g_agentDisabledContactFriction;
+        contact->bounce = g_agentDisabledContactBounce;
+    } else if (self->descriptor()->isGroundContact(self, contact, side)) {
+        contact->friction = self->groundFriction;
+        contact->bounce = 0.0f;
     } else {
-        out->friction = 0.0f;
-        out->bounce = 0.0f;
+        contact->friction = 0.0f;
+        contact->bounce = 0.0f;
     }
 }
 
