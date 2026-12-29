@@ -505,18 +505,15 @@ void ReadFieldMotionVector(MpegDecoder* self, MpegMotionVector* vectors, s32* du
                            s32 direction, s32 vectorCount, s32 frameMotion, s32 rsizeX, s32 rsizeY,
                            s32 isDualPrime, s32 fieldInFrame)
 {
-    s32 fieldSelect;
-
     if (vectorCount == 1) {
         if (frameMotion == 0 && isDualPrime == 0) {
-            fieldSelect = ReadIpuBits(self, 1);
+            s32 fieldSelect = ReadIpuBits(self, 1);
             select[direction] = fieldSelect;
             select[direction + MOTION_SECOND] = fieldSelect;
         }
-        MpegMotionVector* vector = &vectors[direction];
-        ReadMotionVector(self, vector, dualPrime, rsizeX, rsizeY, isDualPrime, fieldInFrame, 0);
-        vector[MOTION_SECOND].x = vector[0].x;
-        vector[MOTION_SECOND].y = vector[0].y;
+        ReadMotionVector(self, &vectors[direction], dualPrime, rsizeX, rsizeY, isDualPrime, fieldInFrame, 0);
+        vectors[direction + MOTION_SECOND].x = vectors[direction].x;
+        vectors[direction + MOTION_SECOND].y = vectors[direction].y;
     } else {
         select[direction] = ReadIpuBits(self, 1);
         ReadMotionVector(self, &vectors[direction], dualPrime, rsizeX, rsizeY, isDualPrime, fieldInFrame, 0);
