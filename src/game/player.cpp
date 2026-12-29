@@ -2008,7 +2008,7 @@ void CapturePlayerPose(Player* self, f32 dt, ColliderPose* pose)
             u128 unitDir = Vu0::Q(dir);
             unitDir = Vu0::NormalizeOr(unitDir, Vu0::Q(g_zeroVector));
             Vu0::Q(dir) = unitDir;
-            Vu0::Q(pose->dir) = Vu0::MulX(unitDir, Vu0::LoadScalar(self->climbSpeed));
+            Vu0::Q(pose->velocity) = Vu0::MulX(unitDir, Vu0::LoadScalar(self->climbSpeed));
             self->cameraGroundHeight = pose->position.z - PLAYER_FOCUS_HEIGHT;
         } else {
             // In the air the camera keeps to the height of the ground he left, within limits.
@@ -2042,7 +2042,7 @@ void CapturePlayerPose(Player* self, f32 dt, ColliderPose* pose)
     if (IsPlayerBusy(self)) {
         self->lastBusyTime = g_gameClock.time;
     }
-    pose->stampTime = self->lastBusyTime;
+    pose->lastBusyTime = self->lastBusyTime;
     ScaleCameraLookAhead(self, pose);
     self->focusPoint = pose->position;
 }

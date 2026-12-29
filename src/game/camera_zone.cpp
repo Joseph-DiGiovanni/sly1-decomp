@@ -50,8 +50,8 @@
 #include "scalar_math.h"
 #include "normalize.h"
 
-// The seconds a zone's return drift waits: after the player last turned the camera, and after a start, a snap
-// or the target's own stamp.
+// The seconds a zone's return drift waits: after the player last turned the camera, and after the camera started or
+// snapped or the target was last busy.
 #define FOLLOW_CAMERA_RETURN_TURN_DELAY 10.0f
 #define FOLLOW_CAMERA_RETURN_DELAY 0.75f
 
@@ -512,7 +512,7 @@ static inline void ComputeFollowCameraLead(CameraZone* zone, CameraTargetPose* t
         f32 leadLength = zone->leadRange.Limit(zone->leadCurve.Eval(distance));
         Vu0::Set(*lead, Vu0::MulX(Vu0::Q(toObject), Vu0::Scalar(leadLength)));
     } else {
-        *lead = targetPose->pose.dir;
+        *lead = targetPose->pose.velocity;
     }
 }
 
@@ -605,8 +605,8 @@ static inline void GetLeftStickDirection(const PadRecord* pad, Vec4* out)
     Vu0::Set(*out, Vu0::NormalizeOr(Vu0::Vec::Of(*out), Vu0::Vec::Of(g_unitXVector)));
 }
 
-// Gets the direction that the lead turns the camera with its part along: across the view or along it, as the zone or
-// else the pose asks.
+// Gets the direction whose part of the lead swings the camera: across the view or along it, as the zone or else the
+// pose has it.
 static inline void GetFollowCameraTurnAxis(const CameraZone* zone, const CameraTargetPose* targetPose,
                                            const Vec4* toLookPoint, Vec4* axis)
 {
@@ -741,7 +741,7 @@ void UpdateFollowCameraController(FollowCameraController* self, CameraTargetPose
     self->turnScale = ApproachValueWithRamp(
         self->turnScale, (targetPose->pose.flags & COLLIDER_POSE_FLAG_NO_CAMERA_TURN) ? 0.0f : settings->turnRate, dt,
         &g_followCameraTurnScaleRamp.ramp, NULL);
-    self->returnDelayStart = MaxF(targetPose->pose.stampTime, self->returnDelayStart);
+    self->returnDelayStart = MaxF(targetPose->pose.lastBusyTime, self->returnDelayStart);
     Vec4 railPlace;
     Vec4 railDirection;
     Vec4 forwardPlace;

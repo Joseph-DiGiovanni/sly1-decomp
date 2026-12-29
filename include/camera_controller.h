@@ -110,7 +110,7 @@ struct FollowCameraController : CameraController {
     f32 frameAngle;         // the target's angle in the zone's cylindrical frame
     f32 lastForwardAngle;   // the angles of the rail's two sides last frame
     f32 lastBackwardAngle;
-    f32 returnDelayStart;   // the zone's return drift waits from here: the start, a snap, or the pose's own stamp
+    f32 returnDelayStart;   // the zone's return drift waits from here: the start, a snap, or the target's lastBusyTime
     f32 turnScale;          // eased share of the free turn: 0 while the target's pose forbids it
     f32 distanceVelocity;
     f32 heightVelocity;

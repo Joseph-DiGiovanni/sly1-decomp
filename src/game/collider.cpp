@@ -944,12 +944,12 @@ void CaptureColliderPose(Collider* self, f32 dt, ColliderPose* out)
 {
     Mat3 upright;
     out->position = self->worldPos;
-    out->dir = self->velocity;
+    out->velocity = self->velocity;
     RotateMatrixUpright(&self->worldRot, NULL, &upright);
     out->heading = ArctangentOfRatio(-upright.r[0].y, -upright.r[0].x);
     out->lookAheadDistance = 100.0f;
     out->flags = 0;
-    out->stampTime = g_gameClock.time;
+    out->lastBusyTime = g_gameClock.time;
     out->turnAxis = CAMERA_TURN_AXIS_ACROSS;
 }
 
