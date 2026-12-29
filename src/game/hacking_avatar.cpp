@@ -166,10 +166,10 @@ static inline void ColorHackingAvatarOutlines(HackingAvatar* self)
     GsColor hitColor(HACKING_AVATAR_COLOR_HIT);
     if (self->recovering) {
         // How far the recovery has got, from 0 to 1.
-        f32 fade = self->state != HACKING_AVATAR_STATE_SAVED
+        f32 recovery = self->state != HACKING_AVATAR_STATE_SAVED
             ? (g_gameClock.time - self->stateTime) / HACKING_AVATAR_RECOVER_DURATION : 0.0f;
         f32 wave = Cosine((g_gameClock.time - self->hitTime) * OUTLINE_PULSE_RATE);
-        f32 fadeWeight = g_unitRange.Limit(g_hackingAvatarHitFadeCurve.Eval(fade));
+        f32 fadeWeight = g_unitRange.Limit(g_hackingAvatarHitFadeCurve.Eval(recovery));
         f32 waveWeight = g_unitRange.Limit(g_hackingAvatarHitPulseCurve.Eval(wave));
         f32 hit = fadeWeight * waveWeight;
         f32 normal = 1.0f - hit;

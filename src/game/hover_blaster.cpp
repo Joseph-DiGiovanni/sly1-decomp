@@ -294,10 +294,10 @@ void DrawHoverBlasterTree(HoverBlaster* self, Camera* camera, FadedTransform* tr
     GsColor pulseColor(OUTLINE_PULSE_COLOR);
     if (self->recovering) {
         // How far the recovery has got, from 0 to 1.
-        f32 fade = self->state != HOVER_BLASTER_STATE_HIT
+        f32 recovery = self->state != HOVER_BLASTER_STATE_HIT
             ? (g_gameClock.time - self->hitEndTime) / HOVER_BLASTER_RECOVER_DURATION : 0.0f;
         f32 wave = Cosine((g_gameClock.time - self->hitTime) * OUTLINE_PULSE_RATE);
-        f32 fadeWeight = g_unitRange.Limit(g_hoverBlasterHitFadeCurve.Eval(fade));
+        f32 fadeWeight = g_unitRange.Limit(g_hoverBlasterHitFadeCurve.Eval(recovery));
         f32 waveWeight = g_unitRange.Limit(g_hoverBlasterHitPulseCurve.Eval(wave));
         BlendOutlineColor(&outline, pulseColor, fadeWeight * waveWeight);
     } else {
