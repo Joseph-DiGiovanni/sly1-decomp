@@ -130,9 +130,8 @@ void BeginRenderFrame(void)
         g_nextBuildFrameIndex = 0;
     }
     RecycleFrameObjects(g_buildFrame);
-    s32 areaMask = g_camera->areaMask;
+    g_buildFrame->imageMask = g_camera->areaMask;
     g_buildFrame->uploadedFonts = 0;
-    g_buildFrame->imageMask = areaMask;
     g_buildFrame->needsSkyImages = 0;
     UsePacketBufferMemory(&g_gsPacketWriter, GS_PACKET_QUADWORDS, g_buildFrame->gsPacket);
     UsePacketBufferMemory(&g_vifPacketWriter, VIF_PACKET_QUADWORDS, g_buildFrame->vifPacket);
@@ -230,8 +229,7 @@ void RunRenderThread(void)
         g_renderThreadWaiting = 1;
         AwaitSemaphore(g_frameReadySemaphore);
         g_renderThreadWaiting = 0;
-        g_drawingFrame = &g_renderFrames[g_renderFrameIndex];
-        g_renderFrameIndex++;
+        g_drawingFrame = &g_renderFrames[g_renderFrameIndex++];
         if (g_renderFrameIndex >= RENDER_FRAME_COUNT) {
             g_renderFrameIndex = 0;
         }
