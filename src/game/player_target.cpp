@@ -411,15 +411,15 @@ void PlaceOnRail(Player* self, Rail* rail, Vec4* outPoint, Vec4* outStep, f32 ti
     GaitClip* fastClip = &self->railClips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_FAST)];
     f32 fastSpeed = Vu0::ToFloat(Vu0::Length(Vu0::Q(fastClip->velocity)));
     ComputePolarOffset(&stick, self->stickHeading, fastSpeed * self->stickLevel, 0.0f);
-    f32 along = Vu0::ToFloat(Vu0::Dot(Vu0::Q(stick), Vu0::Q(worldDir)));
+    f32 wantedSpeed = Vu0::ToFloat(Vu0::Dot(Vu0::Q(stick), Vu0::Q(worldDir)));
     f32 distance = rail->curve->vt->lengthAtTime(rail->curve, time);
     SetRailEdgeRamp(self, edgeRamp, g_railLandingRampTime);
     ApproachValueWithRamp(distance, g_railEdgeInset, g_gameClock.dt, &edgeRamp, &lo);
     ApproachValueWithRamp(distance, rail->curve->vt->endLength(rail->curve) - g_railEdgeInset, g_gameClock.dt,
                           &edgeRamp, &hi);
     *outPoint = worldPoint;
-    f32 clamped = ClampBetween(along, lo, hi);
-    Vu0::Q(*outStep) = Vu0::MulX(Vu0::Q(worldDir), Vu0::Scalar(clamped));
+    f32 walkSpeed = ClampBetween(wantedSpeed, lo, hi);
+    Vu0::Q(*outStep) = Vu0::MulX(Vu0::Q(worldDir), Vu0::Scalar(walkSpeed));
 }
 
 // The cost of landing on a rail at a curve time; a FindLocalMinimum function, like the ones below.
@@ -1223,13 +1223,13 @@ void FitPlayerFootToRail(Player* self, FootProbe* probe, StoredPoseSource* footP
     PlacedObject* frame = rail->parent;
     f32 offset = self->railReversed ? -probe->footPoint.x : probe->footPoint.x;
     f32 limit = curve->vt->endLength(curve);
-    f32 along;
+    f32 length;
     if (curve->wrap != 0) {
-        along = WrapModulo(self->railDistance + offset, limit);
+        length = WrapModulo(self->railDistance + offset, limit);
     } else {
-        along = ClampBetween(self->railDistance + offset, curve->lengths[0], limit);
+        length = ClampBetween(self->railDistance + offset, curve->lengths[0], limit);
     }
-    SAMPLE_CURVE_AT_LENGTH(curve, along, &pos, NULL);
+    SAMPLE_CURVE_AT_LENGTH(curve, length, &pos, NULL);
     TransformPointBetweenFrames(frame, self, &pos, &localPoint);
     if (CollectSphereSpans(&probe->hipPoint, &probe->footPoint, &localPoint, probe->legReach, 1, &span) > 0) {
         Vu0::Q(footPart->pos) = Vu0::Sub(Vu0::Q(span.point[1]), Vu0::Q(probe->footPoint));
@@ -1334,17 +1334,18 @@ void PinPlayerToSpireOrRail(Player* self)
         TransformPointBetweenFrames(frame, NULL, &localPoint, &world);
         TransformDirectionBetweenFrames(frame, NULL, &localDir, &dir);
         s32 contactAxes = PLAYER_CONTACT_RAIL;
-        // Within g_railEdgeInset of an open end of a rail he walks, unless he moves away from the end, the
-        // contact holds him where that stretch begins.
+        // Near an open end of a rail he walks on, the contact holds him g_railEdgeInset short of it, unless he steers
+        // away from it and no longer moves toward it.
         if (!self->rail->slides && !curve->wrap) {
-            f32 along = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(self->velocity), Vu0::Q(dir)));
-            f32 side = -Vu0::ToFloat(Vu0::Dot(Vu0::Rotate(self->rot, Vu0::Q(self->headingVelocity)), Vu0::Q(dir)));
-            if ((along < -RAIL_END_MOVE_SPEED || side < RAIL_END_MOVE_SPEED)
+            f32 railSpeed = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(self->velocity), Vu0::Q(dir)));
+            f32 wantedSpeed =
+                -Vu0::ToFloat(Vu0::Dot(Vu0::Rotate(self->rot, Vu0::Q(self->headingVelocity)), Vu0::Q(dir)));
+            if ((railSpeed < -RAIL_END_MOVE_SPEED || wantedSpeed < RAIL_END_MOVE_SPEED)
                 && self->railDistance < curve->lengths[0] + g_railEdgeInset) {
                 SAMPLE_CURVE_AT_LENGTH(curve, curve->lengths[0] + g_railEdgeInset, &localPoint, NULL);
                 TransformPointBetweenFrames(frame, NULL, &localPoint, &world);
                 contactAxes = PLAYER_CONTACT_RAIL_END;
-            } else if (along > RAIL_END_MOVE_SPEED || side > -RAIL_END_MOVE_SPEED) {
+            } else if (railSpeed > RAIL_END_MOVE_SPEED || wantedSpeed > -RAIL_END_MOVE_SPEED) {
                 f32 endLimit = curve->lengths[curve->count - 1] - g_railEdgeInset;
                 if (self->railDistance > endLimit) {
                     SAMPLE_CURVE_AT_LENGTH(curve, endLimit, &localPoint, NULL);
@@ -1416,14 +1417,14 @@ void StepPlayerInContext(Player* self)
             f32 pushMin;
             SAMPLE_CURVE_AT_TIME(rail->curve, self->railTime, NULL, &dir);
             TransformDirectionBetweenFrames(rail->parent, NULL, &dir, &dir);
-            // Gravity's pull along the rail, held to what keeps the speed within the limit, less
-            // the part of it gravity applies already.
-            f32 down = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->gravity)));
-            f32 along = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->velocity)));
-            ApproachValueWithRamp(along, rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMax);
-            ApproachValueWithRamp(along, -rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMin);
-            f32 push = ClampBetween(rail->slideGravityScale * down, pushMin, pushMax);
-            Vu0::Q(force) = Vu0::MulX(Vu0::Q(dir), Vu0::Scalar(push - down));
+            // Gravity's pull along the rail, scaled and held to what keeps the speed within the limit, less the pull
+            // that acts on him already.
+            f32 pull = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->gravity)));
+            f32 railSpeed = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->velocity)));
+            ApproachValueWithRamp(railSpeed, rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMax);
+            ApproachValueWithRamp(railSpeed, -rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMin);
+            f32 push = ClampBetween(rail->slideGravityScale * pull, pushMin, pushMax);
+            Vu0::Q(force) = Vu0::MulX(Vu0::Q(dir), Vu0::Scalar(push - pull));
             AddColliderForce(self, &force);
         }
     }
