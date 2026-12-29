@@ -94,7 +94,7 @@ union ChoiceKeys {
     s32 keys[2];
 };
 
-extern ChoiceKeys g_hideoutChoiceKeys[6];
+extern ChoiceKeys g_hideoutChoiceKeys[HIDEOUT_CHOICE_COUNT];
 
 // The souvenir display's start method. The hideout's five displays, one an episode, show the
 // souvenirs of the levels done (the key found, or for a level without a key, visited) and, last,
