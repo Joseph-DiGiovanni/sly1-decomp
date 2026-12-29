@@ -334,8 +334,8 @@ static inline void AllocateMaterialPasses(Material* material)
 }
 
 // Gives the resident images their places at the start of GS memory, whose rest is for the visibility areas' images, and
-// builds their materials' packets; builds the fonts' upload packets and sets up the screen elements; and builds the
-// packets that send the images of the warp pages and the sky.
+// builds their materials' packets. Places the fonts' images below them and builds the packets that upload those, sets
+// up the screen elements, and builds the packets that send the images of the warp pages and the sky.
 static inline void SetUpLevelImages(void)
 {
     BumpAllocator residentBlocks;
