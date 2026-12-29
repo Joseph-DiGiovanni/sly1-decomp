@@ -423,30 +423,25 @@ void RecordPlayerSafePlace(Player* self)
         break;
     case PLAYER_STATE_CONTEXT:
         switch (self->contextMode) {
-        case PLAYER_CONTEXT_MODE_RAIL: {
-            Rail* rail = self->rail;
-            if (rail->isUnsafePlace) {
+        case PLAYER_CONTEXT_MODE_RAIL:
+            if (self->rail->isUnsafePlace) {
                 return;
             }
-            obj = rail;
+            obj = self->rail;
             curveDistance = self->railDistance;
             break;
-        }
-        case PLAYER_CONTEXT_MODE_SPIRE: {
-            SpirePoint* spire = self->spire;
-            if (spire->isUnsafePlace) {
+        case PLAYER_CONTEXT_MODE_SPIRE:
+            if (self->spire->isUnsafePlace) {
                 return;
             }
-            obj = spire;
+            obj = self->spire;
             break;
-        }
-        case PLAYER_CONTEXT_MODE_SNEAK: {
-            SneakCurve* curve = self->sneakCurve;
-            if (curve) {
-                if (curve->isUnsafePlace) {
+        case PLAYER_CONTEXT_MODE_SNEAK:
+            if (self->sneakCurve) {
+                if (self->sneakCurve->isUnsafePlace) {
                     return;
                 }
-                obj = curve;
+                obj = self->sneakCurve;
                 curveDistance = self->sneakCurvePos;
             } else {
                 if (self->sneakPoint->isUnsafePlace) {
@@ -458,7 +453,6 @@ void RecordPlayerSafePlace(Player* self)
                 curveDistance = GetHeadingBetween(center, self->worldPos) * self->sneakPoint->circleRadius;
             }
             break;
-        }
         case PLAYER_CONTEXT_MODE_VAULT:
             return;
         default:
@@ -492,15 +486,13 @@ void RecordPlayerSafePlace(Player* self)
         }
         pos = self->groundContactPoint;
         break;
-    case PLAYER_STATE_CLIMB: {
-        Climbable* climbable = self->climbable;
-        if (climbable->isUnsafePlace) {
+    case PLAYER_STATE_CLIMB:
+        if (self->climbable->isUnsafePlace) {
             return;
         }
+        obj = self->climbable;
         curveDistance = self->climbPos;
-        obj = climbable;
         break;
-    }
     }
     // If he is back at one of the places before the current one, that entry moves up to second, so that going back
     // and forth does not fill the list; otherwise the place he was at becomes the second
