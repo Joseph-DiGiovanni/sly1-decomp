@@ -232,6 +232,7 @@ static inline void UpdateRollPowerUp(Player* self, PadRecord* pad)
                 SetPlayerState(self, PLAYER_STATE_ROLL, PLAYER_SUBSTATE_ROLL_AIRBORNE);
             }
         }
+        break;
     }
 }
 
