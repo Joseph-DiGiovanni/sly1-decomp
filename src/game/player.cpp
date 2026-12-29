@@ -393,7 +393,7 @@ RampProfile g_steeringRampProfileSlow = { 40.0f, 0.0f, 0.25f, 200.0f };
 RampProfile g_steeringRampProfileFast = { 15.0f, 0.0f, 0.25f, 100.0f };
 PaddedQuadratic g_steeringBlendBySpeedCurve = { { -0.2f, 0.002f, 0.0f } };
 PaddedQuadratic g_steeringScaleByStickCurve = { { 0.2f, 0.0f, 0.8f } };
-RampProfile g_rollEndTurnGain = { { 40.0f, 0.0f, 0.1f }, 0.0f };
+RampProfile g_rollEndTurnRamp = { 40.0f, 0.0f, 0.1f, 0.0f };
 SpringGains g_rollSpinGain = { { 0.0f, 2.5f, 0.0f, 0.0f } };
 SpringGains g_keySceneStopGain = { { 0.0f, 5.0f, 0.0f, 0.0f } };
 f32 g_hurtContactFriction = 1.0f;
@@ -740,7 +740,7 @@ void StepPlayer(Player* self, f32 dt)
         case PLAYER_SUBSTATE_ROLL_END: {
             Mat3 upright;
             BuildAxisAngleMatrix(&g_unitZVector, self->heading, &upright);
-            TurnColliderTowardRotation(self, g_gameClock.dt, &upright, &g_rollEndTurnGain.ramp);
+            TurnColliderTowardRotation(self, g_gameClock.dt, &upright, &g_rollEndTurnRamp.ramp);
             break;
         }
         case PLAYER_SUBSTATE_ROLL_AIRBORNE:

@@ -976,7 +976,7 @@
 #define g_steeringRampProfileFast                   D_00263750
 #define g_steeringBlendBySpeedCurve                 D_00263760
 #define g_steeringScaleByStickCurve                 D_00263770
-#define g_rollEndTurnGain                           D_00263780
+#define g_rollEndTurnRamp                           D_00263780
 #define g_rollSpinGain                              D_00263790
 #define g_keySceneStopGain                          D_002637A0
 #define g_hurtContactFriction                       D_002637B0

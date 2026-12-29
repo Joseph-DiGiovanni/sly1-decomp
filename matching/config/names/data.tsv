@@ -968,7 +968,7 @@ D_00263740	g_steeringRampProfileSlow	the ramp ApplyPlayerDefaultSteering turns h
 D_00263750	g_steeringRampProfileFast	the other end of that blend, taken at full ground speed
 D_00263760	g_steeringBlendBySpeedCurve	(-0.2, 0.002, 0): the quadratic of the ground speed, clamped to 0..1, that blends the two steering ramps
 D_00263770	g_steeringScaleByStickCurve	(0.2, 0, 0.8): ApplyPlayerDefaultSteering in PLAYER_STATE_RUN evaluates it at stickLevel, clamps it to 0..1 and scales the steering ramp's maxSpeed and endSpeed by it
-D_00263780	g_rollEndTurnGain	(40, 0, 0.1): the gain StepPlayer passes to TurnColliderTowardRotation in PLAYER_SUBSTATE_ROLL_END, turning the ball back upright to the heading
+D_00263780	g_rollEndTurnRamp	(40, 0, 0.1): the ramp StepPlayer passes to TurnColliderTowardRotation in PLAYER_SUBSTATE_ROLL_END, turning the ball back upright to the heading
 D_00263790	g_rollSpinGain	(0, 2.5, 0): StepPlayer in the roll sub-states multiplies it by stickLevel and passes it as the gain of SteerColliderTowardRotation toward the roll's angular velocity (g_rollSpeed)
 D_002637A0	g_keySceneStopGain	(0, 5, 0): StepPlayer in PLAYER_STATE_KEY_SCENE, after 0.25 s, cancels gravity and passes it as the velocity gain (turn) of SteerColliderTowardPosition toward a zero velocity
 D_002637B0	g_hurtContactFriction	1.0: ComputePlayerContactMaterial gives it as the friction in PLAYER_STATE_HURT (with bounce 0 while sinking, else g_hurtContactBounce)
