@@ -1163,7 +1163,7 @@ static inline void UpdatePlayingSound(PlayingSound* sound, Vec4* listener, Liste
         sound->pollTick = (sound->pollTick + 1) % SOUND_POLL_FRAMES;
         if (sound->pollTick == 0) {
             RequestVoiceCallback(sound->voice, MarkPlayingSoundFinished,
-                                 ((s64)sound->serial << 32) | (s64)(s32)sound);
+                                 ((s64)sound->serial << 32) | (s32)sound);
         }
     }
     // A repeating sound plays again at its next time (silent ones at most one a second).

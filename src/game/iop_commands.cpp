@@ -17,7 +17,7 @@ typedef void (*IopNotifyFn)(s32 status);
 // The function to call with a command's reply, and the argument to hand it.
 struct IopCallback {
     IopCallbackFn fn;
-    u64 arg;
+    s64 arg;
 };
 
 // The buffers below go to or from the IOP by DMA, past the data cache, which works in whole 64-byte
@@ -161,7 +161,7 @@ s32 g_iopFlushDeferred = 0;
 s32 g_soundBankLoadBusy = 0;
 IopCallback g_soundBankLoadCallback = { NULL, 0 };
 IopCallbackFn g_iopReplyCallback = NULL;
-u64 g_iopReplyCallbackArg = 0;
+s64 g_iopReplyCallbackArg = 0;
 IopCommandReply g_iopCommandReply = { 0 };
 u8 g_iopCommandArgs[320] __attribute__((aligned(64))) = { 0 };
 IopCommandBuffer g_iopCommandBuffer0 = { 0 };
@@ -328,7 +328,7 @@ static inline void FinishSoundBankLoad(void)
     u32 result = g_soundBankLoadResult.result;
     if (result != IOP_RESULT_PENDING) {
         if (g_soundBankLoadCallback.fn) {
-            u64 callbackArg = g_soundBankLoadCallback.arg;
+            s64 callbackArg = g_soundBankLoadCallback.arg;
             IopCallbackFn callback = g_soundBankLoadCallback.fn;
             g_soundBankLoadCallback.fn = NULL;
             g_soundBankLoadCallback.arg = 0;
@@ -633,7 +633,7 @@ s32 IsVoiceBusy(s32 voice)
 
 // Asks whether a voice is still playing without waiting: PollIopCommands calls the callback with
 // the reply (0 when the voice has ended) and the argument.
-void RequestVoiceCallback(s32 voice, IopCallbackFn callback, u64 callbackArg)
+void RequestVoiceCallback(s32 voice, IopCallbackFn callback, s64 callbackArg)
 {
     QueueIopCommand(IOP_CMD_VOICE_BUSY, sizeof(voice), &voice, callback, callbackArg);
 }
@@ -760,7 +760,7 @@ s32 SendIopCommandAndWait(s32 id, s32 size, void* data)
 // Queues a command for the IOP: with nothing in flight and no data or callback it is sent at once
 // as a remote call; otherwise the command and its data go into the current command buffer (waiting
 // while it is full), and the callback and its argument into the buffer's callback table.
-void QueueIopCommand(s32 id, s32 size, void* data, IopCallbackFn callback, u64 callbackArg)
+void QueueIopCommand(s32 id, s32 size, void* data, IopCallbackFn callback, s64 callbackArg)
 {
     s32 restoreDeferred = 0;
 
@@ -919,7 +919,7 @@ void PlayIopStreamVoice(s32 voice)
 
 // Asks whether a stream just started has loaded, and has the callback called with the answer (1 when it has, 0 when it
 // has not yet, -1 when there is no such stream) and the argument.
-void RequestStreamCallback(s32 stream, IopCallbackFn callback, u64 callbackArg)
+void RequestStreamCallback(s32 stream, IopCallbackFn callback, s64 callbackArg)
 {
     QueueIopCommand(IOP_CMD_STREAM_CALLBACK, sizeof(stream), &stream, callback, callbackArg);
 }
