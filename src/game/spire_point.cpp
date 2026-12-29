@@ -8,28 +8,26 @@
 #include "functions/spire_point.h"
 #include "math_constants.h"
 
-// SpirePoint's init method: no height limit.
+// Sets up a spire point, which Sly can leap to from any height.
 void InitSpirePoint(SpirePoint* self)
 {
     InitObject(self);
     self->maxHeightAbove = F32_MAX;
 }
 
-// Registers a spire point and adds it to the world's list of them.
 void RegisterSpirePoint(SpirePoint* self)
 {
     RegisterObject(self);
     AppendToList(&self->world->spirePoints, self);
 }
 
-// Undoes RegisterSpirePoint.
 void UnregisterSpirePoint(SpirePoint* self)
 {
     UnregisterObject(self);
     RemoveFromList(&self->world->spirePoints, self);
 }
 
-// SpirePoint's copy method: copies the object's data but keeps its own list link.
+// Copies the spire point but keeps its own list link.
 void CopySpirePoint(SpirePoint* self, SpirePoint* src)
 {
     PointObjectLink saved = self->link;

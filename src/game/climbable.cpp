@@ -46,6 +46,7 @@ void UnregisterClimbable(Climbable* self)
     RemoveFromList(&g_climbableList, self);
 }
 
+// Starts the climbable and finds its steering guide, if it has one.
 void StartClimbable(Climbable* self)
 {
     StartObject(self);
@@ -54,7 +55,7 @@ void StartClimbable(Climbable* self)
     }
 }
 
-// The copy keeps its own place in the list of climbables.
+// Copies the climbable but keeps its own list link.
 void CopyClimbable(Climbable* self, Climbable* src)
 {
     PathCurveObjectLink link = self->link;

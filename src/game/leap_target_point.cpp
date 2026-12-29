@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The points the player leaps to by himself (LeapTargetPoint, point_object.h) and the list of them.
+// The points the player leaps to when he passes near one in the air (LeapTargetPoint, point_object.h), and the list of
+// them.
 #include "common.h"
 #include "object_finder.h"
 #include "point_object.h"
@@ -32,7 +33,7 @@ void UnregisterLeapTargetPoint(LeapTargetPoint* self)
     RemoveFromList(&g_leapTargetPointList, self);
 }
 
-// Copies the leap target point but keeps its own list link.
+// Copies the point but keeps its own list link.
 void CopyLeapTargetPoint(LeapTargetPoint* self, LeapTargetPoint* src)
 {
     PointObjectLink savedLink = self->link;
@@ -40,7 +41,7 @@ void CopyLeapTargetPoint(LeapTargetPoint* self, LeapTargetPoint* src)
     self->link = savedLink;
 }
 
-// Starts the leap target point and finds the collider a leap to it passes through, if it has one.
+// Starts the point and finds the collider that a leap to it passes through, if it has one.
 void StartLeapTargetPoint(LeapTargetPoint* self)
 {
     StartObject(self);

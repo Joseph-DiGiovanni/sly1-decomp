@@ -42,7 +42,7 @@ void UnregisterAimSpot(AimSpot* self)
     RemoveFromList(&g_aimSpotList.list, self);
 }
 
-// Copies the spot, keeping its own link in the list.
+// Copies the spot but keeps its own list link.
 void CopyAimSpot(AimSpot* self, AimSpot* src)
 {
     AimSpotLink link = self->link;

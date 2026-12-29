@@ -15,7 +15,7 @@
 #include "functions/placed_object.h"
 #include "functions/hook_spot.h"
 
-// Sets up a hook, which only the cane's hook can grab, from any height above it.
+// Sets up a hook. None of Sly's attacks finds it, only his cane reaching out, and he can leap to it from any height.
 void InitHookSpot(HookSpot* self)
 {
     InitAimSpot(self);
