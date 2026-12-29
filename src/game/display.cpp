@@ -232,7 +232,7 @@ void BuildScreenClearPacket(u8* buffer, GsColor color, s32 depthOnly)
                             GS_XYZ2_POINT(GS_DRAW_CENTER - GS_FIELD_WIDTH / 2 + SCREEN_CLEAR_STRIP_WIDTH + x,
                                           GS_DRAW_CENTER + GS_FIELD_HEIGHT / 2));
     }
-    AddGifRegisterWrite(&packet, GS_TEST_1, GS_TEST(0, GS_ATEST_NEVER, 0, GS_AFAIL_KEEP, 0, 0, 1, GS_ZTEST_GREATER));
+    AddGifRegisterWrite(&packet, GS_TEST_1, GS_TEST_DEPTH(GS_ZTEST_GREATER));
     EndGifPacket(&packet);
 }
 
