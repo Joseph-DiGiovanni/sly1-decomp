@@ -225,7 +225,8 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
         FIND_NEAREST_CURVE_POINT(guide, &guidePoint, NULL, NULL, NULL, NULL, &guideLength);
         guideLength = ClampBetween(guideLength, g_climbProbeDistance, guide->vt->endLength(guide) - g_climbProbeDistance);
         SAMPLE_CURVE_AT_LENGTH(guide, guideLength + g_climbProbeDistance, &guidePoint, NULL);
-        // Bug: both points are projected in the guide's frame; worldPoint is not used.
+        // Bug: both points are projected as they are in the guide's frame; worldPoint is not used. When a guide's
+        // parent is not at the world's origin, the stick is read against the wrong direction.
         TransformPointBetweenFrames(frame, NULL, &guidePoint, &worldPoint);
         ProjectPointToCamera(g_camera, &guidePoint, &aheadOnScreen);
         SAMPLE_CURVE_AT_LENGTH(guide, guideLength - g_climbProbeDistance, &guidePoint, NULL);
