@@ -167,8 +167,8 @@ void KeepNearestFootProbeHit(Character*, Collider* collider, FaceTreeNode* node,
     }
 }
 
-// Puts the foot on the ground its probe found and stops it, at the place of pivot, from moving into it.
-// Uses the probe up.
+// Puts the foot on the ground its probe found and takes out of its velocity the motion into that ground, as
+// measured at pivot. The probe is good for one use.
 void PlaceFootAtProbeHit(Character*, PlacedObject* pivot, PlacedObject* foot, FootProbe* probe)
 {
     if (!probe->valid) {
@@ -180,7 +180,7 @@ void PlaceFootAtProbeHit(Character*, PlacedObject* pivot, PlacedObject* foot, Fo
     }
     Vec4 dir;
     Vec4 pos;
-    // The foot moves up with the probe's foot end, less one unit so that this end stays in the ground
+    // Move the foot so that the probe's foot end comes to one unit below the hit, just inside the ground
     Vu0::Q(dir) = Vu0::DivX(Vu0::Sub(Vu0::Q(probe->footEnd), Vu0::Q(probe->hipEnd)), Vu0::LoadScalar(probe->length));
     Vu0::Q(pos) = Vu0::Add(Vu0::Add(Vu0::Q(foot->worldPos), Vu0::Sub(Vu0::Q(probe->span.point[0]), Vu0::Q(probe->footEnd))),
                            Vu0::Q(dir));
@@ -446,8 +446,8 @@ void ResolveCharacterContact(Character* self, BodyContact* contact, s32 side)
     }
 }
 
-// Recomputes the frame and the heading weight: how much of its velocity the character may use while it
-// still faces away from its heading.
+// Recomputes the frame and the heading weight: how much of its walk the character may use while it still
+// faces away from its heading.
 void RecomputeCharacterFrame(Character* self)
 {
     RecomputeColliderFrame(self);
@@ -455,8 +455,8 @@ void RecomputeCharacterFrame(Character* self)
     self->headingWeight = g_unitRange.Limit(self->headingWeightCurve.Eval(offset));
 }
 
-// Adds to the character's end of a contact the velocity it walks with, against which friction moves the body:
-// headingVelocity along the surface, as much of it as headingWeight says, and push against the up axis, so that the
+// Adds the character's walk to the velocity of its end of a contact, so that friction carries the body along the
+// surface: headingVelocity, scaled by headingWeight. Takes push along its up axis off that velocity, so that the
 // contact lifts the body at that speed.
 static inline void AddWalkVelocity(Character* self, BodyContact* contact, s32 side, f32 push)
 {
