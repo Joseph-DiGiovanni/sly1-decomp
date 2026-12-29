@@ -30,5 +30,5 @@ func_0011C900	ReleasePairPayload	subtracts one from that count and returns the b
 func_0011C968	AcquireTriplePayload	takes a 12-byte block from g_triplePayloadPool; the payload of SCRIPT_TAG_FLOAT_TRIPLE (three floats)
 func_0011C9E0	AddRefTriplePayload	adds one to the count at (addr - pool origin) / 12 in g_triplePayloadRefCounts and returns it
 func_0011CA20	ReleaseTriplePayload	subtracts one from that count and returns the block to the pool g_triplePayloadPool at 0
-func_0011CA90	InitPayloadPools	sets up the five payload pools (entry sizes 0x10, 0x40, 0x10, 0x8, 0xC) with InitPayloadPool and allocates a count byte for each entry in the five count arrays (g_vectorPayloadRefCounts and the four after it)
+func_0011CA90	InitPayloadPools	sets up the five payload pools (entry sizes 0x10, 0x40, 0x10, 0x8, 0xC) and allocates a count byte for each entry in the five count arrays (g_vectorPayloadRefCounts and the four after it)
 func_0011CBB0	ShutDownPayloadPools	empty; ShutDownScriptValuePools calls it where InitScriptValuePools calls InitPayloadPools
