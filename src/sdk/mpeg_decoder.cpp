@@ -304,17 +304,13 @@ s32 RunMpegPictureLoop(MpegHandle* self)
     }
     decoder->pictureReady = 0;
     for (;;) {
-        // The next picture header (in MPEG-2, the next one starting a frame).
+        // The next picture header (in MPEG-2, the next one starting a frame), unless a field without its
+        // pair (-1) has left the next one read.
         if (step != -1) {
             do {
                 header = ParseMpegHeaders(decoder);
-                if (header == MPEG_PICTURE_LOOP_END) {
-                    break;
-                }
-                if (decoder->pictureStructure == decoder->firstStructure) {
-                    break;
-                }
-            } while (decoder->mpeg2 != 0);
+            } while (header != MPEG_PICTURE_LOOP_END && decoder->pictureStructure != decoder->firstStructure
+                     && decoder->mpeg2 != 0);
         }
         switch (header) {
         case MPEG_PICTURE_LOOP_END:
