@@ -36,9 +36,7 @@ f32 Logarithm(f32 x)
         }
     } else {
         error.kind = MATH_ERROR_DOMAIN;
-        if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(&error)) {
-            *GetErrorNumberAddress() = MATH_ERRNO_DOMAIN;
-        }
+        ReportMathError(&error, MATH_ERRNO_DOMAIN);
     }
     return FinishMathError(&error);
 }

@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The square root of a float (sqrtf). */
 #include "math_error.h"
-#include "functions/errno.h"
-#include "functions/error_hook.h"
 #include "functions/error_mode.h"
 #include "functions/is_not_a_number.h"
 #include "functions/square_root.h"
@@ -27,9 +25,7 @@ f32 SquareRoot(f32 x)
         } else {
             error.result = 0.0 / 0.0;
         }
-        if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(&error)) {
-            *GetErrorNumberAddress() = MATH_ERRNO_DOMAIN;
-        }
+        ReportMathError(&error, MATH_ERRNO_DOMAIN);
         return FinishMathError(&error);
     }
     return value;

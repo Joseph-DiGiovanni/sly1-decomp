@@ -7,6 +7,8 @@
 
 #include "common.h"
 #include "functions/errno.h"
+#include "functions/error_hook.h"
+#include "functions/error_mode.h"
 
 /* MathError.kind */
 #define MATH_ERROR_DOMAIN 1      /* an argument the function is not defined for */
@@ -33,6 +35,14 @@ typedef struct MathError {
 #define MATH_ERROR_MODE_FINITE 0       /* as MATH_ERROR_MODE_HOOK, with finite results for infinity and NaN */
 #define MATH_ERROR_MODE_HOOK 1         /* the hook is called, and the error number set if it declines */
 #define MATH_ERROR_MODE_ERRNO_ONLY 2   /* the error number is set */
+
+/* Reports an error to the hook, and sets the error number when the hook does not handle it or is not called. */
+static __inline__ void ReportMathError(MathError* error, s32 errorNumber)
+{
+    if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(error)) {
+        *GetErrorNumberAddress() = errorNumber;
+    }
+}
 
 /* Sets the error number the hook chose, if any. Returns the function's result. */
 static __inline__ f32 FinishMathError(MathError* error)

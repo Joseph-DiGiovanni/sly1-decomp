@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The remainder of x / y for floats (fmodf). */
 #include "math_error.h"
-#include "functions/errno.h"
-#include "functions/error_hook.h"
 #include "functions/error_mode.h"
 #include "functions/float_remainder.h"
 #include "functions/float_remainder_kernel.h"
@@ -28,9 +26,7 @@ f32 FloatRemainder(f32 x, f32 y)
         } else {
             error.result = 0.0 / 0.0;
         }
-        if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(&error)) {
-            *GetErrorNumberAddress() = MATH_ERRNO_DOMAIN;
-        }
+        ReportMathError(&error, MATH_ERRNO_DOMAIN);
         return FinishMathError(&error);
     }
     return value;

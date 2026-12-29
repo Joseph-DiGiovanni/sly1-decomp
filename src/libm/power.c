@@ -66,9 +66,7 @@ f32 Power(f32 x, f32 y)
             } else {
                 error.result = -g_mathInfinity;
             }
-            if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(&error)) {
-                *GetErrorNumberAddress() = MATH_ERRNO_DOMAIN;
-            }
+            ReportMathError(&error, MATH_ERRNO_DOMAIN);
             return FinishMathError(&error);
         }
         return value;
@@ -82,9 +80,7 @@ f32 Power(f32 x, f32 y)
             } else {
                 error.result = 0.0 / 0.0;
             }
-            if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(&error)) {
-                *GetErrorNumberAddress() = MATH_ERRNO_DOMAIN;
-            }
+            ReportMathError(&error, MATH_ERRNO_DOMAIN);
         } else {
             /* An overflow, negative for a negative number to an odd power (half of y has a fraction). */
             StartError(&error, MATH_ERROR_OVERFLOW, x, y);
@@ -110,9 +106,7 @@ f32 Power(f32 x, f32 y)
     if (value == 0.0f && IsFinite(x) && IsFinite(y)) {
         StartError(&error, MATH_ERROR_UNDERFLOW, x, y);
         error.result = 0.0;
-        if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(&error)) {
-            *GetErrorNumberAddress() = MATH_ERRNO_RANGE;
-        }
+        ReportMathError(&error, MATH_ERRNO_RANGE);
         return FinishMathError(&error);
     }
     return value;

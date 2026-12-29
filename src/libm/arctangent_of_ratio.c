@@ -3,8 +3,6 @@
 #include "math_error.h"
 #include "functions/arctangent_of_ratio.h"
 #include "functions/arctangent_of_ratio_kernel.h"
-#include "functions/errno.h"
-#include "functions/error_hook.h"
 #include "functions/error_mode.h"
 #include "functions/is_not_a_number.h"
 
@@ -24,9 +22,7 @@ f32 ArctangentOfRatio(f32 y, f32 x)
         error.function = "atan2f";
         error.result = 0.0;
         error.errorCode = 0;
-        if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY || !HandleMathError(&error)) {
-            *GetErrorNumberAddress() = MATH_ERRNO_DOMAIN;
-        }
+        ReportMathError(&error, MATH_ERRNO_DOMAIN);
         return FinishMathError(&error);
     }
     return value;
