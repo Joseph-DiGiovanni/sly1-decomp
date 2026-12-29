@@ -301,7 +301,7 @@ void ConvertMatrixToAxisAngle(Mat3* m, f32* angle, Vec4* axis)
         f32 squared = fabsf((e.f[i][i] - c) / oneMinusCos);
         if (remaining < squared) {
             squared = remaining;
-        } else if (squared < 0.0f) {
+        } else if (squared < 0.0f) {  // it never is
             squared = 0.0f;
         }
         v[i] = Fpu::Sqrt(squared);
