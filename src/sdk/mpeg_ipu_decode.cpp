@@ -716,11 +716,9 @@ s32 ReadSliceQuantizer(MpegDecoder* self)
 // sequence.
 s32 ParseMpegHeaders(MpegDecoder* self)
 {
-    u32 startCode;
     for (;;) {
         FindNextStartCode(self);
-        startCode = ReadIpuBits(self, 32);
-        switch (startCode) {
+        switch (ReadIpuBits(self, 32)) {
         case MPEG_START_SEQUENCE:
             ReadSequenceHeader(self);
             break;
@@ -895,29 +893,24 @@ void ReadGroupOfPicturesHeader(MpegDecoder* self)
 // chroma are not supported.
 void ReadQuantizerMatrixExtension(MpegDecoder* self)
 {
-    s32 load = ReadIpuBits(self, 1);
-    self->loadIntraMatrix = load;
-    if (load != 0) {
+    self->loadIntraMatrix = ReadIpuBits(self, 1);
+    if (self->loadIntraMatrix) {
         WaitIpuCommandDone(self);
         SendIpuCommand(self, IPU_COMMAND_SETIQ);
         WaitIpuCommandDone(self);
     }
-    load = ReadIpuBits(self, 1);
-    self->loadNonIntraMatrix = load;
-    if (load != 0) {
+    self->loadNonIntraMatrix = ReadIpuBits(self, 1);
+    if (self->loadNonIntraMatrix) {
         WaitIpuCommandDone(self);
         SendIpuCommand(self, IPU_COMMAND_SETIQ | IPU_SETIQ_NON_INTRA);
         WaitIpuCommandDone(self);
     }
-    load = ReadIpuBits(self, 1);
-    if (load != 0) {
+    if (ReadIpuBits(self, 1) != 0) {
         ReportMpegError(self, "load_chroma_intra_quantizer_matrix == 1");
     }
-    load = ReadIpuBits(self, 1);
-    if (load == 0) {
-        return;
+    if (ReadIpuBits(self, 1) != 0) {
+        ReportMpegError(self, "load_chroma_non_intra_quantizer_matrix == 1");
     }
-    ReportMpegError(self, "load_chroma_non_intra_quantizer_matrix == 1");
 }
 
 // Reads the picture display extension: the offset of the display's center for each time the picture is
@@ -963,13 +956,11 @@ void ReadCopyrightExtension(MpegDecoder* self)
 s32 DecodePictureData(MpegDecoder* self)
 {
     MpegPicture* picture;
-    s32 structure = self->pictureStructure;
-    if (structure == MPEG_STRUCTURE_FRAME && self->secondField != 0) {
+    if (self->pictureStructure == MPEG_STRUCTURE_FRAME && self->secondField != 0) {
         ReportMpegError(self, "odd number of field pictures");
         self->secondField = 0;
-        structure = self->pictureStructure;
     }
-    switch (structure) {
+    switch (self->pictureStructure) {
     case MPEG_STRUCTURE_FRAME:
         picture = self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_CURRENT];
         break;
