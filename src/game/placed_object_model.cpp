@@ -51,15 +51,15 @@
 #include "libm.h"
 #include "scalar_math.h"
 
-// Where a pointer into a block points once the block has moved from start to to.
+// Returns where a pointer into a block points once the block has moved from start to dest.
 template <class T>
 static inline T* MovedPointer(T* p, u8* start, u8* dest)
 {
     return (T*)((u8*)p + (dest - start));
 }
 
-// Moves a pointer along with the block of size bytes that it points into, from start to to. One that points elsewhere,
-// or a null p, is left alone.
+// Corrects a pointer into a block of size bytes that has moved from start to dest. One that points elsewhere, or a
+// null p, is left alone.
 template <class T>
 static inline void FixMovedPointer(T** p, u32 size, u8* start, u8* dest)
 {
@@ -76,14 +76,14 @@ struct StripPacketStarts {
     u8* packets[STRIP_PACKET_COUNT];
 };
 
-// Moves a pointer into one of a strip's packets with the packet to its new place.
+// Corrects a pointer into one of a strip's packets, which has been copied to its own memory.
 template <class T>
 static inline void FixMovedStripPointer(T** p, ModelStrip* strip, s32 packet, const StripPacketStarts& starts)
 {
     FixMovedPointer(p, strip->qwc[packet] * 16, starts.packets[packet], strip->packets[packet]);
 }
 
-// Moves the pointers an oscillated strip keeps into one of its packets with the packet. Another strip has none.
+// Corrects the pointers an oscillated strip keeps into one of its packets in the same way. Other strips have none.
 static inline void FixMovedOscillation(ModelPart* part, ModelStrip* strip, s32 packet, const StripPacketStarts& starts)
 {
     StripOscillation* oscillation = strip->oscillation;
@@ -98,15 +98,14 @@ static inline void FixMovedOscillation(ModelPart* part, ModelStrip* strip, s32 p
     }
 }
 
-// Moves a pointer into a copied strip's packet, which was at start, to the copy.
+// Points a copied strip's pointer into one of its packets, which was at start, at the copy of the packet.
 template <class T>
 static inline void FixCopiedStripPointer(T** p, ModelStrip* strip, s32 packet, u8* start)
 {
     FixMovedPointer(p, strip->qwc[packet] * 16, start, strip->packets[packet]);
 }
 
-// Moves the pointers a copied strip's oscillation keeps into one of its packets, which was at start, to the copy. It
-// takes every frame there is room for.
+// Does the same for the pointers a copied strip's oscillation keeps, those of every frame there is room for.
 static inline void FixCopiedOscillation(ModelStrip* strip, s32 packet, u8* start)
 {
     FixCopiedStripPointer(&strip->oscillation->positions, strip, packet, start);
@@ -121,8 +120,8 @@ static inline void FixCopiedOscillation(ModelStrip* strip, s32 packet, u8* start
 WordColor g_defaultOutlineColor(0x80101010);
 s32 g_unusedOutlineWord = 1; // unused
 
-// The room a packet is built in before it is copied, in quadwords: a strip's or an outline's, a part's chain, and the GS
-// data of an outline.
+// The quadwords of scratch memory a packet is built in before it is copied: for a strip or an outline, for a part's
+// chain, and for the GS data of an outline.
 #define MODEL_PACKET_SCRATCH_QWORDS 1024
 #define PART_CHAIN_SCRATCH_QWORDS 4096
 #define OUTLINE_GIF_SCRATCH_QWORDS 8
@@ -147,7 +146,7 @@ s32 g_unusedOutlineWord = 1; // unused
 // The room an outline's packet is given for each morph weight, in quadwords.
 #define OUTLINE_MORPH_SCRATCH_QWORDS 128
 
-// Lists the animators of a model's parts.
+// Makes the list of the animators of a model's parts.
 void CollectModelAnimators(PlacedObjectModel* model)
 {
     model->animators = (MaterialAnimator**)AllocateFrontMemory(model->animatorCount * sizeof(MaterialAnimator*));
@@ -275,7 +274,7 @@ static inline void ReadModelMorphWeights(PlacedObjectModel* self, BufferedStream
     self->defaultMorphWeights = (f32*)CopyToFrontMemory(self->morphWeightCount * sizeof(f32), self->morphWeights);
 }
 
-// Gives a part that is not a copy its defaults.
+// Gives a part its defaults, before its own fields are read.
 static inline void InitModelPart(ModelPart* part, ModelPartState* state, s32 skinned)
 {
     part->outerFadeDistance = DEFAULT_OUTER_FADE_DISTANCE;
@@ -297,7 +296,7 @@ static inline void ReadCopiedPart(PlacedObjectModel* self, BufferedStream* strea
     ReadStreamMatrix4(stream, part->matrix);
 }
 
-// Copies an outline's packet to its own memory, with the packet copies added for it since there were firstCopy.
+// Copies an outline's packet to its own memory, and points the packet copies from firstCopy on at it.
 static inline void KeepOutlinePacket(ModelOutline* outline, VifWriter* packet, s32 firstCopy)
 {
     u8* start;
@@ -306,7 +305,7 @@ static inline void KeepOutlinePacket(ModelOutline* outline, VifWriter* packet, s
     outline->unpack = MovedPointer(outline->unpack, start, outline->packet);
 }
 
-// Asks a part's animator, if it has one, where to keep the points of a strip (StripOutputs).
+// Asks a part's animator, if it has one, where it wants the points of a strip kept (StripOutputs).
 static inline void GetStripOutputs(PlacedObjectModel* self, ModelPart* part, ModelStrip* strip, StripOutputs* outputs)
 {
     MaterialAnimator* anim = part->animator;
@@ -651,7 +650,8 @@ static inline s32 AlignToNormalGroup(s32 vertexCount)
     return ALIGN_UP(vertexCount, 4);
 }
 
-// Finds the cursor that animates a material: that of the part's animator, or else of the material's own. Null for none.
+// Finds the cursor that animates a material: the part's animator's, or else that of the material's own animator.
+// Returns null when there is none.
 static inline MaterialCursor* FindMaterialCursor(ModelPart* part, Material* material)
 {
     MaterialCursor* cursor = NULL;
@@ -1164,7 +1164,7 @@ void BuildStripLightingPackets(ModelPart* part, ModelStrip* strip, StripDrawCach
     DetachPacketBuffer(&writer, &stripCache->lightColorQwc, &stripCache->lightColorPacket);
 }
 
-// Starts the model when its object starts: binds the animators, builds the prebuilt chains and puts the
+// Prepares a model as its object starts: binds the animators, builds the prebuilt chains and puts the
 // oscillated parts on their oscillators.
 void StartPlacedObjectModel(PlacedObjectModel* self, PlacedObject* object)
 {
@@ -1243,7 +1243,7 @@ static inline s32 IsPartAnimatedPerInstance(ModelPart* part)
     return part->animator && (part->animator->cursor.flags & MATERIAL_CURSOR_PER_INSTANCE);
 }
 
-// Whether the packet copies added since there were copiesBefore have one at the same place as copy.
+// Returns whether one of the packet copies added after the first copiesBefore writes to the same place as copy.
 static inline s32 HasNewPacketCopy(s32 copiesBefore, PacketCopy* copy)
 {
     s32 found = 0;
@@ -1274,7 +1274,7 @@ static inline void CopyPartAnimator(ModelPart* part)
     }
 }
 
-// Finds the pass of a strip's material that a packet copy was made from, or null.
+// Finds the pass of a strip's material that a packet copy was made from. Returns null when there is none.
 static inline MaterialPass* FindCopiedPass(ModelStrip* strip, PacketCopy* copy)
 {
     MaterialPass* found = NULL;
@@ -1290,8 +1290,8 @@ static inline MaterialPass* FindCopiedPass(ModelStrip* strip, PacketCopy* copy)
     return found;
 }
 
-// Adds again, once each, the packet copies that write into a strip's old packet (begin to end), of the copiesBefore
-// there were before the part was copied. RebasePacketCopies then points them at the new packet.
+// Takes the first copiesBefore packet copies, those from before the part was copied, and adds the ones that write into
+// a strip's old packet (begin to end) again, once each. RebasePacketCopies then points them at the new packet.
 static inline void AddOwnPacketCopies(ModelStrip* strip, s32 copiesBefore, u8* begin, u8* end)
 {
     for (s32 i = 0; i < copiesBefore; i++) {
@@ -1506,14 +1506,15 @@ void BuildModelPartDmaChains(PlacedObjectModel* model, ModelPart* part, ModelPar
 // The base of the VU1 buffer the last batch went to.
 s32 g_vu1BufferBase = VU1_BUFFER_FIRST_BASE;
 
-// Goes on to the other VU1 buffer for the next batch.
+// Switches to the other VU1 buffer for the next batch.
 void SwitchVu1Buffer(void)
 {
     g_vu1BufferBase = VU1_BUFFER_BASE_SUM - g_vu1BufferBase;
     WriteVifBaseOffset(&g_vifPacketWriter, g_vu1BufferBase, 0);
 }
 
-// What a part's first batch starts with, the same block for every microprogram as a VertexBatch's (vertex_batch.h).
+// What a part's first batch starts with. It is laid out like the start of a VertexBatch (vertex_batch.h), as the same
+// microprograms read both.
 struct PartBatchHeader {
     Mat4A transform;
     Mat4A rigidInverse;     // of the transform
@@ -1546,7 +1547,7 @@ static inline u8 LimitOutlineAlpha(u8 a)
     return GS_ALPHA_ONE;
 }
 
-// Goes on to the other VU1 buffer and opens a batch's packet; the part's header leads the first one.
+// Switches to the other VU1 buffer and opens a batch's packet; the part's header leads the first one.
 static inline u32* OpenPartBatch(s32 batchCount, PartBatchHeader* header)
 {
     g_vu1BufferBase = VU1_BUFFER_BASE_SUM - g_vu1BufferBase;
@@ -1589,7 +1590,7 @@ static inline void SendBoneMatrices(PlacedObjectModel* model, T* mesh)
     }
 }
 
-// Sends a strip or an outline the model's morph weights, if it has any.
+// Sends the model's morph weights, if it has any, for a strip or an outline.
 template <class T>
 static inline void SendMorphWeights(PlacedObjectModel* model, T* mesh)
 {
@@ -1613,7 +1614,8 @@ static inline void* Vu1BufferAddress(s32 qword)
     return (void*)(VU1_DATA_MEMORY + (g_vu1BufferBase + qword) * 16);
 }
 
-// Has the next interrupt copy the lit colors of a strip's batch from VU1 memory to its cache (CaptureStaticLighting).
+// Records that CaptureStaticLighting, which the batch's interrupt runs, is to copy a strip's lit colors from VU1 memory
+// to its cache.
 static inline void AddLightCapture(ModelStrip* strip, StripDrawCache* stripCache)
 {
     LightCaptureRecord* record = g_buildLightCaptures++;
@@ -1631,8 +1633,8 @@ static inline s32 CollectPartLights(ModelPartRequest* self, ModelPart* part, s32
                                   lightCount, lights);
 }
 
-// Draws a part by its prebuilt chain. There is one for each VU1 buffer the batch before can have gone in; the part's
-// first batch takes the other.
+// Draws a part by one of its prebuilt chains. The batch before went into one of the two VU1 buffers; this part's first
+// batch goes into the other, and the chain is the one built for that.
 static inline void SendPartChain(ModelPart* part, ModelPartState* state, PartBatchHeader* header)
 {
     s32 lastInSecondBuffer = g_vu1BufferBase != VU1_BUFFER_FIRST_BASE;
@@ -1646,8 +1648,8 @@ static inline void SendPartChain(ModelPart* part, ModelPartState* state, PartBat
     }
 }
 
-// The deferred draw of a model part: its header, then its strips, each with its bones, weights and
-// lights and followed by the projectors that reach it, then its outlines.
+// Draws a queued model part: its header, then its strips, each with its bones, weights and lights and followed by the
+// projectors that reach it, then its outlines.
 void DrawModelPart(ModelPartRequest* self)
 {
     PartBatchHeader header;
@@ -1853,6 +1855,7 @@ drawStrips:
         }
     }
 
+    // model is never null, though this test and the next allow for it.
     if (model && (model->outlineFlags & MODEL_OUTLINE_HIDDEN)) {
         return;
     }
