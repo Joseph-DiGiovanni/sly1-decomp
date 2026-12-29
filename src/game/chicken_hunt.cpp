@@ -443,6 +443,12 @@ void UpdateChickenHuntManager(ChickenHuntManager* self, f32 dt)
     }
 }
 
+static inline void HideChickenHuntDisplays()
+{
+    g_minigameCountCaption.vt->hide(&g_minigameCountCaption);
+    g_timerElement.vt->hide(&g_timerElement);
+}
+
 // Shows the count of chickens and the timer while playing, unless a menu or a fade covers the
 // screen.
 void ShowChickenHuntDisplays(ChickenHuntManager* self)
@@ -457,8 +463,7 @@ void ShowChickenHuntDisplays(ChickenHuntManager* self)
         g_minigameCountCaption.vt->show(&g_minigameCountCaption);
         g_timerElement.vt->show(&g_timerElement);
     } else {
-        g_minigameCountCaption.vt->hide(&g_minigameCountCaption);
-        g_timerElement.vt->hide(&g_timerElement);
+        HideChickenHuntDisplays();
     }
 }
 
@@ -661,8 +666,7 @@ void HandleChickenHuntManagerNotification(ChickenHuntManager* self, s32 kind, vo
                 StartTimerCounting(&g_timerElement);
             }
             if (self->lastStage == CHICKEN_HUNT_STAGE_KEY_PLAYING) {
-                g_minigameCountCaption.vt->hide(&g_minigameCountCaption);
-                g_timerElement.vt->hide(&g_timerElement);
+                HideChickenHuntDisplays();
                 SetWorldHudOwner(self->world, NULL);
             }
             self->lastStage = stage;
