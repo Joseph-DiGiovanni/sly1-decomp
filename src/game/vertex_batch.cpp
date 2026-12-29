@@ -260,7 +260,8 @@ void BuildLitVertexPacket(VertexBatch* batch)
     }
     CloseDmaTag(&g_vifPacketWriter);
     for (s32 lightIndex = 0; lightIndex < batch->lightCount; lightIndex++) {
-        AddDmaRefTag(&g_vifPacketWriter, batch->lights[lightIndex]->packetSize, batch->lights[lightIndex]->packet);
+        Light* light = batch->lights[lightIndex];
+        AddDmaRefTag(&g_vifPacketWriter, light->packetSize, light->packet);
     }
     BeginDmaTag(&g_vifPacketWriter);
     WriteVifMscal(&g_vifPacketWriter, g_finishLightingProgram);
