@@ -33,6 +33,9 @@
 // The logo's width on the screen at the wipe's start and at its end.
 #define LOGO_WIPE_START_WIDTH 1280.0f
 #define LOGO_WIPE_END_WIDTH 4.0f
+// How far inside the screen's edges the wipe ends, when it closes on Sly.
+#define LOGO_WIPE_MARGIN_X 10.0f
+#define LOGO_WIPE_MARGIN_Y 16.0f
 
 // Returns the primitive for a color's alpha: blended when translucent, else antialiased.
 static inline s32 GetTrianglePrim(s32 prim, u8 gsAlpha)
@@ -186,9 +189,11 @@ void DrawRaccoonLogoWipe(RaccoonLogo* self, f32 progress)
     if (target && target->descriptor()->getHitPhase(target) == HIT_PHASE_DOWN) {
         Vec4 screenPos;
         ProjectPointToCamera(g_camera, &target->worldPos, &screenPos);
-        f32 screenX = ClampBetween(ProjectionToScreenX(screenPos.x), 10.0f, SCREEN_WIDTH - 10.0f);
+        f32 screenX = ClampBetween(ProjectionToScreenX(screenPos.x), LOGO_WIPE_MARGIN_X,
+                                   SCREEN_WIDTH - LOGO_WIPE_MARGIN_X);
         matrix.m[3][0] = Lerp(progress, SCREEN_CENTER_X, screenX);
-        f32 screenY = ClampBetween(ProjectionToScreenY(screenPos.y), 16.0f, SCREEN_HEIGHT - 16.0f);
+        f32 screenY = ClampBetween(ProjectionToScreenY(screenPos.y), LOGO_WIPE_MARGIN_Y,
+                                   SCREEN_HEIGHT - LOGO_WIPE_MARGIN_Y);
         matrix.m[3][1] = Lerp(progress, SCREEN_CENTER_Y, screenY);
     } else {
         matrix.m[3][0] = SCREEN_CENTER_X;
