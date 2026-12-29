@@ -64,6 +64,7 @@ f32 TangentKernel(f32 x, f32 y, s32 sign)
     x3 = x2 * x;
     poly = y + x2 * (x3 * (poly + polyOdd) + y);
     poly += g_tanCoefficients[0] * x3;
+    /* From here on x4 is the tangent of what x is by now. */
     x4 = x + poly;
     if (magnitude > TANGENT_FOLD_BITS) {
         polyOdd = (f32)sign;
