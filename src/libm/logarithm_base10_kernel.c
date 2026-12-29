@@ -35,7 +35,7 @@ f32 LogarithmBase10Kernel(f32 x)
     }
     /* x = 2^(exponent + neg) times a number from 1 to 2, or from 1/2 to 1 for a negative exponent. */
     exponent += (bits >> FLOAT_MANTISSA_BITS) - FLOAT_EXPONENT_BIAS;
-    neg = (u32)exponent >> 31;
+    neg = exponent < 0;
     bits = (bits & FLOAT_MANTISSA_MASK) | ((FLOAT_EXPONENT_BIAS - neg) << FLOAT_MANTISSA_BITS);
     exponentF = (f32)(exponent + neg);
     BITS_TO_FLOAT(x, bits);

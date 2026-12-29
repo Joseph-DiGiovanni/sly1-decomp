@@ -15,7 +15,7 @@ double RoundToInteger(double value)
     double biased, rounded;
 
     DOUBLE_TO_WORDS(high, low, value);
-    sign = (u32)high >> 31;
+    sign = high < 0;
     exponent = ((high >> DOUBLE_HIGH_MANTISSA_BITS) & DOUBLE_EXPONENT_FIELD_MAX) - DOUBLE_EXPONENT_BIAS;
     /* The bits of the fraction below a half become one bit, a quarter, so that they are not lost before
      * the rounding. The fraction starts in the high word, or in the low one. */
@@ -40,7 +40,7 @@ double RoundToInteger(double value)
         }
         mask >>= 1;
         if (((high & mask) | low) != 0) {
-            if (exponent == 19) {
+            if (exponent == DOUBLE_HIGH_MANTISSA_BITS - 1) {
                 low = 0x40000000;
             } else {
                 high = (high & ~mask) | (0x20000 >> exponent);

@@ -11,5 +11,5 @@ s32 IsNotANumber(f32 x)
     FLOAT_TO_BITS(bits, x);
     bits &= FLOAT_ABS_MASK;
     bits = FLOAT_INFINITY_BITS - bits;
-    return (u32)bits >> 31;
+    return bits < 0;
 }
