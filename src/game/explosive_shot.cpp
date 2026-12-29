@@ -124,12 +124,12 @@ s32 TestExplosiveShotIgnoresContact(ExplosiveShot* self, Collider* other)
         return 1;
     }
     for (s32 i = 0; i < self->ignoredIdCount; i++) {
-        if (MatchesObjectId(other, self->ignoredIds[i]) != 0) {
+        if (MatchesObjectId(other, self->ignoredIds[i])) {
             return 1;
         }
     }
-    for (s32 j = 0; j < self->ignoredKindCount; j++) {
-        if (IsObjectOfKind(other, self->ignoredKinds[j])) {
+    for (s32 i = 0; i < self->ignoredKindCount; i++) {
+        if (IsObjectOfKind(other, self->ignoredKinds[i])) {
             return 1;
         }
     }
