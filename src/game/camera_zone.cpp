@@ -1011,7 +1011,7 @@ void CheckFollowCameraTargetInSight(FollowCameraController* self, Vec4* center)
         }
     }
     PopBackMemoryMark();
-    if (g_followCameraOutOfSightDelay < g_gameClock.time - self->lastSeenTime) {
+    if (g_gameClock.time - self->lastSeenTime > g_followCameraOutOfSightDelay) {
         QueueCameraSnap(cam);
     }
 }

@@ -245,7 +245,7 @@ void UpdateLevelExit(LevelExit* self, f32 dt)
     UpdatePlacedObject(self, dt);
     switch (self->state) {
     case LEVEL_EXIT_STATE_LEAVING:
-        if (self->fadeTime > 0.0f && self->fadeTime < g_gameClock.time) {
+        if (self->fadeTime > 0.0f && g_gameClock.time > self->fadeTime) {
             StartLevelExitFade(self);
             self->fadeTime = 0.0f;
         }
@@ -291,7 +291,7 @@ void UpdateLevelExit(LevelExit* self, f32 dt)
     case LEVEL_EXIT_STATE_STEPPED_OUT:
         if (inside != 0) {
             SetLevelExitState(self, LEVEL_EXIT_STATE_STARTED_INSIDE);
-        } else if (self->armDelay < g_gameClock.time - self->stateStartTime) {
+        } else if (g_gameClock.time - self->stateStartTime > self->armDelay) {
             SetLevelExitState(self, LEVEL_EXIT_STATE_ARMED);
         }
         break;

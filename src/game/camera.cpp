@@ -626,7 +626,7 @@ void UpdateCameraMatrices(Camera* self)
     Vec4 turn;
     Mat3 rotation;
     f32 elapsed = g_gameClock.time - self->shakeStartTime;
-    if (g_cameraShakeDuration < elapsed) {
+    if (elapsed > g_cameraShakeDuration) {
         BuildViewProjectionMatrix(&self->position, &self->rotationMatrix, &self->projection, &self->viewProjection);
     } else {
         f32 progress = elapsed / g_cameraShakeDuration;
@@ -963,12 +963,12 @@ s32 ComputeCameraDistanceFade(Camera* self, u128 offset, f32* fade, f32 radius, 
     f32 dist2 = Vu0::ToFloat(Vu0::Dot(offset, offset));
     f32 far = drawDistance * scale + radius;
     f32 far2 = far * far;
-    if (far2 < dist2) {
+    if (dist2 > far2) {
         return 0;
     }
     f32 near = far - scale * CAMERA_FADE_BAND;
     f32 near2 = near * near;
-    *fade = (near2 < dist2) ? (far2 - dist2) / (far2 - near2) : 1.0f;
+    *fade = (dist2 > near2) ? (far2 - dist2) / (far2 - near2) : 1.0f;
     return 1;
 }
 
@@ -1092,7 +1092,7 @@ s32 FindFirstFreeSpan(s32 count, Collider** colliders, Vec4* from, Vec4* to, f32
     for (k = 0; k <= total; k++) {
         start = (k > 0) ? spans[k - 1].time[1] : 0.0f;
         end = (k < total) ? spans[k].time[0] : 1.0f;
-        if (minLength < end - start) {
+        if (end - start > minLength) {
             break;
         }
     }

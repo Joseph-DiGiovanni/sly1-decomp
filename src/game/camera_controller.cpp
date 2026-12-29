@@ -418,7 +418,7 @@ void UpdateTargetCameraController(TargetCameraController* self, CameraTargetPose
         if ((g_binocucomScreen.reticlePalette != RETICLE_PALETTE_YELLOW
              && (mustZoomOut || (zoom < self->zoomFraction
                                  && (self->zoomSpeed < 0.0f || self->zoomFraction - zoom > ZOOM_OUT_THRESHOLD))))
-            || (self->zoomFraction < zoom && (self->zoomSpeed > 0.0f || zoom - self->zoomFraction > ZOOM_IN_THRESHOLD))) {
+            || (zoom > self->zoomFraction && (self->zoomSpeed > 0.0f || zoom - self->zoomFraction > ZOOM_IN_THRESHOLD))) {
             RampProfile scaled;
             RampProfile* ramp = ChooseZoomRamp(self, zoom, mustZoomOut, &scaled);
             self->zoomFraction = ApproachValueLimitingAcceleration(self->zoomFraction, self->zoomSpeed, zoom, dt, ramp,
