@@ -434,8 +434,8 @@ void GetEyeStripOutputs(EyeAnimator* self, StripOutputs* outputs)
     outputs->coords = &self->coords;
 }
 
-// Copies a three-float vector.
-void CopyVec3(Vec3* dst, Vec3* src)
+// Copies a three-float vector; dst's w is left as it is.
+void CopyVec3(Vec4* dst, Vec3* src)
 {
     dst->x = src->x;
     dst->y = src->y;
@@ -484,8 +484,8 @@ void AimEyeAnimator(EyeAnimator* self, PlacedObject* obj, ModelPartRequest* draw
     GetPositionInFrame((TransformObject*)obj->linkRecord->gazeTarget, obj, &segmentStart);
     GetPositionInFrame((TransformObject*)obj->linkRecord->eyeCenter, obj, &segmentEnd);
     // Walk the strip's triangles, each made of the last three points, until one is crossed.
-    CopyVec3((Vec3*)&tri[1], &self->points[0].pos);
-    CopyVec3((Vec3*)&tri[2], &self->points[1].pos);
+    CopyVec3(&tri[1], &self->points[0].pos);
+    CopyVec3(&tri[2], &self->points[1].pos);
     CopyVec2(&uv[1], &self->coords[0].uv);
     CopyVec2(&uv[2], &self->coords[1].uv);
     for (s32 i = 2; i < self->count; i++) {
@@ -500,7 +500,7 @@ void AimEyeAnimator(EyeAnimator* self, PlacedObject* obj, ModelPartRequest* draw
         }
         DropFirst(tri);
         DropFirst(uv);
-        CopyVec3((Vec3*)&tri[2], &self->points[i].pos);
+        CopyVec3(&tri[2], &self->points[i].pos);
         CopyVec2(&uv[2], &self->coords[i].uv);
         const StripPoint& point = self->points[i];
         if (point.flags & STRIP_POINT_FLAG_NO_TRIANGLE) {

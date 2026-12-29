@@ -24,6 +24,7 @@ struct RandomJumpAnimator;
 struct ScrollAnimator;
 struct StripOutputs;
 struct Vec3;
+struct Vec4;
 
 void StepAnimators(f32 dt);
 s32 GetAnimatorSize(s32 type);
@@ -56,7 +57,7 @@ void StepCircleAnimator(CircleAnimator* self, f32 dt);
 f32 GetCircleProgress(CircleAnimator* self);
 void LoadEyeAnimator(EyeAnimator* self, const AnimatorParams* params);
 void GetEyeStripOutputs(EyeAnimator* self, StripOutputs* outputs);
-void CopyVec3(Vec3* dst, Vec3* src);
+void CopyVec3(Vec4* dst, Vec3* src);
 void CopyVec2(Point2* dst, Point2* src);
 void AimEyeAnimator(EyeAnimator* self, PlacedObject* obj, ModelPartRequest* drawn);
 extern s32 g_stripCornersEven[];
