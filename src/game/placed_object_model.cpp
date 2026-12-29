@@ -753,6 +753,8 @@ static inline void SetMorphDelta(Vec3*& deltas, s32 i, const Vec3& target, const
 
 // Builds the packet of an unlit strip: its header, the vertices, the bones' weights, the morph targets'
 // displacements, the oscillator's frames, and the microprograms that take them in turn. The normals are not used.
+// Bug: a volume's fourth frame offset is written over vertexScratch, which the morph program reads as well, so a volume
+// in a model with morph weights would be displaced by the wrong data. No level has one.
 void BuildStripMeshPacket(PlacedObjectModel* self, ModelPart* part, s32 batchIndex, ModelStrip* strip, Material* material,
                           Vec3* positions, Vec3* normals, u8 (*tints)[4], MeshUv* uvs, s32 vertexCount, VertexRefs* refs,
                           MorphTargetIndices* morphTargets, Vec3* morphPositions, Vec3* morphNormals, f32* weights,
@@ -1076,6 +1078,7 @@ void BuildLitStripMeshPacket(PlacedObjectModel* self, ModelPart* part, s32 unuse
         }
         outColors += 4;
     }
+    // Every vertex must have a normal here: VERTEX_REF_NONE is not looked for, and no level has one without.
     if (normalGroups) {
         for (i = 0; i < vertexCount; i += 4) {
             for (s32 j = 0; j < 4; j++) {
