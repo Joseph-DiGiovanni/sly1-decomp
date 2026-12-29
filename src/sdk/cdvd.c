@@ -80,7 +80,6 @@ static inline void SpinBeforeRebind(void)
 #define DISC_PATTERN_2048 0
 #define DISC_PATTERN_2328 1
 #define DISC_PATTERN_2340 2
-#define DISC_SECTOR_SHIFT_2048 11
 #define DISC_SECTOR_SIZE_2328 0x918
 #define DISC_SECTOR_SIZE_2340 0x924
 
@@ -606,14 +605,12 @@ s32 ReadDiscSectors(s32 lsn, s32 sectors, void* buffer, const DiscReadMode* mode
     case DISC_PATTERN_2328:
         size = sectors * DISC_SECTOR_SIZE_2328;
         break;
-    case DISC_PATTERN_2048:
-        size = sectors << DISC_SECTOR_SHIFT_2048;
-        break;
     case DISC_PATTERN_2340:
         size = sectors * DISC_SECTOR_SIZE_2340;
         break;
+    case DISC_PATTERN_2048:
     default:
-        size = sectors << DISC_SECTOR_SHIFT_2048;
+        size = sectors * DISC_SECTOR_SIZE;
         break;
     }
     /* Write everything the IOP reads or fills back from the cache, then start the read with the
