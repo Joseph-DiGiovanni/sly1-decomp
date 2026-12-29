@@ -83,7 +83,8 @@ static inline void FixMovedStripPointer(T** p, ModelStrip* strip, s32 packet, co
     FixMovedPointer(p, strip->qwc[packet] * 16, starts.packets[packet], strip->packets[packet]);
 }
 
-// Corrects the pointers an oscillated strip keeps into one of its packets in the same way. Other strips have none.
+// Corrects the pointers an oscillated strip keeps into one of its packets, which has been copied to its own memory.
+// Other strips have none.
 static inline void FixMovedOscillation(ModelPart* part, ModelStrip* strip, s32 packet, const StripPacketStarts& starts)
 {
     StripOscillation* oscillation = strip->oscillation;
@@ -105,7 +106,8 @@ static inline void FixCopiedStripPointer(T** p, ModelStrip* strip, s32 packet, u
     FixMovedPointer(p, strip->qwc[packet] * 16, start, strip->packets[packet]);
 }
 
-// Does the same for the pointers a copied strip's oscillation keeps, those of every frame there is room for.
+// Points the pointers a copied strip's oscillation keeps into one of its packets, which was at start, at the copy of
+// the packet. It takes every frame there is room for.
 static inline void FixCopiedOscillation(ModelStrip* strip, s32 packet, u8* start)
 {
     FixCopiedStripPointer(&strip->oscillation->positions, strip, packet, start);
