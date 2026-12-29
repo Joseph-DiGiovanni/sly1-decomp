@@ -47,7 +47,7 @@ enum ScriptArgKind {
     ARG_PROPERTY_ID = 20,   // a custom property's id
     ARG_ENUM = 0x1000,      // a value or flags of an enumeration, which the low bits name (ScriptEnumKind)
     ARG_OBJECT = 0x2000,    // a pointer to an object of the class in the low bits, a ClassId
-    ARG_LIST = -0x7FFFFFFF - 1 // the sign bit: a list of values of the kind in the other bits
+    ARG_LIST = 0x80000000   // a list of values of the kind in the other bits
 };
 
 // The enumeration an ARG_ENUM property takes its values from, in the low bits of its type.
@@ -196,8 +196,7 @@ inline void* GetPropertyField(void* obj, const PropertyDescriptor* desc, const s
 #define PROPERTY_CUSTOM_ID_FIRST 0x495
 
 // One property in a class's list: the id is the key a script passes (GetObjectProperty,
-// UpdateObjectProperty), below PROPERTY_CUSTOM_ID_FIRST; ids from there up are the custom properties
-// scripts give an object. An id is a property's name: classes that are not related can each have a
+// UpdateObjectProperty). It is the property's name: classes that are not related can each have a
 // property of the same id. A level file names a descriptor by its index (an ObjectProperty) instead.
 struct PropertyEntry {
     s32 id;
