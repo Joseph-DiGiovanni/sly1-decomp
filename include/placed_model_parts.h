@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// What the strip and outline builders read from the level stream and write for VU1 (placed_object_model.cpp),
-// the bones of a skinned model, and the vertex batch's vertex as packed words.
+// What the strip and outline builders read from the level stream and write for VU1 (placed_object_model.cpp), and
+// the bones of a skinned model.
 #ifndef PLACED_MODEL_PARTS_H
 #define PLACED_MODEL_PARTS_H
 
@@ -61,7 +61,7 @@ struct StripUnpackHeader {
     };
     u16 arrayStride;        // the quadwords of a vertex (VERTEX_PACKET_UNLIT_STRIDE, _LIT_STRIDE)
     u16 litScale;           // ModelStrip::litScale scaled from 0..255 to 0..0x7FA6
-    u16 reserved[2];
+    u16 reserved[2];        // sent as 0; the microprograms keep flags of their own in their place
 };
 typedef char check_StripUnpackHeader[sizeof(StripUnpackHeader) == 0x18 ? 1 : -1];
 
