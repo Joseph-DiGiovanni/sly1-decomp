@@ -11,13 +11,13 @@
 //
 // How a float gets in, by where it is and what it is for:
 //   FromFloat        any float, in x
-//   Scalar           a scale, from a value worked out here or a constant
+//   Scalar           a scale, from any float
 //   LoadScalar       a scale, from a float in memory: a field, a global, an array's element
 //   LoadScalarRef    the same, with the float passed by reference
 //   ScalarInGpr      a scale kept in a general register, as a function's argument is
 //   LoadScalarInGpr  the same, from a float in memory
 //   ScalarFromGpr    the same, from a float that is in a general register already
-// And how x gets out: ToFloat to store or compare it, ToFpuFloat to calculate with it, StoreX straight to memory.
+// And how x gets out: ToFloat through a general register, ToFpuFloat through an FPU one, StoreX straight to memory.
 #ifndef VU0_H
 #define VU0_H
 
@@ -103,7 +103,7 @@ struct Vu0 {
         return *(u128*)&(s128)r;
     }
 
-    // x, to store or to compare.
+    // x, through a general register.
     static f32 ToFloat(u128 a)
     {
         f32 r;
@@ -111,7 +111,7 @@ struct Vu0 {
         return r;
     }
 
-    // x, to calculate with: it comes in an FPU register.
+    // x, through an FPU register.
     static f32 ToFpuFloat(u128 a)
     {
         f32 r;
