@@ -69,8 +69,8 @@ void TriggerEffect(TriggeredEffect* self)
     self->desc->receiveMessage(self, &message);
 }
 
-// Triggers an effect with the settings that the flags name (SpawnMessageFlag) replaced. A scale of 0 leaves the size to
-// percent.
+// Triggers an effect with the settings that the flags name (SpawnMessageFlag) replaced. For particles, a scale of 0
+// means that percent gives the scale.
 void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* owner, Vec4* direction, Vec4* point, f32 scale,
                               f32 percent)
 {
@@ -335,7 +335,8 @@ static inline void GetSpawnShapeSoundPoint(SpawnShape* shape, Vec4* out)
     }
 }
 
-// Spawns a burst and plays its sound there. What the message gives replaces the burst's own settings.
+// Spawns a burst and plays its sound, if it has one, where it is. What the message gives replaces the burst's own
+// settings.
 void SpawnEffectBurst(EffectBurst* self, ObjectMessage* message)
 {
     SpawnSettings settings = *self->settings;
