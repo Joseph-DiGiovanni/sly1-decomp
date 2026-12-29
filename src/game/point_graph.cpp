@@ -353,8 +353,7 @@ void SearchPointGraph(PointGraph* graph, GraphPoint* from, GraphPoint* goal, s32
     PopBackMemoryMark();
 }
 
-// Leaves out of a path, in place, the points that a straight way over the graph can pass by, until none is
-// left to drop.
+// Drops from a path, in place, the points that a straight way over the graph can skip, until there are no more.
 void SimplifyPointPath(PlaneNode* tree, s32* pathLength, GraphPoint** path)
 {
     GraphPoint** lastKept = path;
@@ -587,9 +586,9 @@ s32 CollectPointGraphObjectSpans(PointGraphObject* self, Vec4* from, Vec4* to, s
     return CollectSegmentSpansInPlaneTree(self->graph.planes, from, to, max, out);
 }
 
-// Fits a step from pos to the graph: tries the step turned by each angle of g_turnAngleSearchOrder, scaled
-// by scale, and keeps the one that stays on the graph farthest. The step becomes the way to where it leaves
-// the graph, over the scale.
+// Fits a step from pos to the graph: tries the step turned by each angle of g_turnAngleSearchOrder and made scale
+// times as long, and keeps the one that stays on the graph farthest. The step becomes the offset from pos to where
+// that one leaves the graph, divided by the scale.
 // Bug: when no turn crosses the graph, the step is taken from a point that was never set.
 void FitStepToPointGraph(PointGraphObject* self, f32 scale, Vec4* pos, Vec4* step)
 {
