@@ -81,7 +81,7 @@ ContactRow* UnlinkContactRow(World* unused, ContactRow** head, BodyContactTable*
 // Returns the contact row of a collider's body about the other collider's body, or null.
 ContactRow* FindContactRow(Collider* self, Collider* other)
 {
-    PlacedObject* wanted = other->root;
+    Collider* wanted = other->body();
     for (ContactRow* row = self->body()->contacts->head; row; row = row->next) {
         if (row->other == wanted) {
             return row;
