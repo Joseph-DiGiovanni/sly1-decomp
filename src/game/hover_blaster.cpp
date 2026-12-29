@@ -287,11 +287,11 @@ void HandleHoverBlasterActivation(HoverBlaster* self, s32 active)
 // Draws the blaster and its children, its outlines pulsing red while it recovers from a hit.
 void DrawHoverBlasterTree(HoverBlaster* self, Camera* camera, FadedTransform* transform)
 {
-    Rgba color;
+    Rgba outline;
     if (self->flags & PLACED_FLAG_HIDDEN) {
         return;
     }
-    GsColor hitColor(OUTLINE_PULSE_COLOR);
+    GsColor pulseColor(OUTLINE_PULSE_COLOR);
     if (self->recovering) {
         // How far the recovery has got, from 0 to 1.
         f32 fade = self->state != HOVER_BLASTER_STATE_HIT
@@ -299,11 +299,11 @@ void DrawHoverBlasterTree(HoverBlaster* self, Camera* camera, FadedTransform* tr
         f32 wave = Cosine((g_gameClock.time - self->hitTime) * OUTLINE_PULSE_RATE);
         f32 fadeWeight = g_unitRange.Limit(g_hoverBlasterHitFadeCurve.Eval(fade));
         f32 waveWeight = g_unitRange.Limit(g_hoverBlasterHitPulseCurve.Eval(wave));
-        BlendOutlineColor(&color, hitColor, fadeWeight * waveWeight);
+        BlendOutlineColor(&outline, pulseColor, fadeWeight * waveWeight);
     } else {
-        color = g_defaultOutlineColor;
+        outline = g_defaultOutlineColor;
     }
-    SetObjectTreeOutlineColor(self, color.word);
+    SetObjectTreeOutlineColor(self, outline.word);
     DrawPlacedObjectTree(self, camera, transform);
 }
 

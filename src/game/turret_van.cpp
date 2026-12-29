@@ -258,8 +258,8 @@ void HandleTurretVanActivation(TurretVan* self, s32 active)
 // Draws the van, its outlines pulsing red after a hit; once Sly has recovered the pulse fades out.
 void DrawTurretVanTree(TurretVan* self, Camera* camera, FadedTransform* transform)
 {
-    Rgba color;
-    GsColor tint(OUTLINE_PULSE_COLOR);
+    Rgba outline;
+    GsColor pulseColor(OUTLINE_PULSE_COLOR);
     if (self->pulseActive) {
         f32 fade = self->turretMode != TURRET_VAN_MODE_HIT
                        ? (g_gameClock.time - self->pulseFadeStart) * (1.0f / TURRET_VAN_PULSE_FADE_TIME)
@@ -267,11 +267,11 @@ void DrawTurretVanTree(TurretVan* self, Camera* camera, FadedTransform* transfor
         f32 wave = Cosine((g_gameClock.time - self->pulseStartTime) * OUTLINE_PULSE_RATE);
         f32 fadeWeight = g_unitRange.Limit(g_turretVanTintFadeCurve.Eval(fade));
         f32 waveWeight = g_unitRange.Limit(g_turretVanTintPulseCurve.Eval(wave));
-        BlendOutlineColor(&color, tint, fadeWeight * waveWeight);
+        BlendOutlineColor(&outline, pulseColor, fadeWeight * waveWeight);
     } else {
-        color = g_defaultOutlineColor;
+        outline = g_defaultOutlineColor;
     }
-    SetObjectTreeOutlineColor(self, color.word);
+    SetObjectTreeOutlineColor(self, outline.word);
     DrawPlacedObjectTree(self, camera, transform);
 }
 

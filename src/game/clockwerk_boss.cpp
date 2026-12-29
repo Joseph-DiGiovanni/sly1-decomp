@@ -505,27 +505,22 @@ void HandleJetpackActivation(Jetpack* self, s32 active)
 // Draws the jetpack with all under it, its outlines pulsing red after a hit.
 void DrawJetpackTree(Jetpack* self, Camera* camera, FadedTransform* transform)
 {
-    Rgba tint;
-
+    Rgba outline;
     if ((self->flags & PLACED_FLAG_HIDDEN) != 0) {
         return;
     }
-    GsColor hurtColor(OUTLINE_PULSE_COLOR);
+    GsColor pulseColor(OUTLINE_PULSE_COLOR);
     if (self->pulseActive != 0) {
-        f32 fadeTime;
-        if (self->mode != JETPACK_MODE_CHARM_HIT) {
-            fadeTime = (g_gameClock.time - self->pulseFadeStart) / JETPACK_HURT_FLASH_TIME;
-        } else {
-            fadeTime = 0.0f;
-        }
+        f32 fade = self->mode != JETPACK_MODE_CHARM_HIT
+            ? (g_gameClock.time - self->pulseFadeStart) / JETPACK_HURT_FLASH_TIME : 0.0f;
         f32 wave = Cosine((g_gameClock.time - self->pulseStartTime) * OUTLINE_PULSE_RATE);
-        f32 fade = g_unitRange.Limit(g_jetpackHurtTintFadeCurve.Eval(fadeTime));
-        f32 pulse = g_unitRange.Limit(g_jetpackHurtTintPulseCurve.Eval(wave));
-        BlendOutlineColor(&tint, hurtColor, fade * pulse);
+        f32 fadeWeight = g_unitRange.Limit(g_jetpackHurtTintFadeCurve.Eval(fade));
+        f32 waveWeight = g_unitRange.Limit(g_jetpackHurtTintPulseCurve.Eval(wave));
+        BlendOutlineColor(&outline, pulseColor, fadeWeight * waveWeight);
     } else {
-        tint = g_defaultOutlineColor;
+        outline = g_defaultOutlineColor;
     }
-    SetObjectTreeOutlineColor(self, tint.word);
+    SetObjectTreeOutlineColor(self, outline.word);
     DrawPlacedObjectTree(self, camera, transform);
 }
 
