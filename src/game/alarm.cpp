@@ -154,17 +154,16 @@ void ResolveAlarmObjects(Alarm* self)
     }
 }
 
-// Switches the alarm to a new state. Leaving the sounding state stops the siren and its sound level, and sends the
-// walker targets to their off states. Each state then sends the state graph's walker to its own node and tells the
-// devices: idle sets them back to idle mode, disabled shuts them down, sounding switches them to alarm mode. The Master
-// Thief Sprint's countdown runs at 2 to the power of g_sprintSpeedUpCounter's count, so an alarm that starts sounding
-// doubles its speed, until it is disabled while it still sounds.
+// Switches the alarm to a new state, and with it the state graph's walker, the security devices, the siren, the alert
+// music and the walker targets. An alarm that starts sounding also doubles the speed of a Master Thief Sprint's
+// countdown (g_sprintSpeedUpCounter). Only disabling the alarm while it sounds undoes that; when it goes idle, the
+// countdown stays fast.
 void SetAlarmState(Alarm* self, s32 state)
 {
     if (self->state == state) {
         return;
     }
-    // Leaving the sounding state: the siren and the sound level end, and the walker targets go to their off states
+    // Leaving the sounding state: stop the siren and the alert music, and send the walker targets to their off states.
     switch (self->state) {
     case ALARM_STATE_IDLE:
     case ALARM_STATE_DISABLED:
@@ -188,7 +187,7 @@ void SetAlarmState(Alarm* self, s32 state)
         ResetAlarmDevices(self);
         break;
     case ALARM_STATE_DISABLED:
-        // The walker jumps to its node; the script hears whether it was disabled before
+        // The walker jumps to its node. The script is told whether the alarm was disabled before a reload.
         if (self->walker) {
             TeleportStateWalker(self->walker, ALARM_KEY_DISABLED);
         }
@@ -243,7 +242,7 @@ void CountBrokenAlarmBox(Alarm* self)
     self->brokenBoxCount++;
 }
 
-// Going idle: sets back to idle mode each device that has no initial state of its own.
+// Sets each device back to idle mode, except those with an initial state of their own.
 void ResetAlarmDevices(Alarm* self)
 {
     for (s32 i = 0; i < self->deviceCount; i++) {
@@ -254,7 +253,7 @@ void ResetAlarmDevices(Alarm* self)
     }
 }
 
-// Disabled: shuts each device down.
+// Shuts each device down.
 void ShutDownAlarmDevices(Alarm* self)
 {
     for (s32 i = 0; i < self->deviceCount; i++) {
@@ -265,7 +264,7 @@ void ShutDownAlarmDevices(Alarm* self)
     }
 }
 
-// Sounding: switches each device to alarm mode.
+// Switches each device to alarm mode.
 void SwitchAlarmDevicesToAlarm(Alarm* self)
 {
     for (s32 i = 0; i < self->deviceCount; i++) {
@@ -308,7 +307,7 @@ void AddAlarmWalkerTarget(Alarm* self, s32 isOn, s32 id, s32 graphId, s32 state)
                          state);
 }
 
-// Lists the alarm's devices for a script; false once the list refuses one.
+// Lists the alarm's devices for a script. Returns 0 if the list does not take one.
 s32 ListAlarmDevices(Alarm* self, ScriptListBuilder* list)
 {
     for (s32 i = 0; i < self->deviceCount; i++) {
