@@ -288,7 +288,8 @@ void ApplyPoseSourcePosition(PoseSource* self)
         f32 left = self->endTime - now;
         if (left < dt) {
             // Arrived: go on with the source for the rest of the frame.
-            Vu0::Q(owner->pos) = Vu0::MulAddX(Vu0::Q(sourcePos), Vu0::Q(sourceVelocity), Vu0::Scalar(now + dt - self->endTime));
+            Vu0::Q(owner->pos) = Vu0::MulAddX(Vu0::Q(sourcePos), Vu0::Q(sourceVelocity),
+                                              Vu0::Scalar(now + dt - self->endTime));
             owner->velocity = sourceVelocity;
         } else {
             Vec4 nextPos;
