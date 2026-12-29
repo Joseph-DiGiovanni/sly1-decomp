@@ -1261,8 +1261,8 @@ static inline void LoadFaceStrips(Collider* self, BufferedStream* in)
 void LoadCollider(Collider* self, BufferedStream* in)
 {
     // The mesh and its face tree. An object that never moves uses the mesh as loaded, with no copy of its own.
-    u8 shared = ReadStreamU8(in) & 1;
-    self->flags = (self->flags & ~PLACED_FLAG_MESH_SHARED) | ((u64)shared << PLACED_FLAG_MESH_SHARED_BIT);
+    u64 shared = ReadStreamU8(in) & 1;
+    self->flags = (self->flags & ~PLACED_FLAG_MESH_SHARED) | (shared << PLACED_FLAG_MESH_SHARED_BIT);
     ReadCollisionMesh(in, &self->mesh);
     self->outerRadius = self->mesh.radius;
     self->sphereRadius = self->mesh.radius;
@@ -1715,9 +1715,7 @@ void AdvanceColliderMeshMotion(Collider* self, f32 dt)
         Vu0::V(verts[i]) = Vu0::MulAddX2WeightFirst(Vu0::Vec::Of(verts[i]), Vu0::Vec::Scalar(dt), Vu0::Vec::Of(vel[i]),
                                                     Vu0::Vec::Scalar(dt * (dt * 0.5f)), Vu0::Vec::Of(acc[i]));
         u128 velocity = Vu0::Q(vel[i]);
-        u128 step = Vu0::Scalar(dt);
-        u128 accel = Vu0::Q(acc[i]);
-        Vu0::Q(vel[i]) = Vu0::MulAddX(velocity, accel, step);
+        Vu0::Q(vel[i]) = Vu0::MulAddX(velocity, Vu0::Q(acc[i]), Vu0::Scalar(dt));
         f32 distSq = Vu0::ToFloat(Vu0::Dot(Vu0::Q(verts[i]), Vu0::Q(verts[i])));
         if (farthestSq < distSq) {
             farthestSq = distSq;
@@ -1751,7 +1749,6 @@ void KnockCollider(Collider* self, f32 strength, Vec4* position, Vec4* velocity)
 {
     Vec4 ownVelocity;
     Vec4 dir;
-    Collider* group[1];
     ComputeObjectMotionInFrame(self, NULL, position, &ownVelocity, NULL, NULL, NULL);
     Vu0::Set(dir, Vu0::NormalizeOr(Vu0::Sub(Vu0::Q(*velocity), Vu0::Q(ownVelocity)), Vu0::Q(g_unitZVector)));
     BodyContact* contact = NULL;
@@ -1761,8 +1758,8 @@ void KnockCollider(Collider* self, f32 strength, Vec4* position, Vec4* velocity)
     contact->friction = 1.0f;
     contact->limit = strength;
     ComputeContactVelocities(self->world, 1, &contact);
-    group[0] = (Collider*)self->root;
-    SolveContacts(self->world, 1, group, 1, &contact, 0.0f, SOLVE_VELOCITY);
+    Collider* body = self->body();
+    SolveContacts(self->world, 1, &body, 1, &contact, 0.0f, SOLVE_VELOCITY);
     FreePooledContactChain(self->world, contact);
 }
 
