@@ -157,7 +157,7 @@ s32 DemultiplexPacks(MpegHandle* handle, u8* data, s32 count, u8* ringStart, s32
                 keepGoing = catchAll(handle, &packet, catchAllArg);
             }
             if (keepGoing != 0) {
-                result = (s32)(reader->consumed >> 3);
+                result = reader->consumed / 8;
             }
         }
         if (reader->consumed > count * 8 || PeekBits(reader, 32) != MPEG_PACK_START_CODE) {
@@ -200,9 +200,8 @@ MpegStreamFn SetStreamCallback(MpegHandle* self, s32 kind, s32 number, MpegStrea
     MpegDecoder* decoder = self->decoder;
     MpegStreamEntry* entries = decoder->streamTable;
     u64 id = GetStreamId(kind, number);
-    s32 count = decoder->streamCount;
     s32 i;
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < decoder->streamCount; i++) {
         if (id == entries[i].id) {
             previous = entries[i].handler;
             break;
@@ -210,7 +209,7 @@ MpegStreamFn SetStreamCallback(MpegHandle* self, s32 kind, s32 number, MpegStrea
     }
     if (i < MPEG_STREAM_CAPACITY) {
         MpegStreamEntry* entry = &entries[i];
-        decoder->streamCount = count + 1;
+        decoder->streamCount++;
         entry->id = id;
         entry->arg = arg;
         entry->handler = handler;
@@ -352,7 +351,7 @@ s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* hea
         }
         // Skip the rest of the header, then the payload. The packet's length counts the three bytes of
         // flags and header length too. Private stream 1's payload starts with the sub-stream id.
-        s32 skip = headerDataLength - (s32)((reader->consumed - headerDataStart) >> 3);
+        s32 skip = headerDataLength - (reader->consumed - headerDataStart) / 8;
         if (skip != 0) {
             SkipBytes(reader, skip);
         }
