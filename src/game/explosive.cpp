@@ -59,15 +59,17 @@
 #include "sound_effect.h"
 #include "sound_effect_id.h"
 
+// The most aim spots one move records.
 #define EXPLOSIVE_MAX_AIM_HITS 4
 // How much later another explosive caught in the blast goes off, in seconds.
 #define EXPLOSIVE_CHAIN_DELAY 0.1f
 // The push aims this far above an object's position, so that the object is lifted too.
 #define EXPLOSIVE_PUSH_LIFT 200.0f
-// A pushed object's random spin about each axis, at most, for its push.
+// The most random spin about each axis that a push gives, for each unit of its speed, and the speed a push must exceed
+// to give any.
 #define EXPLOSIVE_SPIN_PER_IMPULSE 0.01f
 #define EXPLOSIVE_MIN_SPIN_IMPULSE 0.0001f
-// The debris flies faster forward than to the sides.
+// The debris flies forward up to this many times as fast as to the sides.
 #define EXPLOSIVE_DEBRIS_FORWARD_SCALE 2.5f
 
 ValueRange g_explosiveMassRange = { 50.0f, 5000.0f };
@@ -156,8 +158,8 @@ void UpdateExplosive(Explosive* self, f32 dt)
     }
 }
 
-// Finds the aim spots that the last move went through and makes it touch their owners, whose colliders it
-// may have missed.
+// Records the aim spots that the last move went through, and forces a contact test with the objects they are on, whose
+// colliders the move may have missed.
 void RecordExplosiveAimSpotHits(Explosive* self)
 {
     SimpleListWalk<AimSpot> walk;
@@ -198,7 +200,7 @@ void RecordExplosiveAimSpotHits(Explosive* self)
     }
 }
 
-// Makes the contact with the owner of an aim spot that the explosive went through.
+// Makes a contact with an object if the explosive went through one of its aim spots.
 void AddExplosiveAimSpotContact(Explosive* self, Collider* other, s32 count, FaceTreeNode* nodes, FaceTreeNode* last,
                                 BodyContact** result)
 {
@@ -263,7 +265,8 @@ s32 HandleExplosiveObjectEvent(Explosive* self, ObjectEvent* event)
     return handled;
 }
 
-// Records its position, rotation and motion at the first hit, for the blast to start from.
+// Records what set the explosive off, and its position, rotation and motion at that moment, for the blast to start
+// from. Only the first hit counts.
 void RecordExplosiveHit(Explosive* self, Collider* hitter, Vec4* pos, Vec4* direction)
 {
     if (self->hitRecorded != 0) {
@@ -467,7 +470,8 @@ static inline void ScatterDebris(Explosive* self)
     }
 }
 
-// The blast: hits or pushes away what it reaches, sets off other explosives and scatters the debris.
+// Blows the explosive up: hits or pushes away what the blast reaches, sets off other explosives, scatters the debris
+// and takes the explosive out of the world.
 void DetonateExplosive(Explosive* self)
 {
     RecordExplosiveHit(self, NULL, NULL, NULL);

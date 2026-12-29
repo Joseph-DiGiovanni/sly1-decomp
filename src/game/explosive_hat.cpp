@@ -23,10 +23,10 @@ f32 g_explosiveHatPushSpeed = 50.0f;
 f32 g_explosiveHatUprightGain[] = { 0.0f, 45.0f, 0.0f, 0.0f };
 f32 g_explosiveHatSpinGain[] = { 0.0f, 2.5f, 0.0f, 0.0f };
 f32 g_explosiveHatPushGain[] = { 0.0f, 7.5f, 0.0f, 0.0f };
-// The share of those gains it has, by the time since it was dropped.
+// The share of those gains that applies, by the time since the hat was dropped.
 QuadraticCurve g_explosiveHatGainCurve = { { 0.0f, 4.0f, 0.0f } };
 
-// Returns what the explosive hat appears at: Sly's hat, worn, held or tossed, or the bone of his head when he has none.
+// Returns what the explosive hat appears at: Sly's hat, wherever it is, or the bone of his head when he has none.
 static inline BaseObject* FindHatPlace(Player* self)
 {
     BaseObject* place;

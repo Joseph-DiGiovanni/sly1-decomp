@@ -200,8 +200,9 @@ static inline void RemoveStruckDart(Dart* self)
     self->desc->removeFromParent(self);
 }
 
-// Flies the dart at its target, or deals with what it touched. It hits Sly unless he is in a barrel,
-// sticks in a barrel, knocks out a dart already stuck there and flies on, and hits anything else.
+// Steers the dart at its target, or deals with what it touched. It hits Sly unless he is in a barrel, sticks in a
+// barrel, knocks out a dart already stuck there and flies on, and strikes anything else. While Sly is hurt it
+// does not steer.
 void UpdateFlyingDart(Dart* self, f32 dt)
 {
     Collider* touched = FindContactingPart(self);
@@ -478,8 +479,8 @@ void UpdateDartShooterAim(DartShooter* self, s32* key)
     }
 }
 
-// Loads the first free dart. When none is free it fades the oldest stuck one, to be loaded once it has
-// gone. Returns whether a dart is loaded.
+// Loads the first free dart. When none is free it fades the one stuck longest, to load it once it has gone. Returns
+// whether a dart is loaded.
 s32 AcquireDart(DartShooter* self)
 {
     if (self->heldDart) {
@@ -506,7 +507,7 @@ s32 AcquireDart(DartShooter* self)
     return 1;
 }
 
-// Fires the loaded dart at Sly or the rat aimed at, ahead of him by his motion over the dart's flight.
+// Fires the loaded dart at Sly or the rat aimed at, ahead by as far as the target moves while the dart flies.
 void FireHeldDart(DartShooter* self)
 {
     Vec4 aimPoint;

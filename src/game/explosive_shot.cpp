@@ -136,7 +136,7 @@ s32 TestExplosiveShotIgnoresContact(ExplosiveShot* self, Collider* other)
     return TestCollidersIgnoreContact(self, other);
 }
 
-// Has the shot pass through the objects of an id (SHOT_IGNORED_ID_CAPACITY ids at most).
+// Lets the shot pass through the objects with an id. It keeps at most SHOT_IGNORED_ID_CAPACITY ids.
 void AddShotIgnoredId(ExplosiveShot* self, s32 id)
 {
     if (self->ignoredIdCount < ARRAY_COUNT(self->ignoredIds)) {
@@ -144,7 +144,7 @@ void AddShotIgnoredId(ExplosiveShot* self, s32 id)
     }
 }
 
-// Has the shot pass through the objects of a kind (SHOT_IGNORED_KIND_CAPACITY kinds at most).
+// Lets the shot pass through the objects of a kind. It keeps at most SHOT_IGNORED_KIND_CAPACITY kinds.
 void AddShotIgnoredKind(ExplosiveShot* self, s32 kind)
 {
     if (self->ignoredKindCount < ARRAY_COUNT(self->ignoredKinds)) {
@@ -159,8 +159,8 @@ void InitStraightShot(SteeredShot* self)
     self->gravity = g_zeroVector;
 }
 
-// The straight shot's launch method: launches it and has it keep its direction at glideSpeed (along X
-// when it has none).
+// The straight shot's launch method: launches it, to keep flying the way it goes (along X when it does not move) at
+// glideSpeed.
 void LaunchStraightShot(SteeredShot* self, PlacedObject* anchor, Vec4* offset)
 {
     LaunchExplosiveShot(self, anchor, offset);
@@ -168,8 +168,8 @@ void LaunchStraightShot(SteeredShot* self, PlacedObject* anchor, Vec4* offset)
     Vu0::Q(self->goalVelocity) = Vu0::MulX(Vu0::NormalizeOr(Vu0::Q(self->velocity), Vu0::Q(g_unitXVector)), speed);
 }
 
-// The straight shot's step method: steps the collider, then pulls it back to the velocity it keeps
-// with an acceleration of maxAcceleration at most.
+// The straight shot's step method: steps the collider, then steers it back to its goal velocity with an acceleration of
+// at most maxAcceleration.
 void StepStraightShot(SteeredShot* self, f32 dt)
 {
     Vec4 accel;
@@ -207,15 +207,13 @@ void LaunchHomingShot(SteeredShot* self, PlacedObject* anchor, Vec4* offset)
     }
 }
 
-// The homing shot's move method: until its arrival time it follows a Hermite curve to where its target
-// will be a moment ahead, afterwards it coasts. It faces its velocity and banks into its turns.
-// Then moves its children, and recomputes its frame unless its parent moved (parentMoved) and will do it.
+// The homing shot's move method: until its arrival time it follows a Hermite curve to where its target will be a
+// moment ahead, and from then on it coasts. It faces its velocity and banks into its turns.
 void MoveHomingShot(SteeredShot* self, f32 dt, s32 parentMoved)
 {
     Vec4 accel;
     if (g_gameClock.time < self->arrivalTime) {
-        // Until arrival: a Hermite step toward the anchor's point a moment ahead, arriving with
-        // the goal velocity (or one from the remaining gap when none is set).
+        // It arrives with the goal velocity or, when none is set, with one worked out from the gap that is left.
         Vec4 pos;
         Vec4 vel;
         Mat3 rot;
