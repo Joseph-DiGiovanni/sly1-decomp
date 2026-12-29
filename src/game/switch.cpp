@@ -339,7 +339,7 @@ void AddSwitchLeverRotation(Switch* self, BaseObject* marker, Mat3* rotation)
         index = 0;
         if (count > 0) {
             // Bug: with two or more rotations already there, moves them up count places instead of one.
-            MoveItems(&self->leverRotations[count], &self->leverRotations[0], count);
+            MoveItems(&self->leverRotations[count], self->leverRotations, count);
         }
     } else {
         index = count;

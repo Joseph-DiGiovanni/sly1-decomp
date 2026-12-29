@@ -88,7 +88,7 @@ void StartTurret(Turret* self)
         for (s32 i = 0; i < CHARM_DISPLAY_COUNT; i++) {
             self->collector.charmDisplays[i] =
                 (PlacedObject*)FindFirstObjectById(self->world, OBJECT_SEARCH_DESCENDANTS,
-                                                   i + CHARM_DISPLAY0_ID, murray);
+                                                   CHARM_DISPLAY0_ID + i, murray);
         }
         self->collector.pickupReachRadius = TURRET_PICKUP_REACH_RADIUS;
         murray->desc->addListener(murray, self);

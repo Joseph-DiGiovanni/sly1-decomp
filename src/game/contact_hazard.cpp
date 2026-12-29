@@ -70,7 +70,7 @@ void UpdateContactHazard(ContactHazard* self, f32 dt)
     Collider* body = self->body();
     for (ContactRow* row = body->contacts->head; row; row = row->next) {
         for (BodyContact* contact = row->head; contact; contact = contact->next) {
-            s32 side = (body != contact->end[0].body);
+            s32 side = body != contact->end[0].body;
             if (!IsObjectDescendantOf(contact->end[side].part, self)) {
                 continue;
             }
@@ -291,7 +291,7 @@ void RemoveHazardReturnPoint(HazardReturnPoints* self, BaseObject* object)
     }
     if (i < self->pointCount) {
         BaseObject** slot = &self->points[i];
-        CopyMemory(slot, slot + 1, (self->pointCount - i - 1) * sizeof(BaseObject*));
+        CopyMemory(slot, slot + 1, (self->pointCount - i - 1) * sizeof(*slot));
         self->pointCount--;
     }
 }
