@@ -51,7 +51,8 @@ static const f32 g_zero = 0.0f;
 static const f32 g_half = 0.5f;
 static const f32 g_digitBase = 2.5600000000e+02f;
 static const f32 g_invHalfPi = 6.3661980629e-01f;
-/* pi/2 in parts. The heads follow each other, and each tail is what is left of pi/2 after the head of its number. */
+/* pi/2 in parts. Each head continues the ones before it, and each tail is what is left of pi/2 after all the heads
+ * up to its number. */
 static const f32 g_halfPiHead1 = 1.5707855225e+00f;
 static const f32 g_halfPiTail1 = 1.0804334124e-05f;
 static const f32 g_halfPiHead2 = 1.0804273188e-05f;

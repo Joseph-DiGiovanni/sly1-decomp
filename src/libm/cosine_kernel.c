@@ -6,7 +6,7 @@
 
 /* The angles, as bits, that choose the form. */
 #define COSINE_TINY_BITS 0x32000000             /* 2^-27: below it cos x is 1 */
-#define COSINE_SHORT_FORM_BITS 0x3E99999A       /* 0.3: below it 1 - x^2 / 2 loses no precision */
+#define COSINE_SHORT_FORM_BITS 0x3E99999A       /* 0.3: below it `quarter` is not used */
 #define COSINE_FIXED_QUARTER_BITS 0x3F480000    /* 0.78125: above it `quarter` is 0.28125 */
 
 #define COSINE_QUARTER_EXPONENT_STEP 0x01000000 /* off a float's bits, divides it by 4 */
@@ -38,7 +38,7 @@ f32 CosineKernel(f32 x, f32 y)
     if (magnitude < COSINE_SHORT_FORM_BITS) {
         return g_one - (0.5f * x2 - (x2 * x2Poly - x * y));
     }
-    /* About x / 4 is taken off both 1 and x^2 / 2, which is exact. */
+    /* About x / 4 is taken off both 1 and x^2 / 2, which leaves their difference as it is. */
     if (magnitude > COSINE_FIXED_QUARTER_BITS) {
         quarter = 0.28125f;
     } else {
