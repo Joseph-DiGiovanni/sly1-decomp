@@ -1009,10 +1009,12 @@ void OutputPictureIfDecoded(MpegDecoder* self, s32 pictureNumber, s32 pending)
 }
 
 // Points a slot of each set at the picture of another slot.
-#define MPEG_SET_SLOT_IN_EACH_SET(self, slot, from) \
-    ((self)->pictures[MPEG_SLOT_FRAME + (slot)] = (self)->pictures[MPEG_SLOT_FRAME + (from)], \
-     (self)->pictures[MPEG_SLOT_TOP_FIELD + (slot)] = (self)->pictures[MPEG_SLOT_TOP_FIELD + (from)], \
-     (self)->pictures[MPEG_SLOT_BOTTOM_FIELD + (slot)] = (self)->pictures[MPEG_SLOT_BOTTOM_FIELD + (from)])
+static inline void SetSlotInEachSet(MpegDecoder* self, s32 slot, s32 from)
+{
+    self->pictures[MPEG_SLOT_FRAME + slot] = self->pictures[MPEG_SLOT_FRAME + from];
+    self->pictures[MPEG_SLOT_TOP_FIELD + slot] = self->pictures[MPEG_SLOT_TOP_FIELD + from];
+    self->pictures[MPEG_SLOT_BOTTOM_FIELD + slot] = self->pictures[MPEG_SLOT_BOTTOM_FIELD + from];
+}
 
 // Swaps a set's reference pictures.
 #define SWAP_REFERENCES(self, swap, set) \
@@ -1031,8 +1033,8 @@ s32 SelectPictureBuffer(MpegDecoder* self, s32 secondField)
     // A B picture goes into the spare buffer and needs both references. In an open group after a broken
     // link it cannot use the older one until the group has two references of its own.
     if (self->pictureType == MPEG_PICTURE_B) {
-        MPEG_SET_SLOT_IN_EACH_SET(self, MPEG_SLOT_CURRENT, MPEG_SLOT_SPARE);
-        if (self->pictureCount[0] + self->pictureCount[1] >= referencesForGroup) {
+        SetSlotInEachSet(self, MPEG_SLOT_CURRENT, MPEG_SLOT_SPARE);
+        if (self->pictureCount[MPEG_PICTURE_I - 1] + self->pictureCount[MPEG_PICTURE_P - 1] >= referencesForGroup) {
             self->olderReferenceLost = 0;
             self->brokenLink = 0;
             self->closedGop = 0;
@@ -1049,13 +1051,12 @@ s32 SelectPictureBuffer(MpegDecoder* self, s32 secondField)
                 && self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_NEWER_REFERENCE]->decoded == 1) {
                 ok = 1;
             }
-        } else {
-            if (((self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_OLDER_REFERENCE]->decoded == 1
-                  && self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_OLDER_REFERENCE]->decoded == 1) || self->closedGop)
-                && self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_NEWER_REFERENCE]->decoded == 1
-                && self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_NEWER_REFERENCE]->decoded == 1) {
-                ok = 1;
-            }
+        } else if (((self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_OLDER_REFERENCE]->decoded == 1
+                     && self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_OLDER_REFERENCE]->decoded == 1)
+                    || self->closedGop)
+                   && self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_NEWER_REFERENCE]->decoded == 1
+                   && self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_NEWER_REFERENCE]->decoded == 1) {
+            ok = 1;
         }
     } else {
         // An I or P picture takes the older reference's place and becomes the newer one; a second field
@@ -1066,7 +1067,7 @@ s32 SelectPictureBuffer(MpegDecoder* self, s32 secondField)
             SWAP_REFERENCES(self, swap, MPEG_SLOT_TOP_FIELD);
             SWAP_REFERENCES(self, swap, MPEG_SLOT_BOTTOM_FIELD);
         }
-        MPEG_SET_SLOT_IN_EACH_SET(self, MPEG_SLOT_CURRENT, MPEG_SLOT_NEWER_REFERENCE);
+        SetSlotInEachSet(self, MPEG_SLOT_CURRENT, MPEG_SLOT_NEWER_REFERENCE);
         if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
             if (self->pictureType != MPEG_PICTURE_P
                 || self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE]->decoded == 1) {
