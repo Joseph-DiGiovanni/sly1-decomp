@@ -503,10 +503,9 @@ s32 ComputeCompletionPercent(GameProgress* progress)
     s32 done = 0;
     for (u32 i = 0; i < LEVEL_COUNT; i++) {
         const LevelDefinition* level = &g_levelDefinitions[i];
-        s32 id = level->id;
-        s32 episode = LEVEL_EPISODE(id);
+        s32 episode = LEVEL_EPISODE(level->id);
         if (episode != EPISODE_PROLOGUE) {
-            LevelProgress* reached = &progress->episodes[episode].levels[LEVEL_INDEX(id)];
+            LevelProgress* reached = &progress->episodes[episode].levels[LEVEL_INDEX(level->id)];
             total++;
             if (reached->flags & LEVEL_FLAG_VISITED) {
                 done++;
