@@ -383,12 +383,12 @@ void ComputeChickenHuntRates(ChickenHuntManager* self)
     ChickenHuntTuning* tuning = &self->tuning;
 
     f32 chickenDelayMix = g_unitRange.Limit(tuning->chickenDelay.curve.Eval(progress));
-    self->chickenDelay.lo = Lerp(chickenDelayMix, tuning->chickenDelay.from.lo, tuning->chickenDelay.to.lo);
-    self->chickenDelay.hi = Lerp(chickenDelayMix, tuning->chickenDelay.from.hi, tuning->chickenDelay.to.hi);
+    self->chickenDelay.Blend(1.0f - chickenDelayMix, tuning->chickenDelay.from, chickenDelayMix,
+                             tuning->chickenDelay.to);
 
     f32 roosterDelayMix = g_unitRange.Limit(tuning->roosterDelayCurve.Eval(progress));
-    self->roosterDelay.lo = Lerp(roosterDelayMix, tuning->roosterDelayFrom.lo, tuning->roosterDelayTo.lo);
-    self->roosterDelay.hi = Lerp(roosterDelayMix, tuning->roosterDelayFrom.hi, tuning->roosterDelayTo.hi);
+    self->roosterDelay.Blend(1.0f - roosterDelayMix, tuning->roosterDelayFrom, roosterDelayMix,
+                             tuning->roosterDelayTo);
 
     self->roosterClipSpeed = Lerp(g_unitRange.Limit(tuning->roosterSpeed.curve.Eval(progress)),
                                  tuning->roosterSpeed.from, tuning->roosterSpeed.to);
