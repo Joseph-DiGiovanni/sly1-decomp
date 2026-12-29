@@ -1,27 +1,12 @@
 ; SPDX-License-Identifier: CC0-1.0
 ;
 ; The group program (VU1), part A: the programs a draw runs before its finishing program.
-; src/vu/section.vsm includes this file, then group_finish.vsm (part B), into one image.
+; section.vsm includes this file, then group_finish.vsm (part B), into one image; constants.vsm has the
+; layout of a batch, which starts at TOP.
 ;
-; Data memory of a batch, relative to TOP (docs/VU_MICROCODE.md, "Data memory"):
-;   0..3    the batch's transform            4..7    its rigid inverse
-;   8       fog terms (Camera::fogTerms: x: 2^23 plus the fog's constant term, the integer base;
-;           y: the fog's term in z / depth; z: the fog's near distance, the largest w the
-;           tails use; w: the integer base of a vertex that needs clipping)
-;   9       alpha scale, lighting mode (y), backface flag (z), strongest light (w, a LightTone)
-;   10      the world value (the object's position for the lights)
-;   11      x: first vertex array, y: its end, z: bone matrices, w: weights / extra stream
-;   12      w: the light accumulator array (one quadword a vertex)
-;   13      x: the array stride (3 unlit, 4 lit); y: a light term (fixed point, 1.0 = 32768);
-;           z: set when a triangle needs clipping; w: set once a light has been added
-;   14..17  the transform combined with the camera (the prologue's result)
-;   22..31  one pass's parameters
-; A vertex is three quadwords unlit (UV, color, position) or four lit (normal or UV, color,
-; second color, position). Absolute 0 and 1 hold the projection's scale and offset, 3 the
-; world's lighting constants, 4..7 the camera.
-;
-; vf1 is (1, 1, 1, 1) from the startup program; nothing here writes it.
-; Private labels start with A_.
+; A vertex is three quadwords unlit (UV, color, position) or four lit (normal or UV, color, light,
+; position). vf1 is (1, 1, 1, 1) from the startup program; nothing here writes it. Private labels start
+; with A_.
 
 ; ------------------------------------------------------------------------------------------
 ; Mat4Product: the 4x4 product shared with part B.
@@ -56,8 +41,8 @@ Mat4Product:
         nop                             | sq.xyzw vf25, 0(vi3)
 
 ; ------------------------------------------------------------------------------------------
-; g_batchTransformProgram: the prologue. TOP+14..17 = the camera (absolute 4..7) times the
-; batch's transform (TOP+0..3).
+; g_batchTransformProgram: the prologue. BATCH_COMBINED = the camera's view-projection times the
+; batch's transform.
 ; ------------------------------------------------------------------------------------------
 g_batchTransformProgram:
         nop                             | xtop vi2
@@ -68,11 +53,9 @@ g_batchTransformProgram:
         nop                             | nop
 
 ; ------------------------------------------------------------------------------------------
-; g_batchHeaderCopyProgram: the prologue of a part's second batch. The other batch buffer (BASE
-; alternates between 0x28 and 0x214, so it is at 0x23C - TOP) already holds a header and a combined
-; transform; copy its quadwords 14..21 and 0..10 into this buffer (four in flight, so no
-; store waits for its load). Quadwords 18 to 21 go last, so that vf2 to vf5 hold them
-; afterwards (a later program reads vf2.w before writing it).
+; g_batchHeaderCopyProgram: the prologue of a part's second batch. The other buffer already holds the
+; part's header and combined transform: this copies its quadwords 0..10 and 14..21 into this one. Four
+; are in flight at a time, so that no store waits for its load.
 ; ------------------------------------------------------------------------------------------
 g_batchHeaderCopyProgram:
         nop                             | xtop vi4
@@ -120,8 +103,8 @@ g_batchHeaderCopyProgram:
         nop                             | nop
 
 ; ------------------------------------------------------------------------------------------
-; g_texCoordOffsetProgram: adds TOP+22.xy to the x and y of every vertex's first quadword, one
-; vertex a pass (reading no quadword past the last vertex).
+; g_texCoordOffsetProgram: adds the x and y of BATCH_PASS to those of every vertex's first quadword, its
+; texture coordinates.
 ; ------------------------------------------------------------------------------------------
 g_texCoordOffsetProgram:
         nop                             | xtop vi4
@@ -146,7 +129,7 @@ A_texCoordOffsetNext:
 
 ; ------------------------------------------------------------------------------------------
 ; g_skinWeightProgram: blends every vertex position (the last quadword of a vertex) by four
-; bone matrices (TOP+11.z, 16 quadwords) and the vertex's weights (TOP+11.w, a quadword a
+; bone matrices (BATCH_ARRAYS.z, 16 quadwords) and the vertex's weights (BATCH_ARRAYS.w, a quadword a
 ; vertex): p' = sum over k of (bone k applied to p, w = 1) * weight.k.
 ; A pass computes the four bone images of one vertex, then blends them; its store waits for
 ; the next pass (or the end).
@@ -375,9 +358,10 @@ A_normalizeNotFull:
         nop                             | nop
 
 ; ------------------------------------------------------------------------------------------
-; The morph deltas: one weight's deltas (TOP+12.w, a quadword a vertex) times the weight
-; (TOP+11.w + TOP+22.x, its x) added to a quadword of every vertex: the position
-; (g_positionMorphProgram) or the normal (g_normalMorphProgram). A zero weight adds nothing.
+; The morph deltas: adds one morph weight's deltas (BATCH_FRAMES.w, a quadword a vertex) times the
+; weight to a quadword of every vertex, the position (g_positionMorphProgram) or the normal
+; (g_normalMorphProgram). BATCH_PASS.x is the weight's index among those at BATCH_ARRAYS.w, each the x
+; of its quadword. A weight of zero ends at once.
 ; ------------------------------------------------------------------------------------------
 g_positionMorphProgram:
         nop                             | xtop vi4
@@ -426,14 +410,12 @@ A_DeltasDone:
         nop                             | nop
 
 ; ------------------------------------------------------------------------------------------
-; The extra streams: a quadword of every vertex (x, y, z) += the matrix at TOP+22..25 applied
-; to the vertex's stream quadword (TOP+11.w, one a vertex). The first stream goes to the
-; vertex's first quadword with the matrix as sent; the second goes to the third (unlit) or
-; fourth (lit) quadword. The matrix is first combined with the rigid inverse (TOP+4..7) when
-; the vi5 the program before left is not zero: the test reads vi5 in the pair after the one that
-; sets it to the stream's slot, and the hardware's branch still sees the old value. So in
-; practice the first stream (after a program that leaves a pointer in vi5) is combined and the
-; second (after the first, which leaves its slot, 0) is not; vi5 is left as the slot here too.
+; The oscillation programs: add the matrix at BATCH_PASS, applied to the vertex's terms
+; (BATCH_ARRAYS.w, a quadword a vertex), to a quadword of every vertex: the first for the texture
+; coordinates, the last for the position.
+; The matrix is first combined with the batch's inverse when vi5 is not zero, which depends on the
+; program before: one that leaves an address there, or an oscillation of the positions, has it combined,
+; and an oscillation of the texture coordinates, which leaves 0, does not.
 ; The loop takes three vertices a turn, each in its own registers and pointer
 ; (vf2..vf4 / vi11, vf5..vf7 / vi12, vf8..vf10 / vi13); a vertex is stored in the next
 ; vertex's block, which also ends the loop after the last vertex.
@@ -499,16 +481,15 @@ A_StreamDone:
         nop                             | nop
 
 ; ------------------------------------------------------------------------------------------
-; Lighting. Per vertex, the second quadword holds the color (bytes) and the third a pair of
-; light terms (x, y); the accumulator array (TOP+12.w, a quadword a vertex) collects the lights'
-; color. TOP+13.w says whether the terms and the accumulator already hold a light; while it is
-; clear they start from the world's terms (absolute 3, its y raised by TOP+13.y) and zero.
+; Lighting. Per vertex, the second quadword holds the color (bytes) and the third its light in the dark
+; and the middle tone (x, y); a quadword at BATCH_FRAMES.w collects the color of the bright tone. While
+; BATCH_STATE.w is clear no light has been started: the first two begin with the world's
+; (VU1_LIGHTING_PARAMS, the middle one raised by BATCH_STATE.y) and the third with zero.
 ; ------------------------------------------------------------------------------------------
 
-; g_startLightingProgram: starts the lighting by the LightingMode (TOP+9.y): COLLECTED (2) and
-; RECOLLECTED (3) start the terms and the accumulator; CACHED_AND_DYNAMIC (1) makes them from the
-; vertex colors; each of these marks TOP+13.w. Any other mode (GROUPED, 4: the lights come next;
-; UNLIT, -1) clears the mark.
+; g_startLightingProgram: starts the light by the LightingMode (BATCH_LIGHTING.y): from the world's for
+; COLLECTED (2) and RECOLLECTED (3), and from the light cached in the vertices for CACHED_AND_DYNAMIC
+; (1). For any other mode (UNLIT, -1, or GROUPED, 4, whose lights start it) it clears BATCH_STATE.w.
 g_startLightingProgram:
         nop                             | xtop vi4
         nop                             | ilw.y vi2, BATCH_LIGHTING(vi4)
@@ -523,8 +504,7 @@ g_startLightingProgram:
         nop[e]                          | nop
         nop                             | nop
 
-; A_Ambient (COLLECTED and RECOLLECTED): every vertex's terms become the world's (x, y + TOP+13.y), z and
-; w zero; its accumulator, zero.
+; A_Ambient (COLLECTED and RECOLLECTED): starts every vertex's light from the world's.
 A_Ambient:
         nop                             | isw.w vi3, BATCH_STATE(vi4)
         nop                             | ilw.x vi5, BATCH_ARRAYS(vi4)
@@ -545,8 +525,9 @@ A_AmbientNext:
         nop[e]                          | nop
         nop                             | nop
 
-; A_TermsFromColors (CACHED_AND_DYNAMIC): per vertex, with c the color and a the accumulator (both integers):
-; terms.x = a.w / 255, terms.y = terms.w / 255, a.xyz = a.xyz * 3 / (c.x + c.y + c.z).
+; A_TermsFromColors (CACHED_AND_DYNAMIC): makes every vertex's light from the cached, integers. With c
+; the vertex's color, t its light and a the collected color: t.x = a.w / 255, t.y = t.w / 255,
+; a.xyz = a.xyz * 3 / (c.x + c.y + c.z).
 ; The sum and the division of the next vertex run while this one is finished.
 A_TermsFromColors:
         nop                             | ilw.x vi5, BATCH_ARRAYS(vi4)
@@ -584,17 +565,17 @@ A_TermsFromColorsNext:
         nop                             | nop
 
 ; ------------------------------------------------------------------------------------------
-; The lights. Each light's packet sends its color (TOP+22), two lines (TOP+23 the slope,
-; TOP+24 the offset of the light's ramp, per color channel) and its kind's data, then starts
-; its kind's program. In the grouped lighting mode the normals are rearranged (four x, y, z) and every
-; kind is applied as a direction (A_LightGroups); otherwise per vertex.
-; With d the dot product of the normal and the light direction, the ramp is
-;   t = clamp(offset + slope * (d + d^3), 0, 1)
-; and a light adds t.xy to the terms and color * t.z to the accumulator.
+; The lights. Each light's packet sends its color, the lines of its three tones and its kind's
+; parameters (LIGHT_, POINT_, SPOT_), then starts its kind's program. In the grouped lighting mode the
+; normals are rearranged (four x, y, z) and every kind is applied as a direction (A_LightGroups);
+; otherwise the light is worked out for each vertex.
+; With d the dot product of the normal and the light direction, the tones are
+;   t = clamp(intercepts + slopes * (d + d^3), 0, 1)
+; and a light adds t.xy to the vertex's light and color * t.z to its collected color.
 ; ------------------------------------------------------------------------------------------
 
-; g_directionalLightProgram: a directional light; its direction (TOP+25) is in world space and is
-; turned into the object's by the rigid inverse (TOP+4..6), then normalized.
+; g_directionalLightProgram: a directional light. Its direction is in world space: it is turned into the
+; object's by the batch's inverse and normalized.
 g_directionalLightProgram:
         nop                             | iaddiu vi2, vi0, 4
         nop                             | xtop vi4
@@ -677,10 +658,10 @@ A_LightDirection:
         addy.x vf3, vf0, vf2            | jr vi15
         addz.x vf4, vf0, vf2            | nop
 
-; g_pointLightProgram: a point light at TOP+26 (in world space), its strength falling with the
-; distance r as clamp(TOP+25.x + TOP+25.y / r, 0, 1). Per vertex the normal and the position
-; are taken to world space by the batch's transform (TOP+0..3). In the grouped lighting mode the light is
-; taken as a direction, from the object's position (TOP+10), for the whole batch.
+; g_pointLightProgram: a point light. Its strength falls with the distance r as
+; clamp(POINT_FALLOFF.x + POINT_FALLOFF.y / r, 0, 1). The normal and the position of each vertex are
+; taken to world space, where the light is. In the grouped lighting mode the light is taken as a
+; direction for the whole batch, from the object's position.
 g_pointLightProgram:
         nop                             | iaddiu vi2, vi0, 4
         nop                             | xtop vi4
@@ -795,12 +776,10 @@ A_PointAsDirection:
         nop                             | b A_LightGroups
         nop                             | sq.xyz vf10, LIGHT_INTERCEPTS(vi4)
 
-; g_spotLightProgram: a spot light seen through its view (TOP+28..31, world space; it is first
-; combined with the batch's transform). A vertex outside the view gets nothing; inside, the
-; light's direction (TOP+27) gives the ramp as for a directional light, scaled by the product
-; of the four ramps clamp(TOP+25 + TOP+26 * (|x|, |y|, x^2 + y^2, w), 0, 1) of its position
-; in the view (x and y divided by w). In the grouped lighting mode the object's position (TOP+10) stands
-; for every vertex: outside, the light's slope is set to 23 for the batch.
+; g_spotLightProgram: a spot light, seen through its view, which is first combined with the batch's
+; transform. A vertex outside the view gets nothing. Inside, the light's direction gives the tones as for
+; a directional light, scaled by the product of four falloffs (A_SpotRamp). In the grouped lighting mode
+; the object's position stands for every vertex, and a light whose view it is outside of is skipped.
 g_spotLightProgram:
         nop                             | iaddiu vi2, vi0, 4
         nop                             | xtop vi4
@@ -881,9 +860,9 @@ A_SpotOutside:
         nop[e]                          | nop
         nop                             | nop
 
-; A_SpotRamp: vf22.x = the product of the spot's four ramps for the view-space position vf21
-; (x and y already divided by w): clamp(TOP+25 + TOP+26 * (|x|, |y|, x^2 + y^2, w), 0, 1) with
-; TOP+25 in vf13 and TOP+26 in vf12. Called with vi15; it waits for its own result.
+; A_SpotRamp: vf22.x = the product of the spot's four falloffs at the position vf21 in its view (x and y
+; already divided by w): clamp(SPOT_INTERCEPTS + SPOT_SLOPES * (|x|, |y|, x^2 + y^2, w), 0, 1), with the
+; intercepts in vf13 and the slopes in vf12. Called with vi15; it waits for its own result.
 A_SpotRamp:
         abs.xy vf21, vf21               | nop
         mul.xy vf22, vf21, vf21         | nop
@@ -899,7 +878,8 @@ A_SpotRamp:
         nop                             | jr vi15
         nop                             | nop
 
-; A_SpotAsDirection (LIGHTING_MODE_GROUPED).
+; A_SpotAsDirection (LIGHTING_MODE_GROUPED): the light's strength at the object's position folded into its
+; tones' lines; then the light is applied as a direction.
 A_SpotAsDirection:
         nop                             | lq.xyz vf7, BATCH_CENTER(vi4)
         nop                             | lq.xyzw vf3, SPOT_VIEW(vi4)
@@ -935,13 +915,12 @@ A_SpotAllOutside:
         nop[e]                          | nop
         nop                             | nop
 
-; A_LightGroups (LIGHTING_MODE_GROUPED): applies the light of direction TOP+25 to four vertices at a
-; time, their normals' x, y and z in the group's first, second and third vertices. A first
-; light finds the terms and accumulators unset (TOP+13.w clear) and sets them first, for the
-; whole groups. A pass finishes group g (its four ramps, the terms and the accumulators) and
-; makes d + d^3 of group g + 1. TOP+13.w is set at the end.
+; A_LightGroups (LIGHTING_MODE_GROUPED): applies the light of direction LIGHT_DIRECTION to four vertices at
+; a time, their normals' x, y and z in the group's first, second and third vertices. The first light finds
+; BATCH_STATE.w clear and starts the light of every vertex from the world's; the word is set at the end.
+; A pass finishes group g and makes d + d^3 of group g + 1.
 ; The light's direction is made here as A_LightDirection makes it, with the first group's
-; normals and the terms loaded while the length's reciprocal is computed.
+; normals and light loaded while the length's reciprocal is computed.
 A_LightGroups:
         nop                             | lq.xyzw vf15, BATCH_INVERSE(vi4)
         nop                             | lq.xyz vf2, LIGHT_DIRECTION(vi4)
@@ -1050,15 +1029,16 @@ A_GroupsKeepAhead:
         nop[e]                          | nop
         nop                             | nop
 
-; g_finishLightingProgram: turns the lights into the vertex colors. With c the vertex color
-; (bytes), a the accumulated light, m = max(a.x, a.y, a.z), g = (c.x + c.y + c.z) / 3 and the
-; terms (s, u):
+; g_finishLightingProgram: turns the light into the three colors a vertex is drawn with, one for each
+; tone's frame. With c the vertex color (bytes), g its gray (c.x + c.y + c.z) / 3, (s, u) the vertex's
+; light in the dark and the middle tone, a the collected color of the bright one and m its largest
+; component:
 ;   v = clamp(min(s, 1 - m - u), 0, 1), w = clamp(min(u, 1 - m), 0, 1)
-;   the color becomes g * v (x, y, z), the terms (c * w, 255 * w), the accumulator
+;   the color becomes g * v (x, y, z), the light (c * w, 255 * w), the collected color
 ;   (min(a, 1) * g, 255 * v), all as integers.
-; With no light added yet the terms and accumulators are set first, as for the lights.
+; When no light has been added yet the light starts from the world's, as for the lights.
 ; A pass converts vertex i and prepares vertex i + 1; it loads vertex i + 2 from vi12 and its
-; accumulator from vi15, which stop one past the last vertex.
+; collected color from vi15, which stop one past the last vertex.
 g_finishLightingProgram:
         nop                             | xtop vi4
         nop                             | ilw.w vi8, BATCH_STATE(vi4)
@@ -1131,27 +1111,30 @@ A_ColorsAhead:
         nop                             | nop
 
 ; ------------------------------------------------------------------------------------------
-; The tails: per vertex the clip-space position c = (TOP+14..17) * (position, 1), its clip
+; The tails: per vertex the clip-space position c = BATCH_COMBINED * (position, 1), its clip
 ; flags, q = 1 / c.w and the screen position written back:
 ;   first quadword  = (UV * q, c.w)
 ;   position        = (c.xyz, min(c.w, fog.z)) * q * (projection scale, fog.y)
 ;                     + (projection offset, vertex w)
 ; From the third vertex on, each vertex closes a triangle of the strip with the two before it:
-; - when one of the three is outside the view, the vertex's w (an integer in the mantissa,
-;   see TOP+8) becomes fog.x + 32768 (not drawn) when it starts a new strip or the triangle is
-;   wholly outside one plane, else fog.w (clip it), and TOP+13.z is set;
-; - when the triangle's screen winding is negative, TOP+9.z set adds 16384 to its w.
-; g_unlitFourPassBatchProjectProgram drops a triangle only behind the near plane.
+; - when one of the three is outside the view, the vertex's w (an integer in the mantissa, see
+;   BATCH_FOG) becomes fog.x + 32768, not drawn, when the vertex starts a new strip or the triangle is
+;   wholly outside one plane. Else it becomes fog.w, to be clipped, and BATCH_STATE.z is set;
+; - when faces turned away are culled (BATCH_LIGHTING.z) and the triangle's winding on the screen is
+;   negative, 16384 is added to its w, which then is not drawn either.
+; g_unlitFourPassBatchProjectProgram drops a triangle inside a strip only when it is wholly before the
+; near plane.
 ;
 ; Each vertex has a block of 13 pairs: block k transforms vertex k, projects vertex k - 1, makes
 ; the edge into vertex k - 2 and the winding of the triangle ending there (the strip alternates
 ; its winding, so odd and even vertices take the edges in opposite order), and stores vertex
 ; k - 3. Four register sets take the vertices in turn; the blocks of vertices 0..2 fill the
-; pipeline, and the loop ends two blocks past the last vertex, after its stores. A triangle
-; with a vertex outside the view leaves its block for the test (A_*Test*) and comes back. A
-; dropped restart triangle that A_DropIfOutside marks with 2 leaves its edge as the register
-; held it: the edge registers are fixed (vf19, vf24, vf29, vf14 for vertices 0, 1, 2, 3
-; modulo four), so what a program before left there (Mat4Product: vf24 and vf29) counts.
+; pipeline, and the loop ends two blocks past the last vertex, after its stores.
+; A triangle with a vertex outside the view leaves its block for the test (A_*Test*) and comes back. One
+; that starts a strip and lies wholly before the near plane comes back a little late: the edge into the
+; vertex before its last keeps what the register held, and the vertex before that gets the 16384 whatever
+; its winding. The edges' registers are vf24, vf29, vf14 and vf19 for vertices 1, 2, 3 and 0 modulo
+; four, so near the start of a batch what the program before left in one of them counts.
 ; ------------------------------------------------------------------------------------------
 g_unlitBatchProjectProgram:
         nop                             | xtop vi4
@@ -1208,7 +1191,8 @@ A_UnlitTail:
         maddw.xyzw vf18, vf17, vf0      | nop
         nop                             | nop
         add.x vf0, vf0, vf0             | iaddiu vi5, vi5, 3
-; The loop: a block a vertex.
+; The loop: a block a vertex. The last ADD above gives its first winding test a result that is not
+; negative.
 A_UnlitBlock3:
         mulax.xyzw acc, vf2, vf26       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf26      | lq.xyzw vf8, 5(vi5)
@@ -1395,7 +1379,8 @@ g_litBatchProjectProgram:
         maddw.xyzw vf18, vf17, vf0      | nop
         nop                             | nop
         add.x vf0, vf0, vf0             | iaddiu vi5, vi5, 4
-; The loop: a block a vertex.
+; The loop: a block a vertex. The last ADD above gives its first winding test a result that is not
+; negative.
 A_LitBlock3:
         mulax.xyzw acc, vf2, vf26       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf26      | lq.xyzw vf8, 7(vi5)
@@ -1533,10 +1518,10 @@ A_LitDrop3:
         nop                             | isw.z vi12, BATCH_STATE(vi4)
 
 ; A_TailSetup: the tails' constants. In: vi4 TOP, vi13 the stride. Out: vf2..vf5 the combined
-; transform, vf6 (projection scale, fog.y), vf7 the fog terms with x + 32768 and y the
-; backface addend (16384 or 0), the projection offset in each set's vf11, vf17, vf23, vf30
-; (loaded once, copied by MAX of a register with itself, which keeps its bits), vi5 the first
-; vertex, vi10 one vertex past the end, vi9 two past, vi12 1.
+; transform, vf6 (projection scale, fog.y), vf7 the fog terms with x + 32768 and y what a triangle that
+; faces away adds (16384, or 0 when they are not culled), the projection offset in each register set's
+; vf11, vf17, vf23, vf30 (loaded once and copied by MAX of a register with itself, which keeps its bits),
+; vi5 the first vertex, vi10 one vertex past the end, vi9 two past, vi12 1.
 A_TailSetup:
         nop                             | ilw.x vi5, BATCH_ARRAYS(vi4)
         nop                             | lq.xyzw vf7, BATCH_FOG(vi4)
@@ -1560,19 +1545,18 @@ A_TailFront:
         addi.x vf7, vf7, i              | jr vi15
         nop                             | iaddiu vi12, vi0, 1
 
-; The plane tests of the tails' triangle tests. Called with vi14 = the tail's Late, vi6 = its
-; Drop (two pairs further: Keep, the triangle is drawn), vi1 = all three vertices beyond the
-; far plane (+z; the test the most triangles are dropped by, so it decides first), and vi7 =
-; the w bits of the vertex closing the triangle (bit 15: a restart). FCOR always writes vi1, so
-; a result is copied out before the next test; no branch or jump reads a VI the pair just
-; before it writes (the hardware's branch would see the old value).
-; A_DropIfOutside: a restart, or all three vertices outside one plane. A restart whose
-; triangle lies wholly beyond +z goes to Late (the test returns two pairs further for
-; it, so the tail then leaves the edge of the vertex before uncomputed and adds the winding
-; term to the one before that regardless); the test decides it only after the -z plane, but no
-; vertex is beyond both.
+; Whether a triangle with a vertex outside the view is dropped. Called with vi1 = whether all three
+; vertices are before the near plane (the test most triangles are dropped by, so it comes first), vi7 =
+; the w bits of the vertex closing the triangle (bit 15: it starts a strip) and vi6 = the tail's Drop for
+; that vertex; the pair two after it keeps the triangle, to be clipped. vi14 is the return address, which
+; the tails take for a dropped triangle that skips its edge.
+; FCOR always writes vi1, so a result is copied out before the next test. No branch or jump reads a VI
+; the pair just before it writes, for which it would see the old value.
+;
+; A_DropIfOutside: drops a triangle that starts a strip, or whose vertices are all outside one plane. The
+; one that does both by the near plane returns to vi14.
 A_DropIfOutside:
-        nop                             | ibne vi1, vi0, A_OutBeyond
+        nop                             | ibne vi1, vi0, A_OutNear
         nop                             | fcor vi1, ALL_FAR
         nop                             | ibltz vi7, A_ToDrop
         nop                             | iadd vi2, vi1, vi0
@@ -1589,7 +1573,7 @@ A_DropIfOutside:
         nop                             | nop
         nop                             | jr vi14
         nop                             | nop
-A_OutBeyond:
+A_OutNear:
         nop                             | ibltz vi7, A_ToLate
         nop                             | nop
 A_ToDrop:
@@ -1598,7 +1582,8 @@ A_ToDrop:
 A_ToLate:
         nop                             | jr vi14
         nop                             | nop
-; A_DropIfBehind: a restart, or all three beyond +z.
+
+; A_DropIfBehind: drops a triangle that starts a strip or is wholly before the near plane.
 A_DropIfBehind:
         nop                             | ibltz vi7, A_ToDrop
         nop                             | iaddiu vi14, vi6, 2
