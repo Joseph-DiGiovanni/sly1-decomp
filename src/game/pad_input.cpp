@@ -177,7 +177,7 @@ ButtonCode g_passwordMessageButtonCode = {
 // The effects the button codes have turned on (ButtonCodeFlag).
 s32 g_buttonCodeFlags = 0;
 // Who reads the live pad (PadRouting); the others read g_blankPadRecord.
-s32 g_padRouting = 0;
+s32 g_padRouting = PAD_ROUTING_NONE;
 // What has taken the pad away from play (PadSelectFlag).
 s32 g_padSelectFlags = 0;
 
@@ -216,7 +216,7 @@ void ClearPadSelectFlags(s32 flags)
 void UpdatePadRouting()
 {
     if ((g_padSelectFlags & PAD_SELECT_NONE_MASK) != 0) {
-        g_padRouting = 0;
+        g_padRouting = PAD_ROUTING_NONE;
         return;
     }
     if ((g_padSelectFlags & PAD_SELECT_MENU) != 0) {

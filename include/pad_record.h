@@ -110,6 +110,7 @@ typedef char check_PadRecord[sizeof(PadRecord) == 0xC4 ? 1 : -1];
 
 // g_padRouting's bits: who reads the live pad.
 enum PadRouting {
+    PAD_ROUTING_NONE = 0,     // no one reads it
     PAD_ROUTING_CAMERA = 1,   // the camera's own controls
     PAD_ROUTING_PLAYER = 2,   // Sly, or what he drives; a level timer runs only with it
     PAD_ROUTING_SCREENS = 4,  // the pause screen, map and menus, the screen fade, and skipping a scene
