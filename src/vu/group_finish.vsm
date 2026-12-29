@@ -227,14 +227,14 @@ B_projectorVertex:
         nop                             | lq.xyz vf11, -1(vi10)       ; screen position
         nop                             | lq.w vf11, 0(vi8)           ; w, kept in the STQ
         nop                             | iaddi vi11, vi10, -2        ; the last color
-        sub.xyz vf11, vf11, vf15        | iaddiu vi2, vi0, 0x80       ; Sx: nearer than the slab
+        sub.xyz vf11, vf11, vf15        | iaddiu vi2, vi0, MAC_X_NEGATIVE  ; nearer than the slab
         mul.xyz vf11, vf11, vf16        | div q, vf0.w, vf11.w
-        mulw.xyz vf11, vf11, vf11       | iaddiu vi10, vi0, 0x40      ; Sy: inside it
-        mulax.xyzw acc, vf2, vf11       | iaddiu vi13, vi0, 0x10      ; Sw: past the far limit
+        mulw.xyz vf11, vf11, vf11       | iaddiu vi10, vi0, MAC_Y_NEGATIVE ; nearer than its far side
+        mulax.xyzw acc, vf2, vf11       | iaddiu vi13, vi0, MAC_W_NEGATIVE ; nearer than the clip distance
         madday.xyzw acc, vf12, vf11     | nop
         maddaz.xyzw acc, vf13, vf11     | move.xyzw vf4, vf17
         maddw.xyzw vf3, vf10, vf11      | nop
-        mulw.xyw vf6, vf1, vf3          | iaddiu vi1, vi0, 0xD0
+        mulw.xyw vf6, vf1, vf3          | iaddiu vi1, vi0, (MAC_X_NEGATIVE | MAC_Y_NEGATIVE | MAC_W_NEGATIVE)
         addw.z vf3, vf0, vf3            | nop
         sub.xyw vf5, vf6, vf18          | nop                         ; w against the limits
         nop                             | nop
@@ -301,7 +301,7 @@ B_ScaleBaseColors:
         nop                             | ilw.x vi1, 11(vi4)
         subw.xw vf21, vf20, vf0         | ilw.y vi2, 11(vi4)
         nop                             | ilw.x vi3, 13(vi4)
-        nop                             | iaddiu vi10, vi0, 9         ; Zx | Zw
+        nop                             | iaddiu vi10, vi0, (MAC_X_ZERO | MAC_W_ZERO)
         nop                             | iadd vi1, vi1, vi4
         nop                             | iadd vi2, vi2, vi4
         nop                             | fmand vi11, vi10
@@ -361,7 +361,7 @@ B_LitSecondColors:
         nop                             | lq.w vf20, 10(vi4)
         nop                             | ilw.x vi1, 11(vi4)
         nop                             | ilw.y vi2, 11(vi4)
-        subw.w vf21, vf20, vf0          | iaddiu vi10, vi0, 1         ; Zw
+        subw.w vf21, vf20, vf0          | iaddiu vi10, vi0, MAC_W_ZERO
         nop                             | iadd vi1, vi1, vi4
         nop                             | iadd vi2, vi2, vi4
         nop                             | iaddi vi12, vi2, -12        ; the last start of four
@@ -418,7 +418,7 @@ B_LitThirdColors:
         nop                             | ilw.x vi1, 11(vi4)
         nop                             | ilw.y vi2, 11(vi4)
         subw.w vf21, vf20, vf0          | ilw.w vi11, 12(vi4)
-        nop                             | iaddiu vi10, vi0, 1
+        nop                             | iaddiu vi10, vi0, MAC_W_ZERO
         nop                             | iadd vi1, vi1, vi4
         nop                             | iadd vi2, vi2, vi4
         nop                             | iaddi vi12, vi2, -12        ; the last start of four
@@ -649,8 +649,8 @@ B_stripCull:
         nop                             | bal vi14, B_CullBackface
         nop                             | nop
         nop                             | ibeq vi6, vi7, B_stripNext
-        nop                             | iaddiu vi1, vi0, 0x7FFF
-        nop                             | iaddiu vi1, vi1, 1          ; EOP
+        nop                             | iaddiu vi1, vi0, GIF_TAG_EOP - 1
+        nop                             | iaddiu vi1, vi1, 1
         nop                             | iadd vi1, vi1, vi10
         nop                             | isw.x vi1, 12(vi0)
         nop                             | mtir vi2, vf31.z
@@ -678,7 +678,7 @@ B_stripDone:
 ; B_KickEmptyPacket: kicks an empty GIF packet (EOP, no data) from 0x2. Uses vi1. Link vi14.
 ; ---------------------------------------------------------------------------------------------
 B_KickEmptyPacket:
-        nop                             | iaddiu vi1, vi0, 0x7FFF
+        nop                             | iaddiu vi1, vi0, GIF_TAG_EOP - 1
         nop                             | iaddiu vi1, vi1, 1
         nop                             | sq.yzw vf0, 2(vi0)
         nop                             | isw.x vi1, 2(vi0)
@@ -709,7 +709,7 @@ B_cullNext:
         nop                             | iaddiu vi2, vi0, 2
         nop                             | iand vi2, vi5, vi2
         nop                             | nop
-        nop                             | fsand vi1, 0x2
+        nop                             | fsand vi1, STATUS_NEGATIVE
         nop                             | nop
         nop                             | ibne vi1, vi2, B_cullDone
         nop                             | nop
@@ -743,7 +743,7 @@ B_collectSearch:
         nop                             | lqi.xy vf5, (vi12++)
         sub.xy vf5, vf5, vf4            | nop
         abs.xy vf5, vf5                 | nop
-        subi.xy vf5, vf5, i             | iaddiu vi2, vi0, 0xC0
+        subi.xy vf5, vf5, i             | iaddiu vi2, vi0, (MAC_X_NEGATIVE | MAC_Y_NEGATIVE)
         nop                             | nop
         nop                             | nop
         nop                             | nop
@@ -790,7 +790,7 @@ B_fillSum:
         add.w vf7, vf6, vf6             | nop
 B_fillAngle:
         nop                             | lq.xyzw vf3, 0(vi11)
-        sub.xy vf2, vf3, vf4            | iaddiu vi1, vi0, 0xC0
+        sub.xy vf2, vf3, vf4            | iaddiu vi1, vi0, (MAC_X_NEGATIVE | MAC_Y_NEGATIVE)
         nop                             | nop
         nop                             | nop
         nop                             | nop
@@ -800,7 +800,7 @@ B_fillAngle:
         nop                             | div q, vf2.y, vf8.y
         nop                             | waitq
         addq.w vf3, vf5, q              | ibeq vi1, vi0, B_fillStore  ; right and up: q
-        nop                             | isubiu vi2, vi1, 0x80
+        nop                             | isubiu vi2, vi1, MAC_X_NEGATIVE
         nop                             | nop
         subq.w vf3, vf6, q              | ibgez vi2, B_fillStore      ; left: 2 - q
         nop                             | nop
@@ -819,7 +819,7 @@ B_fillSink:
         nop                             | nop
         nop                             | nop
         nop                             | nop
-        nop                             | fsand vi2, 0x2
+        nop                             | fsand vi2, STATUS_NEGATIVE
         nop                             | nop
         nop                             | ibeq vi2, vi0, B_fillInserted
         nop                             | iaddiu vi2, vi4, 15
@@ -835,7 +835,7 @@ B_fillInserted:
         nop                             | lq.xyzw vf2, 0(vi3)
         nop                             | iaddiu vi2, vi4, 14
         nop                             | isub vi1, vi12, vi2
-        nop                             | iaddiu vi1, vi1, 0x7FFF     ; EOP | count
+        nop                             | iaddiu vi1, vi1, GIF_TAG_EOP - 1 ; and the count
         nop                             | sq.xyzw vf2, 0(vi2)
         nop                             | isw.x vi1, 0(vi2)
         nop                             | iaddiu vi11, vi4, 15
@@ -907,23 +907,23 @@ B_clipUnproject:
         nop                             | sq.xyzw vf2, -3(vi11)
         nop                             | nop
         nop                             | ibne vi3, vi0, B_clipNear
-        nop                             | fcor vi1, 0xFF7DF7          ; all below
+        nop                             | fcor vi1, ALL_BELOW
         nop                             | nop
         nop                             | ibne vi1, vi0, B_clipReject
-        nop                             | fcor vi1, 0xFFBEFB          ; all above
+        nop                             | fcor vi1, ALL_ABOVE
         nop                             | nop
         nop                             | ibne vi1, vi0, B_clipReject
-        nop                             | fcor vi1, 0xFFDF7D          ; all left
+        nop                             | fcor vi1, ALL_LEFT
         nop                             | nop
         nop                             | ibne vi1, vi0, B_clipReject
-        nop                             | fcor vi1, 0xFFEFBE          ; all right
+        nop                             | fcor vi1, ALL_RIGHT
         nop                             | nop
         nop                             | ibne vi1, vi0, B_clipReject
         nop                             | nop
 B_clipNear:
         nop                             | bal vi13, B_Reflag
         nop                             | nop
-        addx.xyzw vf15, vf0, vf0        | fcand vi1, 0x410410         ; z > w
+        addx.xyzw vf15, vf0, vf0        | fcand vi1, CLIP_NEAR * IN_LAST_FOUR
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_clipFar
         nop                             | nop
@@ -933,35 +933,35 @@ B_clipNear:
         nop                             | nop
 B_clipFar:
         nop                             | ibne vi3, vi0, B_clipClamp
-        addx.xyzw vf15, vf0, vf0        | fcand vi1, 0x820820         ; z < -w
+        addx.xyzw vf15, vf0, vf0        | fcand vi1, CLIP_FAR * IN_LAST_FOUR
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_clipBelow
         nop                             | nop
         addw.z vf15, vf15, vf0          | bal vi13, B_ClipPlane
         nop                             | nop
 B_clipBelow:
-        addx.xyzw vf15, vf0, vf0        | fcand vi1, 0x208208         ; y < -w
+        addx.xyzw vf15, vf0, vf0        | fcand vi1, CLIP_BELOW * IN_LAST_FOUR
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_clipAbove
         nop                             | nop
         addw.y vf15, vf15, vf0          | bal vi13, B_ClipPlane
         nop                             | nop
 B_clipAbove:
-        addx.xyzw vf15, vf0, vf0        | fcand vi1, 0x104104         ; y > w
+        addx.xyzw vf15, vf0, vf0        | fcand vi1, CLIP_ABOVE * IN_LAST_FOUR
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_clipLeft
         nop                             | nop
         subw.y vf15, vf15, vf0          | bal vi13, B_ClipPlane
         nop                             | nop
 B_clipLeft:
-        addx.xyzw vf15, vf0, vf0        | fcand vi1, 0x082082         ; x < -w
+        addx.xyzw vf15, vf0, vf0        | fcand vi1, CLIP_LEFT * IN_LAST_FOUR
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_clipRight
         nop                             | nop
         addw.x vf15, vf15, vf0          | bal vi13, B_ClipPlane
         nop                             | nop
 B_clipRight:
-        addx.xyzw vf15, vf0, vf0        | fcand vi1, 0x041041         ; x > w
+        addx.xyzw vf15, vf0, vf0        | fcand vi1, CLIP_RIGHT * IN_LAST_FOUR
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_clipProject
         nop                             | nop
@@ -1044,7 +1044,7 @@ B_ClipPlane:
         nop                             | sq.xyzw vf4, 2(vi7)
         nop                             | nop
         nop                             | nop
-        nop                             | fsand vi11, 0x2             ; outside
+        nop                             | fsand vi11, STATUS_NEGATIVE ; outside
 B_cutEdge:
         addx.xyzw vf9, vf4, vf0         | mr32.z vf21, vf4
         addx.xyzw vf10, vf14, vf0       | lq.xyzw vf4, 5(vi12)
@@ -1053,9 +1053,9 @@ B_cutEdge:
         subw.zw vf21, vf21, vf0         | move.xyzw vf8, vf3
         nop                             | lq.xyzw vf3, 4(vi12)
         nop                             | lq.xyzw vf2, 3(vi12)
-        nop                             | iaddiu vi10, vi0, 0x30
+        nop                             | iaddiu vi10, vi0, (MAC_Z_NEGATIVE | MAC_W_NEGATIVE)
         nop                             | nop
-        nop                             | fmand vi10, vi10            ; w below 1: 0x20 first, 0x10 second end
+        nop                             | fmand vi10, vi10            ; w below 1: z for the first end, w for the second
         mul.xyzw vf14, vf15, vf4        | iadd vi1, vi0, vi11
         mulw.xyzw vf6, vf3, vf4         | nop
         adday.x acc, vf14, vf14         | nop
@@ -1065,12 +1065,12 @@ B_cutEdge:
         nop                             | nop
         nop                             | nop
         sub.x vf22, vf14, vf10          | nop
-        nop                             | fsand vi11, 0x2
+        nop                             | fsand vi11, STATUS_NEGATIVE
         nop                             | nop
         nop                             | ibeq vi1, vi11, B_cutKeepNext
         nop                             | nop
         nop                             | div q, vf14.x, vf22.x
-        nop                             | isubiu vi1, vi10, 0x20
+        nop                             | isubiu vi1, vi10, MAC_Z_NEGATIVE
         nop                             | move.xyzw vf13, vf8
         nop                             | waitq
         subq.w vf22, vf0, q             | nop

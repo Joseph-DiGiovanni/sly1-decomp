@@ -49,8 +49,8 @@
 ; corners the ADC bit.
 ;
 ; All three programs share P_ParticleSetup and these registers:
-;   vi4 TOP, vi5 0x8000 (ADC), vi6 the point, vi7 the end, vi8 the flags, vi9 the texture index
-;   mask, vi13 0x80 (MAC: x negative)
+;   vi4 TOP, vi5 VERTEX_NOT_DRAWN, vi6 the point, vi7 the end, vi8 the flags, vi9 the texture index
+;   mask, vi13 MAC_X_NEGATIVE
 ;   vf2, vf3 the projection's scale and offset, vf4 the view
 ;   vf5, vf6, vf7 the curves' k0, k1, k2, one curve per field (x opacity, y size, z texture
 ;   frame, w color weight)
@@ -62,7 +62,7 @@
 ; ---------------------------------------------------------------------------------------------
 P_ParticleSetup:
         nop                             | xtop vi4
-        nop                             | iaddiu vi5, vi0, 0x4000
+        nop                             | iaddiu vi5, vi0, VERTEX_NOT_DRAWN / 2
         nop                             | lq.xyzw vf17, 1(vi4)
         nop                             | lq.xyzw vf18, 2(vi4)
         nop                             | lq.xyzw vf19, 3(vi4)
@@ -93,7 +93,7 @@ P_ParticleSetup:
         nop                             | lq.w vf8, 6(vi4)
         nop                             | iaddi vi9, vi9, -1
         mulw.z vf8, vf4, vf8            | jr vi15
-        nop                             | iaddiu vi13, vi0, 0x80
+        nop                             | iaddiu vi13, vi0, MAC_X_NEGATIVE
 
 ; ---------------------------------------------------------------------------------------------
 ; Plain sprites: each point's sprite is a screen-aligned rectangle around its projected
@@ -164,7 +164,7 @@ P_plainAlpha:
         mulq.xyz vf25, vf2, q           | waitq
         nop
         nop
-        ftoi0.w vf26, vf26              | fcand vi1, 0xffffff
+        ftoi0.w vf26, vf26              | fcand vi1, CLIP_OUTSIDE * IN_LAST_FOUR
         nop                             | iaddiu vi6, vi6, 10
         nop                             | ibne vi1, vi0, P_plainHidden
         nop                             | sq.xyzw vf26, -8(vi6)
@@ -337,7 +337,7 @@ P_stretchedAlpha:
         nop
         nop
         mula.xyz acc, vf26, vf22        | mfir.w vf22, vi5
-        maddw.xyz vf22, vf3, vf0        | fcand vi1, 0xffffff
+        maddw.xyz vf22, vf3, vf0        | fcand vi1, CLIP_OUTSIDE * IN_LAST_FOUR
         mula.xyz acc, vf26, vf23        | mfir.w vf23, vi5
         maddw.xyz vf23, vf3, vf0        | iaddiu vi6, vi6, 10
         nop                             | ibne vi1, vi0, P_stretchedHidden
@@ -369,7 +369,7 @@ P_stretchedHidden:
 ; The color is blended as for the stretched sprites; all four curves are k0 + k1 age + k2 age^2.
 ;
 ; Per draw: vf17..vf20 the unit corners (-1,-1), (1,-1), (-1,1), (1,1) (z 0; vf17.w the fade),
-; vf8 = (0, +1/4 turn, -1/4 turn), vi13 0xE0 (MAC: x, y, z negative).
+; vf8 = (0, +1/4 turn, -1/4 turn), vi13 the MAC flags of a negative x, y and z.
 ; Per point: vf21 the position, then the clip-space center; vf22 (_, age, _, age^2), then the
 ; texture frame, entries and ST; vf23 the curves; vf24 the color; vf25 the angle +- a quarter
 ; turn, then a scale; vf26..vf29 the corners; vf30 (cos, sin) * size, w the angle; vf31
@@ -378,7 +378,7 @@ P_stretchedHidden:
 g_spinningParticleProgram:
         nop                             | bal vi15, P_ParticleSetup
         nop                             | loi 1.5707963705062866
-        mulx.w vf17, vf1, vf8           | iaddiu vi13, vi0, 0xE0
+        mulx.w vf17, vf1, vf8           | iaddiu vi13, vi0, (MAC_X_NEGATIVE | MAC_Y_NEGATIVE | MAC_Z_NEGATIVE)
         addi.y vf8, vf0, i
         subi.z vf8, vf0, i
         add.x vf8, vf0, vf0
@@ -492,7 +492,7 @@ P_spinningAlpha:
         mulq.xyz vf25, vf2, q           | waitq
         nop                             | iaddiu vi6, vi6, 10
         nop
-        nop                             | fcand vi1, 0xffffff
+        nop                             | fcand vi1, CLIP_OUTSIDE * IN_LAST_FOUR
         nop
         nop                             | ibne vi1, vi0, P_spinningHidden
         nop
@@ -831,7 +831,7 @@ P_edgeStart:
         nop                             | lq.xyzw vf10, 0(vi14)       ; c
         nop                             | lq.xyzw vf11, 0(vi15)       ; d
         nop                             | iaddiu vi12, vi12, 62       ; the two buffers add up to this
-        nop                             | iaddiu vi13, vi0, 0x20      ; MAC: z negative
+        nop                             | iaddiu vi13, vi0, MAC_Z_NEGATIVE
         nop                             | iaddiu vi1, vi4, 24
         nop                             | xgkick vi1
         ; One run per pass, the next run's indices and vectors fetched while this one is tested
@@ -860,7 +860,7 @@ P_edgeNext:
         nop                             | iaddiu vi8, vi8, 1
         nop                             | ersqrt p, vf12.x
         addx.z vf19, vf18, vf0          | ibeq vi8, vi9, P_edgeLast      ; negative when the first turns away
-        nop                             | fcand vi1, 0xffffff
+        nop                             | fcand vi1, CLIP_OUTSIDE * IN_LAST_FOUR
         nop                             | fmand vi2, vi13
         addy.x vf23, vf0, vf15          | loi 0.00024
         subx.y vf23, vf0, vf15          | ibeq vi2, vi0, P_edgeNext

@@ -16,6 +16,8 @@ SCREEN_SCALE_Y = 15.8
 SCREEN_SCALE_Y = 18.1
 .endif
 
+.include "constants.vsm"
+
 ; The images. Each part file holds only pairs, labels and constants; the group program is one
 ; image of both its parts, part A first.
 .vu0

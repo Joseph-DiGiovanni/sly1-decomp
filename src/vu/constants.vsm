@@ -1,0 +1,41 @@
+; SPDX-License-Identifier: CC0-1.0
+;
+; The names the microprograms share: the bits of the flags and of what the GS reads. section.vsm includes
+; this file ahead of the programs.
+
+; The MAC flags (FMAND, FMEQ): which fields of a result are negative or zero.
+MAC_X_NEGATIVE = 0x80
+MAC_Y_NEGATIVE = 0x40
+MAC_Z_NEGATIVE = 0x20
+MAC_W_NEGATIVE = 0x10
+MAC_X_ZERO = 0x8
+MAC_W_ZERO = 0x1
+
+; The status flags (FSAND): whether any field of a result is zero, or negative.
+STATUS_ZERO = 0x1
+STATUS_NEGATIVE = 0x2
+
+; The clip flags: six for each of the last four CLIPs, which plane of the clip space the position is
+; beyond. The last CLIP's are the lowest.
+CLIP_RIGHT = 0x01               ; x > w
+CLIP_LEFT = 0x02                ; x < -w
+CLIP_ABOVE = 0x04               ; y > w
+CLIP_BELOW = 0x08               ; y < -w
+CLIP_NEAR = 0x10                ; z > w
+CLIP_FAR = 0x20                 ; z < -w
+CLIP_OUTSIDE = 0x3F             ; any of them
+IN_LAST_THREE = 0x001041        ; a plane's flag times this: the last three CLIPs'
+IN_LAST_FOUR = 0x041041         ; and all four's
+
+; FCOR's immediate, which gives 1 when the last three positions are all beyond a plane.
+ALL_RIGHT = 0xFFFFFF & ~(CLIP_RIGHT * IN_LAST_THREE)
+ALL_LEFT = 0xFFFFFF & ~(CLIP_LEFT * IN_LAST_THREE)
+ALL_ABOVE = 0xFFFFFF & ~(CLIP_ABOVE * IN_LAST_THREE)
+ALL_BELOW = 0xFFFFFF & ~(CLIP_BELOW * IN_LAST_THREE)
+ALL_NEAR = 0xFFFFFF & ~(CLIP_NEAR * IN_LAST_THREE)
+ALL_FAR = 0xFFFFFF & ~(CLIP_FAR * IN_LAST_THREE)
+
+; The bit of a GIF tag's first word that ends the packet, and the bit of a vertex's w that keeps the GS
+; from drawing a triangle that ends at it.
+GIF_TAG_EOP = 0x8000
+VERTEX_NOT_DRAWN = 0x8000

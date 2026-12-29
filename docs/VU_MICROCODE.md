@@ -242,8 +242,8 @@ names are); `--symbols` lists every symbol with its value.
 ### The section source
 
 `src/vu/section.vsm` is the build's `.vutext`. It holds the section's layout, the screen's scale
-for the version (above) and the exports, and includes the programs: each part file holds only pairs,
-labels and constants, its image starting at address 0 (`vu0.vsm` in `vu0_main`,
-`vu1_startup.vsm` in `vu1_init`, `group_main.vsm` then `group_finish.vsm` in `vu1_group`,
-`particle_outline.vsm` in `vu1_particle_outline`). All files share one namespace of labels; the entries are
-labeled by the names the EE's code uses for them.
+for the version (above) and the exports, and includes the names the programs share (`constants.vsm`)
+and the programs: each part file holds only pairs, labels and constants, its image starting at
+address 0 (`vu0.vsm` in `vu0_main`, `vu1_startup.vsm` in `vu1_init`, `group_main.vsm` then
+`group_finish.vsm` in `vu1_group`, `particle_outline.vsm` in `vu1_particle_outline`). All files share
+one namespace of labels; the entries are labeled by the names the EE's code uses for them.

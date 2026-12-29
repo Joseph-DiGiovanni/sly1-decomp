@@ -403,7 +403,7 @@ A_Deltas:
         nop                             | iadd vi9, vi9, vi4
         nop                             | nop
         nop                             | nop
-        nop                             | fsand vi1, 0x1
+        nop                             | fsand vi1, STATUS_ZERO
         nop                             | nop
         nop                             | ibne vi1, vi0, A_DeltasDone
         nop                             | nop
@@ -854,7 +854,7 @@ A_SpotThis:
         nop                             | nop
         nop                             | nop
         mulx.x vf15, vf28, vf28         | nop
-        nop                             | fcand vi1, 0x3f
+        nop                             | fcand vi1, CLIP_OUTSIDE
         nop                             | iaddiu vi5, vi5, 4
         nop                             | ibne vi1, vi0, A_SpotOutside
         addax.x acc, vf28, vf0          | iaddiu vi7, vi7, 1
@@ -916,7 +916,7 @@ A_SpotAsDirection:
         nop                             | lq.xyz vf2, 27(vi4)
         nop                             | nop
         nop                             | nop
-        nop                             | fcand vi1, 0x3f
+        nop                             | fcand vi1, CLIP_OUTSIDE
         nop                             | nop
         nop                             | ibne vi1, vi0, A_SpotAllOutside
         nop                             | waitq
@@ -1210,10 +1210,10 @@ A_UnlitTail:
         add.x vf0, vf0, vf0             | iaddiu vi5, vi5, 3
 ; The loop: a block a vertex.
 A_UnlitBlock3:
-        mulax.xyzw acc, vf2, vf26       | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf26       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf26      | lq.xyzw vf8, 5(vi5)
         maddaz.xyzw acc, vf4, vf26      | ibne vi1, vi0, A_UnlitTest3
-        maddw.xyzw vf27, vf5, vf0       | fsand vi11, 0x2
+        maddw.xyzw vf27, vf5, vf0       | fsand vi11, STATUS_NEGATIVE
 A_UnlitBack3:
         mulq.xyz vf22, vf22, q          | sq.xyzw vf10, -9(vi5)
         mulq.xyzw vf21, vf21, q         | ibeq vi11, vi0, A_UnlitClip3
@@ -1227,10 +1227,10 @@ A_UnlitClip3:
         mulay.x acc, vf19, vf24         | ibeq vi5, vi9, A_UnlitDone
         msuby.x vf0, vf24, vf19         | iaddiu vi5, vi5, 3
 A_UnlitBlock0:
-        mulax.xyzw acc, vf2, vf8        | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf8        | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf8       | lq.xyzw vf13, 5(vi5)
         maddaz.xyzw acc, vf4, vf8       | ibne vi1, vi0, A_UnlitTest0
-        maddw.xyzw vf9, vf5, vf0        | fsand vi11, 0x2
+        maddw.xyzw vf9, vf5, vf0        | fsand vi11, STATUS_NEGATIVE
 A_UnlitBack0:
         mulq.xyz vf28, vf28, q          | sq.xyzw vf16, -9(vi5)
         mulq.xyzw vf27, vf27, q         | ibeq vi11, vi0, A_UnlitClip0
@@ -1244,10 +1244,10 @@ A_UnlitClip0:
         mulay.x acc, vf29, vf24         | ibeq vi5, vi9, A_UnlitDone
         msuby.x vf0, vf24, vf29         | iaddiu vi5, vi5, 3
 A_UnlitBlock1:
-        mulax.xyzw acc, vf2, vf13       | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf13       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf13      | lq.xyzw vf20, 5(vi5)
         maddaz.xyzw acc, vf4, vf13      | ibne vi1, vi0, A_UnlitTest1
-        maddw.xyzw vf15, vf5, vf0       | fsand vi11, 0x2
+        maddw.xyzw vf15, vf5, vf0       | fsand vi11, STATUS_NEGATIVE
 A_UnlitBack1:
         mulq.xyz vf10, vf10, q          | sq.xyzw vf22, -9(vi5)
         mulq.xyzw vf9, vf9, q           | ibeq vi11, vi0, A_UnlitClip1
@@ -1261,10 +1261,10 @@ A_UnlitClip1:
         mulay.x acc, vf29, vf14         | ibeq vi5, vi9, A_UnlitDone
         msuby.x vf0, vf14, vf29         | iaddiu vi5, vi5, 3
 A_UnlitBlock2:
-        mulax.xyzw acc, vf2, vf20       | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf20       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf20      | lq.xyzw vf26, 5(vi5)
         maddaz.xyzw acc, vf4, vf20      | ibne vi1, vi0, A_UnlitTest2
-        maddw.xyzw vf21, vf5, vf0       | fsand vi11, 0x2
+        maddw.xyzw vf21, vf5, vf0       | fsand vi11, STATUS_NEGATIVE
 A_UnlitBack2:
         mulq.xyz vf16, vf16, q          | sq.xyzw vf28, -9(vi5)
         mulq.xyzw vf15, vf15, q         | ibeq vi11, vi0, A_UnlitClip2
@@ -1284,7 +1284,7 @@ A_UnlitTest0:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf26.w
         nop                             | ibgez vi1, A_UnlitBack0
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_UnlitDrop0 / 8
         mulx.w vf30, vf0, vf7           | sq.xyzw vf16, -9(vi5)
@@ -1300,7 +1300,7 @@ A_UnlitTest1:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf8.w
         nop                             | ibgez vi1, A_UnlitBack1
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_UnlitDrop1 / 8
         mulx.w vf11, vf0, vf7           | sq.xyzw vf22, -9(vi5)
@@ -1316,7 +1316,7 @@ A_UnlitTest2:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf13.w
         nop                             | ibgez vi1, A_UnlitBack2
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_UnlitDrop2 / 8
         mulx.w vf17, vf0, vf7           | sq.xyzw vf28, -9(vi5)
@@ -1332,7 +1332,7 @@ A_UnlitTest3:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf20.w
         nop                             | ibgez vi1, A_UnlitBack3
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_UnlitDrop3 / 8
         mulx.w vf23, vf0, vf7           | sq.xyzw vf10, -9(vi5)
@@ -1397,10 +1397,10 @@ g_litBatchProjectProgram:
         add.x vf0, vf0, vf0             | iaddiu vi5, vi5, 4
 ; The loop: a block a vertex.
 A_LitBlock3:
-        mulax.xyzw acc, vf2, vf26       | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf26       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf26      | lq.xyzw vf8, 7(vi5)
         maddaz.xyzw acc, vf4, vf26      | ibne vi1, vi0, A_LitTest3
-        maddw.xyzw vf27, vf5, vf0       | fsand vi11, 0x2
+        maddw.xyzw vf27, vf5, vf0       | fsand vi11, STATUS_NEGATIVE
 A_LitBack3:
         mulq.xyz vf22, vf22, q          | sq.xyzw vf10, -12(vi5)
         mulq.xyzw vf21, vf21, q         | ibeq vi11, vi0, A_LitClip3
@@ -1414,10 +1414,10 @@ A_LitClip3:
         mulay.x acc, vf19, vf24         | ibeq vi5, vi9, A_LitDone
         msuby.x vf0, vf24, vf19         | iaddiu vi5, vi5, 4
 A_LitBlock0:
-        mulax.xyzw acc, vf2, vf8        | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf8        | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf8       | lq.xyzw vf13, 7(vi5)
         maddaz.xyzw acc, vf4, vf8       | ibne vi1, vi0, A_LitTest0
-        maddw.xyzw vf9, vf5, vf0        | fsand vi11, 0x2
+        maddw.xyzw vf9, vf5, vf0        | fsand vi11, STATUS_NEGATIVE
 A_LitBack0:
         mulq.xyz vf28, vf28, q          | sq.xyzw vf16, -12(vi5)
         mulq.xyzw vf27, vf27, q         | ibeq vi11, vi0, A_LitClip0
@@ -1431,10 +1431,10 @@ A_LitClip0:
         mulay.x acc, vf29, vf24         | ibeq vi5, vi9, A_LitDone
         msuby.x vf0, vf24, vf29         | iaddiu vi5, vi5, 4
 A_LitBlock1:
-        mulax.xyzw acc, vf2, vf13       | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf13       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf13      | lq.xyzw vf20, 7(vi5)
         maddaz.xyzw acc, vf4, vf13      | ibne vi1, vi0, A_LitTest1
-        maddw.xyzw vf15, vf5, vf0       | fsand vi11, 0x2
+        maddw.xyzw vf15, vf5, vf0       | fsand vi11, STATUS_NEGATIVE
 A_LitBack1:
         mulq.xyz vf10, vf10, q          | sq.xyzw vf22, -12(vi5)
         mulq.xyzw vf9, vf9, q           | ibeq vi11, vi0, A_LitClip1
@@ -1448,10 +1448,10 @@ A_LitClip1:
         mulay.x acc, vf29, vf14         | ibeq vi5, vi9, A_LitDone
         msuby.x vf0, vf14, vf29         | iaddiu vi5, vi5, 4
 A_LitBlock2:
-        mulax.xyzw acc, vf2, vf20       | fcand vi1, 0x3ffff
+        mulax.xyzw acc, vf2, vf20       | fcand vi1, CLIP_OUTSIDE * IN_LAST_THREE
         madday.xyzw acc, vf3, vf20      | lq.xyzw vf26, 7(vi5)
         maddaz.xyzw acc, vf4, vf20      | ibne vi1, vi0, A_LitTest2
-        maddw.xyzw vf21, vf5, vf0       | fsand vi11, 0x2
+        maddw.xyzw vf21, vf5, vf0       | fsand vi11, STATUS_NEGATIVE
 A_LitBack2:
         mulq.xyz vf16, vf16, q          | sq.xyzw vf28, -12(vi5)
         mulq.xyzw vf15, vf15, q         | ibeq vi11, vi0, A_LitClip2
@@ -1471,7 +1471,7 @@ A_LitTest0:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf26.w
         nop                             | ibgez vi1, A_LitBack0
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_LitDrop0 / 8
         mulx.w vf30, vf0, vf7           | sq.xyzw vf16, -12(vi5)
@@ -1487,7 +1487,7 @@ A_LitTest1:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf8.w
         nop                             | ibgez vi1, A_LitBack1
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_LitDrop1 / 8
         mulx.w vf11, vf0, vf7           | sq.xyzw vf22, -12(vi5)
@@ -1503,7 +1503,7 @@ A_LitTest2:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf13.w
         nop                             | ibgez vi1, A_LitBack2
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_LitDrop2 / 8
         mulx.w vf17, vf0, vf7           | sq.xyzw vf28, -12(vi5)
@@ -1519,7 +1519,7 @@ A_LitTest3:
         nop                             | isub vi1, vi5, vi10
         nop                             | mtir vi7, vf20.w
         nop                             | ibgez vi1, A_LitBack3
-        nop                             | fcor vi1, 0xfefbef
+        nop                             | fcor vi1, ALL_NEAR
         nop                             | jalr vi14, vi3
         nop                             | iaddiu vi6, vi0, A_LitDrop3 / 8
         mulx.w vf23, vf0, vf7           | sq.xyzw vf10, -12(vi5)
@@ -1573,16 +1573,16 @@ A_TailFront:
 ; vertex is beyond both.
 A_DropIfOutside:
         nop                             | ibne vi1, vi0, A_OutBeyond
-        nop                             | fcor vi1, 0xfdf7df
+        nop                             | fcor vi1, ALL_FAR
         nop                             | ibltz vi7, A_ToDrop
         nop                             | iadd vi2, vi1, vi0
-        nop                             | fcor vi1, 0xff7df7
+        nop                             | fcor vi1, ALL_BELOW
         nop                             | ior vi2, vi2, vi1
-        nop                             | fcor vi1, 0xffbefb
+        nop                             | fcor vi1, ALL_ABOVE
         nop                             | ior vi2, vi2, vi1
-        nop                             | fcor vi1, 0xffdf7d
+        nop                             | fcor vi1, ALL_LEFT
         nop                             | ior vi2, vi2, vi1
-        nop                             | fcor vi1, 0xffefbe
+        nop                             | fcor vi1, ALL_RIGHT
         nop                             | ior vi2, vi2, vi1
         nop                             | iaddiu vi14, vi6, 2
         nop                             | ibne vi2, vi0, A_ToDrop

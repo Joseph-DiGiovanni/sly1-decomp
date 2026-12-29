@@ -64,7 +64,7 @@ V0_particleStep:
 ; ---------------------------------------------------------------------------------------------
 .org 0x60
 V0_pointLightTest:
-        nop                                 | iaddiu vi8, vi0, 0x80
+        nop                                 | iaddiu vi8, vi0, MAC_X_NEGATIVE
         nop                                 | iaddi vi4, vi4, -4      ; lights after the first group
         nop                                 | lqi.xyzw vf1, (vi3++)
         nop                                 | lqi.xyzw vf2, (vi3++)
@@ -144,7 +144,7 @@ V0_volumeLightTest:
         nop                                 | lqi.xyzw vf4, (vi3++)
         mul.xyz vf1, vf1, vf31              | lqi.xyzw vf5, (vi3++)
         mul.xyz vf2, vf2, vf31              | lqi.xyzw vf6, (vi3++)
-        mul.xyz vf3, vf3, vf31              | iaddiu vi8, vi0, 0x80
+        mul.xyz vf3, vf3, vf31              | iaddiu vi8, vi0, MAC_X_NEGATIVE
         mul.xyz vf4, vf4, vf31
         mul.xyz vf5, vf5, vf31
         mul.xyz vf6, vf6, vf31
