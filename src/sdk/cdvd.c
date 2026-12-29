@@ -413,7 +413,7 @@ s32 InitDiscLibrary(s32 mode)
     s32 status;
     s32 firstVersion;
     s32 secondVersion;
-    u32* reply;
+    s32* reply;
 
     if (SyncDiscSCommand(DISC_SYNC_POLL) != 0) {
         return 0;
@@ -444,7 +444,7 @@ s32 InitDiscLibrary(s32 mode)
             g_discInitModeBuffer[0] = mode;
             g_discInitBindState = 0;
             WriteBackDataCacheRange(g_discInitModeBuffer, 4);
-            reply = (u32*)g_discReceiveBuffer;
+            reply = (s32*)g_discReceiveBuffer;
             if (CallRemoteService(&g_discInitClient, 0, REMOTE_CALL_WAIT, g_discInitModeBuffer, 4, reply, 16, NULL,
                                   NULL) < 0) {
                 *(volatile s32*)&g_discCallbackSuppressed = 0;
