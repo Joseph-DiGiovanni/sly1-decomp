@@ -10,12 +10,12 @@
 // Blends each channel from a to b by t, rounded.
 inline void LerpColor(Rgba* out, const Rgba& a, const Rgba& b, f32 t)
 {
-    Rgba r;
-    r.r = RoundedLerp(a.r, b.r, t);
-    r.g = RoundedLerp(a.g, b.g, t);
-    r.b = RoundedLerp(a.b, b.b, t);
-    r.a = RoundedLerp(a.a, b.a, t);
-    *out = r;
+    Rgba blended;
+    blended.r = RoundedLerp(a.r, b.r, t);
+    blended.g = RoundedLerp(a.g, b.g, t);
+    blended.b = RoundedLerp(a.b, b.b, t);
+    blended.a = RoundedLerp(a.a, b.a, t);
+    *out = blended;
 }
 
 // Halves a color level of 0 to 255, rounding up, for the GS, whose full level is 128.

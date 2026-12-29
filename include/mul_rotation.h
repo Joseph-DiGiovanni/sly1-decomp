@@ -11,10 +11,10 @@
 // The product as a value.
 static inline Mat3 MulRotation(const Mat3& a, const Mat3& b) return product
 {
-    const u128* rows = (const u128*)&a;
-    u128 a0 = rows[0];
-    u128 a1 = rows[1];
-    u128 a2 = rows[2];
+    const u128* aRows = (const u128*)&a;
+    u128 a0 = aRows[0];
+    u128 a1 = aRows[1];
+    u128 a2 = aRows[2];
     Vec4 x;
     Vec4 y;
     Vec4 z;
