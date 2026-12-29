@@ -68,6 +68,18 @@ bool type_info::before(const type_info& other) const
     (((from) & __attr_type_info::CONST) < ((to) & __attr_type_info::CONST) \
      || ((from) & __attr_type_info::VOLATILE) < ((to) & __attr_type_info::VOLATILE))
 
+// Goes from a const or volatile type to the type itself, and gives the qualifiers it had.
+#define STRIP_QUALIFIERS(info, qualifiers) \
+    { \
+        const __attr_type_info* qualified_ = dynamic_cast<const __attr_type_info*>(info); \
+        if (qualified_) { \
+            (qualifiers) = qualified_->attr; \
+            (info) = &qualified_->type; \
+        } else { \
+            (qualifiers) = __attr_type_info::NONE; \
+        } \
+    }
+
 // What a handler for the type `want` gets of an object of the type `have` thrown, or NULL when the
 // handler does not take it. A handler takes the type itself, a public base, and for a pointer what the
 // language converts it to: more qualifiers, void*, and a public base.
@@ -89,20 +101,8 @@ extern "C" void* MatchThrownType(const type_info* want, const type_info* have, v
                 const type_info* subTo = &to->type;
                 int cvFrom;
                 int cvTo;
-                const __attr_type_info* qualified = dynamic_cast<const __attr_type_info*>(subFrom);
-                if (qualified) {
-                    cvFrom = qualified->attr;
-                    subFrom = &qualified->type;
-                } else {
-                    cvFrom = __attr_type_info::NONE;
-                }
-                qualified = dynamic_cast<const __attr_type_info*>(subTo);
-                if (qualified) {
-                    cvTo = qualified->attr;
-                    subTo = &qualified->type;
-                } else {
-                    cvTo = __attr_type_info::NONE;
-                }
+                STRIP_QUALIFIERS(subFrom, cvFrom);
+                STRIP_QUALIFIERS(subTo, cvTo);
                 if (!QUALIFIERS_DROPPED(cvFrom, cvTo)) {
                     if (*subTo == *subFrom) {
                         found = object;
@@ -121,20 +121,8 @@ extern "C" void* MatchThrownType(const type_info* want, const type_info* have, v
                                 subTo = &pointerTo->type;
                                 subFrom = &pointerFrom->type;
                                 for (;;) {
-                                    qualified = dynamic_cast<const __attr_type_info*>(subFrom);
-                                    if (qualified) {
-                                        cvFrom = qualified->attr;
-                                        subFrom = &qualified->type;
-                                    } else {
-                                        cvFrom = __attr_type_info::NONE;
-                                    }
-                                    qualified = dynamic_cast<const __attr_type_info*>(subTo);
-                                    if (qualified) {
-                                        cvTo = qualified->attr;
-                                        subTo = &qualified->type;
-                                    } else {
-                                        cvTo = __attr_type_info::NONE;
-                                    }
+                                    STRIP_QUALIFIERS(subFrom, cvFrom);
+                                    STRIP_QUALIFIERS(subTo, cvTo);
                                     if (!QUALIFIERS_DROPPED(cvFrom, cvTo)
                                         && (allConst || !QUALIFIERS_ADDED(cvFrom, cvTo))) {
                                         if (*subTo == *subFrom) {
