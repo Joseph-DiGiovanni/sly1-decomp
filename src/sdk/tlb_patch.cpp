@@ -27,9 +27,8 @@ extern "C" void ResumeFromSavedContext(void);
 // Copies size bytes of words; the handler of SYSCALL_COPY_KERNEL_WORDS. Returns 0.
 s32 CopyWordsForTlbPatch(s32* dst, const s32* src, u32 size)
 {
-    u32 wordCount = size >> 2;
-    for (u32 i = 0; i < wordCount; i++) {
-        *dst++ = *src++;
+    for (u32 i = 0; i < size / sizeof(s32); i++) {
+        dst[i] = src[i];
     }
     return 0;
 }
