@@ -85,7 +85,7 @@ static inline s32 FontTextureHeight(Font* self)
 // A texel coordinate in the GS's 12.4 fixed point.
 #define GS_TEXEL(texel) ((texel) << 4)
 
-// Starts without a default font, at start-up; a level's fonts bring one.
+// Clears the default font, at start-up. Loading a level's fonts sets it (LoadFonts).
 void ClearDefaultFont(void)
 {
     g_defaultFont = NULL;
@@ -113,7 +113,7 @@ Font* GetFontById(s32 id)
     return g_defaultFont;
 }
 
-// Returns the font a text's '&' code names by its key, or null.
+// Returns the font with a key (g_fontEscapeKeys), which a '&' code in a text gives, or null.
 #ifdef VERSION_EU
 Font* FindFontByKeyChar(s32 keyChar)
 {
@@ -374,8 +374,8 @@ s32 AddFontImagesToFrame(Font* self, GifWriter* writer)
     return added;
 }
 
-// Uploads the font's images if needed and begins the setting of the GS state to draw its glyphs with. The GIF tag it
-// begins names a sprite as the primitive; the caller's own write of GS_PRIM replaces that.
+// Uploads the font's images if needed and begins the GIF tag that sets the GS state for drawing its glyphs. The tag
+// makes the primitive a sprite; the caller's own write of GS_PRIM replaces that.
 static inline void BeginFontDrawState(Font* font, GifWriter* writer)
 {
     s32 uploaded = AddFontImagesToFrame(font, writer);
@@ -460,7 +460,7 @@ void Font::DrawTurned(f32 x, f32 y, s32 key, u32 color, GifWriter* writer)
             AddGifXyzfRegListEntry(writer, ScreenToGs::X(right), ScreenToGs::Y(bottom), drawZ, 0);
             AddGifUvRegListEntry(writer, u1, v1);
             AddGifXyzfRegListEntry(writer, ScreenToGs::X(right), ScreenToGs::Y(y), drawZ, 0);
-            End(NULL, &g_gsPacketWriter);
+            End(NULL, &g_gsPacketWriter);   // writes nothing without a clip rectangle
         }
     }
 }
@@ -590,7 +590,7 @@ FontGlyph* FindFontGlyph(Font* self, GlyphKey key)
     return NULL;
 }
 
-// Gives a text no tint of its own.
+// Sets all of a reader's colors to no tint.
 static inline void ClearTextReaderColors(GameTextReader* self)
 {
     self->inlineFontColor.word = TEXT_COLOR_NO_TINT;
