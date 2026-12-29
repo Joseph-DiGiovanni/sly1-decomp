@@ -110,7 +110,7 @@ void EmitVehicleWheelParticles(Vehicle* self)
                 Vec4 direction;
                 Mat3 rotation;
                 Mat3 spreadRotation;
-                ValueRange* riseRange = (g_currentWorld->soundBank == WHEEL_PARTICLE_LOW_SOUND_BANK)
+                ValueRange* riseRange = g_currentWorld->soundBank == WHEEL_PARTICLE_LOW_SOUND_BANK
                     ? &g_wheelParticleLowRiseRange : &g_wheelParticleRiseRange;
                 f32 rise = riseRange->Random();
                 BuildAxisAngleMatrix(&g_unitYVector, rise, &rotation);
@@ -134,7 +134,7 @@ void EmitVehicleWheelParticles(Vehicle* self)
                 emission.flags = SPAWN_MESSAGE_FRAME | SPAWN_MESSAGE_COUNT;
                 emission.count = (s32)wheel->spinParticlesOwed;
                 emission.frame = &spawn;
-                BaseObject* emitter = (self->activeZone) ? self->activeZone->spinEmitter : self->spinEmitter;
+                BaseObject* emitter = self->activeZone ? self->activeZone->spinEmitter : self->spinEmitter;
                 // Bug: the spin of the frame is not set here, and changes the velocity of what spawns off its center.
                 if (emitter) {
                     if (!emitter->parent) {
@@ -143,7 +143,7 @@ void EmitVehicleWheelParticles(Vehicle* self)
                     emitter->desc->receiveMessage(emitter, &emission);
                 }
             }
-            wheel->spinParticlesOwed -= (f32)(s32)wheel->spinParticlesOwed;
+            wheel->spinParticlesOwed -= (s32)wheel->spinParticlesOwed;
         }
         if (wheel->trailParticlesOwed >= 1.0f) {
             Vec4 direction;
@@ -155,13 +155,13 @@ void EmitVehicleWheelParticles(Vehicle* self)
             emission.flags = SPAWN_MESSAGE_FRAME | SPAWN_MESSAGE_COUNT;
             emission.count = (s32)wheel->trailParticlesOwed;
             emission.frame = &spawn;
-            BaseObject* emitter = (self->activeZone) ? self->activeZone->trailEmitter : self->trailEmitter;
+            BaseObject* emitter = self->activeZone ? self->activeZone->trailEmitter : self->trailEmitter;
             // Bug: for an emitter without a parent the frame is not brought to the world, as it is for a spinning
             // wheel.
             if (emitter) {
                 emitter->desc->receiveMessage(emitter, &emission);
             }
-            wheel->trailParticlesOwed -= (f32)emission.count;
+            wheel->trailParticlesOwed -= emission.count;
         }
     }
 }
