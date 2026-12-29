@@ -102,7 +102,7 @@ src/game/material_animator.cpp	}	80		\nLINKER_REMNANT(func_001B5B48);\n
 src/game/slot_pool.cpp	}	4	void* PopFreeSlot(FreeListPool* pool)	\nLINKER_REMNANT(func_001B5E98);\n\n	\n
 src/game/slot_pool.cpp	}	10		\nLINKER_REMNANT(func_001B5F48);\n	
 src/game/face_tree.cpp	}	25	FaceTreeNode* FindFaceTreeNodeForPoint(Vec4* pos, FaceTreeNode* node)	\nLINKER_REMNANT(func_0013E650);\n\n	\n
-src/game/controllable.cpp	}	53	void SetControllableEnabled(Controllable* self, s32 enabled)	\nLINKER_REMNANT(func_00192988);\n\n	\n
+src/game/controllable.cpp	}	50	void SetControllableEnabled(Controllable* self, s32 enabled)	\nLINKER_REMNANT(func_00192988);\n\n	\n
 src/game/text_format.cpp	}	102	s32 FormatToStringBounded(char* dst, s32 cap, const char* fmt, ...)	\nLINKER_REMNANT(func_001E20B0);\n\n	\n
 src/game/text_format.cpp	}	103		\nLINKER_REMNANT(func_001E20F8);\n	
 src/game/string_helpers.cpp	}	7	#ifdef VERSION_EU	\nLINKER_REMNANT(func_001E2210);\n\n	\n

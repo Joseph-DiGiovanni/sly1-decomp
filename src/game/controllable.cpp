@@ -96,15 +96,14 @@ void InitControllable(Controllable* self)
     SetControllableEnabled(self, 1);
 }
 
-// A copy of a disabled controllable is enabled and disabled again, which takes it off the list.
+// Copies a controllable. The copy of a disabled one is enabled and disabled again, which takes it off the list.
 void CopyControllable(Controllable* self, Controllable* src)
 {
     CopyCollider(self, src);
-    if (self->enabled != 0) {
-        return;
+    if (self->enabled == 0) {
+        self->enabled = 1;
+        SetControllableEnabled(self, 0);
     }
-    self->enabled = 1;
-    SetControllableEnabled(self, 0);
 }
 
 // Leaving a liquid stops the splash sound, and a key that has landed leaves the list of keys in
@@ -272,16 +271,7 @@ s32 FindControllableIndex(Controllable* obj)
 // gets in, in the place of the first.
 void AddToControllableList(Controllable* self)
 {
-    if (self->enabled == 0) {
-        return;
-    }
-    if (self->parent) {
-        return;
-    }
-    if (!IsObjectAttached(self)) {
-        return;
-    }
-    if (FindControllableIndex(self) >= 0) {
+    if (self->enabled == 0 || self->parent || !IsObjectAttached(self) || FindControllableIndex(self) >= 0) {
         return;
     }
     if (g_controllableCount < ARRAY_COUNT(g_controllables)) {
@@ -329,16 +319,16 @@ void ActivateControllableByIndex(s32 index)
         return;
     }
     if (g_activeControllableIndex >= 0) {
-        Controllable** slot = &g_controllables[g_activeControllableIndex];
-        (*slot)->isActiveControllable = 0;
-        (*slot)->descriptor()->handleActivation(*slot, 0, index >= 0 ? g_controllables[index] : NULL);
+        g_controllables[g_activeControllableIndex]->isActiveControllable = 0;
+        g_controllables[g_activeControllableIndex]->descriptor()->handleActivation(
+            g_controllables[g_activeControllableIndex], 0, index >= 0 ? g_controllables[index] : NULL);
     }
     s32 old = g_activeControllableIndex;
     g_activeControllableIndex = index;
     if (index >= 0) {
-        Controllable** slot = &g_controllables[index];
-        (*slot)->isActiveControllable = 1;
-        (*slot)->descriptor()->handleActivation(*slot, 1, old >= 0 ? g_controllables[old] : NULL);
+        g_controllables[index]->isActiveControllable = 1;
+        g_controllables[index]->descriptor()->handleActivation(
+            g_controllables[index], 1, old >= 0 ? g_controllables[old] : NULL);
     }
 }
 
