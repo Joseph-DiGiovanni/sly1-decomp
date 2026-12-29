@@ -246,10 +246,9 @@ void StepFramePingPongAnimator(FramePingPongAnimator* self, f32 dt)
         return;
     }
     f32 advance = self->rate * dt;
-    f32 pos = self->framePosition + advance;
-    self->framePosition = pos;
-    if ((f32)self->cursor.material->frameCount <= pos) {
-        self->framePosition = pos - advance;
+    self->framePosition += advance;
+    if ((f32)self->cursor.material->frameCount <= self->framePosition) {
+        self->framePosition -= advance;
         self->rate = -self->rate;
     }
     if (self->framePosition < 0.0f) {
@@ -300,10 +299,9 @@ void LoadAngleFrameAnimator(AngleFrameAnimator* self, const AnimatorParams* para
 {
     LoadMaterialAnimator(self, params);
     self->phase = params->phase;
-    f32 sector = TWO_PI / (f32)params->sectorCount;
-    self->sectorAngle = sector;
+    self->sectorAngle = TWO_PI / (f32)params->sectorCount;
     if (self->phase == ANGLE_PHASE_RANDOM) {
-        self->phase = RandomFloatInRange(0.0f, sector);
+        self->phase = RandomFloatInRange(0.0f, self->sectorAngle);
     }
 }
 
