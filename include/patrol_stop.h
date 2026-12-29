@@ -14,10 +14,10 @@ struct PatrolStopGroup;
 
 // PatrolStop::state.
 enum PatrolStopState {
-    PATROL_STOP_NONE = -1,  // before it starts
-    PATROL_STOP_OFF = 0,    // no guard is at it
-    PATROL_STOP_READY = 1,  // its guard waits for those of the other stops of the group
-    PATROL_STOP_ON = 2,     // its guard is acting
+    PATROL_STOP_STATE_NONE = -1, // before it starts
+    PATROL_STOP_STATE_OFF = 0,  // no guard is at it
+    PATROL_STOP_STATE_READY = 1, // its guard waits for those of the other stops of the group
+    PATROL_STOP_STATE_ON = 2,   // its guard is acting
 };
 
 #define PATROL_STOP_TARGET_CAPACITY 4

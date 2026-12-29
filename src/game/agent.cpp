@@ -1058,7 +1058,7 @@ void LeaveAgentState(Agent* self, s32 nextState)
         // Hand the stop back; the patrol goes on from where it was reached
         StopAndClearAnimationPlayer(&self->patrolPlayer);
         self->patrolStop->desc->removeListener(self->patrolStop, self);
-        SetPatrolStopState(self->patrolStop, PATROL_STOP_OFF);
+        SetPatrolStopState(self->patrolStop, PATROL_STOP_STATE_OFF);
         self->patrolStop = NULL;
         if (nextState == AGENT_STATE_PATROL) {
             self->patrolResumeTime = self->patrolSavedTime;
@@ -1203,7 +1203,7 @@ void EnterAgentState(Agent* self, s32 previousState, Animation* clipOverride)
     case AGENT_STATE_PATROL_ACTION:
         // A stop that waits for the others of its group plays its animation when they are all ready
         // (HandleAgentNotification)
-        if (self->patrolStop->state == PATROL_STOP_ON) {
+        if (self->patrolStop->state == PATROL_STOP_STATE_ON) {
             PlayAgentPatrolStopAnimation(self);
         }
         break;
@@ -1473,9 +1473,10 @@ static inline void StopAgentAtPatrolStop(Agent* self, PatrolStop* reachedStop)
         if (self->squad->waitingStopGroupId == OBJECT_ID_NONE) {
             self->squad->waitingStopGroupId = self->patrolStop->groupId;
         }
-        state = self->squad->waitingStopGroupId == self->patrolStop->groupId ? PATROL_STOP_READY : PATROL_STOP_ON;
+        state = self->squad->waitingStopGroupId == self->patrolStop->groupId ? PATROL_STOP_STATE_READY
+                                                                             : PATROL_STOP_STATE_ON;
     } else {
-        state = PATROL_STOP_ON;
+        state = PATROL_STOP_STATE_ON;
     }
     SetPatrolStopState(self->patrolStop, state);
 }
@@ -1535,12 +1536,12 @@ void HandleAgentNotification(Agent* self, s32 kind, ObjectNotice* notice)
             break;
         }
         switch (notice->state) {
-        case PATROL_STOP_ON:
+        case PATROL_STOP_STATE_ON:
             if (self->state == AGENT_STATE_PATROL_ACTION) {
                 PlayAgentPatrolStopAnimation(self);
             }
             break;
-        case PATROL_STOP_OFF:
+        case PATROL_STOP_STATE_OFF:
             self->requestedState = AGENT_STATE_PATROL;
             self->requestBits |= AGENT_REQUEST_CHANGE_STATE;
             break;

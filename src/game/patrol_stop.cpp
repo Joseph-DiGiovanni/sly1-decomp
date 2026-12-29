@@ -27,7 +27,7 @@ PatrolStopLinks g_patrolStopLinks = {
 void InitPatrolStop(PatrolStop* self)
 {
     InitPlacedObject(self);
-    self->state = PATROL_STOP_NONE;
+    self->state = PATROL_STOP_STATE_NONE;
     self->groupId = OBJECT_ID_NONE;
 }
 
@@ -35,7 +35,7 @@ void StartPatrolStop(PatrolStop* self)
 {
     StartPlacedObject(self);
     ResolveObjectLinks(self, ARRAY_COUNT(g_patrolStopLinks.links), g_patrolStopLinks.links);
-    SetPatrolStopState(self, PATROL_STOP_OFF);
+    SetPatrolStopState(self, PATROL_STOP_STATE_OFF);
     self->desc->removeFromParent(self);
 }
 
@@ -57,11 +57,11 @@ void SetPatrolStopState(PatrolStop* self, s32 state)
         return;
     }
     switch (state) {
-    case PATROL_STOP_ON:
+    case PATROL_STOP_STATE_ON:
         SendWalkersToTargets(g_currentWorld, self->targetCount, self->targets, self, 1);
         break;
-    case PATROL_STOP_OFF:
-        if (self->state == PATROL_STOP_ON) {
+    case PATROL_STOP_STATE_OFF:
+        if (self->state == PATROL_STOP_STATE_ON) {
             SendWalkersToTargets(g_currentWorld, self->targetCount, self->targets, self, 0);
         }
         break;
@@ -79,7 +79,7 @@ void HandlePatrolStopNotification(PatrolStop* self, s32 kind, void* arg)
 {
     HandlePlacedObjectNotification(self, kind, arg);
     if (kind == OBJECT_NOTIFY_ANIMATION_ENDED && ((AnimationPlayer*)arg)->anim == self->animation) {
-        SetPatrolStopState(self, PATROL_STOP_OFF);
+        SetPatrolStopState(self, PATROL_STOP_STATE_OFF);
     }
 }
 
@@ -126,13 +126,13 @@ void UpdatePatrolStopGroup(PatrolStopGroup* self)
         && self->stops[0]->groupId == self->owner->waitingStopGroupId) {
         s32 i;
         for (i = 0; i < self->count; i++) {
-            if (self->stops[i]->state != PATROL_STOP_READY) {
+            if (self->stops[i]->state != PATROL_STOP_STATE_READY) {
                 break;
             }
         }
         if (i >= self->count) {
             for (i = 0; i < self->count; i++) {
-                SetPatrolStopState(self->stops[i], PATROL_STOP_ON);
+                SetPatrolStopState(self->stops[i], PATROL_STOP_STATE_ON);
             }
             self->owner->waitingStopGroupId = OBJECT_ID_NONE;
         }
@@ -140,9 +140,9 @@ void UpdatePatrolStopGroup(PatrolStopGroup* self)
     }
     for (s32 i = 0; i < self->count; i++) {
         PatrolStop* stop = self->stops[i];
-        if (stop->state == PATROL_STOP_ON && !stop->animation
+        if (stop->state == PATROL_STOP_STATE_ON && !stop->animation
             && stop->stateDuration < g_gameClock.time - stop->stateTime) {
-            SetPatrolStopState(stop, PATROL_STOP_OFF);
+            SetPatrolStopState(stop, PATROL_STOP_STATE_OFF);
         }
     }
 }
