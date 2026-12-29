@@ -893,9 +893,9 @@ static inline void HideCounterCaptions()
     g_coinCountCaption.vt->hide(&g_coinCountCaption);
 }
 
-// Does what leaving page `from` and entering page `to` bring along (PAUSE_MENU_PAGE_NONE when the menu
-// opens or closes): stops the voice line, sets up or hides the button hint, notes the picture's position
-// and hides the counters. SetPauseMenuPage changes the page itself.
+// Runs the side effects of going from page `from` to page `to` (PAUSE_MENU_PAGE_NONE when the menu opens or
+// closes): stops the voice line (PAL starts the autosave notice's here too), sets up or hides the button hint,
+// remembers the picture's position and hides the counters. SetPauseMenuPage changes the page itself.
 void RunPauseMenuPageTransition(PauseMenu* self, s32 from, s32 to)
 {
     if (from == to) {
