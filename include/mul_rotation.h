@@ -42,7 +42,7 @@ static inline Mat3 MulRotationDirect(const Mat3& a, const Mat3& b) return produc
     Vu0::Q(product.r[2]) = Vu0::Q(z) = Vu0::RotateRows(a0, a1, a2, bRows[2]);
 }
 
-// The same as MulRotation, but b's rows are read as quadwords. Use MulRotation where either will do.
+// The same product as MulRotation, which is the one to use where either will do.
 static inline Mat3 MulRotationByRow(const Mat3& a, const Mat3& b) return product
 {
     const u128* aRows = (const u128*)&a;
