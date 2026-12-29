@@ -269,7 +269,7 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
             dir.z = 0.0f;
             f32 speed = NormalizeVector(dir, g_unitXVector);
             f32 along = SplitVectorAlongAxis(&aim, &dir, NULL, &side);
-            if (along < speed && speed * -0.25f < along) {
+            if (along < speed && along > -0.25f * speed) {
                 Vu0::Q(aim) = Vu0::MulAddX(Vu0::Q(side), Vu0::Q(dir), Vu0::Scalar(speed));
             }
         }
@@ -280,7 +280,7 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
     // Leap by himself into a barrel or to a leap target point that he is about to pass.
     switch (self->subState) {
     case PLAYER_SUBSTATE_DOUBLE_JUMP:
-        if (!(g_doubleJumpLeapDelay[0] < g_gameClock.time - self->subStateStartTime)) {
+        if (!(g_gameClock.time - self->subStateStartTime > g_doubleJumpLeapDelay[0])) {
             return;
         }
         // fall through
@@ -298,14 +298,14 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
         f32 cost;
         for (Barrel* barrel = (Barrel*)walk.First(&g_barrelList); barrel;
              barrel = (Barrel*)walk.Next(barrel->listLink.next)) {
-            if (LEAP_SEARCH_RADIUS * LEAP_SEARCH_RADIUS < Vu0::DistanceXYSquared(barrel->worldPos, self->worldPos)) {
+            if (Vu0::DistanceXYSquared(barrel->worldPos, self->worldPos) > LEAP_SEARCH_RADIUS * LEAP_SEARCH_RADIUS) {
                 continue;
             }
             if (barrel->worldPos.z + barrel->maxHeightAbove < self->worldPos.z) {
                 continue;
             }
             ScorePlayerLanding(self, &self->velocity, barrel, &barrel->worldPos, NULL, &time, &cost, &landPoint, &landVel);
-            if (bestCost < cost) {
+            if (cost > bestCost) {
                 continue;
             }
             Vec4 relPos;
@@ -341,11 +341,11 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
             f32 segmentParam;
             f32 distance;
             ConvertPositionToWorld(point, &pos);
-            if (LEAP_SEARCH_RADIUS * LEAP_SEARCH_RADIUS < Vu0::DistanceXYSquared(pos, self->worldPos)) {
+            if (Vu0::DistanceXYSquared(pos, self->worldPos) > LEAP_SEARCH_RADIUS * LEAP_SEARCH_RADIUS) {
                 continue;
             }
             ScorePlayerLanding(self, &self->velocity, point->parent, &pos, NULL, &time, &cost, &landPoint, &landVel);
-            if (bestCost < cost) {
+            if (cost > bestCost) {
                 continue;
             }
             ComputeObjectMotionInFrame(point->parent, NULL, &pos, &vel, NULL, NULL, NULL);
@@ -355,7 +355,7 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
             relPos.z = relEnd.z = 0.0f;
             MeasurePointToSegment(&g_zeroVector, &relPos, &relEnd, &segmentParam, &distance);
             if ((distance > point->radius || segmentParam == 0.0f)
-                && (point->radius * LEAP_FALLING_RADIUS_SCALE < distance || self->velocity.z > 0.0f)) {
+                && (distance > point->radius * LEAP_FALLING_RADIUS_SCALE || self->velocity.z > 0.0f)) {
                 continue;
             }
             bestPoint = point;
@@ -682,11 +682,11 @@ void SendDiveLandingEvents(Player* self)
             }
         }
         GetObjectWorldPosition(spot, &pos);
-        if (range < Vu0::ToFloat(Vu0::LengthXY(Vu0::Sub(Vu0::Vec::Of(pos), Vu0::Vec::Of(self->groundContactPoint))))
-            - spot->radius) {
+        if (Vu0::ToFloat(Vu0::LengthXY(Vu0::Sub(Vu0::Vec::Of(pos), Vu0::Vec::Of(self->groundContactPoint))))
+                - spot->radius > range) {
             continue;
         }
-        if (pos.z + spot->radius < band.lo || band.hi < pos.z - spot->radius) {
+        if (pos.z + spot->radius < band.lo || pos.z - spot->radius > band.hi) {
             continue;
         }
         ev.Clear();
@@ -706,9 +706,9 @@ void SendDiveLandingEvents(Player* self)
             continue;
         }
         if (collider->isSphere) {
-            bool outside = g_diveLandingRadius < Vu0::Distance(collider->worldPos, self->groundContactPoint)
+            bool outside = Vu0::Distance(collider->worldPos, self->groundContactPoint) > g_diveLandingRadius
                 || collider->worldPos.z + collider->sphereRadius < band.lo
-                || band.hi < collider->worldPos.z - collider->sphereRadius;
+                || collider->worldPos.z - collider->sphereRadius > band.hi;
             if (outside) {
                 continue;
             }
@@ -823,7 +823,7 @@ s32 IsPlayerStuckInAir(Player* self)
         }
     }
     PopBackMemoryMark();
-    return STUCK_MIN_PUSH_Z < push.z;
+    return push.z > STUCK_MIN_PUSH_Z;
 }
 
 #define AIR_LAND_DELAY 0.15f     // a landing this soon after entering the state does not count
@@ -852,7 +852,7 @@ static inline void TurnPlayerInAir(Player* self)
             ComputePlaceOnSneakCurve(self->sneakCurve, NULL, &self->heading, self->sneakCurvePos);
             break;
         default:
-            if (g_airFaceVelocitySpeed < Vu0::ToFloat(Vu0::LengthXY(Vu0::Q(self->velocity)))) {
+            if (Vu0::ToFloat(Vu0::LengthXY(Vu0::Q(self->velocity))) > g_airFaceVelocitySpeed) {
                 self->heading = ArctangentOfRatio(self->velocity.y, self->velocity.x);
             }
             break;
@@ -877,7 +877,7 @@ static inline void UpdateAirMomentum(Player* self)
         if (self->stickLevel == 1.0f) {
             self->jumpStickPhase = JUMP_STICK_HELD_FULL;
             self->stickFullTime = g_gameClock.time;
-        } else if (g_jumpStickFullWindow < g_gameClock.time - self->jumpStartTime) {
+        } else if (g_gameClock.time - self->jumpStartTime > g_jumpStickFullWindow) {
             self->airMomentumReleased = 1;
         }
         break;
@@ -971,7 +971,7 @@ void UpdatePlayerInAir(Player* self)
     case PLAYER_SUBSTATE_JUMP:
         if (self->velocity.z < 0.0f) {
             SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_FALL);
-        } else if (g_jumpSubStateDuration < g_gameClock.time - self->subStateStartTime) {
+        } else if (g_gameClock.time - self->subStateStartTime > g_jumpSubStateDuration) {
             if (!(g_padRecord.buttons & PAD_BUTTON_CROSS) && self->jumpStickPhase != JUMP_STICK_NONE) {
                 self->airMomentumReleased = 1;
             }
@@ -1009,7 +1009,7 @@ void UpdatePlayerInAir(Player* self)
         }
         break;
     case PLAYER_SUBSTATE_DIVE_COLLECTION:
-        if (self->groundContact != 0 && g_diveLandingDelay < g_gameClock.time - self->subStateStartTime) {
+        if (self->groundContact != 0 && g_gameClock.time - self->subStateStartTime > g_diveLandingDelay) {
             LandDive(self);
         }
         break;
@@ -1068,7 +1068,7 @@ void UpdatePlayerInAir(Player* self)
     }
     case PLAYER_SUBSTATE_LEAP_TO_HOOK: {
         StoredPoseSource* landing = self->landingPoseSource;
-        if (landing->endTime < g_gameClock.time) {
+        if (g_gameClock.time > landing->endTime) {
             SetPlayerState(self, PLAYER_STATE_SWING, PLAYER_SUBSTATE_SWING);
         } else {
             ScorePlayerGrabLeap(self, self->swingHook->parent, landing->endTime - g_gameClock.time,
@@ -1077,7 +1077,7 @@ void UpdatePlayerInAir(Player* self)
         break;
     }
     case PLAYER_SUBSTATE_LEAP_TO_CLIMB:
-        if (self->landingPoseSource->endTime < g_gameClock.time) {
+        if (g_gameClock.time > self->landingPoseSource->endTime) {
             SetPlayerState(self, PLAYER_STATE_CLIMB, PLAYER_SUBSTATE_CLIMB_GRAB);
         }
         break;
@@ -1105,9 +1105,8 @@ void UpdatePlayerInAir(Player* self)
         EvaluateHermiteVectorSegment(remaining, remaining, 1.0f, &self->pos, &self->velocity,
                                      &self->landingPoseSource->pos, &self->landingPoseSource->velocity,
                                      NULL, NULL, &endAccel);
-        if (g_leapMaxVelocityChange < (Vu0::ToFpuFloat(Vu0::Length(Vu0::Q(startAccel)))
-                                       + Vu0::ToFloat(Vu0::Length(Vu0::Q(endAccel))))
-            * (remaining * 0.5f)) {
+        f32 accelSum = Vu0::ToFpuFloat(Vu0::Length(Vu0::Q(startAccel))) + Vu0::ToFloat(Vu0::Length(Vu0::Q(endAccel)));
+        if (accelSum * (remaining * 0.5f) > g_leapMaxVelocityChange) {
             SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_FALL);
         }
         break;

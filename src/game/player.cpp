@@ -2108,7 +2108,7 @@ static inline f32 ComputeSneakEndPush(Player* self, PathCurve* path)
     if (self->sneakCurvePos < rampStart) {
         depth = ClampBetween((rampStart - self->sneakCurvePos) / ramp, 0.0f, 1.0f);
         force = -depth * depth * SNEAK_END_PUSH_FORCE;
-    } else if (rampEnd < self->sneakCurvePos) {
+    } else if (self->sneakCurvePos > rampEnd) {
         depth = ClampBetween((self->sneakCurvePos - rampEnd) / ramp, 0.0f, 1.0f);
         force = depth * depth * SNEAK_END_PUSH_FORCE;
     } else {
@@ -2789,7 +2789,7 @@ static inline void UpdatePlayerOnLedge(Player* self, f32 dt)
 static inline void UpdatePlayerRolling(Player* self)
 {
     if (self->subState == PLAYER_SUBSTATE_ROLL_END) {
-        if (g_uprightThreshold < self->rot.r[2].z) {
+        if (self->rot.r[2].z > g_uprightThreshold) {
             s32 slow = Vu0::ToFloat(Vu0::LengthXY(Vu0::Q(self->spin))) < g_rollEndSpinThreshold;
             if (slow) {
                 SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_FALL);
@@ -2840,7 +2840,7 @@ void UpdatePlayer(Player* self, f32 dt)
         UpdatePlayerWhileAnimationDriven(self);
     }
     if (self->pulseActive && self->state != PLAYER_STATE_HURT
-        && self->pulseFadeDuration < g_gameClock.time - self->pulseFadeStart) {
+        && g_gameClock.time - self->pulseFadeStart > self->pulseFadeDuration) {
         self->pulseActive = 0;
     }
     switch (self->state) {
