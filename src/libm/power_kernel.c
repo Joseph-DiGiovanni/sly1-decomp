@@ -84,7 +84,7 @@ f32 PowerKernel(f32 x, f32 y)
     if (xBits < 0) {
         if (yMag > POW_BELOW_EVEN_INTEGERS_BITS) {
             yIntKind = POW_Y_EVEN;
-        } else if (yMag > FLOAT_ONE_BITS - 1) {
+        } else if (yMag >= FLOAT_ONE_BITS) {
             slot = (yMag >> FLOAT_MANTISSA_BITS) - FLOAT_EXPONENT_BIAS;
             word = yMag >> (FLOAT_MANTISSA_BITS - slot);
             if ((word << (FLOAT_MANTISSA_BITS - slot)) == yMag) {
@@ -96,11 +96,11 @@ f32 PowerKernel(f32 x, f32 y)
     if (yMag == FLOAT_INFINITY_BITS) {
         if (xMag == FLOAT_ONE_BITS) {
             return y - y;
-        } else if (xMag > FLOAT_ONE_BITS) {
-            return (yBits >= 0) ? y : g_zero;
-        } else {
-            return (yBits < 0) ? -y : g_zero;
         }
+        if (xMag > FLOAT_ONE_BITS) {
+            return yBits >= 0 ? y : g_zero;
+        }
+        return yBits < 0 ? -y : g_zero;
     }
     if (yMag == FLOAT_ONE_BITS) {
         if (yBits < 0) {
@@ -149,8 +149,7 @@ f32 PowerKernel(f32 x, f32 y)
         corr = (scratch * scratch) * (0.5f - scratch * (0.333333343f - scratch * 0.25f));
         partA = g_invLn2Head * scratch;
         partB = scratch * g_invLn2Tail - corr * g_invLn2;
-        log2Head = partA + partB;
-        FLOAT_HEAD(log2Head, log2Head, chopBits);
+        FLOAT_HEAD(log2Head, partA + partB, chopBits);
         log2Tail = partB - (log2Head - partA);
     } else {
         /* |x| is 2^n times absX, near 1 or 1.5; its log2 is a series in
@@ -178,8 +177,8 @@ f32 PowerKernel(f32 x, f32 y)
         partA = absX - g_bases[slot];
         partB = g_one / (absX + g_bases[slot]);
         factor = partA * partB;
-        factorHead = factor;
-        FLOAT_HEAD(factorHead, factorHead, chopBits);
+        FLOAT_HEAD(factorHead, factor, chopBits);
+        /* absX + base in two parts. */
         chopBits = ((xMag >> 1) | 0x20000000) + 0x40000 + (slot << 21);
         BITS_TO_FLOAT(splitHead, chopBits);
         splitTail = absX - (splitHead - g_bases[slot]);
@@ -195,8 +194,7 @@ f32 PowerKernel(f32 x, f32 y)
         splitTail = poly - ((splitHead - 3.0f) - factor2);
         partA = factorHead * splitHead;
         partB = factorTail * splitHead + splitTail * factor;
-        prodHead = partA + partB;
-        FLOAT_HEAD(prodHead, prodHead, chopBits);
+        FLOAT_HEAD(prodHead, partA + partB, chopBits);
         prodTail = partB - (prodHead - partA);
         logHead = g_twoOver3Ln2Head * prodHead;
         logTail = g_twoOver3Ln2Tail * prodHead + prodTail * g_twoOver3Ln2 + g_log2BaseTail[slot];
@@ -226,7 +224,7 @@ f32 PowerKernel(f32 x, f32 y)
         }
     } else if ((word & FLOAT_ABS_MASK) > POW_UNDERFLOW_BITS) {
         return factor * g_tenToMinus30 * g_tenToMinus30;
-    } else if ((u32)word == POW_NEGATIVE_UNDERFLOW_BITS) {
+    } else if (word == POW_NEGATIVE_UNDERFLOW_BITS) {
         if (prodTail <= value - prodHead) {
             return factor * g_tenToMinus30 * g_tenToMinus30;
         }
