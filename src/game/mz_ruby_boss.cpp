@@ -626,8 +626,6 @@ void EnterMzRubyBossState(MzRubyBoss* self, s32 previousState, Animation* clip)
         case MZ_RUBY_STAGE_KEY_SLAM_4:
             StartMzRubyBossSlam(self, MZ_RUBY_BEATS_PER_BAR);
             break;
-        default:
-            return;
         }
         break;
     }
