@@ -21,8 +21,6 @@
 #include "level_data_ids.h"
 #include "material.h"
 
-// The logo is drawn whatever the depth, and writes none.
-#define LOGO_TEST GS_TEST_COLOR_ONLY
 // The screen around the logo: a color, then ten strip vertices.
 #define FRAME_STRIP_REGISTER_COUNT 11
 #define FRAME_STRIP_REGISTERS \
@@ -95,11 +93,11 @@ void LoadRaccoonLogo(RaccoonLogo* self, BufferedStream* reader)
     }
 }
 
-// Starts drawing the logo: whatever the depth, blended.
+// Starts drawing the logo: blended, whatever the depth, and writing none.
 static inline void SetUpLogoDrawing()
 {
     BeginGifTag(&g_gsPacketWriter, 0, 1, GIF_REG_AD);
-    AddGifRegisterWrite(&g_gsPacketWriter, GS_TEST_1, LOGO_TEST);
+    AddGifRegisterWrite(&g_gsPacketWriter, GS_TEST_1, GS_TEST_COLOR_ONLY);
     AddGifRegisterWrite(&g_gsPacketWriter, GS_ALPHA_1, GS_ALPHA_NORMAL);
 }
 
