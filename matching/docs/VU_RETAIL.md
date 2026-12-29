@@ -87,7 +87,7 @@ Retail's routines shared between the group program's entries:
 | 0x13A0, 0x1470, 0x14D8 | the tails | the per-vertex transform loops |
 | 0x1EA0 | g_skinWeightProgram | the per-vertex weighted blend |
 | 0x2548, 0x2608, 0x26E8 | the finishing programs | the vertex outputs of a frame (0x2608 and 0x26E8 per lit pass) |
-| 0x2838, 0x2A28, 0x2A68, 0x2E90, 0x2F28, 0x2F78, 0x3138, 0x3388, 0x3630 | the finishing programs and the range record | the clipper [inference: from the CLIP and clip-flag tests, the divisions and the fans kicked]: 0x2A68 sets its guard-band constants, 0x2F78 and 0x3388 are the clip-and-kick loops (34 and 22 XGKICKs) |
+| 0x2838, 0x2A28, 0x2A68, 0x2E90, 0x2F28, 0x2F78, 0x3138, 0x3388, 0x3630 | the finishing programs and the range record | the clipper [inference: from the CLIP and clip-flag tests, the divisions and the fans kicked]: 0x2A68 sets its constants, 0x2F78 and 0x3388 are the clip-and-kick loops (34 and 22 XGKICKs) |
 
 The alternate program, 730 pairs at VU1 0x0000..0x16D0, every pair reached from its entries.
 g_outlineTransformProgram has its own copy of the matrix routine, at 0x0EE8.

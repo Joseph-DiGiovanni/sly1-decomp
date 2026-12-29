@@ -3,7 +3,7 @@
 ; The group program, part B (docs/VU_MICROCODE.md, "The group program"): the finishing programs
 ; that send a draw's GIF packets, the projector's program, and the clipper they share.
 ; A fragment of the vu1_group image: src/vu/section.vsm includes it after group_main.vsm,
-; whose Mat4Product it calls. GUARD_BAND_Y is defined by section.vsm per version.
+; whose Mat4Product it calls. SCREEN_SCALE_X and SCREEN_SCALE_Y are section.vsm's.
 ;
 ; Every program here starts with vi4 = TOP. A batch's arrays run from TOP+0xB.x (first) to
 ; TOP+0xB.y (end), one vertex every TOP+0xD.x quadwords: STQ, color, position unlit (3);
@@ -856,16 +856,16 @@ B_ReturnToRoutine:
 ; ---------------------------------------------------------------------------------------------
 ; B_ClipSetup: the clipper's constants, once per strip (vf31.w is then nonzero, and they stay
 ; in their registers for the strip's other triangles): vf16 the projection offset (w: the fog
-; terms' x), vf17 its scale (w: the fog terms' y), vf18.xyz 1 / scale, vf19 the guard band's
-; factors (6.34, GUARD_BAND_Y, 1, 1), vf20 the fog terms (z: the largest w). Link vi14.
+; terms' x), vf17 its scale (w: the fog terms' y), vf18.xyz 1 / scale, vf19 what scales the screen's
+; edges to w (SCREEN_SCALE_X, SCREEN_SCALE_Y, 1, 1), vf20 the fog terms (z: the largest w). Link vi14.
 ; ---------------------------------------------------------------------------------------------
 B_ClipSetup:
         nop                             | lq.xyzw vf17, 0(vi0)
         nop                             | lq.xyzw vf16, 1(vi0)
         nop                             | lq.xyzw vf20, 8(vi4)
         maxw.zw vf19, vf0, vf0          | div q, vf0.w, vf17.x
-        mulx.w vf16, vf0, vf20          | loi 6.34
-        addi.x vf19, vf0, i             | loi GUARD_BAND_Y
+        mulx.w vf16, vf0, vf20          | loi SCREEN_SCALE_X
+        addi.x vf19, vf0, i             | loi SCREEN_SCALE_Y
         addi.y vf19, vf0, i             | waitq
         addq.x vf18, vf0, q             | mfir.w vf31, vi14           ; set (the link is never 0)
         muly.w vf17, vf0, vf20          | div q, vf0.w, vf17.y
@@ -880,7 +880,7 @@ B_ClipSetup:
 ; B_ClipPolygon: vi6..vi7 a triangle as the tail left it (STQ with w in its w, integer
 ; color, screen position). Takes it back to clip space (STQ times w, STQ.w = 0, color to
 ; float, position w = w) and clips it: unless in outline mode (vi3), dropped when all three
-; vertices are beyond one side of the screen's guard band (vf19); then cut at z = w; then in
+; vertices are beyond one edge of the screen (vf19); then cut at z = w; then in
 ; outline mode clamped into the cube, else cut at z = -w, y = -w, y = w, x = -w, x = w (each
 ; plane only when the flags show a vertex beyond it). The result is projected again (STQ and
 ; position over w, w clamped to vf20.z, color rounded). Out: vi6..vi7 the polygon, vi10 its

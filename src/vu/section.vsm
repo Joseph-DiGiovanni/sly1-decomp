@@ -6,12 +6,14 @@
 ; the files included below; tools/vu.py assembles this file and the build links the result,
 ; giving the EE's names for the programs the values of these labels.
 
-; The clipper's second guard-band constant (group_finish.vsm, `loi GUARD_BAND_Y`), which is the
-; one value the two versions' sections differ in.
+; What the clipper multiplies clip-space x and y by so that the screen's edges are at -w and w. The clip
+; space's own edges are those of the GS's drawing range, 4096 pixels across, of which the projection
+; uses 0.99 and a field takes 640 by 224 (US) or 256 (PAL). The versions differ in nothing else here.
+SCREEN_SCALE_X = 6.34
 .if VERSION_EU
-GUARD_BAND_Y = 15.8
+SCREEN_SCALE_Y = 15.8
 .else
-GUARD_BAND_Y = 18.1
+SCREEN_SCALE_Y = 18.1
 .endif
 
 ; The images. Each part file holds only pairs, labels and constants; the group program is one

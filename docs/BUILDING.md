@@ -90,8 +90,8 @@ computed for the new code.
   initializers run at start-up: the start-up lists take them from its object.
 - **PAL's code** is written in the shared files under `VERSION_EU`, at the smallest unit that
   differs (matching/docs/VERSIONS.md, "PAL's own C"). The files of `src/asm/` and the VU section
-  source are shared; the section is assembled with `--version eu`, which changes only the
-  clipper's guard-band constant (15.8 in PAL, 18.1 in US).
+  source are shared; the section is assembled with `--version eu`, which changes only the height of
+  the screen the clipper tests against.
 
 ## The files of src/asm/
 
