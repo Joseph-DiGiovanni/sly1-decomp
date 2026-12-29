@@ -1070,10 +1070,10 @@ void UpdatePlayerInAir(Player* self)
         StoredPoseSource* landing = self->landingPoseSource;
         if (g_gameClock.time > landing->endTime) {
             SetPlayerState(self, PLAYER_STATE_SWING, PLAYER_SUBSTATE_SWING);
-        } else {
-            ScorePlayerGrabLeap(self, self->swingHook->parent, landing->endTime - g_gameClock.time,
-                                &self->swingHook->pos, NULL, &landing->pos, &landing->velocity);
+            break;
         }
+        ScorePlayerGrabLeap(self, self->swingHook->parent, landing->endTime - g_gameClock.time,
+                            &self->swingHook->pos, NULL, &landing->pos, &landing->velocity);
         break;
     }
     case PLAYER_SUBSTATE_LEAP_TO_CLIMB:
