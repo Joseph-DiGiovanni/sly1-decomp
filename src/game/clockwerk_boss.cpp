@@ -367,35 +367,35 @@ void ControlJetpack(Jetpack* self, PadRecord* pad, f32 dt)
     case JETPACK_MODE_CHARM_HIT:
     case JETPACK_MODE_FALL: {
         // The stick sends the reticle anywhere within its margin of the object it stays about; during a
-        // hit it goes back to that object.
+        // hit it goes back to that object. The nearer it is to an end of the margin, the slower it may move there.
         Vec4 centerInAim;
         Vec4 reticlePos;
-        f32 highX;
-        f32 lowX;
-        f32 highY;
-        f32 lowY;
+        f32 maxRateX;
+        f32 minRateX;
+        f32 maxRateY;
+        f32 minRateY;
         TransformPointBetweenFrames(NULL, self->aimFrame, &self->reticleCenterObject->worldPos, &centerInAim);
         f32 centerX = (centerInAim.y - g_jetpackAimMapY.c[0]) / g_jetpackAimMapY.c[1];
         f32 centerY = (centerInAim.z - g_jetpackAimMapZ.c[0]) / g_jetpackAimMapZ.c[1];
-        ApproachValueWithRamp(self->aimX, centerX + g_jetpackAimMargin.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &highX);
-        ApproachValueWithRamp(self->aimX, centerX + g_jetpackAimMargin.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &lowX);
-        ApproachValueWithRamp(self->aimY, centerY + g_jetpackAimMargin.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &highY);
-        ApproachValueWithRamp(self->aimY, centerY + g_jetpackAimMargin.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &lowY);
+        ApproachValueWithRamp(self->aimX, centerX + g_jetpackAimMargin.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &maxRateX);
+        ApproachValueWithRamp(self->aimX, centerX + g_jetpackAimMargin.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &minRateX);
+        ApproachValueWithRamp(self->aimY, centerY + g_jetpackAimMargin.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &maxRateY);
+        ApproachValueWithRamp(self->aimY, centerY + g_jetpackAimMargin.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &minRateY);
         f32 stickY = pad->leftStick.y;
         if (g_saveData->flags & GAME_FLAG_INVERT_JET_PACK) {
             stickY = -stickY;
         }
-        f32 goalX;
-        f32 goalY;
+        f32 wantedRateX;
+        f32 wantedRateY;
         if (self->mode == JETPACK_MODE_FLY) {
-            goalX = MapStickToRate(pad->leftStick.x, lowX, highX);
-            goalY = MapStickToRate(stickY, lowY, highY);
+            wantedRateX = MapStickToRate(pad->leftStick.x, minRateX, maxRateX);
+            wantedRateY = MapStickToRate(stickY, minRateY, maxRateY);
         } else {
-            goalX = (lowX + highX) * 0.5f;
-            goalY = (lowY + highY) * 0.5f;
+            wantedRateX = (minRateX + maxRateX) * 0.5f;
+            wantedRateY = (minRateY + maxRateY) * 0.5f;
         }
-        self->aimRateX = ApproachValueWithRamp(self->aimRateX, goalX, dt, &g_jetpackAimSpeedRamp.ramp, NULL);
-        self->aimRateY = ApproachValueWithRamp(self->aimRateY, goalY, dt, &g_jetpackAimSpeedRamp.ramp, NULL);
+        self->aimRateX = ApproachValueWithRamp(self->aimRateX, wantedRateX, dt, &g_jetpackAimSpeedRamp.ramp, NULL);
+        self->aimRateY = ApproachValueWithRamp(self->aimRateY, wantedRateY, dt, &g_jetpackAimSpeedRamp.ramp, NULL);
         self->aimX = ClampBetween(self->aimX + dt * self->aimRateX, centerX + g_jetpackAimMargin.lo,
                                   centerX + g_jetpackAimMargin.hi);
         self->aimY = ClampBetween(self->aimY + dt * self->aimRateY, centerY + g_jetpackAimMargin.lo,
@@ -411,24 +411,24 @@ void ControlJetpack(Jetpack* self, PadRecord* pad, f32 dt)
             TransformRotationBetweenFrames(NULL, self->rocketLaunchers[i]->parent, &launcherAims[i], &launcherAims[i]);
         }
         // The stick steers the jetpack the same way; a hit sinks it to the bottom.
-        ApproachValueWithRamp(self->steerX, g_jetpackSteerLimits.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &highX);
-        ApproachValueWithRamp(self->steerX, g_jetpackSteerLimits.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &lowX);
-        ApproachValueWithRamp(self->steerY, g_jetpackSteerLimits.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &highY);
-        ApproachValueWithRamp(self->steerY, g_jetpackSteerLimits.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &lowY);
+        ApproachValueWithRamp(self->steerX, g_jetpackSteerLimits.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &maxRateX);
+        ApproachValueWithRamp(self->steerX, g_jetpackSteerLimits.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &minRateX);
+        ApproachValueWithRamp(self->steerY, g_jetpackSteerLimits.hi, 0.0f, &g_jetpackAimBoundsRamp.ramp, &maxRateY);
+        ApproachValueWithRamp(self->steerY, g_jetpackSteerLimits.lo, 0.0f, &g_jetpackAimBoundsRamp.ramp, &minRateY);
         RampProfileHead steerRamp = g_jetpackSteerRamp.ramp;
         if (self->mode == JETPACK_MODE_FLY) {
-            goalX = MapStickToRate(pad->leftStick.x, lowX, highX);
-            goalY = MapStickToRate(stickY, lowY, highY);
+            wantedRateX = MapStickToRate(pad->leftStick.x, minRateX, maxRateX);
+            wantedRateY = MapStickToRate(stickY, minRateY, maxRateY);
         } else {
             f32 progress = (g_gameClock.time - self->modeStartTime) / self->modeAnimPlayer->anim->length;
-            goalX = (lowX + highX) * 0.5f;
-            goalY = highY;
+            wantedRateX = (minRateX + maxRateX) * 0.5f;
+            wantedRateY = maxRateY;
             f32 rampScale = g_unitRange.Limit(g_jetpackHitSteerCurve.Eval(progress));
             steerRamp.maxSpeed *= rampScale;
             steerRamp.endSpeed *= rampScale;
         }
-        self->steerRateX = ApproachValueWithRamp(self->steerRateX, goalX, dt, &steerRamp, NULL);
-        self->steerRateY = ApproachValueWithRamp(self->steerRateY, goalY, dt, &steerRamp, NULL);
+        self->steerRateX = ApproachValueWithRamp(self->steerRateX, wantedRateX, dt, &steerRamp, NULL);
+        self->steerRateY = ApproachValueWithRamp(self->steerRateY, wantedRateY, dt, &steerRamp, NULL);
         self->steerX = g_jetpackSteerLimits.Limit(self->steerX + dt * self->steerRateX);
         self->steerY = g_jetpackSteerLimits.Limit(self->steerY + dt * self->steerRateY);
 
