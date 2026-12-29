@@ -52,10 +52,8 @@ static inline void PushTrailPoint(TrailRing* self, TrailPoint* point, f32 alpha,
     if (++self->next >= TRAIL_RING_SIZE) {
         self->next = 0;
     }
-    if (self->next == self->oldest) {
-        if (++self->oldest >= TRAIL_RING_SIZE) {
-            self->oldest = 0;
-        }
+    if (self->next == self->oldest && ++self->oldest >= TRAIL_RING_SIZE) {
+        self->oldest = 0;
     }
 }
 
@@ -101,12 +99,7 @@ void AddTrailPoint(TrailRing* self, Vec4* pos, Mat3* rot, s32 breakTrail, f32 sp
         speed += spinRate * reach;
     }
     // One invisible point is enough to end a stretch of ribbon.
-    f32 alpha;
-    if (!breakTrail) {
-        alpha = g_unitRange.Limit(self->speedAlphaCurve.Eval(speed));
-    } else {
-        alpha = 0.0f;
-    }
+    f32 alpha = breakTrail ? 0.0f : g_unitRange.Limit(self->speedAlphaCurve.Eval(speed));
     if (alpha != 0.0f || (self->oldest != self->next &&
                           self->points[(self->next + TRAIL_RING_SIZE - 1) & (TRAIL_RING_SIZE - 1)].alpha != 0.0f)) {
         if (self->edgeSpread > 0.0f) {
@@ -124,7 +117,7 @@ void AddTrailPoint(TrailRing* self, Vec4* pos, Mat3* rot, s32 breakTrail, f32 sp
             s32 steps = (s32)(fabsf(angle) * TRAIL_TURN_STEPS_PER_RADIAN) + 1;
             Mat3 stepRot = self->lastRot;
             Mat3 nextRot;
-            f32 stepCount = (f32)steps;
+            f32 stepCount = steps;
             BuildAxisAngleMatrix(&axis, angle / stepCount, &turn);
             // Each step goes an equal share of the way from the last position
             Vec4 stepPos = self->lastPos;
@@ -194,11 +187,10 @@ void DrawTrailRibbon(DeferredRequest* request)
         f32 ageFade = g_unitRange.Limit(ring->ageAlphaCurve.Eval(age));
         f32 alpha = request->transform.outerFade * point->alpha * ageFade;
         if (alpha > 0.0f) {
-            alpha *= 255.0f;
+            color.a = (s32)(alpha * 255.0f);
             if (firstVisible < 0) {
                 firstVisible = index;
             }
-            color.a = (s32)alpha;
         } else {
             color.a = 0;
         }
