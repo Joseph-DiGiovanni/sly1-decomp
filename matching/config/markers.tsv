@@ -34,7 +34,7 @@ src/game/font.cpp	#endif	3	static inline f32 GetEndOrCenteredTop(TextBoxLayout* 
 src/game/font.cpp	}	170	s8 g_fontEscapeKeys[] = "02134";	\nLINKER_REMNANT(func_0015E678);\n\n	\n
 src/game/game_progress.cpp	}	1	#ifdef VERSION_EU	\nLINKER_REMNANT(func_00160090);\n\n	\n
 src/game/game_progress.cpp	}	11	#else	\nLINKER_REMNANT(func_eu_00160710);\n	\n
-src/game/game_progress.cpp	#endif	7	#ifdef VERSION_EU	\nLINKER_REMNANT(func_00160178);\n\n	\n
+src/game/game_progress.cpp	#endif	7	const DiscFileKey* GetLevelFileKey(s32 id)	\nLINKER_REMNANT(func_00160178);\n\n	\n
 src/game/game_progress.cpp	}	25	u32 GetLevelGoals(s32 id)	\nLINKER_REMNANT(func_001601D0);\n\n	\n
 src/game/game_progress.cpp	}	76	#define PLAYED_FLAG_FIRST_ID SEQUENCE_LEVEL_INTRO	\nLINKER_REMNANT(func_00160C90);\n\n	\n
 src/game/gif_writer.cpp	}	20	void BeginGifRegListTag(GifWriter* self, u32 registerCount, u64 registers)	\nLINKER_REMNANT(func_00161760);\n\n	\n

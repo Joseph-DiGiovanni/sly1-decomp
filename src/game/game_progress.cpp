@@ -202,10 +202,7 @@ const LevelDefinition* FindLevelDefinition(s32 id)
 u16* GetLevelName(s32 id)
 {
     const LevelDefinition* level = FindLevelDefinition(id);
-    if (level) {
-        return GetTextTableEntry(level->nameId);
-    }
-    return g_emptyText;
+    return level ? GetTextTableEntry(level->nameId) : g_emptyText;
 }
 #else
 const char* GetLevelName(s32 id)
@@ -217,25 +214,18 @@ const char* GetLevelName(s32 id)
 
 // Returns the key of a level's world file, in PAL the one of the language being played, or null for an id
 // that no level has.
+const DiscFileKey* GetLevelFileKey(s32 id)
+{
+    const LevelDefinition* level = FindLevelDefinition(id);
+    if (!level) {
+        return NULL;
+    }
 #ifdef VERSION_EU
-const DiscFileKey* GetLevelFileKey(s32 id)
-{
-    const LevelDefinition* level = FindLevelDefinition(id);
-    if (!level) {
-        return NULL;
-    }
     return &level->keys[g_languageIndex];
-}
 #else
-const DiscFileKey* GetLevelFileKey(s32 id)
-{
-    const LevelDefinition* level = FindLevelDefinition(id);
-    if (!level) {
-        return NULL;
-    }
     return &level->key;
-}
 #endif
+}
 
 // Returns the id of the level whose world file has this key, or LEVEL_NONE.
 s32 GetLevelIdByKey(const DiscFileKey* worldKey)
