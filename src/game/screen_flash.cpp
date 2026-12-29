@@ -33,7 +33,7 @@ void DrawScreenFill(DeferredRequest* request)
     CloseDmaTag(&g_vifPacketWriter);
 }
 
-// Steps a screen flash: from its start color to its hold color, held, then on to its end color, where it
+// Updates a screen flash: it fades from its start color to its hold color, holds, then fades to its end color and
 // ends. It is not drawn outside play or while the Binocucom is up, though its time runs on with the game's.
 void UpdateScreenFlash(ScreenFlash* self)
 {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The loading bar (load_progress.h): the loads report how much is left to it, and it would draw that at the
-// bottom of the screen. It is never shown.
+// The loading bar (load_progress.h): the loads tell it how much is left, for it to draw at the bottom of the
+// screen. It is never shown.
 #include "common.h"
 #include "gs_color.h"
 #include "load_progress.h"
@@ -13,7 +13,7 @@
 #include "functions/packet_writer.h"
 #include "functions/load_progress.h"
 
-// The loading bar: from pixel 10, six screen lines tall.
+// Where the loading bar goes: it starts at pixel 10 and is six screen lines tall.
 #define LOAD_BAR_LEFT 10
 #define LOAD_BAR_FULL_WIDTH 620.0f
 #ifdef VERSION_EU
