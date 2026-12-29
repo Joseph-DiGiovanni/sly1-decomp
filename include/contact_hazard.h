@@ -16,9 +16,9 @@ struct ContactHazard;
 #define HAZARD_RETURN_POINT_CAPACITY 32
 #define HAZARD_RAT_CONTACT_CAPACITY 10
 
-// The hit a hazard deals and the places it puts Sly back at after it, the best of which is picked then
-// (ReturnPlayerFromHazard): the points and path curves among the owner's children, and other objects he can
-// stand on or hang from that the level data names.
+// The hit a hazard deals and the places it can put Sly back at afterwards: the points and path curves among the
+// owner's children, and other objects he can stand on or hang from that the level data names.
+// ReturnPlayerFromHazard picks the best of them.
 struct HazardReturnPoints {
     Collider* owner;            // a ContactHazard or a LiquidVolume
     u32 hitKind;                // HitKind

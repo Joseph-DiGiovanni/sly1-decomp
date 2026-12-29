@@ -31,8 +31,8 @@ void StartConveyorBelt(ConveyorBelt* self)
     ApplyConveyorBeltScroll(self);
 }
 
-// Moves the touching point on the belt's own end of a contact with its surface, along the surface
-// and across the belt's Y axis, at its speed.
+// Adds the motion of the belt's surface to the velocity of its own end of a contact: along the surface, at right
+// angles to the belt's Y axis.
 void ResolveConveyorBeltContact(ConveyorBelt* self, BodyContact* contact, s32 end)
 {
     Vec4 along;
