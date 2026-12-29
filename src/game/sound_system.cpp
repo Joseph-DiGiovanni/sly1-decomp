@@ -79,7 +79,7 @@ enum LevelMusicState {
     LEVEL_MUSIC_PLAYING = 3,    // its voice started
 };
 
-// What the IOP is sent is the sound level plus this, so 0 for SOUND_LEVEL_MIN.
+// Added to a sound level before it is sent to the IOP, for which SOUND_LEVEL_MIN is 0.
 #define SOUND_LEVEL_IOP_BIAS 20
 #define SOUND_LEVEL_STEP_FRAMES 3   // frames between two one-notch steps of the IOP's level
 // A playing sound asks the IOP whether its voice has finished once every this many frames,
@@ -93,7 +93,7 @@ enum LevelMusicState {
 #define VOICE_VOLUME_SCALE 1024.0f
 #define VOICE_FULL_VOLUME 0x400
 #define VOICE_FADE_OUT_AND_STOP -4   // as a fade's volume: to silence, then the voice ends
-#define VOICE_FADE_FROM_PRESENT_VOLUME 2 // as a fade's mode: the time is for all of the way from the present volume
+#define VOICE_FADE_FROM_PRESENT_VOLUME 2 // as a fade's mode: its time counts from the present volume
 #define STREAM_VOICE_CUED 1          // a flag of StartStreamedVoice: silent until PlayIopStreamVoice
 #define VOICE_PITCH_SCALE 1524.0f
 #define FADE_TICKS_PER_MILLISECOND (240.0f * 0.001f)
@@ -115,7 +115,7 @@ enum LevelMusicState {
 #define SOUND_STREAM_BUFFER_BYTES 0x2000
 #define SOUND_DISC_SPEED 1
 
-// How far StopStreamVoice counts through its delay between two queries of the voice.
+// The spins StopStreamVoice waits between two queries of the voice.
 #define VOICE_POLL_DELAY 20000
 
 // A voice's pan is an angle in degrees (ApplyPlayingSoundVolumePan): half the circle, and its largest value.
@@ -667,9 +667,10 @@ void ReleaseSoundLevelGradually(SoundLevelEntry* self)
     }
 }
 
-// Brings the sound system up at start: clears the bank handles, starts the IOP command channels,
-// loads bank 0, resets the sound level and the volume factors, and gives the volume channels their voices: the effects
-// any, the others the second core's, whose reverb the first core's sounds go through too and has its memory set aside.
+// Brings the sound system up at start: clears the bank handles, starts the IOP command channels, loads bank 0 and
+// resets the sound level and the volume factors. The effects may then use every voice of the sound chip, the other
+// three volume channels only those of its second core. The sounds of both cores go through the second core's reverb,
+// whose memory is set aside here.
 void InitSoundSystem(void)
 {
     FillMemory(g_soundBankHandles, 0, sizeof(g_soundBankHandles));
