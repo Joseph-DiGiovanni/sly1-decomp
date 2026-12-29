@@ -1117,10 +1117,9 @@ static inline void StepSoundLevel()
         g_soundLevelBelowZero = g_previousSoundLevel < 0;
         SendIopSoundLevel(g_previousSoundLevel + SOUND_LEVEL_IOP_BIAS);
         if (g_previousSoundLevel < 0) {
-            // depth: 0 at level 0 to 1 at the lowest; the music keeps 1 - depth / 3.
-            f32 depth = ClampBetween((f32)g_previousSoundLevel * (1.0f / SOUND_LEVEL_MIN), 0.0f, 1.0f);
-            f32 kept = depth * (2.0f / 3.0f);
-            SetVolumeChannelFactor(VOLUME_ROW_SOUND_LEVEL, VOLUME_CHANNEL_MUSIC, (1.0f - depth) + kept);
+            // The music goes from full volume at level 0 to two thirds at the lowest level.
+            f32 depth = ClampBetween(g_previousSoundLevel * (1.0f / SOUND_LEVEL_MIN), 0.0f, 1.0f);
+            SetVolumeChannelFactor(VOLUME_ROW_SOUND_LEVEL, VOLUME_CHANNEL_MUSIC, Lerp(depth, 1.0f, 2.0f / 3.0f));
         }
         g_soundLevelStepCountdown += SOUND_LEVEL_STEP_FRAMES;
     }
