@@ -134,41 +134,32 @@ s32 DecodeIpuDmvector(MpegDecoder* self)
     return DecodeIpuVariableLength(self, IPU_VDEC_DMVECTOR);
 }
 
-// Half of a scaled vector component, rounded away from zero for a positive one.
-#define DUAL_PRIME_SCALED(component, scaled) (((component) > 0 ? (scaled) + 1 : (scaled)) >> 1)
-#define DUAL_PRIME_HALF(component) DUAL_PRIME_SCALED(component, component)
-
 // Works out a dual prime macroblock's vectors toward the fields of opposite parity from its vector and
 // the difference read with it: in a frame picture one for each field, half and one and a half times
-// the vector by which field comes first; in a field picture one, half the vector. Each is then moved
-// a line up from the bottom field or down from the top one.
+// the vector by which field comes first; in a field picture one, half the vector. The halves are rounded
+// away from zero. Each vector is then moved a line up from the bottom field or down from the top one.
 void ComputeDualPrimeVectors(MpegDecoder* self, s32* derived, s32* difference, s32 vectorX, s32 vectorY)
 {
     if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
         if (self->topFieldFirst != 0) {
-            derived[0] = DUAL_PRIME_HALF(vectorX) + difference[0];
-            derived[1] = DUAL_PRIME_HALF(vectorY) + difference[1] - 1;
-            s32 tripleX = vectorX * 3;
-            derived[2] = DUAL_PRIME_SCALED(vectorX, tripleX) + difference[0];
-            s32 tripleY = vectorY * 3;
-            derived[3] = DUAL_PRIME_SCALED(vectorY, tripleY) + difference[1] + 1;
+            derived[0] = ((vectorX + (vectorX > 0)) >> 1) + difference[0];
+            derived[1] = ((vectorY + (vectorY > 0)) >> 1) + difference[1] - 1;
+            derived[2] = ((vectorX * 3 + (vectorX > 0)) >> 1) + difference[0];
+            derived[3] = ((vectorY * 3 + (vectorY > 0)) >> 1) + difference[1] + 1;
         } else {
-            s32 tripleX = vectorX * 3;
-            derived[0] = DUAL_PRIME_SCALED(vectorX, tripleX) + difference[0];
-            s32 tripleY = vectorY * 3;
-            derived[1] = DUAL_PRIME_SCALED(vectorY, tripleY) + difference[1] - 1;
-            derived[2] = DUAL_PRIME_HALF(vectorX) + difference[0];
-            derived[3] = DUAL_PRIME_HALF(vectorY) + difference[1] + 1;
+            derived[0] = ((vectorX * 3 + (vectorX > 0)) >> 1) + difference[0];
+            derived[1] = ((vectorY * 3 + (vectorY > 0)) >> 1) + difference[1] - 1;
+            derived[2] = ((vectorX + (vectorX > 0)) >> 1) + difference[0];
+            derived[3] = ((vectorY + (vectorY > 0)) >> 1) + difference[1] + 1;
         }
         return;
     }
-    derived[0] = DUAL_PRIME_HALF(vectorX) + difference[0];
-    s32 derivedY = DUAL_PRIME_HALF(vectorY) + difference[1];
-    derived[1] = derivedY;
+    derived[0] = ((vectorX + (vectorX > 0)) >> 1) + difference[0];
+    derived[1] = ((vectorY + (vectorY > 0)) >> 1) + difference[1];
     if (self->pictureStructure == MPEG_STRUCTURE_TOP_FIELD) {
-        derived[1] = derivedY - 1;
+        derived[1]--;
     } else {
-        derived[1] = derivedY + 1;
+        derived[1]++;
     }
 }
 

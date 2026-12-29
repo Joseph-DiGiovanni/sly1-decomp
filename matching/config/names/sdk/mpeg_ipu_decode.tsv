@@ -2,7 +2,7 @@ symbol	name	evidence
 func_0020DEE8	SetIpuMpeg1Mode	sets or clears bit 23 of the IPU's control register 0x10002010, the MPEG-1 mode, as the sequence header says
 func_0020DF10	WaitIpuDecodeDone	waits for the IPU's block decode, running the decoder's callback of kind 1 while its input runs dry, refreshes the bit window and reports "Error code detected(BDEC)" and resets the IPU on an error
 func_0020E100	DecodeIpuDmvector	decodes one value with the IPU's variable-length table 3 (the motion vector's dmvector code, which ReadMotionVector reads after each component)
-func_0020E120	ComputeDualPrimeVectors	for a frame picture (mode 3) or a field, turns a vector and a signed difference into two or four derived vectors by half and three halves of the difference, rounded toward zero, plus the vector
+func_0020E120	ComputeDualPrimeVectors	for a frame picture (mode 3) or a field, turns a vector and a signed difference into one or two derived vectors: half or three halves of the vector, rounded away from zero, plus the difference
 func_0020E2A8	ReadMacroblockAddressIncrement	reads the macroblock address increment with the IPU's table 0, adding 33 for each escape code and skipping the stuffing code, and reports an invalid code
 func_0020E3B8	DecodeAllMacroblocks	decodes every macroblock of a picture (half of them for a field) with DecodeSliceMacroblocks, then adds the residuals, reporting "= Skip to the next picture =" on an error
 func_0020E4C0	ReadSliceStart	finds the next start code, checks it is a slice code (MPEG_START_SLICE_FIRST to MPEG_START_SLICE_LAST), reads the slice's quantizer and address increment and gives the first macroblock's index
