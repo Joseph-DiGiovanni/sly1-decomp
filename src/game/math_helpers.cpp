@@ -210,7 +210,7 @@ f32 RandomFloatInRange(f32 lo, f32 hi)
     if (lo == hi) {
         return lo;
     }
-    return lo + (hi - lo) * (f32)(s32)NextRandom() * RANDOM_TO_UNIT;
+    return lo + (hi - lo) * (s32)NextRandom() * RANDOM_TO_UNIT;
 }
 
 // A random number with a normal distribution around mean, by the polar method of Box and Muller, no further

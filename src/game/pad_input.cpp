@@ -444,8 +444,8 @@ void ReadAnalogStick(PadRecord* pad, u8 rawX, u8 rawY, f32* outX, f32* outY, f32
     }
     // From -1 to 1, y up.
     if (*active != 0) {
-        stickX = -1.0f + 2.0f * (f32)rawX * LEVEL_255_TO_UNIT;
-        stickY = 1.0f - 2.0f * (f32)rawY * LEVEL_255_TO_UNIT;
+        stickX = -1.0f + 2.0f * rawX * LEVEL_255_TO_UNIT;
+        stickY = 1.0f - 2.0f * rawY * LEVEL_255_TO_UNIT;
     } else {
         stickX = 0.0f;
         stickY = 0.0f;
@@ -697,7 +697,7 @@ f32 GetPadButtonPressure(PadRecord* self, s32 pressureIndex)
 {
     if (self->buttons & g_padButtonMasks[pressureIndex]) {
         if (self->connectionStep >= PAD_STEP_PRESSURE) {
-            return (f32)MaxInt(1, self->pressure[pressureIndex]) * LEVEL_255_TO_UNIT;
+            return MaxInt(1, self->pressure[pressureIndex]) * LEVEL_255_TO_UNIT;
         }
         return 1.0f;
     }
