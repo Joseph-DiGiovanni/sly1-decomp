@@ -62,8 +62,8 @@ u16 MapAsciiToShiftJis(u8 ch)
     // Punctuation from the table, digits and letters from their range's first code.
     u16 code;
     if (punctuationSkip != 0) {
-        ShiftJisCharacter* entry = &g_shiftJisPunctuation[ch - (punctuationSkip + ' ' - 1)];
-        code = entry->code;
+        s32 index = ch - ' ' - (punctuationSkip - 1);
+        code = g_shiftJisPunctuation[index].code;
     } else {
         code = g_shiftJisRanges[range].code + ch - g_shiftJisRanges[range].ascii;
     }
