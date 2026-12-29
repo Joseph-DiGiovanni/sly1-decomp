@@ -594,9 +594,9 @@ s32 IpuDmaSink::ReadsInPlace()
 }
 
 // Opens the movie's audio: silences the game's sounds, waits for the IOP and the disc to settle, sets
-// the volumes and opens the IOP's ring; PAL opens the ring once the header is in (InitIopRingSinkFromHeader). The
-// audio would stay closed after a negative answer, which never comes (OpenIopRing). The result is never set, and the
-// caller does not use it.
+// the volumes and opens the IOP's ring; PAL opens the ring once the header is in (InitIopRingSinkFromHeader). If the
+// ring did not open the audio would stay closed, but a failure goes unnoticed (OpenIopRing). The result is never set,
+// and the caller does not use it.
 s32 StartMovieAudio(MovieAudioStream* self)
 {
     SuspendIopVoices(IOP_ALL_CHANNELS);
@@ -771,8 +771,8 @@ s32 AcceptMovieVideo(MpegHandle* decoder, MpegStreamPacket* packet, void* arg)
     return 0;
 }
 
-// The audio streams' handler: hands a packet's payload to the movie's audio, whose 0 stops the
-// demultiplexer the same way.
+// The audio streams' handler: hands a packet's payload to the movie's audio. If the audio does not take it, returns 0,
+// which stops the demultiplexer.
 s32 AcceptMovieAudio(MpegHandle* decoder, MpegStreamPacket* packet, void* arg)
 {
     MoviePlayer* player = (MoviePlayer*)arg;
@@ -929,8 +929,8 @@ void PlayQueuedMovies(MoviePlayer* self)
 }
 
 // Plays one movie to its end, or until it is skipped or the disc is taken out. Only a movie watched
-// before may be skipped. The game's time stands still meanwhile. A movie that cannot be opened plays the
-// menus' refusing sound instead.
+// before may be skipped. The game's time stands still meanwhile. If the movie cannot be opened, plays the menus'
+// refused sound instead.
 // Bug: a movie broken off because the disc was taken out counts as watched too.
 void PlayMovie(MoviePlayer* self, const DiscFileKey* key)
 {
