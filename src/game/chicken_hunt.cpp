@@ -582,9 +582,8 @@ void ReleaseChickenAtRandomSpawn(ChickenHuntManager* self)
     if (freeCount <= 0) {
         return;
     }
-    s32 pick = RandomIntInRange(0, freeCount - 1);
+    ChickenHuntSpawn* spawn = freeSpawns[RandomIntInRange(0, freeCount - 1)];
     Chicken* chicken = (Chicken*)self->chickenPool->chosenObject;
-    ChickenHuntSpawn* spawn = freeSpawns[pick];
     LaunchChosenPoolObject(self->chickenPool, 0);
     GetObjectWorldPosition(spawn->exitPoint, &position);
     GetObjectWorldRotation(spawn->exitPoint, &rotation);
