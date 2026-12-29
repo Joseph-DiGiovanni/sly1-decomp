@@ -42,22 +42,6 @@ static inline void* AcquirePayloadSlot(FreeListPool* pool)
     return payload;
 }
 
-// Adds a reference to a payload and returns the new count.
-static inline s32 AddPayloadRef(u8* refCount)
-{
-    s32 count = *refCount + 1;
-    *refCount = count;
-    return count;
-}
-
-// Drops a reference to a payload and frees its slot when none is left.
-static inline void ReleasePayloadRef(FreeListPool* pool, u8* refCount, void* payload)
-{
-    if (--*refCount == 0) {
-        PushFreeSlot(pool, payload);
-    }
-}
-
 // The index of a payload in its pool, which is that of its reference count.
 // Bug: a triple's slots are 16 bytes apart (InitSlotPool), not sizeof(ScriptFloatTriple), so the counts of the last
 // quarter of them lie past the end of g_triplePayloadRefCounts.
@@ -65,6 +49,25 @@ template <class Payload>
 static inline u32 GetPayloadIndex(const FreeListPool* pool, const Payload* payload)
 {
     return (u32)((const u8*)payload - pool->base) / sizeof(Payload);
+}
+
+// Adds a reference to a payload and returns the new count.
+template <class Payload>
+static inline s32 AddPayloadRef(const FreeListPool* pool, u8* const& refCounts, const Payload* payload)
+{
+    u8* refCount = refCounts + GetPayloadIndex(pool, payload);
+    s32 count = *refCount + 1;
+    *refCount = count;
+    return count;
+}
+
+// Drops a reference to a payload and frees its slot when none is left.
+template <class Payload>
+static inline void ReleasePayloadRef(FreeListPool* pool, u8* const& refCounts, Payload* payload)
+{
+    if (--refCounts[GetPayloadIndex(pool, payload)] == 0) {
+        PushFreeSlot(pool, payload);
+    }
 }
 
 // How many payloads each pool holds.
@@ -223,13 +226,12 @@ Vec4* AcquireVectorPayload(void)
 
 s32 AddRefVectorPayload(Vec4* payload)
 {
-    return AddPayloadRef(g_vectorPayloadRefCounts + GetPayloadIndex(&g_vectorPayloadPool, payload));
+    return AddPayloadRef(&g_vectorPayloadPool, g_vectorPayloadRefCounts, payload);
 }
 
 void ReleaseVectorPayload(Vec4* payload)
 {
-    ReleasePayloadRef(&g_vectorPayloadPool, g_vectorPayloadRefCounts + GetPayloadIndex(&g_vectorPayloadPool, payload),
-                      payload);
+    ReleasePayloadRef(&g_vectorPayloadPool, g_vectorPayloadRefCounts, payload);
 }
 
 Mat4A* AcquireMatrixPayload(void)
@@ -239,13 +241,12 @@ Mat4A* AcquireMatrixPayload(void)
 
 s32 AddRefMatrixPayload(Mat4A* payload)
 {
-    return AddPayloadRef(g_matrixPayloadRefCounts + GetPayloadIndex(&g_matrixPayloadPool, payload));
+    return AddPayloadRef(&g_matrixPayloadPool, g_matrixPayloadRefCounts, payload);
 }
 
 void ReleaseMatrixPayload(Mat4A* payload)
 {
-    ReleasePayloadRef(&g_matrixPayloadPool, g_matrixPayloadRefCounts + GetPayloadIndex(&g_matrixPayloadPool, payload),
-                      payload);
+    ReleasePayloadRef(&g_matrixPayloadPool, g_matrixPayloadRefCounts, payload);
 }
 
 // Frees a matrix payload that no value references yet.
@@ -261,13 +262,12 @@ PaddedQuadratic* AcquireQuadraticPayload(void)
 
 s32 AddRefQuadraticPayload(PaddedQuadratic* payload)
 {
-    return AddPayloadRef(g_quadraticPayloadRefCounts + GetPayloadIndex(&g_quadraticPayloadPool, payload));
+    return AddPayloadRef(&g_quadraticPayloadPool, g_quadraticPayloadRefCounts, payload);
 }
 
 void ReleaseQuadraticPayload(PaddedQuadratic* payload)
 {
-    ReleasePayloadRef(&g_quadraticPayloadPool, g_quadraticPayloadRefCounts + GetPayloadIndex(&g_quadraticPayloadPool, payload),
-                      payload);
+    ReleasePayloadRef(&g_quadraticPayloadPool, g_quadraticPayloadRefCounts, payload);
 }
 
 ScriptFloatPair* AcquirePairPayload(void)
@@ -277,13 +277,12 @@ ScriptFloatPair* AcquirePairPayload(void)
 
 s32 AddRefPairPayload(ScriptFloatPair* payload)
 {
-    return AddPayloadRef(g_pairPayloadRefCounts + GetPayloadIndex(&g_pairPayloadPool, payload));
+    return AddPayloadRef(&g_pairPayloadPool, g_pairPayloadRefCounts, payload);
 }
 
 void ReleasePairPayload(ScriptFloatPair* payload)
 {
-    ReleasePayloadRef(&g_pairPayloadPool, g_pairPayloadRefCounts + GetPayloadIndex(&g_pairPayloadPool, payload),
-                      payload);
+    ReleasePayloadRef(&g_pairPayloadPool, g_pairPayloadRefCounts, payload);
 }
 
 ScriptFloatTriple* AcquireTriplePayload(void)
@@ -293,13 +292,12 @@ ScriptFloatTriple* AcquireTriplePayload(void)
 
 s32 AddRefTriplePayload(ScriptFloatTriple* payload)
 {
-    return AddPayloadRef(g_triplePayloadRefCounts + GetPayloadIndex(&g_triplePayloadPool, payload));
+    return AddPayloadRef(&g_triplePayloadPool, g_triplePayloadRefCounts, payload);
 }
 
 void ReleaseTriplePayload(ScriptFloatTriple* payload)
 {
-    ReleasePayloadRef(&g_triplePayloadPool, g_triplePayloadRefCounts + GetPayloadIndex(&g_triplePayloadPool, payload),
-                      payload);
+    ReleasePayloadRef(&g_triplePayloadPool, g_triplePayloadRefCounts, payload);
 }
 
 // Sets up a pool of *capacity payloads and their reference counts, all zero.
