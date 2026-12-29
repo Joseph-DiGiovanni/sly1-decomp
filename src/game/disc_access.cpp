@@ -111,7 +111,7 @@ s32 NormalizeDiscPath(char* path)
         // Any other character counts toward the limit, as '_' when not a letter or a digit
         default:
             if (componentLength < componentLimit) {
-                if ((u8)(*in - 'A') < 26 || (u8)(*in - '0') < 10) {
+                if ((*in >= 'A' && *in <= 'Z') || (*in >= '0' && *in <= '9')) {
                     *out++ = *in;
                 } else {
                     *out++ = '_';
