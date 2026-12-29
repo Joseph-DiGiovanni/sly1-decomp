@@ -109,7 +109,7 @@ static inline void FixCopiedStripPointer(T** p, ModelStrip* strip, s32 packet, u
 static inline void FixCopiedOscillation(ModelStrip* strip, s32 packet, u8* start)
 {
     FixCopiedStripPointer(&strip->oscillation->positions, strip, packet, start);
-    for (s32 i = 0; i < STRIP_OSCILLATION_FRAME_CAPACITY; i++) {
+    for (s32 i = 0; i < OSCILLATOR_FRAME_CAPACITY; i++) {
         FixCopiedStripPointer(&strip->oscillation->positionFrameTags[i], strip, packet, start);
         FixCopiedStripPointer(&strip->oscillation->texCoordFrameTags[i], strip, packet, start);
         FixCopiedStripPointer(&strip->oscillation->vertexTerms[i], strip, packet, start);
