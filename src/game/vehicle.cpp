@@ -46,6 +46,8 @@
 // How far the sounds of the engine and the tires are heard, and up to where at full volume.
 #define VEHICLE_SOUND_FAR_RANGE 6000.0f
 #define VEHICLE_SOUND_NEAR_RANGE 1000.0f
+// How near the driver a pickup must come to be collected.
+#define VEHICLE_PICKUP_REACH_RADIUS 200.0f
 
 f32 g_pathLookAhead = 850.0f;
 s32 g_vehicleTallyGoal = 60;
@@ -201,7 +203,7 @@ void StartVehicle(Vehicle* self)
     if (partner) {
         self->partner = partner;
         self->collector.pickupReachObject = partner;
-        self->collector.pickupReachRadius = 200.0f;
+        self->collector.pickupReachRadius = VEHICLE_PICKUP_REACH_RADIUS;
     }
     if (self->kind == VEHICLE_KIND_TALLY) {
         s32 count = GatherObjectsWithId(self->world, OBJECT_SEARCH_UNATTACHED | OBJECT_SEARCH_WORLD,
