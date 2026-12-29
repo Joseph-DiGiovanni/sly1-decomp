@@ -1125,7 +1125,7 @@ void BuildLitStripMeshPacket(PlacedObjectModel* self, ModelPart* part, s32 unuse
     for (s32 pass = 0; pass < material->passCount; pass++) {
         MaterialPass* source = &material->passes[pass];
         WriteMaterialPass(textureWriter, material, source, offset, vertexCount, cursor);
-        strip->unpack->frameOffsets[slot++] = offset;
+        strip->unpack->litFrameOffsets[slot++] = offset;
         offset += source->frameQuadwords;
     }
     if (part->oscillated) {

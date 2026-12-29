@@ -52,8 +52,13 @@ struct StripUnpackHeader {
     u16 arraysEnd;
     u16 boneMatrices;       // a skinned strip's, four quadwords each
     u16 weights;            // a quadword of bone weights a vertex; else the morph weights, or an oscillator frame's vertex terms
-    u16 frameOffsets[3];    // the GIF data of the mesh's texture passes
-    u16 vertexScratch;      // a quadword a vertex: the morph deltas being added, then the light accumulators
+    union {
+        u16 frameOffsets[4];    // the GIF data of the material's passes; only a volume has four
+        struct {
+            u16 litFrameOffsets[3]; // the same of a lit strip, which has three
+            u16 vertexScratch;  // a quadword a vertex: the morph deltas being added, then the light accumulators
+        };
+    };
     u16 arrayStride;        // the quadwords of a vertex (VERTEX_PACKET_UNLIT_STRIDE, _LIT_STRIDE)
     u16 litScale;           // ModelStrip::litScale scaled from 0..255 to 0..0x7FA6
     u16 reserved[2];
