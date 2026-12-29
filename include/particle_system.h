@@ -31,7 +31,7 @@ enum ParticleSpriteKind {
     PARTICLE_SPRITE_SPINNING = 2,   // turned by its angle
 };
 
-// The room for a particle system's texture frames. At most half of it is used (BuildParticleTextureFrames).
+// The room for a particle system's texture frames. Its frameCount is at most half of this (BuildParticleTextureFrames).
 #define PARTICLE_TEXTURE_FRAME_LIMIT 32
 // The most colors it has.
 #define PARTICLE_COLOR_CAPACITY 32

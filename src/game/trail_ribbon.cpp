@@ -38,11 +38,12 @@ void ResetTrailRing(TrailRing* self)
     self->oldest = 0;
 }
 
-// A turn of more than this (radians) since the last point is filled in with a point per this much of it.
+// A turn of more than TRAIL_TURN_STEP radians since the last point is split into steps of at most that, with a point
+// for each.
 #define TRAIL_TURN_STEP 0.2f
 #define TRAIL_TURN_STEPS_PER_RADIAN 5.0f
 
-// Fills point, the next free one of the ring, dropping the oldest when the ring is full.
+// Fills in point, the ring's next free one, and moves on. A full ring loses its oldest point.
 static inline void PushTrailPoint(TrailRing* self, TrailPoint* point, f32 alpha, Vec4* edgePoints)
 {
     point->time = g_gameClock.time;
@@ -57,9 +58,9 @@ static inline void PushTrailPoint(TrailRing* self, TrailPoint* point, f32 alpha,
     }
 }
 
-// Adds the target's place this frame to the trail: at pos and rot, or where it is when null. The faster its
-// edges move, the more opaque the point; spinRate (radians a second) adds a spin that the target's motion
-// does not show, and breakTrail leaves a gap in the ribbon.
+// Adds a point to the trail for the target at pos and rot, or for where it is when they are null. The faster its
+// edges move, the more opaque the point is. spinRate, in radians a second, adds a spin that the target's own motion
+// lacks, and breakTrail leaves a gap in the ribbon.
 void AddTrailPoint(TrailRing* self, Vec4* pos, Mat3* rot, s32 breakTrail, f32 spinRate, f32 dt)
 {
     Vec4 edgePoints[2];
@@ -106,8 +107,8 @@ void AddTrailPoint(TrailRing* self, Vec4* pos, Mat3* rot, s32 breakTrail, f32 sp
             Vu0::Q(edgePoints[0]) = Vu0::MulAddX(Vu0::Q(edgePoints[0]), Vu0::Q(g_camera->up), Vu0::Scalar(self->edgeSpread));
             Vu0::Q(edgePoints[1]) = Vu0::MulAddX(Vu0::Q(edgePoints[1]), Vu0::Q(g_camera->up), Vu0::Scalar(-self->edgeSpread));
         }
-        // A sharp turn since the last point is filled in, so that the ribbon curves. The points filled in leave
-        // edgeSpread out.
+        // After a sharp turn the way from the last point is filled in, so that the ribbon curves. The points filled in
+        // leave out edgeSpread.
         Mat3 turn;
         Vec4 axis;
         f32 angle;
@@ -207,7 +208,7 @@ void DrawTrailRibbon(DeferredRequest* request)
             index = 0;
         }
     }
-    // The points faded out are dropped from the ring.
+    // Drop the points before the first visible one, or all of them.
     if (firstVisible >= 0) {
         ring->oldest = firstVisible;
     } else {

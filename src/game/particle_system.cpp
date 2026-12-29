@@ -143,8 +143,8 @@ void InitParticleStatePackets(void)
     BuildParticleStatePacket(GS_BLEND_ZERO, &g_additiveParticleStatePacket);
 }
 
-// Takes a cleared particle chunk from the world's pool for the system (with cleared second ends when it is
-// curved) and links it into the system's list; null when a pool is empty.
+// Takes a particle chunk from the world's pool, clears it and adds it to the system's list, with second ends for a
+// system of curved particles. Returns null when a pool is empty.
 ParticleChunk* AcquireParticleChunk(ParticleSystem* self)
 {
     ParticleChunk* chunk = (ParticleChunk*)PopFreeSlot(&self->world->particleChunkPool);
@@ -174,7 +174,7 @@ void DetachParticleChunk(ParticleChunk* chunk)
 }
 
 // Takes the world's first free particle system into use, empty, without a spawner and never faded, and adds
-// it to its parent. Null when none is free.
+// it to its parent. Returns null when none is free.
 ParticleSystem* AcquireParticleSystem(World* world)
 {
     ParticleSystem* system = (ParticleSystem*)world->freeParticleSystems.head;
@@ -278,9 +278,9 @@ void BuildParticleTextureFrames(ParticleSystem* self)
     }
 }
 
-// Takes how the particles look and move from a spawner's settings: sprite, colors (halved, last first),
-// texture, the rate its frames run at and the curves, turned from the fraction of a particle's life to its
-// age. Settings that neither accelerate, drag nor swirl give particles that keep their velocity.
+// Takes how the particles look and move from a spawner's settings: the sprite, the colors (halved, in reverse order),
+// the texture, the rate its frames run at, and the curves, whose parameter changes from the fraction of a particle's
+// life to its age. Without an acceleration, a drag or a swirl the particles keep their velocity.
 void SetParticleSystemLook(ParticleSystem* self, SpawnSettings* settings)
 {
     SpawnOutput* output = &settings->output;
@@ -543,7 +543,8 @@ void QueueParticleSystemDraw(ParticleSystem* self, Camera* camera, FadedTransfor
     QueueDeferredRequest(&request);
 }
 
-// The frame a shared spawner's instance draws the particles in: its target's, or its own place turned as its parent.
+// Gets the frame a shared spawner's instance draws the particles in: its target's, or without one its own position with
+// its parent's rotation.
 static inline void GetSpawnerFrame(EffectSpawner* instance, Vec4& pos, Mat3& rot)
 {
     if (instance->settings->shape.target) {
@@ -559,7 +560,7 @@ static inline void GetSpawnerFrame(EffectSpawner* instance, Vec4& pos, Mat3& rot
     }
 }
 
-// Writes what all of a system's chunks share.
+// Writes the view and draw settings, colors, curves, GS state and texture frames that all of a system's chunks share.
 static inline void WriteParticleSystemState(ParticleSystem* self)
 {
     ParticleViewParams* view;
