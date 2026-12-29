@@ -68,21 +68,20 @@ void BuildPerpendicularPair(Vec4* dir, Vec4* out, const Vec4* hint, const Vec4* 
     if (Vu0::ToFloat(Vu0::Dot(side, side)) < 0.0001f) {
         side = Vu0::Cross(Vu0::Q(*fallback), direction);
     }
-    u128 up = Vu0::Cross(direction, side);
     Vu0::Q(out[0]) = Vu0::Normalize(side);
-    Vu0::Q(out[1]) = Vu0::Normalize(up);
+    Vu0::Q(out[1]) = Vu0::Normalize(Vu0::Cross(direction, side));
 }
 
 // A unit vector perpendicular to v, whichever way it points.
 void ComputeUnitPerpendicular(const Vec4* v, Vec4* out)
 {
     Vec4 w;
+    f32 ax = fabsf(v->x);
+    f32 ay = fabsf(v->y);
+    f32 az = fabsf(v->z);
     f32 x = v->x;
-    f32 ax = fabsf(x);
     f32 y = v->y;
-    f32 ay = fabsf(y);
     f32 z = v->z;
-    f32 az = fabsf(z);
     // w is perpendicular to v too, made of v's two larger components so that it is never near zero
     if (ax <= ay) {
         if (ax <= az) {
