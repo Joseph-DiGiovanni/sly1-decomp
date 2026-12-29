@@ -413,8 +413,8 @@ static inline void LightTargetTorch(SwampSkiff* self)
     self->targetTorch = NULL;
 }
 
-// While the flamethrower fires, looks for a torch ahead and turns it and the skiff to the first one found. Once it
-// stops firing, points it straight ahead again.
+// While the flamethrower fires and has no target yet, picks the nearest unlit torch ahead and turns the flamethrower
+// and the skiff to it. While it does not fire, points it straight ahead.
 static inline void AimFlamethrower(SwampSkiff* self)
 {
     if (IsObjectAttached(self->flameSpawner)) {
@@ -484,7 +484,7 @@ void ShowSwampSkiffDisplays(SwampSkiff* self)
     }
 }
 
-// Sends the next piranha that is not out leaping from a random free spawn point, once the time for it has come.
+// Once the time for it has come, makes the first piranha that is not in the world leap from a random free spawn point.
 void SpawnPiranhaAtRandomPoint(SwampSkiff* self)
 {
     if (g_gameClock.time < self->nextPiranhaSpawnTime) {
