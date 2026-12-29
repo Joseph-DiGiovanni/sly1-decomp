@@ -6,9 +6,9 @@
 #include "placed_object.h"
 #include "shapes.h"
 #include "velocity_step.h"
-struct EffectSpawner;   // effect_spawner.h
 
-struct Material;      // material.h
+struct EffectSpawner;   // effect_spawner.h
+struct Material;        // material.h
 
 // A write to a GS register in a GIF packet.
 struct __attribute__((aligned(16))) TextureRegWrite {
@@ -20,7 +20,7 @@ struct __attribute__((aligned(16))) TextureRegWrite {
 // How the particles move.
 enum ParticleMotionMode {
     PARTICLE_MOTION_MOVING = 0,     // accelerated, dragged and swirled by the system's velocity step
-    PARTICLE_MOTION_STEADY = 1,      // at a velocity that does not change
+    PARTICLE_MOTION_STEADY = 1,     // at a velocity that does not change
     PARTICLE_MOTION_CURVED = 2,     // along a curve to a second end (ParticleSecondEnd)
 };
 
@@ -54,7 +54,7 @@ struct ParticleSystem : PlacedObject {
     u8 colorWeightCurvePadding[4];
     s32 motionMode;         // ParticleMotionMode
     VelocityStep velocityStep; // for PARTICLE_MOTION_MOVING
-    Material* material; // the particles' textures and blending
+    Material* material;     // the particles' textures and blending
     s32 frameCount;         // the texture frames, a power of two
     TextureRegWrite frames[PARTICLE_TEXTURE_FRAME_LIMIT]; // a TEX0 write for each
     s32 colorCount;

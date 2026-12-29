@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The dart (Dart, dart.h) and the dart shooter that fires it (DartShooter, breakable.h).
-#include "barrel.h"
 #include "common.h"
+#include "barrel.h"
 #include "knockback.h"
 #include "object_motion.h"
 #include "game_clock.h"

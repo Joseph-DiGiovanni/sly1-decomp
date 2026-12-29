@@ -16,6 +16,12 @@
 #include "functions/memory_set.h"
 #include "functions/object_class.h"
 
+struct BufferedStream;  // buffered_stream.h
+struct Collider;        // collider.h
+struct EffectSource;    // triggered_effect.h
+struct EffectSystem;    // effect_system.h
+struct ParticleSystem;  // particle_system.h
+
 // A moving frame points are spawned in (SpawnShape::frame).
 struct SpawnFrame {
     Vec4 pos;
@@ -24,13 +30,6 @@ struct SpawnFrame {
     Vec4 spin;
     void Clear() { FillMemory(this, 0, sizeof(*this)); }
 };
-
-struct BufferedStream;  // buffered_stream.h
-struct Collider;        // collider.h
-struct EffectSystem;    // effect_system.h
-struct ParticleSystem;  // particle_system.h
-
-struct EffectSource;   // triggered_effect.h
 
 // A triangle of a spawn mesh: its three vertex indexes and its area.
 struct SpawnTriangle {
