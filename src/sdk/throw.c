@@ -15,14 +15,14 @@
 
 /* What a handler frame runs when a throw passes it: a destructor and its object. */
 typedef struct Cleanup {
-    void* next;
+    struct Cleanup* next;
     void (*destroy)(void* object, s32 flags);
     void* object;
 } Cleanup;
 
 /* A handler of the chain. */
 typedef struct HandlerFrame {
-    void* next;                     /* NULL at the bottom of the chain */
+    struct HandlerFrame* next;      /* NULL at the bottom of the chain */
     void* cleanups;
     void* jumpBuffer[1];            /* for __builtin_longjmp; longer than this */
 } HandlerFrame;
@@ -93,7 +93,7 @@ EhThreadContext* AllocateExceptionContext(void)
         RunTerminateHook();
     }
     FillMemory(thread, 0, sizeof(EhThreadContext));
-    thread->context.chain = (HandlerFrame*)&thread->lowerSegment;
+    thread->context.chain = &thread->lowerSegment;
     return thread;
 }
 
@@ -127,7 +127,7 @@ EhContext* GetStaticExceptionContext(void)
     if (g_staticExceptionContextReady == 0) {
         g_staticExceptionContextReady = 1;
         FillMemory(&g_staticExceptionContext, 0, sizeof(EhContext));
-        g_staticExceptionContext.chain = (HandlerFrame*)&g_staticHandlerChain;
+        g_staticExceptionContext.chain = &g_staticHandlerChain;
     }
     return &g_staticExceptionContext;
 }
