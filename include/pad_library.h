@@ -46,9 +46,9 @@ enum PadMainMode {
 /* What GetPadActuatorInfo tells of an actuator (its kind argument). */
 enum PadActuatorInfo {
     PAD_ACTUATOR_COUNT = 0,     /* with index -1: how many actuators */
-    PAD_ACTUATOR_FUNCTION = 1,
-    PAD_ACTUATOR_SUBFUNCTION = 2,
-    PAD_ACTUATOR_DATA_SIZE = 3,
+    PAD_ACTUATOR_FUNCTION = 1,  /* what it does (PAD_ACTUATOR_FUNCTION_VIBRATE) */
+    PAD_ACTUATOR_SUBFUNCTION = 2, /* which motor it is (PAD_ACTUATOR_LARGE_MOTOR, PAD_ACTUATOR_SMALL_MOTOR) */
+    PAD_ACTUATOR_DATA_SIZE = 3, /* the bytes that drive it, 0 when it is only on or off */
     PAD_ACTUATOR_CURRENT = 4,
 };
 
