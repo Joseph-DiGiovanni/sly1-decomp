@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
-// What scripts call on the world and the save: the world's light, sound level and brightness, the progress and saved
-// values of levels, the lives and lucky charms, the assist level, the pad, the letterbox and the pause menu. Also the
-// object that shows its screen elements.
+// What the script methods and properties of the world and the save do: the world's light, sound level and brightness,
+// the progress and saved values of levels, the lives and lucky charms, the assist level, the pad, the letterbox and the
+// pause menu. Also the object that shows its screen elements.
 #include "common.h"
 #include "binocucom.h"
 #include "sound_volume_channel.h"
@@ -53,25 +53,25 @@ void SetWorldSoundLevel(World* self, f32 level)
     SendIopSoundLevel((s32)(self->soundLevel + 0.5f));
 }
 
-// Script built-in: whether the level with the id has been visited.
+// Script method: whether the level with the id has been visited.
 s32 IsLevelVisited(void* unused, s32 levelId)
 {
     return GetLevelProgressFlags(levelId) & LEVEL_FLAG_VISITED;
 }
 
-// Script built-in: whether the treasure key of the level with the id has been found.
+// Script method: whether the treasure key of the level with the id has been found.
 s32 IsKeyFound(void* unused, s32 levelId)
 {
     return GetLevelProgressFlags(levelId) & LEVEL_FLAG_KEY;
 }
 
-// Script built-in: whether the vault of the level with the id has been opened.
+// Script method: whether the vault of the level with the id has been opened.
 s32 IsVaultOpened(void* unused, s32 levelId)
 {
     return GetLevelProgressFlags(levelId) & LEVEL_FLAG_VAULT;
 }
 
-// Script built-in: whether the Master Thief Sprint of the level with the id has been beaten.
+// Script method: whether the Master Thief Sprint of the level with the id has been beaten.
 s32 IsSprintBeaten(void* unused, s32 levelId)
 {
     return GetLevelProgressFlags(levelId) & LEVEL_FLAG_SPRINT;
@@ -84,7 +84,7 @@ static inline s32 IsGoalUnlocked(u32 has, u32 goal, u32 needed)
     return (has & goal) && (needed & g_currentLevel->flags) == needed;
 }
 
-// Script built-in: whether the key of the level with the id is unlocked. A level's goals come in order: the
+// Script method: whether the key of the level with the id is unlocked. A level's goals come in order: the
 // visit, the key, the vault and the Master Thief Sprint; one is unlocked once every earlier goal the
 // level has is done.
 s32 IsKeyUnlocked(void* unused, s32 levelId)
@@ -93,21 +93,21 @@ s32 IsKeyUnlocked(void* unused, s32 levelId)
     return IsGoalUnlocked(has, LEVEL_FLAG_KEY, LEVEL_FLAG_VISITED);
 }
 
-// Script built-in: whether the vault of the level with the id is unlocked.
+// Script method: whether the vault of the level with the id is unlocked.
 s32 IsVaultUnlocked(void* unused, s32 levelId)
 {
     u32 has = GetLevelGoals(levelId);
     return IsGoalUnlocked(has, LEVEL_FLAG_VAULT, has & (LEVEL_FLAG_VISITED | LEVEL_FLAG_KEY));
 }
 
-// Script built-in: whether the Master Thief Sprint of the level with the id is unlocked.
+// Script method: whether the Master Thief Sprint of the level with the id is unlocked.
 s32 IsSprintUnlocked(void* unused, s32 levelId)
 {
     u32 has = GetLevelGoals(levelId);
     return IsGoalUnlocked(has, LEVEL_FLAG_SPRINT, has & (LEVEL_FLAG_VISITED | LEVEL_FLAG_KEY | LEVEL_FLAG_VAULT));
 }
 
-// Script built-in: keeps a value under a key in a level's record of the save. A level has room for
+// Script method: keeps a value under a key in a level's record of the save. A level has room for
 // four keys; a value under a fifth is dropped.
 void SetLevelSavedValue(void* unused, s32 levelId, s32 key, s32 value)
 {
@@ -132,7 +132,7 @@ void SetLevelSavedValue(void* unused, s32 levelId, s32 key, s32 value)
     }
 }
 
-// Script built-in: the value SetLevelSavedValue kept under a key, or 0.
+// Script method: the value SetLevelSavedValue kept under a key, or 0.
 s32 GetLevelSavedValue(void* unused, s32 levelId, s32 key)
 {
     LevelProgress* record = GetLevelProgress(levelId);
@@ -147,25 +147,25 @@ s32 GetLevelSavedValue(void* unused, s32 levelId, s32 key)
     return 0;
 }
 
-// Script built-in: whether the episode has been visited (one of its levels entered).
+// Script method: whether the episode has been visited (one of its levels entered).
 s32 IsEpisodeVisited(void* unused, s32 episode)
 {
     return g_saveData->episodes[episode].flags & EPISODE_FLAG_VISITED;
 }
 
-// Script built-in: whether the episode's boss is beaten.
+// Script method: whether the episode's boss is beaten.
 s32 IsBossBeaten(void* unused, s32 episode)
 {
     return g_saveData->episodes[episode].flags & EPISODE_FLAG_BOSS_BEATEN;
 }
 
-// Script built-in: the save's completion percentage.
+// Script method: the save's completion percentage.
 s32 GetSaveCompletionPercent(void* unused)
 {
     return ComputeCompletionPercent(g_saveData);
 }
 
-// Script built-in: scatters a random number of coins around a point.
+// Script method: scatters a random number of coins around a point.
 void ScatterRandomCoins(void* unused, s32 minCount, s32 maxCount, Vec4* center)
 {
     s32 count = RandomIntInRange(minCount, maxCount);
@@ -174,25 +174,25 @@ void ScatterRandomCoins(void* unused, s32 minCount, s32 maxCount, Vec4* center)
     }
 }
 
-// Script built-in: sets the current level's assist level.
+// Script property: sets the current level's assist level.
 void SetAssistLevelBuiltin(f32 level)
 {
     SetAssistLevel(&g_assistController, level);
 }
 
-// Script built-in: the current level's assist level.
+// Script property: the current level's assist level.
 void GetAssistLevelBuiltin(void* unused, f32* out)
 {
     *out = g_currentLevel->assistLevel;
 }
 
-// Script built-in: sets the current level's extra-life meter, clamped to 0..1.
+// Script property: sets the current level's extra-life meter, clamped to 0..1.
 void SetExtraLifeMeter(void* unused, f32 level)
 {
     g_currentLevel->extraLifeMeter = ClampToRange(&g_unitRange, level);
 }
 
-// Script built-in: the current level's extra-life meter.
+// Script property: the current level's extra-life meter.
 void GetExtraLifeMeter(void* unused, f32* out)
 {
     *out = g_currentLevel->extraLifeMeter;
@@ -221,7 +221,7 @@ s32 IsPadSelectFlagHeld(World* self)
     return self->padSelectHolds > 0;
 }
 
-// Script built-in: whether there is a streamed voice.
+// Script property: whether there is a streamed voice.
 void GetStreamVoicePresent(void* unused, s32* out)
 {
     *out = HasStreamVoice();
@@ -251,7 +251,7 @@ void PopActiveSequenceElement(World* world)
     }
 }
 
-// Script built-in: shows a page of the pause menu whose answer goes to a state walker.
+// Script method: shows a page of the pause menu whose answer goes to a state walker.
 void ShowPauseMenuPageForWalker(void* unused, s32 page, StateWalker* walker)
 {
     g_pauseMenuElement.walker = walker;
@@ -275,13 +275,13 @@ void HideLetterbox(World* self)
     }
 }
 
-// Script built-in: pushes a sound level.
+// Script method: pushes a sound level.
 SoundLevelEntry* PushSoundLevelBuiltin(World* self, s32 level)
 {
     return PushSoundLevel(level);
 }
 
-// Script built-in: removes a sound level PushSoundLevelBuiltin returned.
+// Script method: removes a sound level PushSoundLevelBuiltin returned.
 void RemoveSoundLevelBuiltin(World* self, SoundLevelEntry* entry)
 {
     ReleaseSoundLevelGradually(entry);
