@@ -23,7 +23,7 @@ enum WarpEntryIndex {
     WARP_ENTRY_FIRST_KEY_LEVEL = 2, // the key levels run from here to the boss level
     WARP_ENTRY_LAST_KEY_LEVEL = 7,
     WARP_ENTRY_BOSS = 8,        // the episode's boss level
-    WARP_ENTRY_LEVEL_COUNT = 9, // entries below this are levels of the page's episode
+    WARP_ENTRY_LEVEL_COUNT = EPISODE_LEVEL_COUNT, // entries below this are levels of the page's episode
     // The far side of the hub's key gate, which is no level: available once the hub is visited and
     // the gate's lock is open (g_warpHubGateFlags). It opens the key levels behind the gate to the
     // cursor (IsWarpEntryReachable), is never a cursor stop itself and is highlighted with the hub.
