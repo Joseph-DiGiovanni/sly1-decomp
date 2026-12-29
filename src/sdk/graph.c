@@ -108,7 +108,7 @@ s32 WaitGsPaths(s32 mode, s32 timeout)
 #define GS_DISPFB_PSM_SHIFT 15          /* DISPFB: the pixel format */
 #define GS_FRAME_FBW_SHIFT 16           /* FRAME: the width in 64 pixels */
 #define GS_FRAME_PSM_SHIFT 24           /* FRAME: the pixel format */
-/* A bit that only the 16-bit pixel formats have. */
+/* Among the formats of a frame buffer, the bit that marks the 16-bit ones. */
 #define GS_PSM_16BIT_FLAG 0x2
 
 /* The visible screen's origin in each video mode, in the GS's units. */
