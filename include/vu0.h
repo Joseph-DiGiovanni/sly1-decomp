@@ -792,8 +792,8 @@ struct Vu0 {
     // Running VU0's own programs (src/vu/vu0.vsm), which read and write fixed registers. A program runs on by itself
     // until something waits for it. CollectLightsForSphere runs the light tests through LoadVf, CallMs, MoveToVi and
     // ReadViWait, each one instruction, volatile and with a memory clobber, so that they keep their order with each
-    // other and with the loads and stores around them, and through NextLightGroup, which is neither: the volatile
-    // ones on either side hold it in its place. StepParticlesVu0 runs the particle program through ParticleStep.
+    // other and with the loads and stores around them. NextLightGroup, between two runs, is four instructions and not
+    // volatile. StepParticlesVu0 runs the particle program through ParticleStep.
 
     // Loads the vector register vfN.
     template <int N> static void LoadVf(const void* p)
