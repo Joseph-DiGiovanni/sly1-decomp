@@ -46,8 +46,7 @@ namespace VifPacketWriter {
     static inline void Pad(VifWriter* w)
     {
         while ((uptr)w->cur & 0xF) {
-            *(u32*)w->cur = 0;
-            w->cur += 4;
+            Word(w, 0);
         }
     }
     // Fills in the count of the tag Open returned, whose data must end on a quadword (Pad).
@@ -88,7 +87,7 @@ namespace VifPacketWriter {
     {
         *(u32*)w->cur = (num << 16) | addr | VIF_UNPACK_V4_TO_BUFFER;
         w->cur += 4;
-        Copy(w, src, num << 4);
+        Copy(w, src, num * 16);
     }
     // Unpacks size bytes from src: cmd is the unpack code without its address.
     static inline void UnpackAt(VifWriter* w, void* src, s32 size, u32 cmd, u32 addr)
