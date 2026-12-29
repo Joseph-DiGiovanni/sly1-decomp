@@ -81,10 +81,9 @@ void InitMpegLibrary(void)
 s32 CreateMpegDecoder(MpegHandle* handle, u8* mem, u32 size)
 {
     FillMemory(mem, 0, size);
-    u32 base = ((u32)(mem + 3) >> 2) << 2;
+    u32 base = ((u32)mem + 3) / 4 * 4;
     MpegDecoder* decoder = (MpegDecoder*)base;
-    s32 alignBytes = base - (u32)mem;
-    u32 rest = size - alignBytes;
+    u32 rest = size - (base - (u32)mem);
     if (rest < MPEG_DECODER_AREA_SIZE) {
         ReportMpegError(decoder, "The size of work area is too small");
         return 0;
@@ -124,7 +123,8 @@ s32 CreateMpegDecoder(MpegHandle* handle, u8* mem, u32 size)
     decoder->overridePts = -1;
     decoder->callbacks[MPEG_MESSAGE_DMA_START].fn = (MpegCallbackFn)SaveMpegDmaState;
     decoder->callbacks[MPEG_MESSAGE_DMA_END].fn = (MpegCallbackFn)RestoreMpegDmaState;
-    u32 table = AllocateFromMpegRing(decoder, &decoder->ring, MPEG_STREAM_CAPACITY * sizeof(MpegStreamEntry), 8);
+    decoder->streamTable = (MpegStreamEntry*)AllocateFromMpegRing(
+        decoder, &decoder->ring, MPEG_STREAM_CAPACITY * sizeof(MpegStreamEntry), 8);
     decoder->streamCount = 0;
     decoder->frameBuffer[0] = 0;
     decoder->frameBuffer[1] = 0;
@@ -139,7 +139,6 @@ s32 CreateMpegDecoder(MpegHandle* handle, u8* mem, u32 size)
     decoder->pictureLimit[1] = -1;
     decoder->pictureLimit[2] = -1;
     decoder->handle = handle;
-    decoder->streamTable = (MpegStreamEntry*)table;
     decoder->convertColors = 1;
     SetUpMpegScratchpadBuffers(decoder);
     ResetMpegDecoder(handle);
