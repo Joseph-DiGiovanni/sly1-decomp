@@ -61,7 +61,7 @@ s32 CompareStrings(const char* a, const char* b)
         }
     found:
         if (x == y) {
-            return 0;   // both strings end in it
+            return 0;   // the doublewords are equal and hold the terminator
         }
         // The lowest marked byte: when the low half of the mark is clear it is in the high half, and so on
         // down to a byte.

@@ -138,7 +138,7 @@ s32 CompareMemory(const void* a, const void* b, u32 n)
     return 0;
 
 unequal_piece:
-    // Somewhere in the 16 bytes at p and q.
+    // The 16 bytes at p and q differ.
     x = LOAD_DWORD(p);
     y = LOAD_DWORD(q);
     if (x == y) {
