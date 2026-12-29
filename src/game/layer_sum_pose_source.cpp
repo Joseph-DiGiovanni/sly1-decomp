@@ -45,7 +45,8 @@ void SumLayerPositions(LayerSumPoseSource* self, f32 lead, Vec4* pos, Vec4* vel)
     }
 }
 
-// The same for the rotation: the owner's initial one turned by each source's own turn, and the spin.
+// The same for the rotation: the owner's initial one turned by how far each source is turned from it. The spins
+// add up, each source's turn turning the sum so far before its own spin is added.
 void SumLayerRotations(LayerSumPoseSource* self, f32 lead, Mat3* outRot, Vec4* outSpin)
 {
     SimpleListWalk<PoseSource> walk;

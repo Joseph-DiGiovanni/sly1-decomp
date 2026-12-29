@@ -21,7 +21,7 @@ ValueRange g_defaultAimYawLimits = { -F32_MAX, F32_MAX };
 PaddedQuadratic g_defaultAimPitchCurve = { { 0.0f, 1.0f, 0.0f } };
 ValueRange g_defaultAimPitchLimits = { -1.0f, 1.0f };
 
-// Sets the pose source up without a target. Its aim will point straight at one, with no limits on the yaw.
+// Sets the pose source up without a target. By default it aims straight at one, with no limits on the yaw.
 void InitTargetAimPoseSource(TargetAimPoseSource* self, PlacedObject* owner)
 {
     InitPoseSource(self, owner);
