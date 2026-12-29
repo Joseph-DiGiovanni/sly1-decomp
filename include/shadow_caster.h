@@ -7,10 +7,10 @@
 #include "placed_object.h"
 
 struct ShadowCaster : PlacedObject {
-    TextureProjector* targetProjector; // what projects its texture; it is drawn only with one
+    TextureProjector* targetProjector; // projects its texture; without one the caster is not drawn
     s32 beginPacketQwc;     // the packet sent before its parts are drawn
     u8* beginPacket;
-    s32 softenPacketQwc;    // and the one after
+    s32 softenPacketQwc;    // the packet sent after them
     u8* softenPacket;
     u8 reserved[12];
 };

@@ -21,7 +21,7 @@
 #define LIGHT_GROUP_MAX_LIGHTS 16
 #define LIGHT_POINT_SLOTS 1         // the VU0 quadwords of a point light
 #define LIGHT_SPOT_SLOTS LIGHT_PLANE_COUNT // the VU0 quadwords of a spot light's planes
-#define LIGHT_PACKET_QUADWORDS 258
+#define LIGHT_PACKET_QUADWORDS 258  // room for 255 quadwords of lights, and the tags around them
 
 // The VU0 light tests: the register that holds the sphere (its center, and the radius in w), the one
 // a test leaves its mask in, a bit for each light of the group that reaches the sphere, and the

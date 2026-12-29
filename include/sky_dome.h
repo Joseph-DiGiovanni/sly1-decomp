@@ -7,7 +7,7 @@
 #include "placed_object.h"
 
 struct SkyDome : PlacedObject {
-    s32 followHeight;       // set, it takes the camera's height too, not only its place
+    s32 followHeight;       // nonzero: it follows the camera's height too
     u8 reserved[12];
 };
 

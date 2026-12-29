@@ -65,7 +65,7 @@ struct ProjectorUniforms {
 #define PROJECTOR_VU_UNIFORM_QUADWORDS 6
 #define PROJECTOR_VU_IMAGE 0x1C
 
-// How far in front of its near end a projector still draws.
+// How far short of its near end a projector still draws.
 f32 g_projectorClipMargin = 50.0f;
 
 // Sets up a projector pointing straight down, its size still unset.

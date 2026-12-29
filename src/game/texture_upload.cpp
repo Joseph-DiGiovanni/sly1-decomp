@@ -91,7 +91,7 @@ void BeginImageTransfer(u32 destBase, u32 destWidth, u32 pixelFormat, u64 width,
     AddGifImageTag(writer, quadwords);
 }
 
-// Fills the palette's fields of TEX0: loaded whenever the register is written.
+// Fills in the palette's fields of TEX0, which load the palette every time the register is written.
 void BuildPaletteTexRegister(PaletteRecord* self, u32 address)
 {
     GsTex0* bits = (GsTex0*)&self->texWord;
@@ -111,7 +111,7 @@ void StartPaletteUpload(PaletteRecord* palette, s32 address, GifWriter* writer)
     BeginImageTransfer(address, 1, GS_PSMCT32, rowWidth, rows, palette->quadwordCount, writer);
 }
 
-// Fills the image's fields of TEX0.
+// Fills in the image's fields of TEX0.
 void BuildImageTexRegister(ImageRecord* self, u32 address)
 {
     GsTex0* bits = (GsTex0*)&self->texWord;
