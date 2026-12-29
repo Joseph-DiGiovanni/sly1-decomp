@@ -693,7 +693,7 @@ s32 FeedMovieAudio(MovieAudioStream* self, s32 size, u8* data)
         if (self->headerRing.space > 0) {
             return 1;
         }
-        if (InitIopRingSinkFromHeader(&self->sink, &self->audioHeader) != 0) {
+        if (InitIopRingSinkFromHeader(&self->sink, &self->audioHeader)) {
             self->state = MOVIE_AUDIO_FILLING;
         } else {
             self->state = MOVIE_AUDIO_CLOSED;

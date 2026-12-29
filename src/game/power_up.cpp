@@ -275,7 +275,7 @@ static inline void UpdateMinePowerUp(Player* self, PadRecord* pad)
 void UpdatePowerUps(Player* self, PadRecord* pad)
 {
     // Some levels do not allow every reward
-    if (g_selectedPowerUp >= 0 && (g_powerUpRewards[g_selectedPowerUp] & GetUsableVaultRewards()) == 0) {
+    if (g_selectedPowerUp >= 0 && !(g_powerUpRewards[g_selectedPowerUp] & GetUsableVaultRewards())) {
         SelectPowerUp(POWER_UP_NONE);
         g_saveData->lastPowerUp = POWER_UP_NONE;
     }
@@ -311,7 +311,7 @@ void UpdatePowerUps(Player* self, PadRecord* pad)
 // if there is no other. rewards holds the vault rewards that make each one usable.
 s32 FindNextUsablePowerUp(PadRecord* pad, s32 start, s32 count, s32* rewards)
 {
-    if ((pad->pressed & (PAD_BUTTON_L2 | PAD_BUTTON_R2)) == 0) {
+    if (!(pad->pressed & (PAD_BUTTON_L2 | PAD_BUTTON_R2))) {
         return start;
     }
     s32 step = (pad->pressed & PAD_BUTTON_L2) ? -1 : 1;

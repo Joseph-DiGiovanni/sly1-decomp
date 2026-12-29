@@ -94,7 +94,7 @@ void RunPendingWorldLoad(WorldLoadRequest* self)
                               BUFFERED_STREAM_FLAG_LOW_LEVEL_DISC | BUFFERED_STREAM_FLAG_PACKED);
         stream.SetProgress(&progress);
         stream.BeginProgress();
-        if (OpenBufferedDiscFileStream(&stream, &file) == 0) {
+        if (!OpenBufferedDiscFileStream(&stream, &file)) {
             goto end;
         }
         ResetWorldSubsystems(g_currentWorld);

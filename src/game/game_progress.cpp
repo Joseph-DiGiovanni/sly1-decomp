@@ -400,11 +400,11 @@ void EnterLevel(const DiscFileKey* worldKey, s32 flags)
     s32 levelIndex = id != LEVEL_NONE ? LEVEL_INDEX(id) : 0;
     g_currentEpisode = &g_saveData->episodes[episodeIndex];
     g_currentLevel = &g_currentEpisode->levels[levelIndex];
-    if (g_saveData->lives < 0 || (flags & WORLD_LOAD_FLAG_RESET_LIVES) != 0) {
+    if (g_saveData->lives < 0 || (flags & WORLD_LOAD_FLAG_RESET_LIVES)) {
         ResetLivesAndCharms();
-    } else if ((flags & WORLD_LOAD_FLAG_RESTORE_CHECKPOINT) != 0) {
+    } else if (flags & WORLD_LOAD_FLAG_RESTORE_CHECKPOINT) {
         RestoreFlagTableSnapshot(&g_flagTable);
-    } else if ((flags & WORLD_LOAD_FLAG_NEW_SESSION) != 0) {
+    } else if (flags & WORLD_LOAD_FLAG_NEW_SESSION) {
         ResetGameSession();
     } else {
         ResetFlagTable(&g_flagTable);
