@@ -300,7 +300,7 @@ s32 WriteCardFile(s32 fd, const void* src, s32 size)
     }
     g_cardRequest.fd = fd;
     // Up to 16 bytes travel inside the request: all of a short write, or the bytes before the
-    // source's next 16-byte boundary (16 when it is aligned), so that the IOP reads aligned data.
+    // source's next 16-byte boundary (none when it is aligned), so that the IOP reads aligned data.
     if (size <= (s32)sizeof(g_cardRequest.head)) {
         g_cardRequest.headSize = size;
         g_cardRequest.size = 0;
