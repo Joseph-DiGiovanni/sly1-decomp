@@ -103,8 +103,8 @@ PaddedQuadratic g_wideTrailSizeCurve = { { 1.0f, 2.0f, -3.0f } };
 
 f32 g_collectFlightLife = 0.5f;
 
-// A dashed outline: how fast its dashes run around it, how far outside it they lie and its alpha while it fades in,
-// and while it fades out (from the values it is steady at).
+// A dashed outline: how fast its dashes run around it, how far outside it they lie, and its alpha. Each has a curve
+// for the fade in and one for the fade out, whose first value is the one between the two.
 PaddedQuadratic g_dashedOutlineFadeInSpeedCurve = { { 0.0f, 0.0f, 1.0f } };
 PaddedQuadratic g_dashedOutlineSpeedCurve = { { 1.0f, -0.7f, 0.0f } };
 PaddedQuadratic g_dashedOutlineFadeInHeightCurve = { { 135.0f, 0.0f, -85.0f } };
@@ -756,7 +756,7 @@ void RemoveEffectCallback(Effect* effect, NotificationFn fn, void* payload)
 // ---------------------------------------------------------------------------------------------
 // Droplets, bubbles and ripples.
 
-// A drop of water, which falls for up to 5 s.
+// Sets up a droplet, a drop of water that falls for up to 5 s.
 void InitDropletEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -765,7 +765,7 @@ void InitDropletEffect(Effect* self, const Vec4* pos, f32 scale, Collider* targe
     self->velocityStep.acceleration = g_currentWorld->gravity;
 }
 
-// A droplet back inside its target, the liquid it came from, ends and leaves a ripple where it crossed
+// Ends a droplet that is back inside its target, the liquid it came from, and leaves a ripple where it crossed
 // the surface; the ripple rides the liquid's oscillator.
 void EndDropletInTarget(Effect* self, s32 inside)
 {
@@ -788,7 +788,7 @@ void EndDropletInTarget(Effect* self, s32 inside)
     }
 }
 
-// A bubble: like a droplet, smaller, rising gently against a strong drag.
+// Sets up a bubble: a small droplet that rises gently against a strong drag.
 void InitBubbleEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitDropletEffect(self, pos, scale, target);
@@ -797,8 +797,8 @@ void InitBubbleEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target
     self->velocityStep.drag = -8.0f;
 }
 
-// A moving bubble wobbles: in a share of its frames (BUBBLE_DRIFT_CHANCE) it is pushed sideways in a random direction,
-// the harder the lower the roll.
+// Moves a bubble, which wobbles: in a share of its frames (BUBBLE_DRIFT_CHANCE) it is also pushed sideways in a random
+// direction, the harder the lower the roll.
 void MoveBubbleEffect(Effect* self, f32 dt)
 {
     MoveEffect(self, dt);
@@ -821,13 +821,13 @@ void MoveBubbleEffect(Effect* self, f32 dt)
     }
 }
 
-// A bubble that has left the liquid ends in a ripple.
+// Ends a bubble that has left its liquid, with a ripple.
 void EndBubbleOutsideTarget(Effect* self, s32 inside)
 {
     EndDropletInTarget(self, inside == 0);
 }
 
-// A ripple, which grows from its size, at most 200, by 0.6 of it over its life.
+// Sets up a ripple, which grows from its size, at most 200, by 0.6 of it over its life.
 void InitRippleEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 {
     InitEffect(self, pos, size, target);
@@ -840,7 +840,7 @@ void InitRippleEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 // ---------------------------------------------------------------------------------------------
 // Simple effects: growing, falling, dropping, sparks and scaled ones.
 
-// An effect that grows for 3 s.
+// Sets up an effect that grows for 3 s.
 void InitGrowingEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -849,7 +849,7 @@ void InitGrowingEffect(Effect* self, const Vec4* pos, f32 scale, Collider* targe
     self->sizeCurve.c[1] = 0.6f;
 }
 
-// An effect that falls and shrinks for 2 s.
+// Sets up an effect that falls and shrinks for 2 s.
 void InitShrinkingFallEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -858,7 +858,7 @@ void InitShrinkingFallEffect(Effect* self, const Vec4* pos, f32 scale, Collider*
     self->sizeCurve.c[2] = -1.0f;
 }
 
-// An effect that hangs for a moment and then drops, 0.5 s in all.
+// Sets up an effect that hangs for a moment and then drops, 0.5 s in all.
 void InitDroppingEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -893,7 +893,7 @@ void DrawDroppingEffect(Effect* self, Camera* camera)
     }
 }
 
-// A dropping effect ends inside its target.
+// Ends a dropping effect inside its target.
 void EndDroppingEffectInTarget(Effect* self, s32 inside)
 {
     if (inside != 0) {
@@ -901,7 +901,7 @@ void EndDroppingEffectInTarget(Effect* self, s32 inside)
     }
 }
 
-// A spark, a short beam along its velocity for 0.25 s.
+// Sets up a spark, a short beam along its velocity for 0.25 s.
 void InitSparkEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -932,7 +932,7 @@ void DrawSparkEffect(Effect* self, Camera* camera)
     }
 }
 
-// An effect that swells from half its size to all of it and back, and fades out, in 0.5 s.
+// Sets up an effect that swells from half its size to all of it and back, and fades out, in 0.5 s.
 void InitScaledEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 {
     InitEffect(self, pos, size, target);
@@ -944,7 +944,7 @@ void InitScaledEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 // ---------------------------------------------------------------------------------------------
 // Trail segments.
 
-// A trail segment, a beam that narrows and fades out over 0.35 s.
+// Sets up a trail segment, a beam that narrows and fades out over 0.35 s.
 void InitTrailSegment(Effect* self, const Vec4* pos, f32 width, Collider* target)
 {
     InitEffect(self, pos, width, target);
@@ -1148,7 +1148,7 @@ void OnTrailAnchorEnded(Effect* self, s32 kind, void* arg)
 // ---------------------------------------------------------------------------------------------
 // Blasts and smoke, and the wide trail segment and the short droplet.
 
-// A blast, a flash that grows for 0.25 s.
+// Sets up a blast, a flash that grows for 0.25 s.
 void InitBlastEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 {
     InitEffect(self, pos, size, target);
@@ -1158,7 +1158,7 @@ void InitBlastEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
     self->alphaCurve = g_blastEffectAlphaCurve;
 }
 
-// A blast makes a puff of smoke BLAST_SMOKE_DELAY after it starts.
+// Updates a blast, which makes a puff of smoke BLAST_SMOKE_DELAY after it starts.
 void UpdateBlastEffect(Effect* self, f32 dt)
 {
     UpdateEffect(self, dt);
@@ -1173,7 +1173,7 @@ void UpdateBlastEffect(Effect* self, f32 dt)
     }
 }
 
-// A puff of smoke, which rises slowly and grows for 3 s.
+// Sets up a puff of smoke, which rises slowly and grows for 3 s.
 void InitSmokeEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 {
     InitEffect(self, pos, size, target);
@@ -1185,7 +1185,7 @@ void InitSmokeEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
     self->velocityStep.drag = -1.0f;
 }
 
-// A trail segment that widens first.
+// Sets up a trail segment that widens before it narrows.
 void InitWideTrailSegment(Effect* self, const Vec4* pos, f32 size, Collider* target)
 {
     InitTrailSegment(self, pos, size, target);
@@ -1195,7 +1195,7 @@ void InitWideTrailSegment(Effect* self, const Vec4* pos, f32 size, Collider* tar
     StoreScaledQuadword(&self->sizeCurve, size, &g_wideTrailSizeCurve);
 }
 
-// A droplet that lasts 0.5 s.
+// Sets up a droplet that lasts 0.5 s.
 void InitShortDropletEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -1207,7 +1207,7 @@ void InitShortDropletEffect(Effect* self, const Vec4* pos, f32 scale, Collider* 
 // ---------------------------------------------------------------------------------------------
 // Collect flights and flash emitters.
 
-// Something just collected, which flies to its place on the screen: it starts where pos appears on the
+// Sets up the flight of something just collected to its place on the screen: it starts where pos appears on the
 // screen, with a random velocity.
 void InitCollectFlightEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
@@ -1223,7 +1223,7 @@ void InitCollectFlightEffect(Effect* self, const Vec4* pos, f32 scale, Collider*
     self->sizeCurve = params->sizeCurve;
 }
 
-// Steers the flight along a curve that ends at its place on the screen at the end of its life.
+// Steers the flight along a curve that reaches its place on the screen as its life ends.
 void MoveCollectFlightEffect(Effect* self, f32 dt)
 {
     Vec4 newPoint;
@@ -1258,7 +1258,7 @@ void DrawCollectFlightEffect(Effect* self, Camera* cam)
     DrawEffectAt(self, cam, &point, &out);
 }
 
-// At the end of the flight the player gets what was collected (onArrive).
+// Ends the flight when its time is over, and gives the player what was collected (onArrive).
 void UpdateCollectFlightEffect(Effect* self, f32 dt)
 {
     if (self->life < g_gameClock.time - self->start) {
@@ -1267,8 +1267,8 @@ void UpdateCollectFlightEffect(Effect* self, f32 dt)
     }
 }
 
-// A flash emitter, which goes around its host until its last flash. Its distance and turn rate change over the
-// first 2 s.
+// Sets up a flash emitter, which goes around its host until its last flash. Its distance and turn rate change over
+// the first 2 s.
 void InitFlashEmitterEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -1286,7 +1286,7 @@ void MoveFlashEmitterEffect(Effect* self, f32 dt)
     f32 lifeFraction = ClampBetween(GetEffectLifeFraction(self), 0.0f, 1.0f);
     Vu0::Q(targetPoint) = Vu0::FromFloats(pointCurve.Eval(lifeFraction), 0.0f, 0.0f);
     Vu0::Q(targetRate) = Vu0::FromFloats(0.0f, rateCurve.Eval(lifeFraction), 0.0f);
-    // A spring toward the point (stiffness 25) damped toward the rate (10).
+    // A spring toward the point (stiffness 25) damped toward the rate (10); toRate becomes its acceleration.
     Vu0::Q(toPoint) = Vu0::Sub(Vu0::Q(targetPoint), Vu0::Q(self->pos));
     Vu0::Q(toRate) = Vu0::Sub(Vu0::Q(targetRate), Vu0::Q(self->velocity));
     Vu0::Q(toRate) = Vu0::MulXSum(Vu0::Q(toPoint), Vu0::Scalar(25.0f), Vu0::Q(toRate), Vu0::Scalar(10.0f));
@@ -1345,7 +1345,7 @@ void DrawFlashEmitterEffect(Effect* self, Camera* camera)
 // ---------------------------------------------------------------------------------------------
 // The long spark and dashed outlines.
 
-// A spark with a longer tail.
+// Sets up a spark with a longer tail.
 void InitLongSparkEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitSparkEffect(self, pos, scale, target);
@@ -1353,7 +1353,7 @@ void InitLongSparkEffect(Effect* self, const Vec4* pos, f32 scale, Collider* tar
     self->tailTime = 0.15f;
 }
 
-// A dashed outline, a loop of dashes around an object that marks it in the Binocucom.
+// Sets up a dashed outline, a loop of dashes that marks an object in the Binocucom.
 void InitDashedOutlineEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -1505,7 +1505,8 @@ void DrawDashedOutlineEffect(Effect* self, Camera* cam)
     }
     // Lay the dashes along the outline at even spacing, shifted by the cycling phase: along each
     // straight, then around each corner. nextDash is how far along the current part its first dash lies, and
-    // pastEnd how far that is past the part's end. t is now the share of the part that lies before a dash.
+    // pastEnd how far that is past the part's end, so the part is nextDash - pastEnd long. t is now the share of the
+    // part that lies before a dash.
     f32 nextDash = self->phase * total / (f32)self->dashCount;
     for (i = 0; i < count; i++) {
         p = &pts[cur];
@@ -1666,7 +1667,7 @@ s32 ComputeProjectedHull(const Mat4A* projection, s32 count, HullPoint* pts)
 // ---------------------------------------------------------------------------------------------
 // Splatters, hit marks and tumbling pieces.
 
-// A splatter, a blob that flies until it hits something and leaves a stain there.
+// Takes the settings of a splatter, a blob that flies until it hits something and leaves a stain there.
 void ApplySplatterEffectSettings(Effect* self, SpawnSettings* settings)
 {
     self->hitMarkObject = settings->output.effects.hitMarkObject;
@@ -1730,7 +1731,8 @@ void AttachHitMarkEffect(Effect* self, BaseObject* markObject, PlacedObject* oth
     }
 }
 
-// A splatter ends at what it hits and, but for a liquid, leaves its stain on it.
+// Ends a splatter at what it hits and leaves its stain there, but not on a liquid. It flies through the kinds of
+// g_splatterIgnoredClasses.
 s32 HandleSplatterEffectContact(Effect* self, PlacedObject* other, Vec4* point, Vec4* normal)
 {
     for (u32 i = 0; i < ARRAY_COUNT(g_splatterIgnoredClasses); i++) {
@@ -1745,7 +1747,7 @@ s32 HandleSplatterEffectContact(Effect* self, PlacedObject* other, Vec4* point, 
     return 1;
 }
 
-// A hit mark ends with the object it sits on.
+// Updates a hit mark, which ends with the object it sits on.
 // Bug: a mark whose time runs out in the frame that object goes is already removed by UpdateEffect, and removing it
 // again empties the list of its whole system.
 void UpdateHitMarkEffect(Effect* self, f32 dt)
@@ -1767,7 +1769,7 @@ void DrawHitMarkEffect(Effect* self, Camera* camera)
     DrawEffectAt(self, camera, &pos, &rot);
 }
 
-// A tumbling piece starts at a random orientation, roughly facing up.
+// Turns a new tumbling piece to a random orientation, roughly facing up.
 void ApplyTumblingEffectSettings(Effect* self, SpawnSettings* settings)
 {
     f32 x = RandomSignedFraction();
@@ -1810,7 +1812,7 @@ void MoveTumblingEffect(Effect* self, f32 dt)
     self->velocityStep.drag = drag;
 }
 
-// A tumbling piece sticks to what it hits, as a hit mark of its own object.
+// Sticks a tumbling piece to what it hits, as a hit mark of its own object. It flies through bees and characters.
 s32 HandleTumblingEffectContact(Effect* self, PlacedObject* other, Vec4* point, Vec4* normal)
 {
     if (IsObjectOfKind(other->root, CLASS_BEE) || IsObjectOfKind(other->root, CLASS_CHARACTER)) {
@@ -1828,7 +1830,7 @@ s32 HandleTumblingEffectContact(Effect* self, PlacedObject* other, Vec4* point, 
 // ---------------------------------------------------------------------------------------------
 // Rays, shards and debris.
 
-// Whether a collider stops a ray: not the object that shoots it, nor a part that cannot be touched.
+// Returns whether a collider stops a ray: not the object that shoots it, nor a part that cannot be touched.
 s32 IsRayEffectObstacle(SpawnSettings* settings, Collider* other)
 {
     if (other->partUntouchable) {
@@ -1837,8 +1839,8 @@ s32 IsRayEffectObstacle(SpawnSettings* settings, Collider* other)
     return other != settings->shape.target;
 }
 
-// A ray, a beam along its velocity that does not move. Its size curve gives its length in hundreds of units; the
-// curve is scaled down so that the ray, at its longest, ends at the first collider in its way.
+// Sets up a ray, a beam along its velocity that does not move. Its size curve gives its length in hundreds of units;
+// the curve is scaled down so that the ray, at its longest, ends at the first collider in its way.
 void ApplyRayEffectSettings(Effect* self, SpawnSettings* settings)
 {
     // The size curve's highest value over the life: at either end, or at its vertex.
@@ -1875,7 +1877,7 @@ void ApplyRayEffectSettings(Effect* self, SpawnSettings* settings)
     Vu0::Q(self->velocity) = Vu0::Zero();
 }
 
-// A shard, a piece that flies fast without drag from the settings' point, and may bounce or strike what
+// Sets up a shard, a piece that flies fast without drag from the settings' point, and may bounce or strike what
 // it hits.
 void ApplyShardEffectSettings(Effect* self, SpawnSettings* settings)
 {
@@ -1916,8 +1918,8 @@ static inline bool StrikeObject(Effect* self, PlacedObject* other, Vec4* point)
     return DeliverObjectEvent(&ev, 0, NULL) != NULL;
 }
 
-// A shard that strikes ends in an object that takes the hit. Otherwise it bounces off with some random
-// spread, or ends.
+// Strikes what a shard hits, if the shard strikes, and ends the shard when the object takes the hit. Otherwise a shard
+// that bounces is thrown back with some random spread, and any other ends.
 s32 HandleShardEffectContact(Effect* self, PlacedObject* other, Vec4* point, Vec4* normal)
 {
     if ((self->strikes == 0 || !StrikeObject(self, other, point)) && self->bounces != 0) {
@@ -1936,7 +1938,7 @@ s32 HandleShardEffectContact(Effect* self, PlacedObject* other, Vec4* point, Vec
     return 1;
 }
 
-// Debris, a piece that bounces about, with a random spin that can be the greater the faster it flies.
+// Sets up debris, a piece that bounces about, with a random spin whose limit grows with its speed.
 void ApplyDebrisEffectSettings(Effect* self, SpawnSettings* settings)
 {
     self->life *= g_debrisLifeScaleRange.Random();
@@ -1950,7 +1952,7 @@ void ApplyDebrisEffectSettings(Effect* self, SpawnSettings* settings)
     }
 }
 
-// Debris bounces off everything but the characters.
+// Bounces debris off everything but the characters.
 s32 HandleDebrisEffectContact(Effect* self, PlacedObject* other, Vec4* point, Vec4* normal)
 {
     if (IsObjectOfKind(other->root, CLASS_CHARACTER)) {
@@ -1970,7 +1972,7 @@ void DrawDebrisEffect(Effect* self, Camera* camera)
 // ---------------------------------------------------------------------------------------------
 // Glints, key flights and trail emitters.
 
-// A glint, a sprite that flares up for 0.5 s.
+// Sets up a glint, a sprite that flares up for 0.5 s.
 void InitGlintEffect(Effect* self, const Vec4* pos, f32 scale, Collider* target)
 {
     InitEffect(self, pos, scale, target);
@@ -2022,8 +2024,8 @@ void DrawGlintEffect(Effect* self, Camera* cam)
     QueueEffectModel(self, cam, &draw);
 }
 
-// The flight of a key, from Sly to the lock it opens and back, or of a collected one to the hand that takes it: an
-// object flies from where the source object is to its own place, its scale going from size to 1.
+// Sets up the flight of a key, from Sly to the lock it opens and back, or of a collected one to the hand that takes
+// it: an object flies from where the source object is to its own place, its scale going from size to 1.
 void InitKeyFlightEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 {
     InitEffect(self, pos, size, target);
@@ -2113,7 +2115,7 @@ void DrawKeyFlightEffect(Effect* self, Camera* camera)
     DrawEffect(self, camera);
 }
 
-// A trail emitter, a piece that triggers another effect along its way.
+// Sets up a trail emitter, a piece that triggers another effect along its way: finds that effect.
 void ApplyTrailEmitterEffectSettings(Effect* self, SpawnSettings* settings)
 {
     self->trailEffect =
