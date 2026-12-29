@@ -1768,7 +1768,7 @@ void KnockCollider(Collider* self, f32 strength, Vec4* position, Vec4* velocity)
 // the later root of g/2 t^2 + v t + (z0 - z1) = 0.
 void ComputeColliderJumpVelocity(Collider* self, Vec4* target, Vec4* velocity, f32 rise)
 {
-    f32 times[4];
+    f32 times[2];
     f32 peakBase = MaxF(target->z, self->worldPos.z);
     velocity->z = Fpu::Sqrt(self->gravity.z * ((peakBase + rise - self->worldPos.z) * -2.0f));
     SolveQuadratic(self->gravity.z * 0.5f, velocity->z, self->worldPos.z - target->z, times);
