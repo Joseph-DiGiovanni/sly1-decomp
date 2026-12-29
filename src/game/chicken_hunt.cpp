@@ -413,15 +413,16 @@ void RaiseAssistForChickenHuntFailure(ChickenHuntManager* self)
 // The hunt's timer ran out: the hunt is lost, unless the last chicken was just whacked.
 void EndChickenHuntOnTimeout(TimerElement* timer, s32 event)
 {
-    if (event == TIMER_EVENT_EXPIRED) {
-        s32 targetKey;
-        s32 currentKey;
-        GetStateWalkerTargetKey(g_chickenHuntManager->stageWalker, &targetKey);
-        GetStateWalkerCurrentKey(g_chickenHuntManager->stageWalker, &currentKey);
-        if (targetKey != CHICKEN_HUNT_STAGE_KEY_WON && currentKey != CHICKEN_HUNT_STAGE_KEY_WON) {
-            SetStateWalkerTarget(g_chickenHuntManager->stageWalker, CHICKEN_HUNT_STAGE_KEY_TIMED_OUT);
-            RaiseAssistForChickenHuntFailure(g_chickenHuntManager);
-        }
+    if (event != TIMER_EVENT_EXPIRED) {
+        return;
+    }
+    s32 targetKey;
+    s32 currentKey;
+    GetStateWalkerTargetKey(g_chickenHuntManager->stageWalker, &targetKey);
+    GetStateWalkerCurrentKey(g_chickenHuntManager->stageWalker, &currentKey);
+    if (targetKey != CHICKEN_HUNT_STAGE_KEY_WON && currentKey != CHICKEN_HUNT_STAGE_KEY_WON) {
+        SetStateWalkerTarget(g_chickenHuntManager->stageWalker, CHICKEN_HUNT_STAGE_KEY_TIMED_OUT);
+        RaiseAssistForChickenHuntFailure(g_chickenHuntManager);
     }
 }
 
