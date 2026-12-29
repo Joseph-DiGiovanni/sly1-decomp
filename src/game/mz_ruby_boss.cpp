@@ -263,13 +263,12 @@ static inline void SpendCharmOnMissedNote(MzRubyDodgeCollider* self)
     MzRubyTimeline* timeline = self->boss->timeline;
     g_player->pulseFadeDuration = 2.0f;
     if (timeline) {
-        s32 i = timeline->nextEntry;
-        while (i < timeline->entryCount) {
+        s32 i;
+        for (i = timeline->nextEntry; i < timeline->entryCount; i++) {
             MzRubyTimelineEntry* entry = &timeline->entries[i];
             if (entry->kind == MZ_RUBY_TIMELINE_RESPONSE_END) {
                 break;
             }
-            i++;
         }
         if (i < timeline->entryCount) {
             MzRubyTimelineEntry* end = &timeline->entries[i];
