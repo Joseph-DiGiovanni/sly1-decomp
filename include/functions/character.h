@@ -41,7 +41,7 @@ void CopyCharacterMeshesInFrame(Character* self, Collider* other, s32 extraVerts
 void StepCharacter(Character* self, f32 dt);
 void ApplyCharacterSteering(Character* self);
 s32 IsCharacterGroundContact(Character* self, BodyContact* contact, s32 side);
-void ComputeCharacterContactMaterial(Character* self, BodyContact* out, s32 side);
+void ComputeCharacterContactMaterial(Character* self, BodyContact* contact, s32 side);
 void ClampCharacterContactLimit(Character* self, s32 flags, ActiveSetItem* item);
 void ClampColliderContactLimit(Collider* self, s32 flags, ActiveSetItem* item);
 void BuildCharacterHeadingMatrix(Character* self);

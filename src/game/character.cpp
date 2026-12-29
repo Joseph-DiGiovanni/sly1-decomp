@@ -416,14 +416,14 @@ s32 IsCharacterGroundContact(Character* self, BodyContact* contact, s32 side)
 }
 
 // Only the ground holds a character's feet; it slides along everything else.
-void ComputeCharacterContactMaterial(Character* self, BodyContact* out, s32 side)
+void ComputeCharacterContactMaterial(Character* self, BodyContact* contact, s32 side)
 {
-    if (self->descriptor()->isGroundContact(self, out, side)) {
-        out->friction = g_characterContactFriction;
-        out->bounce = 0.0f;
+    if (self->descriptor()->isGroundContact(self, contact, side)) {
+        contact->friction = g_characterContactFriction;
+        contact->bounce = 0.0f;
     } else {
-        out->friction = 0.0f;
-        out->bounce = 0.0f;
+        contact->friction = 0.0f;
+        contact->bounce = 0.0f;
     }
 }
 
