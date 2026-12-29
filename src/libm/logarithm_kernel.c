@@ -51,7 +51,7 @@ f32 LogarithmKernel(f32 x)
     exponent += halved >> FLOAT_MANTISSA_BITS;
     frac = x - 1.0f;
     /* Next to 1, a short series. */
-    if ((FLOAT_MANTISSA_MASK & (15 + bits)) < 16) {
+    if (((bits + 15) & FLOAT_MANTISSA_MASK) < 16) {
         if (frac == g_zero) {
             if (exponent == 0) {
                 return g_zero;
@@ -71,14 +71,14 @@ f32 LogarithmKernel(f32 x)
     ratio = frac / (2.0f + frac);
     exponentF = (f32)exponent;
     ratio2 = ratio * ratio;
-    aboveLower = bits - LOG_SPLIT_LOWER_BITS;
     ratio4 = ratio2 * ratio2;
-    belowUpper = LOG_SPLIT_UPPER_BITS - bits;
     evenTerms = ratio4 * (g_logS4 + ratio4 * (g_logS8 + ratio4 * g_logS12));
     oddTerms = ratio2 * (g_logS2 + ratio4 * (g_logS6 + ratio4 * (g_logS10 + ratio4 * g_logS14)));
-    aboveLower |= belowUpper;
     poly = oddTerms + evenTerms;
-    if (aboveLower > 0) {
+    /* Outside the limits, one of the two is negative. */
+    aboveLower = bits - LOG_SPLIT_LOWER_BITS;
+    belowUpper = LOG_SPLIT_UPPER_BITS - bits;
+    if ((aboveLower | belowUpper) > 0) {
         halfFrac2 = 0.5f * frac * frac;
         if (exponent == 0) {
             return frac - (halfFrac2 - ratio * (halfFrac2 + poly));
