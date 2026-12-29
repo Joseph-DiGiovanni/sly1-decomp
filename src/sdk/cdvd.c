@@ -42,7 +42,7 @@ static inline void SpinBeforeRebind(void)
 #define DISC_RESULT_STOP 8
 #define DISC_RESULT_QUIET_END 11
 
-/* The mode of WaitDiscReady that fails with -1 instead of DISC_NOT_READY. */
+/* The mode of WaitDiscReady that returns -1 when a command still runs or the call fails. */
 #define DISC_READY_MODE_NONBLOCKING 8
 
 /* The remote call numbers of the N-commands' service: start a read, tell whether the drive is
@@ -186,9 +186,8 @@ void EndDiscCommand(volatile s32* code)
     }
 }
 
-/* The read's end callback, run in the interrupt: the IOP cannot DMA the unaligned head and tail of
- * a read, so it leaves up to two pieces of 0x40 bytes in uncached memory; this copies each to where
- * it belongs and then ends the command. */
+/* The read's end callback, run in the interrupt: copies the unaligned head and tail of the data, which
+ * the IOP cannot write in place, to the caller's buffer, and ends the command. */
 void CopyDiscReadEnds(ReadHeadTail* reply)
 {
     ReadHeadTail* uncached = (ReadHeadTail*)UNCACHED(reply);
@@ -226,9 +225,8 @@ void CreateDiscSemaphores(void)
     }
 }
 
-/* Closes the library down: when a callback is pending, marks the result -1 and wakes its waiter,
- * then frees the three semaphores and, with interrupts off, removes the handler of the callback
- * command. */
+/* Closes the library down: wakes the waiter of a pending callback with the result -1, frees the three
+ * semaphores and removes the callback command's handler. */
 void DeleteDiscSemaphores(void)
 {
     if (g_discCallbackPending) {
@@ -252,8 +250,7 @@ void RunDiscCallback(CommandPacket* packet, struct CommandChannel* channel)
     }
 }
 
-/* Installs RunDiscCallback as the handler of the callback command (with interrupts off and the
- * callback suppressed meanwhile); always returns 1. */
+/* Installs the callback command's handler, with the callback suppressed meanwhile. Always returns 1. */
 s32 InstallDiscCallbackHandler(void)
 {
     g_discCallbackSuppressed = 1;
@@ -493,8 +490,9 @@ s32 InitDiscLibrary(s32 mode)
 }
 
 /* Asks the IOP whether the drive can take a command, waiting until it can when mode is 0. Returns
- * its answer, DISC_READY or DISC_NOT_READY; when the client is busy or the call fails,
- * DISC_NOT_READY, or -1 for DISC_READY_MODE_NONBLOCKING. */
+ * its answer, DISC_READY or DISC_NOT_READY. DISC_NOT_READY also means that another S-command holds the
+ * semaphore. When one still runs or the call fails, returns DISC_NOT_READY, or -1 for
+ * DISC_READY_MODE_NONBLOCKING. */
 s32 WaitDiscReady(s32 mode)
 {
     s32 reply;
@@ -502,7 +500,7 @@ s32 WaitDiscReady(s32 mode)
     if (g_discMessagesEnabled > 0) {
         PrintBuffered("DiskReady 0\n");
     }
-    /* Fail with "not ready" when the second client is taken or still busy */
+    /* Fail when another S-command holds the semaphore or still runs */
     CreateDiscSemaphores();
     if (*(volatile s32*)&g_discSSemaphore != TrySemaphore(*(volatile s32*)&g_discSSemaphore)) {
         return DISC_NOT_READY;
