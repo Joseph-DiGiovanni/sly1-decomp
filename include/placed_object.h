@@ -165,15 +165,14 @@ typedef void (*PlacedObjectStateFn)(PlacedObject* self, s32 state);
     PlacedObjectEventFn handleEvent; /* take an event, or refuse it (HasObjectEventFlags) */ \
     PlacedObjectFn showScreenElements; /* for the active controllable: show or hide its screen elements (ShowRaleighBossGauge); may be 0 */
 
-// The descriptor of PlacedObject and of the placed classes with no slots of their own. The slot after
-// the placed object's is 0 there; colliders and pickups each have a method in it.
+// The descriptor of PlacedObject and of the placed classes with no slots of their own.
 struct PlacedObjectDescriptor {
     ClassHead head;
     u32 flags;
     s32 size;
     OBJECT_DESCRIPTOR_SLOTS
     PLACED_OBJECT_DESCRIPTOR_SLOTS
-    PlacedObjectStateFn setState;   // a pickup's (SetPickupState)
+    PlacedObjectStateFn setState;   // 0 here; in its place a pickup has setState and a collider applyPendingMove
 };
 
 // PlacedObjectModel::outlineFlags: how DrawModelPart draws the parts' outlines.
