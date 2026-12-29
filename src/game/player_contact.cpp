@@ -213,7 +213,7 @@ void UpdatePlayerWaterContact(Player* self)
             Vec4 next;
             s32 crosses = 0;    // whether it passes the surface in this frame, either way
             // Bug: a member's place is taken without its group's own (ComputeTriggeredEffectFrame), so a group that is
-            // not at its parent's origin splashes in the wrong place.
+            // moved or turned in its parent's frame splashes in the wrong place.
             GetObjectWorldPosition(member, &now);
             next = member->pos;
             TransformStateAhead(emitter->parent, NULL, g_gameClock.dt, &next, NULL, NULL, NULL);
