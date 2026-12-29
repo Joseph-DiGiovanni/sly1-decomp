@@ -110,7 +110,7 @@ s32 g_materialAnimatorCount = 0;
 MaterialAnimator** g_materialAnimators = NULL;
 MaterialCursor* g_lastPendingCursor = NULL;
 
-// The TEX0 value of a texture set's image with the palette of a pass, when it has one.
+// Returns the TEX0 value of an image of a texture set, with the palette of a pass when there is one.
 u64 GetTextureTex0(TextureSet* textures, s32 frame, s32 pass)
 {
     s32 palettesPerImage = (textures->material->kind == MATERIAL_KIND_LIT) ? LIT_MATERIAL_PASS_COUNT : 1;
@@ -122,15 +122,15 @@ u64 GetTextureTex0(TextureSet* textures, s32 frame, s32 pass)
     return bits;
 }
 
-// Returns the one of a texture register's two addresses that belongs to the drawing context a kind of material is drawn
-// in: the second for one that draws to a texture, else the first.
+// Picks a texture register's address by the drawing context a kind of material is drawn in: context 2 for one that
+// draws to a texture, context 1 for the others.
 static inline s32 GetContextRegister(s32 materialKind, s32 context1Register, s32 context2Register)
 {
     return materialKind != MATERIAL_KIND_RENDER_TO_TEXTURE ? context1Register : context2Register;
 }
 
-// Adds to a packet the texture set-up of a material's frame and pass: TEX0, TEX1 (bilinear) and CLAMP,
-// in the drawing context the kind of material is drawn in.
+// Adds the texture registers of a material's frame and pass to a packet: TEX0, TEX1 (bilinear) and CLAMP, of the
+// drawing context the kind of material is drawn in.
 void AddTextureRegisters(TextureSet* textures, s32 frame, s32 pass, s32 materialKind, GifWriter* packet)
 {
     TextureRegisters registers;
@@ -155,7 +155,7 @@ void AddTextureRegisters(TextureSet* textures, s32 frame, s32 pass, s32 material
     AddGifRegisterWrite(packet, GetContextRegister(materialKind, GS_CLAMP_1, GS_CLAMP_2), registers.clamp.bits);
 }
 
-// The quadwords that hold a number of bytes.
+// Returns how many quadwords hold a number of bytes.
 static inline u32 BytesToQuadwords(u32 bytes)
 {
     return ALIGN_UP(bytes, sizeof(Quad16)) / sizeof(Quad16);
@@ -326,7 +326,7 @@ static inline void AllocateMaterialPasses(Material* material)
         AllocatePassFrames(material, pass, RENDER_TO_TEXTURE_PACKET_QUADWORDS);
         break;
     case MATERIAL_KIND_DEST_ALPHA_MASK:
-        // Room for one frame, the only one of a mask, which shows no image.
+        // Room for one frame: a mask shows no image that could change.
         pass->frameQuadwords = DEST_ALPHA_MASK_PACKET_QUADWORDS;
         pass->frames = (Quad16*)AllocateZeroedFrontMemory(DEST_ALPHA_MASK_PACKET_QUADWORDS * sizeof(Quad16));
         break;
@@ -334,8 +334,8 @@ static inline void AllocateMaterialPasses(Material* material)
 }
 
 // Gives the resident images their places at the start of GS memory, whose rest is for the visibility areas' images, and
-// builds their materials' packets; uploads the fonts' images and sets up the screen elements; and builds the packets
-// that send the images of the warp pages and the sky.
+// builds their materials' packets; does the same for the fonts, and sets up the screen elements; and builds the
+// packets that send the images of the warp pages and the sky.
 static inline void SetUpLevelImages(void)
 {
     BumpAllocator residentBlocks;
@@ -441,7 +441,7 @@ static inline void StartNextFramePacket(GifWriter* packet, MaterialPass* pass, s
 #define VOLUME_MARK_CLEAR GS_RGBAQ_BITS(0x20, 0, 0, 0, 1)
 #define VOLUME_MARK_SET GS_RGBAQ_BITS(0, 0x20, 0, GS_ALPHA_ONE, 1)
 
-// The alpha and depth test of a lit surface that is not opaque.
+// Returns the alpha and depth test of a lit surface that is not opaque.
 static inline u64 GetLitSurfaceTest(const Material* material)
 {
     if (material->flags & MATERIAL_FLAG_KEEP_DEST_ALPHA) {
@@ -450,8 +450,8 @@ static inline u64 GetLitSurfaceTest(const Material* material)
     return GS_TEST(1, GS_ATEST_GEQUAL, MATERIAL_ALPHA_REF, GS_AFAIL_FRAME_ONLY, 0, 0, 1, GS_ZTEST_GREATER);
 }
 
-// The alpha and depth test of a blended surface of the kinds that share the unlit case: MATERIAL_KIND_UNLIT tests
-// its image's alpha and the depth, the others (sky, overlay, warp page) neither.
+// Returns the alpha and depth test of a blended surface that is not lit: MATERIAL_KIND_UNLIT tests its image's alpha
+// and the depth, the other kinds drawn this way (sky, overlay, warp page) neither.
 static inline u64 GetBlendedSurfaceTest(const Material* material)
 {
     return GS_TEST(1, (material->kind == MATERIAL_KIND_UNLIT) ? GS_ATEST_GEQUAL : GS_ATEST_NEVER, MATERIAL_ALPHA_REF,
@@ -459,8 +459,8 @@ static inline u64 GetBlendedSurfaceTest(const Material* material)
                    0, 0, 1, (material->kind == MATERIAL_KIND_UNLIT) ? GS_ZTEST_GREATER : GS_ZTEST_ALWAYS);
 }
 
-// The same for a surface that leaves the depth buffer alone: no pixel passes the alpha test, and one that fails
-// writes the frame only.
+// Returns the same for a surface that leaves the depth buffer alone: no pixel passes the alpha test, and one that
+// fails it writes the frame only.
 static inline u64 GetNoDepthWriteTest(const Material* material)
 {
     return GS_TEST(1, GS_ATEST_NEVER, 0,
@@ -468,7 +468,7 @@ static inline u64 GetNoDepthWriteTest(const Material* material)
                    0, 0, 1, (material->kind != MATERIAL_KIND_UNLIT) ? GS_ZTEST_ALWAYS : GS_ZTEST_GREATER);
 }
 
-// The blend of a surface drawn over what is there: (Cs - B) * As + Cd, B the destination (a mix) or
+// Returns the blend of a surface drawn over what is there: (Cs - B) * As + Cd, B the destination (a mix) or
 // (additive) zero.
 static inline u64 GetSurfaceBlend(const Material* material)
 {
@@ -759,7 +759,7 @@ void ConvertRgbToHsv(Vec4* rgb, Vec4* hsv)
             hue = (g - b) / delta;
         } else if (g == max) {
             hue = 2.0f + (b - r) / delta;
-        } else if (b == max) {
+        } else if (b == max) { // always true here
             hue = 4.0f + (r - g) / delta;
         }
         hue *= 60.0f;
@@ -837,7 +837,7 @@ void ConvertRgb255ToHsv255(Vec4* rgb, Vec4* hsv)
     hsv->z *= 255.0f;
 }
 
-// The material with this key; null for MATERIAL_KEY_NONE or no match.
+// Finds the material with a key. Returns null for MATERIAL_KEY_NONE or when there is none.
 Material* FindMaterial(s32 key)
 {
     if (key == MATERIAL_KEY_NONE) {
@@ -893,8 +893,8 @@ void SetCursorCoords(MaterialCursor* cursor, f32 u, f32 v)
     QueueCursor(cursor);
 }
 
-// Copies what each cursor moved since the last flush shows, its frame's packets or its texture
-// coordinates, to wherever it is drawn.
+// Brings the packets up to date with the cursors that have moved since the last call: copies each one's frame, or its
+// texture coordinates, to every place it is drawn from.
 void FlushCursors(void)
 {
     MaterialCursor* cursor = g_pendingCursors;
