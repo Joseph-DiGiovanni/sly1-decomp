@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The kernel library's patch that gives the kernel calls on the TLB, and the call
-// ResumeFromSavedContext ends with.
+// The kernel library's patch that adds system calls to the kernel: those that write and read the TLB, and
+// the one ResumeFromSavedContext ends with.
 #include "common.h"
 #include "syscall_patch_slot.h"
 #include "kernel_calls.h"
@@ -17,7 +17,7 @@
 #define SYSCALL_TLB_EXTEND_SCRATCHPAD 0x59  // maps memory right after the scratchpad
 
 // The patch, and this file's own stubs (src/asm/tlb_patch.s). The patch begins with the handler of
-// SYSCALL_FIND_PATCHED_HANDLER, which gives those of the calls it adds.
+// SYSCALL_FIND_PATCHED_HANDLER, which returns the handlers of the calls it adds.
 extern u32 g_tlbPatchCode[];
 extern "C" void CopyIntoKernelForTlbPatch(u32 dst, void* src, s32 size);
 extern "C" u32 FindHandlerForTlbPatch(s32 number);

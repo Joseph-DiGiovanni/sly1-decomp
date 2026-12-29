@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The kernel library's set-up of the TLB: the entries that map memory, the hardware and the
-// scratchpad for the program.
+// Sets up the TLB for the program (kernel library): the entries that map memory, the hardware registers and
+// the scratchpad.
 #include "common.h"
 #include "system.h"
 #include "functions/command_channel.h"
@@ -42,7 +42,7 @@ extern "C" void WriteTlbEntryForSetUp(s32 index, u32 pageMask, u32 entryHi, u32 
 #define TLB_UNUSED_BASE 0xE0000000
 #define TLB_PAGE_PAIR_SHIFT 13
 
-// Sets the TLB up for the memory the console has.
+// Sets up the TLB for the memory the console has.
 s32 SetUpTlbForMemory(void)
 {
     if (QueryMemorySize() == TLB_MEMORY_SIZE_32MB) {

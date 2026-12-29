@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The kernel library's reset of the IOP, its interrupt switches, and its set-up before the program
-// starts (InitKernelLibrary).
+// The kernel library's reset of the IOP, the functions that turn interrupts on and off, and the library's
+// own set-up before the program's main loop (InitKernelLibrary).
 #include "common.h"
 #include "system.h"
 #include "semaphore_params.h"
@@ -125,8 +125,8 @@ extern const char g_ttyReceiveErrorText[] = "TTY: receive error";
 extern const char g_ttySendErrorText[] = "TTY: send err %d\n";
 extern const char g_ttyWordLengthErrorText[] = "TTY: err ti->wlen=%08x\n";
 
-// Disables interrupts; returns whether they were enabled. An interrupt taken with the di can leave
-// them enabled, so it is repeated until Status shows them off.
+// Disables interrupts. Returns whether they were enabled. An interrupt that arrives during the disabling
+// instruction can leave them enabled, so it is repeated until the Status register shows them off.
 extern "C" s32 DisableInterrupts(void)
 {
     u32 enabled = ReadCop0Status();
@@ -140,7 +140,7 @@ extern "C" s32 DisableInterrupts(void)
     return enabled != 0;
 }
 
-// Enables interrupts; returns whether they already were enabled.
+// Enables interrupts. Returns whether they already were enabled.
 extern "C" s32 EnableInterrupts(void)
 {
     u32 enabled = ReadCop0Status() & COP0_STATUS_EIE;

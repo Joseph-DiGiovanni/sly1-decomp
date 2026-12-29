@@ -12,13 +12,13 @@
 #define ALARM_HANDLER_CALLER_ADDRESS 0x82000
 #define ALARM_HANDLER_CALLER_SIZE 40
 
-// Timer 3's mode register, which the kernel runs the alarms on, and its bit that enables the
-// interrupt at the compare value.
+// The mode register of timer 3, on which the kernel runs the alarms, and the bit that enables its interrupt
+// at the compare value.
 #define TIMER3_MODE 0x10001810
 #define TIMER_MODE_COMPARE_INTERRUPT 0x100
 
-// The system calls the patch replaces. The last is past the end of the table of system calls, where
-// the handler of timer 3's interrupt is.
+// The system calls the patch replaces. SYSCALL_TIMER3_INTERRUPT is past the end of the table of system
+// calls, where the handler of timer 3's interrupt is.
 #define SYSCALL_SCHEDULE_ALARM 0xFC
 #define SYSCALL_CANCEL_ALARM 0xFD
 #define SYSCALL_SCHEDULE_ALARM_FROM_INTERRUPT 0xFE
@@ -27,8 +27,8 @@
 #define SYSCALL_END_ALARM_HANDLER 0x8
 
 // The patch, and this file's own stubs (src/asm/alarm_patch.s). The patch begins with the handler of
-// SYSCALL_FIND_PATCHED_HANDLER, which gives those of the calls it replaces. The other code runs an
-// alarm's handler outside the kernel: it sets a stack up, calls the handler and returns to the kernel
+// SYSCALL_FIND_PATCHED_HANDLER, which returns the handlers of the calls it replaces. The other code runs an
+// alarm's handler outside the kernel: it sets up a stack, calls the handler and returns to the kernel
 // with system call -8.
 extern u32 g_alarmPatchCode[];
 extern u32 g_alarmHandlerCallerCode[];
