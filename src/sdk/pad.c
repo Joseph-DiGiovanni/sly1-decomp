@@ -45,10 +45,7 @@ typedef struct PadFrame {
     u8 requestState;          /* a PadRequestState */
     u8 valid;                 /* 1 once the controller has replied */
     u8 unused4[6];
-    u8 maskByte0;             /* the report mask, least significant byte first */
-    u8 maskByte1;
-    u8 maskByte2;
-    u8 maskByte3;
+    u8 mask[4];               /* the report mask, least significant byte first */
 } PadFrame;
 typedef char check_PadFrame[sizeof(PadFrame) == 0x80 ? 1 : -1];
 
@@ -529,8 +526,7 @@ s32 GetPadReportMask(s32 port, s32 slot)
     if (frame->maskLevel < PAD_INFO_LEVEL_FULL) {
         return 0;
     }
-    return frame->maskByte0 + ((u64)frame->maskByte1 << 8) + ((u64)frame->maskByte2 << 16)
-           + ((u64)frame->maskByte3 << 24);
+    return frame->mask[0] + ((u64)frame->mask[1] << 8) + ((u64)frame->mask[2] << 16) + ((u64)frame->mask[3] << 24);
 }
 
 /* Asks for the bytes of a mask in the reports of a slot's controller. */
