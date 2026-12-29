@@ -265,14 +265,13 @@ void QueuePrediction(MpegDecoder* self, MpegPicture* src, s32 srcField, s32 dstF
     s32 chromaHeight = height >> 1;
     s32 chromaDstY = dstY >> 1;
     sourceX = (chromaDx >> 1) + (x >> 1);
-    s32 chromaSourceY;
     if (fieldRows) {
-        chromaSourceY = ((chromaDy >> 1) << 1) + srcField + chromaDstY + (y >> 1);
+        sourceY = ((chromaDy >> 1) << 1) + srcField + chromaDstY + (y >> 1);
     } else {
-        chromaSourceY = (chromaDy >> 1) + srcField + chromaDstY + (y >> 1);
+        sourceY = (chromaDy >> 1) + srcField + chromaDstY + (y >> 1);
     }
-    s32 chromaBlockRow = chromaSourceY >> 3;
-    offsetY = chromaSourceY - chromaBlockRow * 8;
+    s32 chromaBlockRow = sourceY >> 3;
+    offsetY = sourceY - chromaBlockRow * 8;
     halfX = chromaDx & 1;
     chromaBlockColumn = sourceX >> 3;
     halfY = chromaDy & 1;
