@@ -461,14 +461,16 @@ f32 FindNearestValueOutsideSpans(s32 count, ValueRange* spans, f32 x)
 // Varies the pace of a rival a little every few seconds, around that of racePace for its progress in the race.
 void UpdateVehiclePace(Vehicle* self)
 {
-    if (self != GetActiveControllable()) {
-        self->pace = ApproachValueWithRamp(self->pace, self->paceTarget, g_gameClock.dt, &g_paceRamp.ramp, NULL);
-        if (!(g_gameClock.time < self->paceChangeTime)) {
-            self->paceTarget = self->racePace.range.Limit(self->racePace.curve.Eval(GetRaceProgress(self)));
-            self->paceTarget += RandomFloatInRange(-0.05f, 0.05f);
-            self->paceChangeTime = g_gameClock.time + g_paceChangeInterval.Random();
-        }
+    if (self == GetActiveControllable()) {
+        return;
     }
+    self->pace = ApproachValueWithRamp(self->pace, self->paceTarget, g_gameClock.dt, &g_paceRamp.ramp, NULL);
+    if (g_gameClock.time < self->paceChangeTime) {
+        return;
+    }
+    self->paceTarget = self->racePace.range.Limit(self->racePace.curve.Eval(GetRaceProgress(self)));
+    self->paceTarget += RandomFloatInRange(-0.05f, 0.05f);
+    self->paceChangeTime = g_gameClock.time + g_paceChangeInterval.Random();
 }
 
 // Returns how far `to` is past `from` on a loop, the short way around; negative if it is behind.
@@ -588,29 +590,31 @@ void AimVehicleAlongPath(Vehicle* self)
     Vec4 tangent;
     Vec4 side;
     Vec4 toAim;
-    if (self->path) {
-        PathCurve* curve = self->path->curve;
-        SAMPLE_CURVE_AT_LENGTH(curve, self->pathDistance + g_pathLookAhead, &pathPoint, &tangent);
-        Vu0::Q(side) = Vu0::Normalize(Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Q(tangent)));
-        Vu0::Q(pathPoint) = Vu0::MulAddX(Vu0::Vec::Of(pathPoint), Vu0::Vec::Of(side), Vu0::Vec::LoadScalar(self->sideTarget)).q;
-        Vu0::Q(toAim) = Vu0::Sub(Vu0::Q(pathPoint), Vu0::Q(self->pos));
-        self->targetHeading = ArctangentOfRatio(toAim.y, toAim.x);
-        // The path's direction further ahead shows the bend
-        Vec4 probeTangent;
-        curve = self->path->curve;
-        SAMPLE_CURVE_AT_LENGTH(curve, self->pathDistance + g_pathLookAhead + g_turnProbeLength, NULL, &probeTangent);
-        f32 bendAngle = ComputeAngleBetweenVectors(&tangent, &probeTangent, NULL);
-        self->targetSpeed = self->pace * self->maxSpeed;
-        PathMarker* zone = self->activeZone;
-        if (zone) {
-            self->targetSpeed = MinF(zone->maxSpeed, self->targetSpeed);
-        }
-        // The speed at which the grip just holds it in the bend: sqrt(radius * grip * gravity)
-        if (bendAngle > 0.0f) {
-            f32 cornerSpeed = Fpu::Sqrt(g_cornerSpeedFactor[0] * (g_turnProbeLength / bendAngle) * self->grip * -self->gravity.z);
-            if (cornerSpeed < self->targetSpeed) {
-                self->targetSpeed = cornerSpeed;
-            }
+    if (!self->path) {
+        return;
+    }
+    PathCurve* curve = self->path->curve;
+    SAMPLE_CURVE_AT_LENGTH(curve, self->pathDistance + g_pathLookAhead, &pathPoint, &tangent);
+    Vu0::Q(side) = Vu0::Normalize(Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Q(tangent)));
+    Vu0::Q(pathPoint) = Vu0::MulAddX(Vu0::Vec::Of(pathPoint), Vu0::Vec::Of(side), Vu0::Vec::LoadScalar(self->sideTarget)).q;
+    Vu0::Q(toAim) = Vu0::Sub(Vu0::Q(pathPoint), Vu0::Q(self->pos));
+    self->targetHeading = ArctangentOfRatio(toAim.y, toAim.x);
+    // The path's direction further ahead shows the bend
+    Vec4 probeTangent;
+    curve = self->path->curve;
+    SAMPLE_CURVE_AT_LENGTH(curve, self->pathDistance + g_pathLookAhead + g_turnProbeLength, NULL, &probeTangent);
+    f32 bendAngle = ComputeAngleBetweenVectors(&tangent, &probeTangent, NULL);
+    self->targetSpeed = self->pace * self->maxSpeed;
+    PathMarker* zone = self->activeZone;
+    if (zone) {
+        self->targetSpeed = MinF(zone->maxSpeed, self->targetSpeed);
+    }
+    // The speed at which the grip just holds it in the bend: sqrt(radius * grip * gravity)
+    if (bendAngle > 0.0f) {
+        f32 cornerSpeed = Fpu::Sqrt(g_cornerSpeedFactor[0] * (g_turnProbeLength / bendAngle) * self->grip
+                                    * -self->gravity.z);
+        if (cornerSpeed < self->targetSpeed) {
+            self->targetSpeed = cornerSpeed;
         }
     }
 }

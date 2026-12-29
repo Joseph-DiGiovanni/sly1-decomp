@@ -196,17 +196,18 @@ static inline void UpdateRacePlace(Vehicle* self)
 static inline void UpdatePlaceInRace(Vehicle* self)
 {
     StateGraph* graph = FindRaceGraph(self);
-    if (graph) {
-        s32 key;
-        GetStateWalkerDestinationKey((StateWalker*)graph->walkers.head, &key);
-        switch (key) {
-        case RACE_KEY_RACING:
-        case RACE_KEY_RIVAL_FINISHED:
-            if (g_gameClock.time - self->placeChangeTime > 0.5f && self->path) {
-                UpdateRacePlace(self);
-            }
-            break;
+    if (!graph) {
+        return;
+    }
+    s32 key;
+    GetStateWalkerDestinationKey((StateWalker*)graph->walkers.head, &key);
+    switch (key) {
+    case RACE_KEY_RACING:
+    case RACE_KEY_RIVAL_FINISHED:
+        if (g_gameClock.time - self->placeChangeTime > 0.5f && self->path) {
+            UpdateRacePlace(self);
         }
+        break;
     }
 }
 
@@ -215,18 +216,20 @@ static inline void UpdatePlaceInRace(Vehicle* self)
 static inline void UpdateTallyContest(Vehicle* self)
 {
     StateGraph* graph = FindRaceGraph(self);
-    if (graph) {
-        StateWalker* walker = (StateWalker*)graph->walkers.head;
-        s32 key;
-        GetStateWalkerDestinationKey(walker, &key);
-        if (key == RACE_KEY_RACING) {
-            if (g_vanTallyCaption.ownCount >= g_vehicleTallyGoal) {
-                SetStateWalkerTarget(walker, RACE_KEY_WON);
-            } else if (g_fireSlugTallyCaption.ownCount >= g_vehicleTallyGoal) {
-                SetStateWalkerTarget(walker, RACE_KEY_LOST);
-                RaiseAssistForFailure(&g_assistController, 1.0f);
-            }
-        }
+    if (!graph) {
+        return;
+    }
+    StateWalker* walker = (StateWalker*)graph->walkers.head;
+    s32 key;
+    GetStateWalkerDestinationKey(walker, &key);
+    if (key != RACE_KEY_RACING) {
+        return;
+    }
+    if (g_vanTallyCaption.ownCount >= g_vehicleTallyGoal) {
+        SetStateWalkerTarget(walker, RACE_KEY_WON);
+    } else if (g_fireSlugTallyCaption.ownCount >= g_vehicleTallyGoal) {
+        SetStateWalkerTarget(walker, RACE_KEY_LOST);
+        RaiseAssistForFailure(&g_assistController, 1.0f);
     }
 }
 
@@ -342,15 +345,16 @@ static inline void KeepWheelContact(Vehicle* self, VehicleWheel* wheel, Collider
 // What driving over an object does: an explosive is set off, and a contact breakable that accepts the vehicle breaks.
 static inline void DriveOverObject(Vehicle* self, Collider* other)
 {
-    if (other->id != OBJECT_ID_LEVEL) {
-        if ((other->desc->flags & CLASS_FLAG_EXPLOSIVE) != 0) {
-            if (((Explosive*)other)->contactMode == EXPLOSIVE_CONTACT_ANY) {
-                StartExplosiveCountdown((Explosive*)other, 0.0f);
-            }
-        } else if (IsObjectOfKind(other, CLASS_CONTACT_BREAKABLE)
-            && ((ContactBreakable*)other)->breakPending == 0 && CanObjectBreak((Breakable*)other, self)) {
-            TouchContactBreakable((ContactBreakable*)other, self);
+    if (other->id == OBJECT_ID_LEVEL) {
+        return;
+    }
+    if ((other->desc->flags & CLASS_FLAG_EXPLOSIVE) != 0) {
+        if (((Explosive*)other)->contactMode == EXPLOSIVE_CONTACT_ANY) {
+            StartExplosiveCountdown((Explosive*)other, 0.0f);
         }
+    } else if (IsObjectOfKind(other, CLASS_CONTACT_BREAKABLE)
+               && ((ContactBreakable*)other)->breakPending == 0 && CanObjectBreak((Breakable*)other, self)) {
+        TouchContactBreakable((ContactBreakable*)other, self);
     }
 }
 
@@ -520,16 +524,17 @@ void StartVehicleKeyScene(Vehicle* self, s32 mode, PlacedObject* other)
 // and how far to the side of it the vehicle is.
 void LocateVehicleOnPath(Vehicle* self)
 {
-    if (self->path) {
-        Vec4 nearest;
-        Vec4 tangent;
-        Vec4 side;
-        FIND_NEAREST_CURVE_POINT_NEAR_TIME(self->path->curve, &self->pos, self->pathTime, NULL, &nearest, &tangent,
-                                           &self->pathTime, NULL);
-        Vu0::Q(side) = Vu0::Normalize(Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Q(tangent)));
-        self->pathDistance = self->path->curve->vt->lengthAtTime(self->path->curve, self->pathTime);
-        Vu0::StoreX(self->sideOffset, Vu0::Dot(Vu0::Sub(Vu0::Q(self->pos), Vu0::Q(nearest)), Vu0::Q(side)));
+    if (!self->path) {
+        return;
     }
+    Vec4 nearest;
+    Vec4 tangent;
+    Vec4 side;
+    FIND_NEAREST_CURVE_POINT_NEAR_TIME(self->path->curve, &self->pos, self->pathTime, NULL, &nearest, &tangent,
+                                       &self->pathTime, NULL);
+    Vu0::Q(side) = Vu0::Normalize(Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Q(tangent)));
+    self->pathDistance = self->path->curve->vt->lengthAtTime(self->path->curve, self->pathTime);
+    Vu0::StoreX(self->sideOffset, Vu0::Dot(Vu0::Sub(Vu0::Q(self->pos), Vu0::Q(nearest)), Vu0::Q(side)));
 }
 
 // Recomputes the collider's frame, then the vehicle's position on its path.
@@ -639,26 +644,28 @@ void AddVehicleLapMarker(Vehicle* self, ZoneShape* item)
 void AddVehicleZoneMarker(Vehicle* self, ZoneShape* item, f32 grip, f32 maxSpeed, BaseObject* spinEmitter,
                           BaseObject* trailEmitter)
 {
-    if (item && self->markerCount < ARRAY_COUNT(self->markers)) {
-        PathMarker* marker = &self->markers[self->markerCount++];
-        marker->item = item;
-        marker->kind = PATH_MARKER_KIND_ZONE;
-        marker->grip = grip;
-        marker->maxSpeed = maxSpeed;
-        marker->spinEmitter = spinEmitter;
-        marker->trailEmitter = trailEmitter;
+    if (!item || self->markerCount >= ARRAY_COUNT(self->markers)) {
+        return;
     }
+    PathMarker* marker = &self->markers[self->markerCount++];
+    marker->item = item;
+    marker->kind = PATH_MARKER_KIND_ZONE;
+    marker->grip = grip;
+    marker->maxSpeed = maxSpeed;
+    marker->spinEmitter = spinEmitter;
+    marker->trailEmitter = trailEmitter;
 }
 
 // Changes the vehicle's mode; VEHICLE_MODE_PAD also puts the player in it.
 void SetVehicleMode(Vehicle* self, s32 mode)
 {
-    if (mode != self->mode) {
-        self->mode = mode;
-        self->modeStartTime = g_gameClock.time;
-        if (mode == VEHICLE_MODE_PAD && self != GetActiveControllable()) {
-            ActivateControllable(self);
-        }
+    if (mode == self->mode) {
+        return;
+    }
+    self->mode = mode;
+    self->modeStartTime = g_gameClock.time;
+    if (mode == VEHICLE_MODE_PAD && self != GetActiveControllable()) {
+        ActivateControllable(self);
     }
 }
 
