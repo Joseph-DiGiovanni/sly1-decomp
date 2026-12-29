@@ -9,19 +9,19 @@
 # and its table holds the kernel's addresses. Assembly is needed: C has no form for COP0's
 # registers, ei and eret, and the compiler cannot place code for an address it is copied to.
 #
-# An alarm calls a function of the program once a number of ticks (horizontal blanks) of timer 3
-# has gone by. Up to 64 are set at once. Each has a number, 0 to 63, and a slot of its number:
-# when it is due, when it was set, the function, its argument and the program's $gp. The order
-# they are due in is a list of their numbers, a byte each. Timer 3 counts to 0xFFFF and starts
-# again, and interrupts when it is at its compare value, which is kept at the time the first alarm
-# of the list is due. The time of an alarm behind the counter's is taken to be past the next start
-# again.
+# An alarm calls a function of the program once a number of ticks of timer 3, which counts horizontal
+# blanks, has gone by. Up to 64 are set at once. Each has a number, 0 to 63, and the slot of that number
+# holds when it is due, when it was set, the function, its argument and the program's $gp. A list gives
+# their numbers, a byte each, in the order they are due. The timer interrupts when its count reaches its
+# compare value, which is kept at the time the first alarm of the list is due. The count wraps at 0x10000,
+# so an alarm whose time is less than the count is due after the next wrap.
 #
 # The kernel calls the handlers in kernel mode with interrupts off, with the call's arguments in
-# $4-$6, and takes $2 back. They change no register a function has to keep.
+# $4-$6, and takes $2 back. They change no register a function has to keep. COP0's $12 is Status, and
+# $14 EPC.
 #
-# A loop is at least seven instructions long, with nops where it has less to do: the EE may leave
-# a shorter one too early.
+# Every loop has at least seven instructions, with nops where it needs fewer: the EE may leave a shorter
+# one too early.
 
 	.include "syscall_stub.inc"
 
@@ -34,7 +34,7 @@
 	.equ ALARM_HANDLER_CALLER_SIZE, 40
 	.equ ALARM_HANDLER_STACK, 0x81FC0	# below the caller
 
-	.equ CALL_SCHEDULE, 0xFC		# up to 0xFF: schedule and cancel, then both for interrupts
+	.equ CALL_SCHEDULE, 0xFC		# then cancel, and 0xFE and 0xFF the same from an interrupt
 	.equ CALL_TIMER3_INTERRUPT, 0x12C
 	.equ CALL_END_ALARM_HANDLER, 8
 	.equ NOT_DONE, -1			# what a call that refuses returns
@@ -59,7 +59,7 @@
 	.equ USED, 0				# the numbers in use, a bit each
 	.equ COUNT, 8				# how many alarms are set
 	.equ KERNEL_SP, 12			# the kernel's $sp while an alarm's function runs
-	.equ ORDER, 16				# the alarms' numbers, a byte each, the first due first
+	.equ ORDER, 16				# the list: the alarms' numbers, a byte each, the first due first
 	.equ STATE_SIZE, 16 + 64
 
 # A slot. The slots come right after the patch, and need not be cleared.
@@ -100,7 +100,7 @@ handlers:
 	addiu	$11, $11, %lo(TIMER3)
 	.endm
 
-	.macro LOAD_DUE to, place		# when the alarm at a place of the order is due
+	.macro LOAD_DUE to, place		# when the alarm at a place of the list is due
 	lbu	\to, 0(\place)
 	sll	\to, \to, SLOT_SHIFT
 	addu	\to, \to, $9
@@ -111,16 +111,16 @@ handlers:
 # handler of the call of a number, 0 for a number the patch has none for.
 #   $4 the number
 find_handler:
-	addiu	$3, $4, -CALL_SCHEDULE
+	addiu	$3, $4, -CALL_SCHEDULE		# $3: the handler's place in the table
 	sltiu	$2, $3, 4
 	bnez	$2, 1f
-	 andi	$3, $3, 1			# the odd ones cancel
+	 andi	$3, $3, 1			# schedule for the even calls, cancel for the odd
 	xori	$2, $4, CALL_TIMER3_INTERRUPT
 	beqz	$2, 1f
-	 li	$3, 2
+	 li	$3, 2				# timer3_interrupt
 	xori	$2, $4, CALL_END_ALARM_HANDLER
 	bnez	$2, 2f
-	 li	$3, 3
+	 li	$3, 3				# end_alarm_handler
 1:	sll	$3, $3, 2
 	lui	$2, %hi(HANDLERS)
 	addu	$2, $2, $3
@@ -129,8 +129,8 @@ find_handler:
 2:	jr	$31
 	 move	$2, $0
 
-# Calls 0xFC and 0xFE: sets an alarm and returns its number, or refuses when 64 are set. It goes
-# after those due at the same time.
+# Calls 0xFC and 0xFE: sets an alarm, which goes after those due at the same time, and returns its
+# number. Refuses when 64 are set.
 #   $4 the ticks (the low 16 bits), $5 the function, $6 its argument
 schedule:
 	LOAD_BASES
@@ -148,21 +148,21 @@ schedule:
 
 2:	lw	$7, TIMER_COUNT($11)
 	andi	$4, $4, 0xFFFF
-	addu	$8, $4, $7			# due, not wrapped
+	addu	$8, $4, $7			# when it is due, not wrapped
 	lw	$12, COUNT($9)
 	addiu	$10, $9, ORDER
-	addu	$12, $12, $10			# the order's end
+	addu	$12, $12, $10			# the list's end
 3:	beq	$10, $12, 5f			# $10: the place of the first due after it
 	 nop
 	LOAD_DUE $3, $10
-	slt	$4, $3, $7			# behind the counter: past its next start
+	slt	$4, $3, $7			# less than the count: after the next wrap
 	sll	$4, $4, 16
 	or	$3, $3, $4
 	slt	$3, $8, $3
 	beqzl	$3, 3b
 	 addiu	$10, $10, 1
 
-4:	lbu	$3, -1($12)			# those from there on go up a place
+4:	lbu	$3, -1($12)			# the ones from there on move up a place
 	sb	$3, 0($12)
 	addiu	$12, $12, -1
 	nop
@@ -186,8 +186,8 @@ schedule:
 	sw	$6, SLOT_ARGUMENT($3)
 	sw	$28, SLOT_GP($3)
 
-# Has timer 3 interrupt when the first alarm of the order is due, or, from arm, at the time in $3.
-# Changes $3 and $24 alone.
+# Has timer 3 interrupt when the first alarm of the list is due or, entered at arm, at the time in $3.
+# Changes only $3 and $24.
 arm_first:
 	addiu	$3, $9, ORDER
 	LOAD_DUE $3, $3
@@ -204,8 +204,8 @@ refuse:
 	jr	$31
 	 li	$2, NOT_DONE
 
-# Calls 0xFD and 0xFF: takes an alarm away and returns the ticks since it was set. Refuses a
-# number not in use, and an alarm that is due already: the interrupt that runs it is waiting.
+# Calls 0xFD and 0xFF: cancels an alarm and returns the ticks since it was set. Refuses a number that is
+# not in use, and an alarm that is already due, whose interrupt is waiting.
 #   $4 the number
 cancel:
 	sltiu	$2, $4, 64
@@ -233,14 +233,14 @@ cancel:
 	sd	$3, USED($9)
 	lhu	$6, SLOT_SET($6)
 	lw	$2, TIMER_COUNT($11)
-	slt	$5, $2, $6			# the counter has started again
+	slt	$5, $2, $6			# the count has wrapped since
 	sll	$5, $5, 16
 	or	$2, $2, $5
 	subu	$2, $2, $6
 
 	addiu	$8, $9, ORDER
 	move	$5, $8
-2:	lbu	$7, 0($5)			# $5: its place in the order
+2:	lbu	$7, 0($5)			# $5: its place in the list
 	nop
 	nop
 	nop
@@ -252,7 +252,7 @@ cancel:
 	addiu	$6, $6, -1
 	sw	$6, COUNT($9)
 	addu	$8, $8, $6
-3:	beq	$5, $8, 4f			# those after it go down a place
+3:	beq	$5, $8, 4f			# the ones after it move down a place
 	 nop
 	lbu	$7, 1($5)
 	sb	$7, 0($5)
@@ -268,9 +268,9 @@ cancel:
 	jr	$31
 	 nop
 
-# The handler of timer 3's interrupt: runs the function of each alarm due at the time of the
-# first, in their order. An alarm that one of them sets for that time runs too.
-# The stack: 0 $ra, 8 $gp, 16 the time.
+# The handler of timer 3's interrupt: runs the functions of the first alarm of the list and of those due
+# at the same time, one that such a function sets included.
+# On the stack: $ra at 0, $gp at 8, the time at 16.
 timer3_interrupt:
 	addiu	$29, $29, -32
 	sd	$31, 0($29)
@@ -290,9 +290,9 @@ timer3_interrupt:
 	bal	arm
 	 nop
 
-# Takes the first alarm out and runs its function, in user mode and on a stack of its own, through
-# g_alarmHandlerCallerCode: function(number, time, argument), with the $gp of who set it. Its
-# number is free again by then.
+# Takes the first alarm off the list, frees its number and runs its function: function(number, time,
+# argument), with the $gp of the code that set it. The function runs in user mode and on a stack of its own,
+# through g_alarmHandlerCallerCode.
 run_first:
 	addiu	$5, $9, ORDER
 	lbu	$4, 0($5)
@@ -332,8 +332,7 @@ run_first:
 	nop
 
 # Call -8, which g_alarmHandlerCallerCode makes once the function returns: goes on with
-# timer3_interrupt, in kernel mode and on its stack. The function has kept the registers a
-# function keeps.
+# timer3_interrupt, in kernel mode and on its stack.
 end_alarm_handler:
 	mfc0	$2, $12
 	li	$3, ~STATUS_RETURN_MASK
@@ -366,9 +365,9 @@ none_left:
 	.org	g_alarmPatchCode + ALARM_PATCH_CODE_SIZE
 	.size g_alarmPatchCode, . - g_alarmPatchCode
 
-# Runs an alarm's function in user mode, for which it is outside the kernel's memory. Sets a stack
-# up, calls the function in $3, which has its arguments already, and goes back to the kernel with
-# call -8 (end_alarm_handler), which does not return here.
+# Runs an alarm's function in user mode, so it is copied outside the kernel's memory. Sets up a stack,
+# calls the function in $3, whose arguments are in place, and goes back to the kernel with call -8
+# (end_alarm_handler), which does not return.
 	.align 3
 	.globl g_alarmHandlerCallerCode
 	.type g_alarmHandlerCallerCode, @object

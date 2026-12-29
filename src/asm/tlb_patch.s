@@ -71,14 +71,14 @@ find_handler:
 1:	jr	$31
 	 nop
 
-# Call 0x55: writes an entry at a random index past the wired ones, and returns the index it has.
-# The entry has to be for a program's memory: an address from 0 (cached), 0x20000000 (uncached),
-# 0x30000000 (uncached accelerated) or 0x40000000, each up to the next 0x10000000.
+# Call 0x55: writes an entry at a random index past the wired ones, and returns its index. Refuses an
+# address that is not a program's: those start with the digit 0 (cached), 2 (uncached), 3 (uncached
+# accelerated) or 4.
 #   $4 PageMask, $5 EntryHi, $6 EntryLo0, $7 EntryLo1
 write_random:
 	srl	$3, $5, 28
 	li	$2, 1 << 0 | 1 << 2 | 1 << 3 | 1 << 4
-	srlv	$2, $2, $3			# the address's top digit picks its bit
+	srlv	$2, $2, $3			# a bit for each digit that is allowed
 	andi	$2, $2, 1
 	beqz	$2, refuse
 	 nop
@@ -158,9 +158,9 @@ refuse:
 	jr	$31
 	 li	$2, NOT_DONE
 
-# Call 0x59: maps the two pages of memory from a physical address right after the scratchpad, in a
-# wired entry, and returns its index. Address 0 takes the mapping away, and returns 0. An address
-# that is not a page's, or is in the kernel's memory, is refused.
+# Call 0x59: maps the two pages of memory at a physical address right after the scratchpad, in a wired
+# entry, and returns its index. Address 0 takes the mapping away and returns 0. Refuses an address that
+# is not a page's, or that is in the kernel's memory.
 #   $4 the physical address
 extend_scratchpad:
 	andi	$2, $4, PAGE_SIZE - 1
