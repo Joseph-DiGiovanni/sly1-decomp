@@ -1302,14 +1302,14 @@ void OutputFieldPicturePair(MpegDecoder* self, MpegPicture* topField, MpegPictur
     }
 }
 
-// The DMA chain that fetches a macroblock's predictions.
-static u8 g_blockChainTags[512];
-
-// A tag of the chain: the quadword count, the id and the address.
+// A tag of a DMA chain: the quadword count, the id and the address.
 struct SourceChainTag {
     u64 word;
     u64 unused;
 };
+
+// The chain that fetches a macroblock's predictions.
+static SourceChainTag g_blockChainTags[32];
 
 // Starts fetching the current macroblock's predictions into its work area in the scratchpad, two
 // transfers each.
@@ -1321,7 +1321,7 @@ void StartBlockChainToScratchpad(MpegDecoder* self)
         u64 first = (u64)((uptr)self->macroblock[self->currentMacroblock].src0[i] & EE_PHYSICAL_MASK) << 32;
         u64 second = (u64)((uptr)self->macroblock[self->currentMacroblock].src1[i] & EE_PHYSICAL_MASK) << 32;
         u64 id = ((i == blockCount - 1) ? DMA_TAG_REFE : DMA_TAG_REF) >> DMA_TAG_ID_SHIFT;
-        tag[0].word = first | (u64)DMA_TAG_REF | (MPEG_MACROBLOCK_DECODED_BYTES / 16);
+        tag[0].word = first | DMA_TAG_REF | (MPEG_MACROBLOCK_DECODED_BYTES / 16);
         tag[1].word = second | (id << DMA_TAG_ID_SHIFT) | (MPEG_MACROBLOCK_DECODED_BYTES / 16);
         tag += 2;
     }
