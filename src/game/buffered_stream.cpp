@@ -169,13 +169,21 @@ static inline s32 GetSectorReadError(BufferedStream* self)
     return GetDiscReadError();
 }
 
+// Returns how many bytes of that read have arrived. Only the low-level reader tells; for the other it is 0.
+static inline s32 GetSectorReadPosition(BufferedStream* self)
+{
+    if (self->flags & BUFFERED_STREAM_FLAG_LOW_LEVEL_DISC) {
+        return GetDiscReadPosition();
+    }
+    return 0;
+}
+
 // Sees how far the read in flight has got. When it is done goes on to the next sector, or after an error reads the
 // rest again.
 static inline void PollSectorRead(BufferedStream* self, s32 chunkBytes)
 {
     if (self->readSize > 0) {
-        s32 arrived = (self->flags & BUFFERED_STREAM_FLAG_LOW_LEVEL_DISC) ? GetDiscReadPosition() : 0;
-        arrived = MinInt(arrived + self->readStart, self->readSize);
+        s32 arrived = MinInt(GetSectorReadPosition(self) + self->readStart, self->readSize);
         if (self->readDone < arrived) {
             self->readDone = arrived;
         } else if (!IsSectorReadBusy(self)) {
