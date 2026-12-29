@@ -452,6 +452,13 @@ void ControlSwampSkiff(SwampSkiff* self, PadRecord* pad, f32 dt)
     }
 }
 
+static inline void HideSwampSkiffDisplays()
+{
+    g_minigameCountCaption.vt->hide(&g_minigameCountCaption);
+    g_piranhaCountCaption.vt->hide(&g_piranhaCountCaption);
+    g_timerElement.vt->hide(&g_timerElement);
+}
+
 // Shows the count of torches, the fuel and the timer while playing, unless a menu or a fade covers
 // the screen.
 void ShowSwampSkiffDisplays(SwampSkiff* self)
@@ -467,9 +474,7 @@ void ShowSwampSkiffDisplays(SwampSkiff* self)
         g_piranhaCountCaption.vt->show(&g_piranhaCountCaption);
         g_timerElement.vt->show(&g_timerElement);
     } else {
-        g_minigameCountCaption.vt->hide(&g_minigameCountCaption);
-        g_piranhaCountCaption.vt->hide(&g_piranhaCountCaption);
-        g_timerElement.vt->hide(&g_timerElement);
+        HideSwampSkiffDisplays();
     }
 }
 
@@ -625,9 +630,7 @@ void HandleSwampSkiffNotification(SwampSkiff* self, s32 kind, ObjectNotice* noti
         case SWAMP_SKIFF_STAGE_KEY_WON:
         case SWAMP_SKIFF_STAGE_KEY_TIMED_OUT:
             StopTimer(&g_timerElement);
-            g_minigameCountCaption.vt->hide(&g_minigameCountCaption);
-            g_piranhaCountCaption.vt->hide(&g_piranhaCountCaption);
-            g_timerElement.vt->hide(&g_timerElement);
+            HideSwampSkiffDisplays();
             SetWorldHudOwner(self->world, NULL);
             break;
         }
