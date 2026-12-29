@@ -184,7 +184,7 @@ static inline void UpdateSneakMusic(FlashlightGuard* self, Vec4* feet, f32 horiz
     } else {
         near = horizontalDistance < self->sneakMusicRadius && fabsf(delta.z) < self->sneakMusicHeight;
     }
-    if (near != 0) {
+    if (near) {
         if (!self->sneakSoundLevel) {
             self->sneakSoundLevel = PushSoundLevel(SOUND_LEVEL_MIN);
         }
@@ -252,14 +252,14 @@ s32 CanFlashlightGuardSeeTarget(FlashlightGuard* self)
         Vec4 boxMin = *eye;
         Vec4 boxMax = *eye;
         Vec4* points = (Vec4*)AllocateBackMemory(pointCount * sizeof(Vec4));
-        s32 blockerCount;
-        Collider** blockers;
         s32 i;
         for (i = 0; i < pointCount; i++) {
             TransformPointBetweenFrames(target, NULL, &localPoints[i], &points[i]);
             Vu0::Q(boxMin) = Vu0::Min(Vu0::Q(boxMin), Vu0::Q(points[i]));
             Vu0::Q(boxMax) = Vu0::Max(Vu0::Q(boxMax), Vu0::Q(points[i]));
         }
+        s32 blockerCount;
+        Collider** blockers;
         GatherCollidersInBox(self->world, NULL, &boxMin, &boxMax, (ColliderFilterFn)IsFlashlightSightBlocker, self,
                              &blockerCount, &blockers);
         for (i = 0; i < pointCount; i++) {
