@@ -709,7 +709,7 @@ void FormatConversionArg(FormatSpec* spec, OutputBuffer* sink, u8** va, const ch
 
 // Writes a format string and its arguments to the sink; stops early when the sink takes only part of a piece of plain
 // text.
-static inline void WriteFormattedText(OutputBuffer* sink, const char* text, void* args)
+static inline void WriteFormattedText(OutputBuffer* sink, const char* text, u8* args)
 {
     FormatSpec spec;
     const char* cursor = text;
@@ -729,8 +729,8 @@ static inline void WriteFormattedText(OutputBuffer* sink, const char* text, void
             cursor = percent;
         }
         if (*(const GlyphChar*)cursor == '%') {
-            s32 specLength = ParseFormatSpec((GlyphChar*)cursor, &spec, (u8**)&args);
-            FormatConversionArg(&spec, sink, (u8**)&args, cursor, specLength);
+            s32 specLength = ParseFormatSpec((GlyphChar*)cursor, &spec, &args);
+            FormatConversionArg(&spec, sink, &args, cursor, specLength);
             cursor += specLength;
         }
     }
@@ -739,7 +739,7 @@ static inline void WriteFormattedText(OutputBuffer* sink, const char* text, void
 // Writes a format string and its arguments to the sink, and returns the number of characters written.
 s32 FormatToOutputBuffer(OutputBuffer* sink, const char* fmt, void* args)
 {
-    WriteFormattedText(sink, fmt, args);
+    WriteFormattedText(sink, fmt, (u8*)args);
     FlushOutputBuffer(sink);
     return sink->count;
 }
