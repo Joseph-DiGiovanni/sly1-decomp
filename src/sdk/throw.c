@@ -79,11 +79,7 @@ void RunTerminateHook(void)
  * match of types from before type information. */
 void* MatchTypeNames(const char* handlerType, const char* thrownType, void* object)
 {
-    void* match = object;
-    if (CompareStrings(handlerType, thrownType) != 0) {
-        match = NULL;
-    }
-    return match;
+    return CompareStrings(handlerType, thrownType) == 0 ? object : NULL;
 }
 
 /* Does nothing. */
@@ -145,11 +141,11 @@ void** GetHandlerChainSlot(void)
 /* Runs and removes the cleanups of a handler. */
 static inline void RunCleanupList(void** cleanups)
 {
-    while (cleanups[0]) {
-        Cleanup* cleanup = cleanups[0];
+    while (*cleanups) {
+        Cleanup* cleanup = *cleanups;
         void (*destroy)(void*, s32) = cleanup->destroy;
         void* object = cleanup->object;
-        cleanups[0] = cleanup->next;
+        *cleanups = cleanup->next;
         destroy(object, DESTROY_ONLY);
     }
 }
@@ -218,11 +214,10 @@ void PopHandlerAndThrow(void)
 s32 ActiveExceptionMatches(void* type)
 {
     ExceptionRecordHeader* exception = *GetActiveExceptionSlot();
-    ExceptionMatchFn match = exception->match;
-    if (!match) {
+    if (!exception->match) {
         return 0;
     }
-    return match(exception, type, NULL) != 0;
+    return exception->match(exception, type, NULL) != 0;
 }
 
 /* The version of an exception record's layout. */
@@ -248,9 +243,10 @@ typedef struct HandlerRange {
  * their starts. */
 s32 FindInnermostRangeHandler(u32 pc, HandlerRange* ranges)
 {
-    s32 best, i;
+    s32 best = -1;
+    s32 i;
+
     if (ranges) {
-        best = -1;
         for (i = 0; ranges[i].start != HANDLER_SPAN_END; i++) {
             if (pc >= ranges[i].start && pc < ranges[i].end) {
                 if (best == -1 || (ranges[best].end >= ranges[i].end && ranges[best].start <= ranges[i].start)) {
@@ -270,18 +266,18 @@ s32 FindInnermostRangeHandler(u32 pc, HandlerRange* ranges)
 /* The handler, in a function's span table, for an exception thrown at a code address; 0 when there is
  * none. *cleanupOnly tells whether only cleanups were found. When resuming, `where` is the span whose
  * handler threw the exception on, and the search goes on after it. */
-s32 FindHandlerInSpanTable(void* where, void* table, ExceptionRecordHeader* exception, s32 resuming, s32* cleanupOnly)
+s32 FindHandlerInSpanTable(void* where, HandlerSpanTable* table, ExceptionRecordHeader* exception, s32 resuming,
+                           s32* cleanupOnly)
 {
     s32 handler = 0;
     u32 pc = (u32)where;
     HandlerSpan* spans;
     s32 i;
-    s32 taken;
 
     *cleanupOnly = 1;
     if (table) {
         i = 0;
-        spans = ((HandlerSpanTable*)table)->spans;
+        spans = table->spans;
         if (resuming != 0) {
             i = (HandlerSpan*)where - spans;
             pc = ((HandlerSpan*)where)->end - 1;
@@ -293,24 +289,20 @@ s32 FindHandlerInSpanTable(void* where, void* table, ExceptionRecordHeader* exce
         }
         /* The innermost span gives the handler; those around it are still searched for one that
          * takes the exception, so that the caller knows whether anyone does. */
-        while (spans[i].start != HANDLER_SPAN_END) {
+        for (; spans[i].start != HANDLER_SPAN_END; i++) {
             if (pc >= spans[i].start && pc < spans[i].end) {
                 if (spans[i].type) {
-                    if (exception->match) {
-                        taken = exception->match(exception, spans[i].type, table);
-                        if (taken != 0) {
-                            if (handler == 0) {
-                                handler = spans[i].handler;
-                            }
-                            *cleanupOnly = 0;
-                            return handler;
+                    if (exception->match && exception->match(exception, spans[i].type, table) != 0) {
+                        if (handler == 0) {
+                            handler = spans[i].handler;
                         }
+                        *cleanupOnly = 0;
+                        return handler;
                     }
                 } else if (handler == 0) {
                     handler = spans[i].handler;
                 }
             }
-            i++;
         }
     }
     return handler;
