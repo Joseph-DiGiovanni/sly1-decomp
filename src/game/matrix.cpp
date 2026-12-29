@@ -345,7 +345,7 @@ void ConvertMatrixToEulerAngles(const Mat3* self, Vec4* out)
     f32 pitch = Arcsine(-self->r[0].z);
     out->y = pitch;
     if (pitch < nearQuarterTurn) {
-        if (-nearQuarterTurn < pitch) {
+        if (pitch > -nearQuarterTurn) {
             out->x = ArctangentOfRatio(self->r[1].z, self->r[2].z);
             out->z = ArctangentOfRatio(self->r[0].y, self->r[0].x);
         } else {
