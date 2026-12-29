@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
-// The material animators but the crossfade (crossfade_animator.cpp): frames run through, forward and back, or jumped
-// between at random, the frame of a viewing angle, a scroll or a circle of the texture, and the eye, which turns
-// toward its object's gaze target.
+// The material animators except the crossfade (crossfade_animator.cpp). They play a material's frames through, play
+// them forward and back, jump between them at random or show the frame of a viewing angle; scroll the texture or move
+// it round a circle; and turn an eye toward its object's gaze target.
 #include "common.h"
 #include "material.h"
 #include "shapes.h"
@@ -164,7 +164,7 @@ static inline void MakeCoordsCursor(MaterialAnimator* self)
     self->cursor.flags = (self->cursor.flags & ~MATERIAL_CURSOR_FRAMES) | MATERIAL_CURSOR_COORDS;
 }
 
-// The load method's part of both animators that go over the frames.
+// The shared part of the load methods of the two animators that play the frames.
 static inline void LoadFrameCycle(FrameCycleAnimator* self, const AnimatorParams* params)
 {
     LoadMaterialAnimator(self, params);
@@ -198,7 +198,7 @@ void BindFrameRunAnimator(FrameRunAnimator* self)
     }
 }
 
-// Waits out the wait, then plays the frames through; at the end draws the next run.
+// Once the wait is over, plays the frames through; at the end picks the next run.
 void StepFrameRunAnimator(FrameRunAnimator* self, f32 dt)
 {
     if (!self->cursor.material || self->cursor.material->frameCount < 2) {
@@ -216,7 +216,7 @@ void StepFrameRunAnimator(FrameRunAnimator* self, f32 dt)
     SetCursorFrame(&self->cursor, (s32)self->framePosition);
 }
 
-// The time played over the run's time and its wait.
+// Returns the time played as a share of the run's time and its wait together.
 f32 GetFrameRunProgress(FrameRunAnimator* self)
 {
     return (self->framePosition / self->rate) / ((f32)self->cursor.material->frameCount / self->rate + self->drawnWait);
@@ -235,7 +235,7 @@ void BindFramePingPongAnimator(FramePingPongAnimator* self)
     }
 }
 
-// Waits out the wait, then plays the frames forward and back; back at the first draws the next run.
+// Once the wait is over, plays the frames forward and back; back at the first it picks the next run.
 void StepFramePingPongAnimator(FramePingPongAnimator* self, f32 dt)
 {
     if (!self->cursor.material || self->cursor.material->frameCount < 2) {
@@ -258,7 +258,7 @@ void StepFramePingPongAnimator(FramePingPongAnimator* self, f32 dt)
     SetCursorFrame(&self->cursor, (s32)self->framePosition);
 }
 
-// The time played over the run's time and its wait.
+// Returns the time played as a share of the run's time and its wait together.
 f32 GetFramePingPongProgress(FramePingPongAnimator* self)
 {
     f32 speed = self->rate;
@@ -279,7 +279,7 @@ void LoadRandomJumpAnimator(RandomJumpAnimator* self, const AnimatorParams* para
     self->waitMax = params->jumpWaitMax;
 }
 
-// Waits out the wait, then jumps to a random other frame and draws the next wait.
+// Once the wait is over, jumps to another frame at random and picks the next wait.
 void StepRandomJumpAnimator(RandomJumpAnimator* self, f32 dt)
 {
     if (!self->cursor.material || self->cursor.material->frameCount < 2) {
@@ -359,7 +359,7 @@ void StepScrollAnimator(ScrollAnimator* self, f32 dt)
     }
 }
 
-// Returns the mean of how far the two axes are to their wrap; one that does not move counts as all the way there.
+// Returns how far u and v are toward their wraps, on average. One that does not move counts as all the way there.
 f32 GetScrollProgress(ScrollAnimator* self)
 {
     f32 progress = 0.0f;
@@ -376,7 +376,7 @@ f32 GetScrollProgress(ScrollAnimator* self)
     return progress;
 }
 
-// Changes the scroll's speed: scales of the velocities it was loaded with.
+// Sets the scroll's speed as multiples of the velocities it was loaded with.
 void SetScrollScale(ScrollAnimator* self, f32 scaleU, f32 scaleV)
 {
     self->scaleU = scaleU;

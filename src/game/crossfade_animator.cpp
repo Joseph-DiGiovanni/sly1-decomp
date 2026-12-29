@@ -23,7 +23,7 @@ void LoadCrossfadeAnimator(CrossfadeAnimator* self, const AnimatorParams* src)
 }
 
 // Finds the animator's two materials and starts waiting. When the animator drives the first material and nothing
-// drives the second, it drives that one too. It runs over the frames of the longer one.
+// drives the second, it drives that one too. The crossfade runs over the frames of the one that has more.
 void BindCrossfadeAnimator(CrossfadeAnimator* self)
 {
     BindAnimatorMaterial(self);
