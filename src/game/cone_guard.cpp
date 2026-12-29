@@ -21,7 +21,7 @@
 #include "math_constants.h"
 #include "libm.h"
 
-// The sight and leash of a cone guard whose level does not give it others.
+// The sight, leash and attack of a cone guard, unless its level sets others.
 #define CONE_GUARD_NEAR_RANGE 1000.0f
 #define CONE_GUARD_FAR_RANGE 1500.0f
 #define CONE_GUARD_NEAR_ANGLE PI                        // to either side: all around
@@ -80,7 +80,7 @@ void DrawConeGuard(ConeGuard* self, Camera* camera, FadedTransform* transform)
     DrawAgent(self, camera, transform);
 }
 
-// Whether the guard must give its target up: it sees nothing, or the target is missing, going down or off the leash.
+// Whether the guard has no target to see: it is disabled, or the target is missing, going down or off the leash.
 static inline s32 HasConeGuardLostTarget(ConeGuard* self, PlacedObject* target)
 {
     if (self->disabled || !target) {

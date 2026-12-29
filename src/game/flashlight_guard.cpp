@@ -157,8 +157,8 @@ s32 IsFlashlightSightBlocker(FlashlightGuard* self, Collider* collider)
     return 1;
 }
 
-// Finds the feet of a target: the point on the ground or, in the air, TARGET_CENTER_HEIGHT below the center. A target
-// that is no character has only its center.
+// Finds the feet of a target: the point where it stands or, in the air, TARGET_CENTER_HEIGHT below its center. For a
+// target that is not a character, its center has to do.
 static inline void FindTargetFeet(PlacedObject* target, Vec4* feet)
 {
     if (IsObjectOfKind(target, CLASS_CHARACTER)) {
@@ -302,8 +302,8 @@ static inline void PointBeamAhead(FlashlightGuard* self, TargetAimPoseSource* ai
     aim->point = g_defaultLookPoint[0];
 }
 
-// Points the beam at what the guard looks at in its state or, without such an object, at the target of an
-// alerted guard that is free to turn, and straight ahead otherwise. The beam is larger while the squad
+// Points the beam at the object the level gives the guard to look at in its state. Without one, an alerted guard
+// that is free to turn points it at his target, and any other straight ahead. The beam is larger while the squad
 // searches or is alerted.
 void AimFlashlightBeam(FlashlightGuard* self)
 {

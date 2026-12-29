@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
-// FlashlightBeam: the beam of a flashlight guard, a volume of planes he sees Sly inside of
-// (IsPointInFlashlightBeam). The guard (flashlight_guard.cpp) finds his beam by id, aims it
-// (AimFlashlightBeam) and sets its target scale by his alert state; it is drawn at a uniform scale
-// that eases toward that target (UpdateFlashlightBeam).
+// FlashlightBeam: the beam of a flashlight guard, the volume he sees Sly in (IsPointInFlashlightBeam). The
+// guard (flashlight_guard.cpp) finds his beam by id, aims it and sets its target scale by his squad's state
+// (AimFlashlightBeam).
 #ifndef FLASHLIGHT_BEAM_H
 #define FLASHLIGHT_BEAM_H
 
@@ -17,9 +16,9 @@ struct FlashlightBeam : PlacedObject {
     FaceTreePlane* planes;  // the volume's planes, which the tree's nodes point to
     s32 nodeCount;
     FaceTreeNode* nodes;    // the face tree over them
-    RampProfileHead scaleRamp; // eases currentScale to targetScale; 1.0, 0.2, 0.1 at set-up
-    f32 currentScale;       // 1.0 at set-up
-    f32 targetScale;        // 1.0 at set-up
+    RampProfileHead scaleRamp; // how currentScale goes to targetScale
+    f32 currentScale;       // the scale it has now, 1 for full size
+    f32 targetScale;        // the scale its guard wants
     u8 reserved[12];
 };
 

@@ -14,7 +14,7 @@
 #include "functions/game_clock.h"
 #include "functions/render_frame.h"
 
-// Initializer of the flashlight beam: full size, growing or shrinking by 1 a second.
+// Sets a beam up at full size. It grows and shrinks by up to 1 a second.
 void InitFlashlightBeam(FlashlightBeam* self)
 {
     InitPlacedObject(self);
@@ -23,14 +23,14 @@ void InitFlashlightBeam(FlashlightBeam* self)
     self->scaleRamp.Set(1.0f, 0.2f, 0.1f);
 }
 
-// The flashlight beam's load method, which reads the volume the beam lights.
+// Loads the beam with the volume it lights.
 void LoadFlashlightBeam(FlashlightBeam* self, BufferedStream* stream)
 {
     LoadPlacedObject(self, stream);
     ReadVolumeTree(stream, &self->planeCount, &self->planes, &self->nodeCount, &self->nodes);
 }
 
-// The flashlight beam's update method: eases its scale toward the target.
+// Eases the beam's scale toward its target.
 void UpdateFlashlightBeam(FlashlightBeam* self, f32 dt)
 {
     UpdatePlacedObject(self, dt);
@@ -38,7 +38,7 @@ void UpdateFlashlightBeam(FlashlightBeam* self, f32 dt)
                                                &self->scaleRamp, NULL);
 }
 
-// The flashlight beam's draw method: draws it at its scale.
+// Draws the beam at its scale.
 void DrawFlashlightBeam(FlashlightBeam* self, Camera* camera, FadedTransform* transform)
 {
     Mat4A scale;
@@ -49,7 +49,7 @@ void DrawFlashlightBeam(FlashlightBeam* self, Camera* camera, FadedTransform* tr
     DrawPlacedObject(self, camera, &scaled);
 }
 
-// Whether a point of the world is in the beam.
+// Whether a point of the world is in the beam. Nothing is in one that has shrunk to nothing.
 s32 IsPointInFlashlightBeam(FlashlightBeam* self, const Vec4* point)
 {
     Vec4 localPoint;
