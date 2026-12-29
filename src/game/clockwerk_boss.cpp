@@ -307,7 +307,7 @@ void UpdateJetpack(Jetpack* self, f32 dt)
     SetBlendItemWeights(self->leanBlend, sizeof(BlendItemSlot), JETPACK_LEAN_CLIP_COUNT, self->leanItems);
 }
 
-// Ends a hit a lucky charm has taken when its clip is over, or early on a press of Cross.
+// Ends a hit that a lucky charm has taken: when its clip is over, or sooner if Cross is pressed at the right moment.
 static inline void RecoverFromJetpackHit(Jetpack* self, PadRecord* pad)
 {
     AnimationPlayer* clipPlayer = self->modeAnimPlayer;
@@ -660,7 +660,7 @@ void StartClockwerkBoss(ClockwerkBoss* self)
     SetClockwerkBossLookEnabled(self, 1);
 }
 
-// Blends his flight by the speed he flies ahead or back at.
+// Blends his flight clips by how fast he flies forward or backward.
 static inline void BlendClockwerkFlight(ClockwerkBoss* self, const Vec4& velocity)
 {
     f32 speed = ClampBetween(velocity.x / g_clockwerkFlyBlendSpeed, -1.0f, 1.0f);
@@ -677,7 +677,7 @@ static inline void BlendClockwerkFlight(ClockwerkBoss* self, const Vec4& velocit
     SetBlendItemWeights(self->flightBlend, sizeof(BlendItemSlot), CLOCKWERK_FLIGHT_CLIP_COUNT, self->flightItems);
 }
 
-// Blends his hover by the way he moves; he has no clip for moving back.
+// Blends his hover clips by the way he moves. He has none for moving back.
 static inline void BlendClockwerkHover(ClockwerkBoss* self, const Vec4& velocity)
 {
     f32 forwardWeight = ClampBetween(velocity.x / g_clockwerkHoverBlendSpeedX, 0.0f, 1.0f);

@@ -692,7 +692,7 @@ void SetPickupState(Pickup* self, s32 state)
     SetPickupWalkerKey(self, walkerKey);
 }
 
-// Has an effect spawner spawn its effect at the pickup.
+// Makes an effect spawner spawn its effect at the pickup.
 static inline void SpawnEffectAtPickup(BaseObject* effect, Pickup* self)
 {
     ObjectMessage msg;
@@ -828,8 +828,8 @@ static inline void StartPickupLifetime(PickupClass* self)
     }
 }
 
-// Starts a collect flight, effect, which carries a collected pickup's image to its counter on the screen and has it
-// counted on arrival (params->onArrive).
+// Sends the image of a collected pickup to its counter on the screen with a collect flight effect, which counts the
+// pickup when it arrives (params->onArrive).
 static inline void FlyToCounter(Effect* effect, Pickup* self, const CollectFlightParams* params)
 {
     effect->source = self;
@@ -910,7 +910,7 @@ void InitTreasureKey(TreasureKey* self)
     }
 }
 
-// The treasure key's setState method: a collected key counts for the level and the episode, has the
+// The treasure key's setState method: a collected key counts for the level and the episode, makes the
 // player celebrate, sets the assist level back to 0 and autosaves the game. In US the key does not count for
 // the episode once the running code has failed its checksum.
 void SetTreasureKeyState(TreasureKey* self, s32 state)

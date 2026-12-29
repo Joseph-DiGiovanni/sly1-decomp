@@ -238,7 +238,7 @@ static inline void JudgeMzRubyPress(MzRubyDodgeCollider* self, u32 pressed)
     }
 }
 
-// Throws Sly back into the fight for a note he missed, and has Mz. Ruby end the song to taunt him.
+// Throws Sly back into the fight for a note he missed, and makes Mz. Ruby stop the song and taunt him.
 static inline void ThrowPlayerForMissedNote(MzRubyDodgeCollider* self)
 {
     HitRequest hit;
@@ -659,8 +659,7 @@ void EnterMzRubyBossState(MzRubyBoss* self, s32 previousState, Animation* clip)
     }
 }
 
-// Has her cast a note of the timeline, and the dodge collider expect its answer after her response
-// delay.
+// Makes her cast a note of the timeline, and tells the dodge collider to expect the answer after her response delay.
 void ScheduleMzRubyBossNote(MzRubyBoss* self, MzRubyTimelineEntry* entry)
 {
     s32 note = entry->value;
@@ -676,7 +675,7 @@ void ScheduleMzRubyBossNote(MzRubyBoss* self, MzRubyTimelineEntry* entry)
     AppendMzRubyExpectedPress(self->dodgeCollider, &expected);
 }
 
-// Throws the note she casts at the place it is meant for, at the speed that brings it there as Sly's time to answer runs out.
+// Throws the note she casts at its target, at the speed that gets it there just as Sly's time to answer runs out.
 static inline void ThrowMzRubyNote(MzRubyBoss* self)
 {
     Vec4 launchPos;
