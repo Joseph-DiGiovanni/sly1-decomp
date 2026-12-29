@@ -264,7 +264,7 @@ s32 IsWarpEntryAvailable(WarpPage* self, s32 entry, s32* outEpisode, s32* outLev
             exists = 0;
         }
         if (entry == WARP_ENTRY_HUB_GATE) {
-            if (exists && g_saveData->episodes[pageEpisode].levels[WARP_ENTRY_HUB].flags & LEVEL_FLAG_VISITED) {
+            if (exists && (g_saveData->episodes[pageEpisode].levels[WARP_ENTRY_HUB].flags & LEVEL_FLAG_VISITED)) {
                 available = (g_saveData->episodes[pageEpisode].flags & g_warpHubGateFlags[pageEpisode]) != 0;
             }
         } else {
