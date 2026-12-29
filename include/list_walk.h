@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
-// Walks along an ObjectList that stay valid when an item is removed on the way: RemoveFromList moves every
-// walk that stands on the item (g_activeListFrames) back to the one before it.
+// Walks along an ObjectList. A ListWalk stays valid when an item is removed on the way: RemoveFromList moves
+// every registered walk (g_activeListFrames) that stands on the item back to the one before it. A SimpleListWalk is
+// not registered.
 #ifndef LIST_WALK_H
 #define LIST_WALK_H
 
@@ -35,6 +36,15 @@ inline void EndListWalk(ListFrame* it)
 struct ListWalk : ListFrame {
     ListWalk(ObjectList* l) { BeginListWalk(this, l); }
     ~ListWalk() { EndListWalk(this); }
+};
+
+// A walk whose frame stays off g_activeListFrames, for a loop that leaves the items in the list: one removed while the
+// walk stands on it ends the walk early.
+//     SimpleListWalk<Crab> walk;
+//     for (Crab* crab = walk.First(&crabs); crab; crab = walk.Next(crab->crabLink.next))
+template <class T> struct SimpleListWalk : ListFrame {
+    T* First(ObjectList* l) { return (T*)l->head; }
+    T* Next(void* next) { return (T*)next; }
 };
 
 #endif

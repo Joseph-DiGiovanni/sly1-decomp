@@ -415,7 +415,6 @@ void ReframePlacedObject(PlacedObject* self, PlacedObject* frame)
 // frame, binds the model's bones and does the same for each child.
 void PostLoadPlacedObject(PlacedObject* self)
 {
-    ListFrame frame;
     ResolveLinkRecordObjects(self);
     SavePlacedObjectInitialFrame(self);
     TargetAimPoseSource* aim = self->targetAimSource;
@@ -426,7 +425,8 @@ void PostLoadPlacedObject(PlacedObject* self)
         }
     }
     BindModelBones(&self->model, self);
-    for (BaseObject* child = (BaseObject*)self->children.head; child; child = child->next) {
+    SimpleListWalk<BaseObject> walk;
+    for (BaseObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->postLoad) {
             child->desc->postLoad(child);
         }
@@ -1226,9 +1226,9 @@ static inline void GiveOutlineColor(PlacedObject* self, u32 rgba)
 // Gives the object and the placed objects below it an outline color of their own (RGBA).
 void SetObjectTreeOutlineColor(PlacedObject* self, u32 rgba)
 {
-    ListFrame frame;
     GiveOutlineColor(self, rgba);
-    for (PlacedObject* child = (PlacedObject*)self->children.head; child; child = (PlacedObject*)child->next) {
+    SimpleListWalk<PlacedObject> walk;
+    for (PlacedObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_PLACED_OBJECT) {
             SetObjectTreeOutlineColor(child, rgba);
         }
@@ -1264,13 +1264,13 @@ void UpdateOutlinePulse(PlacedObject* self, f32 dt)
 // it: they are drawn in the portrait group and lit by the window's light.
 void SetObjectTreePortraitWindow(PlacedObject* self, PortraitWindow* window)
 {
-    ListFrame frame;
     for (s32 i = 0; i < self->model.partCount; i++) {
         ModelPart* part = &self->model.parts[i];
         part->drawGroup = DRAW_GROUP_PORTRAIT;
         part->portraitWindow = window;
     }
-    for (PlacedObject* child = (PlacedObject*)self->children.head; child; child = (PlacedObject*)child->next) {
+    SimpleListWalk<PlacedObject> walk;
+    for (PlacedObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_PLACED_OBJECT) {
             SetObjectTreePortraitWindow(child, window);
         }
@@ -2536,8 +2536,9 @@ void SortPoseSources(PlacedObject* self)
 // OBJECT_ID_NONE. Null when there is none.
 AnimationPlayer* FindObjectAnimationPlayer(PlacedObject* self, s32 animationId)
 {
-    ListFrame frame;
-    for (AnimationPlayer* player = (AnimationPlayer*)self->world->animationPlayers.head; player; player = player->next) {
+    SimpleListWalk<AnimationPlayer> walk;
+    for (AnimationPlayer* player = walk.First(&self->world->animationPlayers); player;
+         player = walk.Next(player->next)) {
         if (player->object == self && (animationId == OBJECT_ID_NONE || MatchesObjectId(player->anim, animationId))) {
             return player;
         }
@@ -2549,8 +2550,8 @@ AnimationPlayer* FindObjectAnimationPlayer(PlacedObject* self, s32 animationId)
 // there is none.
 StateWalker* FindObjectStateWalker(PlacedObject* self, s32 graphId)
 {
-    ListFrame frame;
-    for (StateWalker* walker = (StateWalker*)self->world->stateWalkers.head; walker; walker = walker->worldNext) {
+    SimpleListWalk<StateWalker> walk;
+    for (StateWalker* walker = walk.First(&self->world->stateWalkers); walker; walker = walk.Next(walker->worldNext)) {
         if (walker->object == self && (graphId == OBJECT_ID_NONE || MatchesObjectId(walker->graph, graphId))) {
             return walker;
         }
@@ -3009,14 +3010,14 @@ void SetObjectScrollScale(PlacedObject* self, f32 scaleU, f32 scaleV)
 // Sets the ratio of the crossfading textures of the object and the placed objects below it.
 void SetObjectTreeCrossfadeRatio(PlacedObject* self, f32 ratio)
 {
-    ListFrame frame;
     for (s32 i = 0; i < self->model.animatorCount; i++) {
         MaterialAnimator* animator = self->model.animators[i];
         if (animator->type == ANIMATOR_CROSSFADE) {
             SetCrossfadeRatio((CrossfadeAnimator*)animator, ratio);
         }
     }
-    for (PlacedObject* child = (PlacedObject*)self->children.head; child; child = (PlacedObject*)child->next) {
+    SimpleListWalk<PlacedObject> walk;
+    for (PlacedObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_PLACED_OBJECT) {
             SetObjectTreeCrossfadeRatio(child, ratio);
         }

@@ -36,10 +36,10 @@ void QueueObjectForRegroup(World* world, PlacedObject* obj)
 // Joins other's cluster onto the end of self's, whose members then all have self as their owner.
 void MergeObjectClusters(World* world, PlacedObject* self, PlacedObject* other)
 {
-    ListFrame frame;
     if (self != other) {
-        for (PlacedObject* member = (PlacedObject*)other->cluster.head; member;
-             member = (PlacedObject*)member->clusterLink.next) {
+        SimpleListWalk<PlacedObject> walk;
+        for (PlacedObject* member = walk.First(&other->cluster); member;
+             member = walk.Next(member->clusterLink.next)) {
             member->clusterOwner = self;
         }
         SpliceListToEnd(&self->cluster, &other->cluster);
@@ -149,11 +149,11 @@ void RegroupQueuedObjects(World* world)
 // Freezes or unfreezes an object and the placed objects under it.
 void SetObjectTreeFrozen(PlacedObject* self, s32 frozen)
 {
-    ListFrame frame;
     if (self->desc->setFrozen) {
         self->desc->setFrozen(self, frozen);
     }
-    for (PlacedObject* child = (PlacedObject*)self->children.head; child; child = (PlacedObject*)child->next) {
+    SimpleListWalk<PlacedObject> walk;
+    for (PlacedObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_PLACED_OBJECT) {
             SetObjectTreeFrozen(child, frozen);
         }

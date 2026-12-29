@@ -244,9 +244,13 @@ A volatile cast on an otherwise ordinary local is not allowed.
 ### Unused locals
 
 An unused local is allowed only as a type the original plausibly declared. GCC 2.95 gives an
-unused struct local a stack slot, so retail's frames show where the original had one. When a list
-walk has an unused 16-byte gap in its frame, declare the walk's frame: `ListFrame frame;`
-(include/list_iter.h). Not allowed: a padding array (`s32 scratch[4];`), a made-up type, or a field
+unused struct local a stack slot, so retail's frames show where the original had one. When a function
+that walks a list has an unused 16-byte gap in its frame, walk the list with a `SimpleListWalk<T>`
+(include/list_walk.h), which is a ListFrame: `for (T* item = walk.First(&list); item; item =
+walk.Next(item->link.next))`. Declare it just before the loop, or among the other locals where their
+order in the frame asks for it; one object serves all the loops of the function. An inline helper
+that walks has its own. A walk without the gap stays a plain loop. Not allowed: a bare
+`ListFrame frame;` that nothing uses, a padding array (`s32 scratch[4];`), a made-up type, or a field
 that only exists to size the frame.
 
 ### Flags

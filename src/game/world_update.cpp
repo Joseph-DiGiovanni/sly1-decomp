@@ -2,7 +2,6 @@
 // The world's update each frame, and the checksum of the game's code that runs along with it.
 #include "common.h"
 #include "crc32.h"
-#include "list_iter.h"
 #include "list_walk.h"
 #include "base_object.h"
 #include "placed_object.h"
@@ -136,8 +135,8 @@ void UpdateWorldGameTime(World* self, f32 dt)
 // whose swept contact hit last frame keeps the position it was swept from for one more frame.
 void SavePreviousPartPositions(World* self)
 {
-    ListFrame frame;
-    for (Collider* object = (Collider*)self->updatedObjects.head; object; object = (Collider*)object->updatedLink.next) {
+    SimpleListWalk<Collider> walk;
+    for (Collider* object = walk.First(&self->updatedObjects); object; object = walk.Next(object->updatedLink.next)) {
         for (Collider* part = object->firstPart(); part; part = part->nextPart()) {
             if (!part->hasSweptContact) {
                 part->descriptor()->savePreviousPosition(part);

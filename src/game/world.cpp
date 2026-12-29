@@ -9,7 +9,6 @@
 #include "vu0.h"
 #include "float_bits.h"
 #include "sound_level.h"
-#include "list_iter.h"
 #include "chicken_hunt.h"
 #include "screen_element.h"
 #include "warp_page.h"
@@ -867,9 +866,10 @@ static inline void CreatePooledObjects(World* world, s32 classId, s32 id, s32 co
 // Brings the level's objects to life: postLoad over all of the tree, then start, each followed by the calls it queued.
 static inline void StartWorldObjects(World* self)
 {
-    ListFrame postLoadFrame;
     RunQueuedCalls(self);
-    for (BaseObject* object = (BaseObject*)self->rootObjects.head; object; object = object->next) {
+    SimpleListWalk<BaseObject> postLoadWalk;
+    for (BaseObject* object = postLoadWalk.First(&self->rootObjects); object;
+         object = postLoadWalk.Next(object->next)) {
         if (object->desc->postLoad) {
             object->desc->postLoad(object);
         }

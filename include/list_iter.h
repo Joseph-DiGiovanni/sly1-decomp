@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The frame of a list walk (list_walk.h), kept on the stack of the function that walks.
-// g_activeListFrames points to the innermost one, so that RemoveFromList can move every walk that
-// stands on the item it removes.
+// g_activeListFrames points to the innermost one that BeginListWalk has registered, so that RemoveFromList
+// can move every such walk that stands on the item it removes.
 #ifndef LIST_ITER_H
 #define LIST_ITER_H
 

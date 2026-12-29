@@ -131,8 +131,8 @@ Measured on this compiler; add to this list when you learn something.
   function and the local hold an `s32`.
 - **The frame is set by the locals that are used**, laid out in declaration order: a frame that
   is off while the body matches usually means a missing local (a 12-float array, a 0x50-byte
-  struct). An unused local counts only as a type the original plausibly declared, such as a list
-  walk's `ListFrame frame;` (matching/AGENTS.md, "Unused locals"), never a padding array.
+  struct), or 16 bytes for a list walk that is a `SimpleListWalk<T>` in the original
+  (matching/AGENTS.md, "Unused locals"). Never a padding array.
 - **Callees take what they read.** Count a callee's parameters from its own disassembly: an extra
   argument changes the caller's prologue and delay slots. When retail leaves `$a0` untouched and
   sets only `$a1`, the callee has a first parameter that is passed on unchanged.

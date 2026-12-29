@@ -149,8 +149,8 @@ void CopyObjectGroup(ObjectGroup* self, ObjectGroup* src)
     self->groupLink = groupLink;
     ObjectList oldMembers = self->members;
     ClearList(&self->members);
-    ListFrame frame;
-    for (ObjectGroupMember* oldLink = (ObjectGroupMember*)oldMembers.head; oldLink; oldLink = oldLink->next) {
+    SimpleListWalk<ObjectGroupMember> walk;
+    for (ObjectGroupMember* oldLink = walk.First(&oldMembers); oldLink; oldLink = walk.Next(oldLink->next)) {
         PlacedObject* copy = (PlacedObject*)self->parent->children.head;
         while (copy && copy->groupRecord != oldLink) {
             copy = (PlacedObject*)copy->next;
