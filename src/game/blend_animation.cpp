@@ -203,8 +203,8 @@ void BuildCombinedBlendAnimation(Collider* owner, s32 stride, s32 count, void* i
     PopBackMemoryMark();
 }
 
-// Puts in each item, at rangeOffset, the ranges its clip has between the given markers, for a sequence
-// of BuildCombinedBlendAnimation.
+// Fills in each item's own ranges for a sequence of BuildCombinedBlendAnimation, at rangeOffset in the item: the
+// stretches of its clip from each of the given markers to the next.
 void FillBlendItemKeyRanges(s32 stride, s32 count, void* items, s32 rangeOffset, s32 markerCount, s32* markers)
 {
     for (s32 i = 0; i < count; i++) {
@@ -231,9 +231,9 @@ void FillBlendItemKeyRanges(s32 stride, s32 count, void* items, s32 rangeOffset,
     }
 }
 
-// Works out how long a blend with these weights is, and for a sequence its ranges. Each length
-// is the mean of the clips' by weight. So is the first range's start, as a fraction of the cycle, with each
-// clip's taken within half a cycle of the first one's.
+// Works out the length of a blend with these weights and, for a sequence, its ranges. Each length is the mean of the
+// clips' lengths by weight. The first range's start, as a fraction of the cycle, is a mean by weight too: each clip's
+// is first brought within half a cycle of the first clip's.
 void ComputeBlendedDuration(s32 stride, s32 count, void* items, s32 rangeOffset, s32 rangeCount, BlendKeyRange* ranges,
                             f32* outDuration)
 {
