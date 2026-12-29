@@ -224,6 +224,8 @@ s32 HandleMurrayObjectEvent(Murray* self, ObjectEvent* event)
         return 0;
     }
     SendHitNotice(self, event->source);
+    // HandleAgentObjectEvent already sends this notice for a hit that hurts him. The second only has the guards who
+    // hear it choose the time of their taunt again.
     return 1;
 }
 
