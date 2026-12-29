@@ -21,7 +21,7 @@ enum CameraTurnAxis {
 struct ColliderPose {
     s32 flags;              // ColliderPoseFlag bits
     Vec4 position;          // where the camera looks
-    Vec4 velocity;          // its own, or while Sly climbs his speed along what he climbs
+    Vec4 velocity;          // the collider's velocity; for a climbing Sly, his climbing speed along the climbable
     f32 heading;            // where a camera behind it sits, as an angle about it
     f32 lookAheadDistance;  // how far in front of it the camera looks
     f32 lastBusyTime;       // the last time Sly was not standing idle; for any other collider the present time
