@@ -88,7 +88,7 @@ enum CallFrameOpcode {
 
 /* The registered tables. */
 static FrameTable* g_frameTableList;
-/* Their lock, which does nothing in a runtime for one thread. */
+/* Their lock. The two functions that take and release it do nothing. */
 static s32 g_frameTableLock = 0;
 
 static inline s32 LockFrameTables(s32* lock) { return 0; }
@@ -204,8 +204,8 @@ static inline void SortFrames(FrameArray* frames)
     }
 }
 
-/* Sorts the descriptions collected, count of them, and returns them. They come almost sorted, so only
- * those out of order are sorted, and merged back. */
+/* Sorts the descriptions collected, count of them, and returns them. Only those out of order are sorted,
+ * and merged back. */
 FrameDesc** SortCollectedFrames(FrameSort* sort, s32 count)
 {
     if (sort->frames.count != count) {
