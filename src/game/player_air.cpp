@@ -128,7 +128,7 @@ ValueRange g_doubleJumpRiseRange = { -F32_MAX, 682.0f };
 #define LEAP_MAX_COST 1500.0f        // the worst ScorePlayerLanding score taken
 #define LEAP_LOOKAHEAD_TIME 0.25f    // how far ahead Sly's own motion is followed
 #define LEAP_BARREL_RADIUS 100.0f    // how near he must soon pass to a barrel
-// The share of a target's radius within which a fall that gets no nearer still counts.
+// Falling, he also leaps to a target that he gets no nearer to, within this share of its radius.
 #define LEAP_FALLING_RADIUS_SCALE 0.25f
 
 // Adds to the step's force what brakes a fall faster than his top speed. The test for a launch always holds:
@@ -227,7 +227,7 @@ static inline void StartPlayerLeap(Player* player, f32 flightTime, const Vec4& l
     player->landingPoseSource->velocity.z = player->velocity.z + flightTime * player->gravity.z;
 }
 
-// Works out again what the barrel he leaps to can touch, and the one he had before, when that is another.
+// When he leaps to another barrel than the one he had before, works out again what each of the two can touch.
 // Bug: self->barrel still names the old barrel here, so that one goes on ignoring Sly. The new one is worked out again
 // once self->barrel names it (SetPlayerState).
 static inline void RefreshBarrelContacts(Player* self, Barrel* next)
@@ -541,7 +541,7 @@ s32 ComputeLedgeFacing(Collider* self, Collider* part, Vec4* point, s32 kind, Me
 
 #define LEDGE_GRAB_DELAY 0.15f       // no grab this soon after entering the state
 
-// The feature of the other body's mesh that the player touches; side is his own end of the contact.
+// Returns the feature of the other body's mesh that the player touches; side is his own end of the contact.
 static inline MeshFeature GetTouchedFeature(const BodyContact* contact, s32 side)
 {
     if (side == 0) {
@@ -565,7 +565,7 @@ BodyContact* FindPlayerLedgeContact(Player* self, s32* outSide, Vec4* outFacing)
             s32 side = self != contact->end[0].body;
             Collider* other = contact->end[1 - side].part;
             Collider* owner = other;
-            // The nearest object with a say in it may refuse hanging.
+            // The first of the part and its parents that has a ledge class of its own says whether he may hang there.
             while (owner && owner->ledgeClass == LEDGE_CLASS_AS_PARENT) {
                 owner = (Collider*)owner->parent;
             }
@@ -621,7 +621,7 @@ BodyContact* FindPlayerLedgeContact(Player* self, s32* outSide, Vec4* outFacing)
     return best;
 }
 
-// The state the player takes up on the ground, by the stick and the gaits he has.
+// Chooses the player's state on the ground, by the stick and the gaits he has.
 s32 ChoosePlayerGroundState(Player* self)
 {
     s32 next;
@@ -672,7 +672,7 @@ void SendDiveLandingEvents(Player* self)
         ObjectEvent ev;
         Vec4 pos;
         f32 range = g_diveLandingRadius;
-        // A spot of a gathered collider is left to it. Coins are reached from farther off.
+        // The spots of a gathered collider are left out: it is hit itself, below. Coins are reached from farther off.
         for (PlacedObject* ancestor = spot->parent; ancestor; ancestor = ancestor->parent) {
             if ((ancestor->desc->flags & CLASS_FLAG_COLLIDER) && ((Collider*)ancestor)->diveGathered) {
                 goto nextSpot;
@@ -750,7 +750,7 @@ void SendDiveLandingEvents(Player* self)
 #define STUCK_CHECK_INTERVAL 1.0f  // seconds in the sub-state before, and between, the checks
 #define STUCK_MIN_PUSH_Z -0.1f     // above it, the z of down plus the pushes means the contacts hold Sly up
 
-// The contact's normal, pointing toward the player.
+// Returns the contact's normal, pointing toward the player.
 static inline Vu0::Vec ContactNormalFrom(Player* body, BodyContact* contact)
 {
     Vu0::Vec normal = Vu0::Vec::Of(contact->normal);
@@ -786,7 +786,7 @@ s32 IsPlayerStuckInAir(Player* self)
     if (contactCount == 0) {
         return 0;
     }
-    // The least push of each contact, together, that holds him up against down.
+    // How hard each contact pushes back against a unit push downward. push is what they leave of that push.
     PushBackMemoryMark();
     Vu0::Vec down = Vu0::Negate(Vu0::Vec::Of(g_unitZVector));
     f32* gram = (f32*)AllocateBackMemory(contactCount * contactCount * sizeof(f32));
@@ -898,7 +898,7 @@ static inline void UpdateAirMomentum(Player* self)
     }
 }
 
-// Takes up a Circle move, a PlayerContextMode, where a leap ends.
+// Starts a Circle move (a PlayerContextMode) where a leap ends.
 static inline void StartPlayerContextMode(Player* self, s32 mode)
 {
     self->contextMode = mode;
@@ -915,7 +915,7 @@ static inline void FollowLeapTarget(Player* self, BaseObject* target, Vec4* targ
     RetargetPlayerLeap(self, *targetPos, targetVel);
 }
 
-// Has the player stand or run where he has come down.
+// Lands the player: he stands, or runs on when the stick is pushed.
 static inline void LandPlayer(Player* self)
 {
     SetPlayerState(self, ChoosePlayerGroundState(self), PLAYER_SUBSTATE_NONE);
@@ -1137,7 +1137,7 @@ s32 SolveArrivalTimeAtHeight(Player* self, Vec4* start, Vec4* velocity, Vec4* ta
     return 1;
 }
 
-// The velocity of a jump, by where it starts (Player::jumpKind).
+// Computes the velocity of a jump, by where it starts (Player::jumpKind).
 void ComputePlayerJumpVelocity(Player* self, Vec4* velocity)
 {
     f32 speedZ;
@@ -1170,7 +1170,7 @@ void ComputePlayerJumpVelocity(Player* self, Vec4* velocity)
     velocity->z = MaxF(velocity->z, self->velocity.z);
 }
 
-// The velocity of a leap up to a spire or a rail: a fixed speed upward, less half the speed of a fall, and
+// Computes the velocity of a leap up to a spire or a rail: a fixed speed upward, less half the speed of a fall, and
 // never slower than he already rises.
 void ComputeLeapLaunchVelocity(PlacedObject* self, Vec4* velocity)
 {
@@ -1179,7 +1179,7 @@ void ComputeLeapLaunchVelocity(PlacedObject* self, Vec4* velocity)
     velocity->z = MaxF(velocity->z, self->velocity.z);
 }
 
-// The velocity of a double jump: a fixed speed upward, less the speed of a fall, and never slower than he
+// Computes the velocity of a double jump: a fixed speed upward, less the speed of a fall, and never slower than he
 // already rises.
 void ComputeDoubleJumpVelocity(PlacedObject* self, Vec4* velocity)
 {
