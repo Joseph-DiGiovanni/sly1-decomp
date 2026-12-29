@@ -22,8 +22,8 @@ struct TrailPoint {
 struct TrailRing {
     PlacedObject* target;   // the object that leaves the trail (the cane)
     Material* material;     // what the ribbon is drawn with; no trail without one
-    s32 oldest;             // the oldest point
-    s32 next;               // the next free one; the trail is empty when they are equal
+    u32 oldest;             // the oldest point
+    u32 next;               // the next free one; the trail is empty when they are equal
     f32 edgeAlphaScale;     // the inner edge's alpha, as a share of the outer's
     f32 edgeSpread;         // when above 0, pushes the edges apart along the camera's up; always 0
     s32 edgeCount;          // 2, or 1 for a ribbon made of edgeSpread alone

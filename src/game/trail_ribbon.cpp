@@ -49,11 +49,11 @@ static inline void PushTrailPoint(TrailRing* self, TrailPoint* point, f32 alpha,
     point->alpha = alpha;
     point->outerEdge = edgePoints[0];
     point->innerEdge = edgePoints[1];
-    if ((u32)++self->next >= TRAIL_RING_SIZE) {
+    if (++self->next >= TRAIL_RING_SIZE) {
         self->next = 0;
     }
     if (self->next == self->oldest) {
-        if ((u32)++self->oldest >= TRAIL_RING_SIZE) {
+        if (++self->oldest >= TRAIL_RING_SIZE) {
             self->oldest = 0;
         }
     }
