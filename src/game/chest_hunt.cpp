@@ -344,10 +344,9 @@ void UpdateChestHuntManager(ChestHuntManager* self, f32 dt)
     case CHEST_HUNT_STATE_SUCCEEDED: {
         // The key comes out once the success scene is over.
         ChestHuntKeyHolder* keyHolder = self->keyHolder;
-        if (keyHolder && keyHolder->state == KEY_HOLDER_WAITING) {
-            if (!self->sequence || self->sequence->state != SEQUENCE_STATE_RUNNING) {
-                SetChestHuntKeyHolderState(keyHolder, KEY_HOLDER_OPENING);
-            }
+        if (keyHolder && keyHolder->state == KEY_HOLDER_WAITING
+            && (!self->sequence || self->sequence->state != SEQUENCE_STATE_RUNNING)) {
+            SetChestHuntKeyHolderState(keyHolder, KEY_HOLDER_OPENING);
         }
         break;
     }

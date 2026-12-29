@@ -183,12 +183,10 @@ void UpdateSecurityDevice(SecurityDevice* self, f32 dt)
 {
     UpdateCollider(self, dt);
     AnimationPlayer* track = self->heldTrack;
-    if (track) {
-        if (g_player && g_player->state != PLAYER_STATE_HURT) {
-            track->speed = self->heldTrackSpeed;
-            self->heldTrack = NULL;
-            self->heldTrackSpeed = 0.0f;
-        }
+    if (track && g_player && g_player->state != PLAYER_STATE_HURT) {
+        track->speed = self->heldTrackSpeed;
+        self->heldTrack = NULL;
+        self->heldTrackSpeed = 0.0f;
     }
 }
 
