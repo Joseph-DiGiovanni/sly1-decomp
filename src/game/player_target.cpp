@@ -1408,25 +1408,23 @@ void ResetPlayerCameraZone(Player* self)
 // Slides the player along a rail that slides him, then steers him as usual.
 void StepPlayerInContext(Player* self)
 {
-    if (self->contextMode == PLAYER_CONTEXT_MODE_RAIL) {
+    if (self->contextMode == PLAYER_CONTEXT_MODE_RAIL && self->rail->slides) {
         Rail* rail = self->rail;
-        if (rail->slides) {
-            Vec4 dir;
-            Vec4 force;
-            f32 pushMax;
-            f32 pushMin;
-            SAMPLE_CURVE_AT_TIME(rail->curve, self->railTime, NULL, &dir);
-            TransformDirectionBetweenFrames(rail->parent, NULL, &dir, &dir);
-            // Gravity's pull along the rail, scaled and held to what keeps the speed within the limit, less the pull
-            // that acts on him already.
-            f32 pull = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->gravity)));
-            f32 railSpeed = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->velocity)));
-            ApproachValueWithRamp(railSpeed, rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMax);
-            ApproachValueWithRamp(railSpeed, -rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMin);
-            f32 push = ClampBetween(rail->slideGravityScale * pull, pushMin, pushMax);
-            Vu0::Q(force) = Vu0::MulX(Vu0::Q(dir), Vu0::Scalar(push - pull));
-            AddColliderForce(self, &force);
-        }
+        Vec4 dir;
+        Vec4 force;
+        f32 pushMax;
+        f32 pushMin;
+        SAMPLE_CURVE_AT_TIME(rail->curve, self->railTime, NULL, &dir);
+        TransformDirectionBetweenFrames(rail->parent, NULL, &dir, &dir);
+        // Gravity's pull along the rail, scaled and held to what keeps the speed within the limit, less the pull
+        // that acts on him already.
+        f32 pull = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->gravity)));
+        f32 railSpeed = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(dir), Vu0::Q(self->velocity)));
+        ApproachValueWithRamp(railSpeed, rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMax);
+        ApproachValueWithRamp(railSpeed, -rail->slideSpeedLimit, g_gameClock.dt, &g_railSlideSpeedRamp, &pushMin);
+        f32 push = ClampBetween(rail->slideGravityScale * pull, pushMin, pushMax);
+        Vu0::Q(force) = Vu0::MulX(Vu0::Q(dir), Vu0::Scalar(push - pull));
+        AddColliderForce(self, &force);
     }
     ApplyPlayerDefaultSteering(self);
 }
