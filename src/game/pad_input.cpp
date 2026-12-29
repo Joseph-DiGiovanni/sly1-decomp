@@ -238,9 +238,8 @@ void InitPadRecord(PadRecord* self, s32 port, s32 slot)
     SetPadConnectionState(self, PAD_MODE_SEARCHING, PAD_STEP_IDENTIFY);
     self->port = port;
     self->slot = slot;
-    u8* buffer = (u8*)ALIGN_UP((sptr)ReservePermanentMemory(PAD_BUFFER_SIZE + PAD_BUFFER_ALIGN), PAD_BUFFER_ALIGN);
-    self->buffer = buffer;
-    OpenPadPort(self->port, self->slot, buffer);
+    self->buffer = (u8*)ALIGN_UP((sptr)ReservePermanentMemory(PAD_BUFFER_SIZE + PAD_BUFFER_ALIGN), PAD_BUFFER_ALIGN);
+    OpenPadPort(self->port, self->slot, self->buffer);
     self->patternPlayer = (PadPatternPlayer*)ReservePermanentMemory(sizeof(PadPatternPlayer));
     self->patternsEnabled = 1;
 }

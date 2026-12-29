@@ -147,17 +147,15 @@ f32 ApproachAngleLimitingAcceleration(f32 angle, f32 velocity, f32 target, f32 d
 u128 ApproachPointWithRamp(u128 point, u128 target, f32 dt, RampProfileHead* ramp, Vec4* outVelocity)
 {
     f32 speed;
-    Vu0::Vec pointVec = Vu0::Vec::Of(point);
-    Vu0::Vec targetVec = Vu0::Vec::Of(target);
     Vu0::Vec offset;
-    offset = Vu0::Sub(targetVec, pointVec);
+    offset = Vu0::Sub(Vu0::Vec::Of(target), Vu0::Vec::Of(point));
     f32 distance = Vu0::ToFloat(Vu0::Length(offset));
     if (distance > 0.0001f) {
         f32 travel = ApproachValueWithRamp(0.0f, distance, dt, ramp, &speed);
         if (outVelocity) {
             Vu0::Q(*outVelocity) = Vu0::MulX(offset, Vu0::Vec::Scalar(speed / distance)).q;
         }
-        return Vu0::MulAddX(pointVec, offset, Vu0::Vec::Scalar(travel / distance)).q;
+        return Vu0::MulAddX(Vu0::Vec::Of(point), offset, Vu0::Vec::Scalar(travel / distance)).q;
     }
     if (outVelocity) {
         *outVelocity = g_zeroVector;
@@ -386,9 +384,8 @@ void FitQuadraticCurve(f32* coeffs, f32 value0, f32 value1, f32 at, f32 valueAt)
     f32 riseAt = valueAt - value0;
     f32 riseAtOne = value1 - value0;
     coeffs[0] = value0;
-    f32 curvature = (riseAt / at - riseAtOne) / (at - 1.0f);
-    coeffs[2] = curvature;
-    coeffs[1] = riseAtOne - curvature;
+    coeffs[2] = (riseAt / at - riseAtOne) / (at - 1.0f);
+    coeffs[1] = riseAtOne - coeffs[2];
 }
 
 // Whether x is inside the range, its ends left out.
@@ -423,12 +420,10 @@ f32 ClampToRange(ValueRange* range, f32 x)
 // The ascending order of two floats (ElementCompareFn).
 s32 CompareFloats(f32* a, f32* b)
 {
-    f32 left = *a;
-    f32 right = *b;
-    if (right < left) {
+    if (*a > *b) {
         return 1;
     }
-    if (left < right) {
+    if (*a < *b) {
         return -1;
     }
     return 0;
