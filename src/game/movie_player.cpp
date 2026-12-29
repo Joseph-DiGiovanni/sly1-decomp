@@ -172,12 +172,6 @@ static inline s32 ReaderAvailable(StreamReader* reader)
     return reader->readyLength - reader->usedLength;
 }
 
-// Returns whether the reader has used all the data it holds.
-static inline bool ReaderEmpty(StreamReader* reader)
-{
-    return ReaderAvailable(reader) == 0;
-}
-
 // Each movie's title (movie.h), shown by the hideout's movie selector; in PAL the titles' text ids.
 #ifdef VERSION_EU
 s32 g_movieTitles[MOVIE_COUNT] = {
@@ -1130,9 +1124,9 @@ s32 FeedMovieDecoder(MoviePlayer* self, s32 wait)
 {
     // Bug: with wait set this never returns once the whole movie has been read and used. PAL returns
     // PAL_MOVIE_FEED_END.
-    while (ReaderEmpty(self->reader)) {
+    while (ReaderAvailable(self->reader) == 0) {
         PumpStreamReader(self->reader);
-        if (ReaderEmpty(self->reader) && !wait) {
+        if (ReaderAvailable(self->reader) == 0 && !wait) {
             return 0;
         }
     }
