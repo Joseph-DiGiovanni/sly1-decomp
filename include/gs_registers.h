@@ -139,10 +139,9 @@ enum GsTextureFilter { GS_FILTER_NEAREST = 0, GS_FILTER_LINEAR = 1 };
 #define GS_TEX1_FILTER(mmag, mmin) ((mmag) << 5 | (mmin) << 6)
 #define GS_TEX1_LCM_FIXED 0x1      // the level of detail from K alone
 
-// TEX0_1: the texture's base block, width (in 64 pixels), pixel format, log2 size, whether its
-// alpha is used and how it combines with the vertex color.
-// (GS_PSMT8 and GS_PSMT4 index a palette; GS_PSMZ32 is a z buffer's.)
+// The pixel formats. GS_PSMT8 and GS_PSMT4 index a palette; GS_PSMZ32 is a z buffer's.
 enum GsPixelFormat { GS_PSMCT32 = 0, GS_PSMT8 = 0x13, GS_PSMT4 = 0x14, GS_PSMZ32 = 0x30 };
+
 // FRAME_n: the frame buffer's base page (2048 words) and width in 64 pixels.
 #define GS_FRAME(fbp, fbw) ((u64)(fbp) | (u64)(fbw) << 16)
 #define GS_FRAME_FBP(frame) ((frame) & 0x1FF)
@@ -153,6 +152,9 @@ enum GsPixelFormat { GS_PSMCT32 = 0, GS_PSMT8 = 0x13, GS_PSMT4 = 0x14, GS_PSMZ32
 #define GS_ZBUF_ZBP(zbuf) ((zbuf) & 0x1FF)
 #define GS_ZBUF_PSM(zbuf) ((zbuf) >> 24 & 0xF)
 #define GS_BLOCKS_PER_PAGE 32   // TEX0's base counts blocks, FRAME's and ZBUF's pages
+
+// TEX0_1: the texture's base block, width (in 64 pixels), pixel format, log2 size, whether its
+// alpha is used and how it combines with the vertex color.
 enum GsTextureFunction { GS_TFX_MODULATE = 0, GS_TFX_DECAL = 1 };
 #define GS_TFX_FIELD_MASK 3     // TEX0's TFX field, all bits (as GS_TEX0's tfx)
 #define GS_TEX0(tbp, tbw, psm, tw, th, tcc, tfx) \
@@ -165,10 +167,12 @@ enum GsTextureFunction { GS_TFX_MODULATE = 0, GS_TFX_DECAL = 1 };
 #define GS_TRXREG(rrw, rrh) ((u64)(rrw) | (u64)(rrh) << 32)
 enum GsTransferDirection { GS_TRXDIR_HOST_TO_LOCAL = 0 };
 
-// The GS's privileged registers, written by the EE directly (the display, not drawing).
-#define GS_DRAW_CENTER 0x800        // primitive coordinates 2048, 2048 are the drawing area's center
+// The primitive coordinates of the drawing area's center, on both axes.
+#define GS_DRAW_CENTER 0x800
 // The primitive coordinate (12.4 fixed point) of a pixel counted from the drawing area's center.
 #define GS_DRAW_COORD(pixel) ((GS_DRAW_CENTER + (pixel)) << 4)
+
+// The GS's privileged registers, written by the EE directly (the display, not drawing).
 #define GS_VIDEO_MODE_NTSC 2        // ResetGs's video modes
 #define GS_VIDEO_MODE_PAL 3
 #define GS_RESET_FULL 0             // ResetGs's mode that resets the GS
@@ -187,10 +191,10 @@ enum GsTransferDirection { GS_TRXDIR_HOST_TO_LOCAL = 0 };
 #define GS_REG_CSR 0x12001000       // the GS's control and status register
 #define GS_CSR_FINISH 0x2           // FINISH: set once a FINISH write's drawing is done; a write clears it
 #define GS_CSR_FIELD_SHIFT 13       // bit 13: the field being shown (1 odd)
-#define GS_IMR_FINISH_MASK 0x200    // IMR bit 9: masks the FINISH interrupt
 #define GS_CSR_FLUSH 0x100          // a write flushes the GS's FIFO
 #define GS_CSR_RESET 0x200          // a write resets the GS
 #define GS_CSR_REVISION_SHIFT 16    // bits 16-23: the GS's revision
+#define GS_IMR_FINISH_MASK 0x200    // IMR bit 9: masks the FINISH interrupt
 
 // A texel, and half of one (a texel's center), in the GS's texture coordinates (12.4 fixed point).
 #define TEXEL_GS_UNITS 0x10

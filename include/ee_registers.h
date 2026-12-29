@@ -75,12 +75,12 @@ enum VifCode {
     VIF_CODE_STMOD = 0x05000000,     // the unpacks' addition mode (0: none)
     VIF_CODE_MSKPATH3 = 0x06000000,  // masks PATH3 (bit 15 set) or unmasks it
     VIF_CODE_FLUSHE = 0x10000000,    // wait for the microprogram to end
-    VIF_CODE_FLUSH = 0x11000000,
-    VIF_CODE_FLUSHA = 0x13000000,
+    VIF_CODE_FLUSH = 0x11000000,     // and for the GIF's PATH1 and PATH2
+    VIF_CODE_FLUSHA = 0x13000000,    // and for PATH3 too
     VIF_CODE_MSCAL = 0x14000000,     // start the microprogram at the address / 8
-    VIF_CODE_MSCALF = 0x15000000,    // the same after waiting for the GIF
+    VIF_CODE_MSCALF = 0x15000000,    // the same after waiting for PATH1 and PATH2
     VIF_CODE_STMASK = 0x20000000,    // the next word is the unpacks' write mask
-    VIF_CODE_STROW = 0x30000000,
+    VIF_CODE_STROW = 0x30000000,     // the next four words are the row register
     VIF_CODE_DIRECT = 0x50000000,
     VIF_CODE_UNPACK = 0x60000000,    // its format in bits 24-27 (VifUnpackFormat)
 };
