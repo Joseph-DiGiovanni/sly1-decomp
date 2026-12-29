@@ -5,6 +5,7 @@
 #define PROPERTY_DESCRIPTOR_H
 
 #include "common.h"
+#include "class_id.h"
 
 struct ScriptValue;
 struct BaseObjectDescriptor;    // base_object.h
@@ -209,8 +210,8 @@ struct PropertyList {
     const PropertyEntry* entries;
 };
 
-// One property list per class id (class_id.h), CLASS_STATE_WALKER_METHODS the last.
-#define PROPERTY_LIST_COUNT 148
+// One property list per class id (class_id.h).
+#define PROPERTY_LIST_COUNT (CLASS_STATE_WALKER_METHODS + 1)
 #define SCRIPT_EVENT_ARG_KIND_COUNT 50
 
 struct PropertyRegistry {
