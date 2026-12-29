@@ -325,8 +325,7 @@ double TruncateDouble(double x)
         u64 mantissa = bits.u & DOUBLE_MANTISSA_MASK;
         if ((mantissa & fraction) == fraction) {
             SetDoubleMantissa(&bits.u, mantissa & ~fraction);
-            x = bits.d;
-            x += 1.0;
+            x = bits.d + 1.0;
         } else {
             SetDoubleMantissa(&bits.u, mantissa & ~fraction);
             x = bits.d;
