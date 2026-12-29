@@ -278,14 +278,10 @@ void SetFieldDrawOffset(DrawRegisterWrites* self, s16 centerX, s16 centerY, s16 
     s64 top = centerY;
     s64 left = centerX;
     u64 halfWidth = (self->scissor.fields.x1 + 1) >> 1;
-    u64 x;
-    u64 y;
+    u64 y = (top - halfHeight) << 4;
+    u64 x = (left - halfWidth) << 4;
 
-    top -= halfHeight;
-    left -= halfWidth;
-    y = top << 4;
-    x = left << 4;
-    /* In 12.4 fixed point, where 8 is half a line */
+    /* In 12.4 fixed point, where 8 is half a line. */
     self->xyoffset = x | (y + (oddField ? 8 : 0)) << 32;
 }
 
