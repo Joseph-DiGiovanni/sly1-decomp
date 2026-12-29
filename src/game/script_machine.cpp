@@ -295,22 +295,21 @@ ScriptValue EvalScriptCall(ScriptCell* expr, ScriptScope* scope)
     ScriptValue value;
     ScriptValue args[SCRIPT_CALL_MAX_ARGS];
     s32 paramCount;
+    ScriptCell* head = expr->value.list;
+    function = EvalScriptExpression(head, scope);
     ScriptBuiltin* builtin;
     ScriptBoundMethod* method;
     ScriptClosure* closure;
     s32 fixedCount;
     s32 takesRest;
-
-    ScriptCell* head = expr->value.list;
-    function = EvalScriptExpression(head, scope);
     if (function.tag == SCRIPT_TAG_BUILTIN) {
         builtin = &g_scriptBuiltins[function.i];
         fixedCount = builtin->argCount;
         takesRest = builtin->takesRest;
     } else if (function.tag == SCRIPT_TAG_METHOD) {
         method = function.method;
-        takesRest = 0;
         fixedCount = method->argCount;
+        takesRest = 0;
     } else {
         closure = function.closure;
         fixedCount = closure->paramCount;
