@@ -8,7 +8,7 @@
 #include "world.h"
 #include "packet_writer.h"
 #include "ee_registers.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "shapes.h"
 #include "camera.h"
 #include "texture_projector.h"
@@ -391,9 +391,10 @@ s32 DoesTextureProjectorReachSphere(TextureProjector* self, const Vec4* center, 
 // Collects into out up to max of the world's projectors that reach the sphere, and sets *outCount to how many.
 void CollectTextureProjectorsInReach(World* self, const Vec4* center, s32 max, s32* outCount, TextureProjector** out, f32 radius)
 {
-    ListFrame frame;
     s32 count = 0;
-    for (TextureProjector* projector = (TextureProjector*)self->projectors.head; projector; projector = projector->next) {
+    SimpleListWalk<TextureProjector> walk;
+    for (TextureProjector* projector = walk.First(&self->projectors); projector;
+         projector = walk.Next(projector->next)) {
         if (DoesTextureProjectorReachSphere(projector, center, radius)) {
             if (count < max) {
                 out[count++] = projector;

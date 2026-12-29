@@ -14,7 +14,7 @@
 #include "effect_system.h"
 #include "effect.h"
 #include "shapes.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "particle_chunk.h"
 #include "particle_system.h"
 #include "triggered_effect.h"
@@ -453,8 +453,8 @@ void WrapSpawnerParticlesIntoBox(EffectSpawner* self)
         return;
     }
     Vec4 shift;
-    ListFrame frame;
-    for (ParticleChunk* chunk = (ParticleChunk*)particles->chunks.head; chunk; chunk = chunk->next) {
+    SimpleListWalk<ParticleChunk> walk;
+    for (ParticleChunk* chunk = walk.First(&particles->chunks); chunk; chunk = walk.Next(chunk->next)) {
         ParticleBank* bank = &chunk->banks[chunk->bank];
         for (s32 i = 0; i < chunk->count; i++) {
             Vec4* point = &bank->pos[i];
@@ -529,7 +529,7 @@ static inline void TakeDueSpawns(EffectSpawner* self, f32 dt, s32* n)
 // shared id leaves it to the shared spawner.
 void UpdateEffectSpawner(EffectSpawner* self, f32 dt)
 {
-    ListFrame frame;
+    SimpleListWalk<EffectSpawner> walk;
 
     if (self->changed != 0) {
         ApplyEffectSpawnerChanges(self);
@@ -540,7 +540,8 @@ void UpdateEffectSpawner(EffectSpawner* self, f32 dt)
     }
     // One instance within range of the camera is enough for a shared spawner
     if (!IsListEmpty(&self->instances)) {
-        for (EffectSpawner* instance = (EffectSpawner*)self->instances.head; instance; instance = instance->instanceLink[0]) {
+        for (EffectSpawner* instance = walk.First(&self->instances); instance;
+             instance = walk.Next(instance->instanceLink[0])) {
             if (!(instance->flags & PLACED_FLAG_FROZEN) && IsObjectAttached(instance)
                 && (!instance->parent || IsInCameraRange(instance))) {
                 goto inRange;

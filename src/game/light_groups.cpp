@@ -9,7 +9,7 @@
 #include "placed_object.h"
 #include "light.h"
 #include "word_copy.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "scalar_math.h"
 #include "vu0.h"
 #include "functions/vif_writer.h"
@@ -79,13 +79,14 @@ s32 CompareLightsForGrouping(void* a, void* b)
 // ones.
 void UploadLightVolumes(World* world)
 {
-    ListFrame frame;
     s32 count = 0;
     s32 slots = 0;
     LightGroup* group = NULL;
     Light* light;
     // Collect the lights, and put those that can share a group next to each other.
-    for (light = (Light*)world->lights.head; light && count < ARRAY_COUNT(g_sortedLights); light = light->nextLight) {
+    SimpleListWalk<Light> walk;
+    for (light = walk.First(&world->lights); light && count < ARRAY_COUNT(g_sortedLights);
+         light = walk.Next(light->nextLight)) {
         g_sortedLights[count++] = light;
     }
     HeapSortRecords(g_sortedLights, count, sizeof(g_sortedLights[0]), CompareLightsForGrouping);

@@ -3,7 +3,6 @@
 // particles' motion and their draw packets.
 #include "common.h"
 #include "game_clock.h"
-#include "list_iter.h"
 #include "list_walk.h"
 #include "particle_system.h"
 #include "effect_spawner.h"
@@ -701,9 +700,9 @@ void DrawParticleSystem(DeferredRequest* request)
 void RebuildParticleTexturesInAreas(s32 areaMask)
 {
     if (areaMask != 0) {
-        ListFrame frame;
-        for (ParticleSystem* system = (ParticleSystem*)g_currentWorld->activeParticleSystems.head; system;
-             system = system->next) {
+        SimpleListWalk<ParticleSystem> walk;
+        for (ParticleSystem* system = walk.First(&g_currentWorld->activeParticleSystems); system;
+             system = walk.Next(system->next)) {
             if (IsMaterialInAreas(system->material, areaMask)) {
                 BuildParticleTextureFrames(system);
             }
