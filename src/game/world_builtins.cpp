@@ -43,8 +43,8 @@ void SetWorldAmbientDarkLevel(World* self, f32 level)
     g_lightingChangeFrame = g_frameCount;
 }
 
-// Sets the sound level, in place of the one the pushed levels give, at once and with the music at its
-// full volume.
+// Sets the sound level at once, in place of the one the pushed levels give, and brings back the music's volume, which
+// a level below 0 fades.
 void SetWorldSoundLevel(World* self, f32 level)
 {
     self->soundLevel = level;
