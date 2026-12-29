@@ -213,10 +213,9 @@ done:
 // outside the solid.
 FaceTreeNode* FindFaceTreeNodeForPoint(Vec4* pos, FaceTreeNode* node)
 {
-    u128 p = Vu0::Q(*pos);
     for (;;) {
         MeshFace* face = node->face;
-        if (Vu0::ToFpuFloat(Vu0::Dot(p, Vu0::Q(face->normal))) - face->dist < 0.0001f) {
+        if (Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(*pos), Vu0::Q(face->normal))) - face->dist < 0.0001f) {
             if (!node->back) {
                 return node;
             }

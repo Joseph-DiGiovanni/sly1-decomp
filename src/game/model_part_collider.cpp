@@ -93,11 +93,11 @@ void QueueModelPartDraws(PlacedObject* self, Camera* cam, FadedTransform* transf
             }
             ModelPart* part = &parts[j];
             u128 toPart = Vu0::Sub(Vu0::Q(part->pos), Vu0::Q(cam->position));
-            f32 radius = part->radius;
-            if (!IsSphereInFrustum(cam, toPart, radius)) {
+            if (!IsSphereInFrustum(cam, toPart, part->radius)) {
                 continue;
             }
-            if (!ComputeCameraDistanceFade(cam, toPart, &request.transform.outerFade, radius, part->outerFadeDistance)) {
+            if (!ComputeCameraDistanceFade(cam, toPart, &request.transform.outerFade, part->radius,
+                                           part->outerFadeDistance)) {
                 continue;
             }
             if (part->outlineCount != 0) {
@@ -108,9 +108,8 @@ void QueueModelPartDraws(PlacedObject* self, Camera* cam, FadedTransform* transf
             f32 target = g_gameClock.elapsed < state->fadeUntil ? 0.5f : 1.0f;
             if (target != state->fade) {
                 ModelPartState* home = &self->model.partStates[j + blockStart];
-                f32 fade = ApproachValueWithRamp(state->fade, target, g_gameClock.dt, &g_partFadeRamp.ramp, NULL);
-                state->fade = fade;
-                home->fade = fade;
+                state->fade = ApproachValueWithRamp(state->fade, target, g_gameClock.dt, &g_partFadeRamp.ramp, NULL);
+                home->fade = state->fade;
             }
             request.transform.outerFade *= state->fade;
             if (request.transform.outerFade <= 0.0f) {

@@ -266,8 +266,7 @@ void ApplyPoseSourcePosition(PoseSource* self)
         f32 reach = ApproachValueWithRamp(0.0f, dist, dt, &profile.ramp, &speed);
         if (self->positionMode == POSE_SOURCE_MODE_RAMP_BY_END) {
             // How far a steady approach goes in this step to arrive by the end time.
-            f32 end = self->endTime;
-            f32 minReach = now < end ? dist * dt / (end - now + dt) : dist;
+            f32 minReach = now < self->endTime ? dist * dt / (self->endTime - now + dt) : dist;
             if (reach < minReach) {
                 reach = minReach;
                 speed = reach / dt;
@@ -286,11 +285,10 @@ void ApplyPoseSourcePosition(PoseSource* self)
         break;
     }
     case POSE_SOURCE_MODE_TIMED_BLEND: {
-        f32 end = self->endTime;
-        f32 left = end - now;
+        f32 left = self->endTime - now;
         if (left < dt) {
             // Arrived: go on with the source for the rest of the frame.
-            Vu0::Q(owner->pos) = Vu0::MulAddX(Vu0::Q(sourcePos), Vu0::Q(sourceVelocity), Vu0::Scalar(now + dt - end));
+            Vu0::Q(owner->pos) = Vu0::MulAddX(Vu0::Q(sourcePos), Vu0::Q(sourceVelocity), Vu0::Scalar(now + dt - self->endTime));
             owner->velocity = sourceVelocity;
         } else {
             Vec4 nextPos;
@@ -421,8 +419,7 @@ void ApplyPoseSourceRotation(PoseSource* self)
         f32 reach = ApproachValueWithRamp(0.0f, angle, dt, &profile.ramp, &rate);
         if (self->rotationMode == POSE_SOURCE_MODE_RAMP_BY_END) {
             // How far a steady approach goes in this step to arrive by the end time.
-            f32 end = self->endTime;
-            f32 minReach = now < end ? angle * dt / (end - now + dt) : angle;
+            f32 minReach = now < self->endTime ? angle * dt / (self->endTime - now + dt) : angle;
             if (reach < minReach) {
                 reach = minReach;
                 rate = reach / dt;
