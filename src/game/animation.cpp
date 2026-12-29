@@ -711,7 +711,6 @@ AnimationTrack* FindAnimationTrackForObject(Animation* self, BaseObject* object)
 void SampleAnimationFrameChain(Animation* self, f32 t, f32 speed, PlacedObject* object, PlacedObject* top, s32 depthCount,
                                Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin)
 {
-    typedef Vu0::Vec Vec;
     PlacedObject* chain[FRAME_CHAIN_CAPACITY];
     MotionFrame frame;
     MotionFrame local;
@@ -765,21 +764,21 @@ void SampleAnimationFrameChain(Animation* self, f32 t, f32 speed, PlacedObject* 
         }
         if (pos || vel) {
             Vec4 offset;
-            Vu0::Q(offset) = Vu0::RotateXyz(frame.rot, Vec::Of(local.pos)).q;
-            Vu0::Q(frame.pos) = Vu0::Add(Vec::Of(frame.pos), Vec::Of(offset)).q;
+            Vu0::V(offset) = Vu0::RotateXyz(frame.rot, Vu0::V(local.pos));
+            Vu0::V(frame.pos) = Vu0::Add(Vu0::V(frame.pos), Vu0::V(offset));
             if (vel) {
                 Vec4 rotatedVel;
                 Vec4 spinVel;
-                Vu0::Q(rotatedVel) = Vu0::Rotate(frame.rot, Vec::Of(local.vel)).q;
-                Vu0::Q(frame.vel) = Vu0::Add(Vec::Of(frame.vel), Vec::Of(rotatedVel)).q;
-                Vu0::Q(spinVel) = Vu0::Cross(Vec::Of(frame.spin), Vec::Of(offset)).q;
-                Vu0::Q(frame.vel) = Vu0::Add(Vec::Of(frame.vel), Vec::Of(spinVel)).q;
+                Vu0::V(rotatedVel) = Vu0::Rotate(frame.rot, Vu0::V(local.vel));
+                Vu0::V(frame.vel) = Vu0::Add(Vu0::V(frame.vel), Vu0::V(rotatedVel));
+                Vu0::V(spinVel) = Vu0::Cross(Vu0::V(frame.spin), Vu0::V(offset));
+                Vu0::V(frame.vel) = Vu0::Add(Vu0::V(frame.vel), Vu0::V(spinVel));
             }
         }
         if (spin || vel) {
             Vec4 rotatedSpin;
-            Vu0::Q(rotatedSpin) = Vu0::Rotate(frame.rot, Vec::Of(local.spin)).q;
-            Vu0::Q(frame.spin) = Vu0::Add(Vec::Of(frame.spin), Vec::Of(rotatedSpin)).q;
+            Vu0::V(rotatedSpin) = Vu0::Rotate(frame.rot, Vu0::V(local.spin));
+            Vu0::V(frame.spin) = Vu0::Add(Vu0::V(frame.spin), Vu0::V(rotatedSpin));
         }
         // The object's rotation in top's frame
         nextRot = MulRotation(frame.rot, local.rot);
