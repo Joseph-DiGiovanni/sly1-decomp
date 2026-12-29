@@ -305,13 +305,12 @@ void ReadAxisCurves(ScalarCurve** curves, Vec4* base, BufferedStream* stream)
     s32 axisMask = ReadStreamU8(stream);
     ReadStreamVector3(stream, base);
     for (s32 axis = 0; axis < 3; axis++) {
-        s32 present = axisMask & 1;
-        axisMask >>= 1;
-        if (present) {
+        if (axisMask & 1) {
             ScalarCurve* curve = CreateScalarCurve(ReadStreamU8(stream));
             ReadCurveKeys(curve, stream);
             curves[axis] = curve;
         }
+        axisMask >>= 1;
     }
 }
 
