@@ -28,12 +28,16 @@ $(error VERSION is us or eu)
 endif
 
 BUILD ?= build/$(VERSION)
+# The lines of the link list that are no comment.
 SOURCES := $(shell grep -v '^[[:punct:]]' link/$(VERSION).txt)
 OBJECTS := $(SOURCES:%=$(BUILD)/%.o)
 ASFLAGS := -EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -I include
-# What every object depends on besides its source and headers: the flags, the compile's scripts
-# and the toolchain. COMPILE_DEPS names any more files another COMPILE is made of.
+# What every compiled object depends on besides its source and headers: the flags, the compile's
+# scripts and the toolchain. COMPILE_DEPS names the files another COMPILE is made of.
 OBJECT_DEPS := config/cflags.tsv tools/compile.py tools/toolchain.py $(COMPILE_DEPS) $(BUILD)/toolchain.txt
+# The same for what GNU as assembles, whose flags are in this file. It is one of the toolchain's
+# programs.
+ASSEMBLED_DEPS := Makefile $(BUILD)/toolchain.txt
 
 .PHONY: all check clean FORCE
 .SUFFIXES:
@@ -42,12 +46,8 @@ OBJECT_DEPS := config/cflags.tsv tools/compile.py tools/toolchain.py $(COMPILE_D
 all: $(BUILD)/$(TARGET)
 	@echo "built: $<"
 
-# The assembler's own objects take their flags from this file, and GNU as is one of the programs
-# toolchain.txt records.
-ASSEMBLED_DEPS := Makefile $(BUILD)/toolchain.txt
-
-# The toolchain's programs, written again only when they change. `+`: a dry run writes it too, or
-# it would take every object for out of date.
+# The toolchain's programs, written again only when they change. A dry run writes it too (`+`), or it
+# would take every object for out of date.
 $(BUILD)/toolchain.txt: FORCE
 	+@$(PYTHON) tools/toolchain.py --stamp $@
 
