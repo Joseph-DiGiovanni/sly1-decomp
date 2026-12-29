@@ -346,7 +346,6 @@ s32 DecodeSliceMacroblocks(MpegDecoder* self, s32 count)
 s32 SetUpSkippedMacroblock(MpegDecoder* self, MpegMotionVector* vectors, s32* motionType, s32* select, s32* type)
 {
     s32 ok = 1;
-    u32 bottomField;
 
     self->macroblock[self->currentMacroblock].skipped = 1;
     self->dcReset = 1;
@@ -357,7 +356,7 @@ s32 SetUpSkippedMacroblock(MpegDecoder* self, MpegMotionVector* vectors, s32* mo
         *motionType = MPEG_MOTION_FRAME;
     } else {
         *motionType = MPEG_MOTION_FIELD;
-        bottomField = self->pictureStructure == MPEG_STRUCTURE_BOTTOM_FIELD;
+        s32 bottomField = self->pictureStructure == MPEG_STRUCTURE_BOTTOM_FIELD;
         select[MOTION_BACKWARD] = bottomField;
         select[MOTION_FORWARD] = bottomField;
     }
@@ -373,28 +372,25 @@ s32 SetUpSkippedMacroblock(MpegDecoder* self, MpegMotionVector* vectors, s32* mo
 s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType, MpegMotionVector* vectors,
                      s32* select, s32* dualPrime)
 {
-    s32 vectorCount, frameMotion, fieldInFrame, isDualPrime;
+    s32 vectorCount, frameMotion;
 
     // The type, whose codes depend on the picture's type.
     SET_IPU_CTRL_FIELD(IPU_CTRL_PCT_SHIFT, 7, self->pictureType);
-    s32 typeCode = DecodeIpuVariableLength(self, IPU_VDEC_MACROBLOCK_TYPE);
-    *type = typeCode;
-    if (typeCode == 0) {
+    *type = DecodeIpuVariableLength(self, IPU_VDEC_MACROBLOCK_TYPE);
+    if (*type == 0) {
         ReportMpegError(self, "Invalid macroblock_type code: 0");
         self->errored = 1;
         return 0;
     }
     // The motion type: read, or implied for frame-only prediction and concealment vectors.
-    if (typeCode & (MPEG_MB_FORWARD | MPEG_MB_BACKWARD)) {
+    if (*type & (MPEG_MB_FORWARD | MPEG_MB_BACKWARD)) {
         if (self->pictureStructure == MPEG_STRUCTURE_FRAME && self->framePredFrameDct != 0) {
             *motionType = MPEG_MOTION_FRAME;
         } else {
             *motionType = ReadIpuBits(self, 2);
         }
-    } else if (typeCode & MPEG_MB_INTRA) {
-        if (self->concealmentMotionVectors != 0) {
-            *motionType = (self->pictureStructure == MPEG_STRUCTURE_FRAME) ? MPEG_MOTION_FRAME : MPEG_MOTION_FIELD;
-        }
+    } else if ((*type & MPEG_MB_INTRA) && self->concealmentMotionVectors != 0) {
+        *motionType = (self->pictureStructure == MPEG_STRUCTURE_FRAME) ? MPEG_MOTION_FRAME : MPEG_MOTION_FIELD;
     }
     // How many vectors, and whether they are frame or field vectors.
     if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
@@ -404,23 +400,13 @@ s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType
         frameMotion = 0;
         vectorCount = (*motionType == MPEG_MOTION_FRAME) ? 2 : 1;
     }
-    isDualPrime = (*motionType == MPEG_MOTION_DUAL_PRIME);
-    fieldInFrame = 0;
-    if (frameMotion == 0) {
-        fieldInFrame = (self->pictureStructure == MPEG_STRUCTURE_FRAME);
-    }
+    s32 isDualPrime = (*motionType == MPEG_MOTION_DUAL_PRIME);
+    s32 fieldInFrame = frameMotion == 0 && self->pictureStructure == MPEG_STRUCTURE_FRAME;
     // Field or frame DCT, and a new quantizer scale.
-    s32 dctBit;
-    if (self->pictureStructure == MPEG_STRUCTURE_FRAME && self->framePredFrameDct == 0) {
-        if ((*type & MPEG_MB_CODED) != 0) {
-            dctBit = ReadIpuBits(self, 1);
-        } else {
-            dctBit = 0;
-        }
-    } else {
-        dctBit = 0;
-    }
-    *dctType = dctBit;
+    *dctType = self->pictureStructure == MPEG_STRUCTURE_FRAME && self->framePredFrameDct == 0
+            && (*type & MPEG_MB_CODED) != 0
+        ? ReadIpuBits(self, 1)
+        : 0;
     if (*type & MPEG_MB_QUANT) {
         self->quantizerScale = ReadIpuBits(self, 5);
     }
@@ -457,11 +443,10 @@ s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType
     if (*type & MPEG_MB_CODED) {
         StartIpuOutputDma(self->macroblock[self->currentMacroblock].output, MPEG_MACROBLOCK_DECODED_BYTES);
         WaitIpuCommandDone(self);
-        s32 intraAndScale = ((*type & MPEG_MB_INTRA) << IPU_BDEC_INTRA_SHIFT)
-            | (self->quantizerScale << IPU_BDEC_QUANTIZER_SHIFT);
-        s32 commandBits = (self->dcReset << IPU_BDEC_DC_RESET_SHIFT) | IPU_COMMAND_BDEC;
-        s32 dctField = *dctType << IPU_BDEC_FIELD_DCT_SHIFT;
-        SendIpuCommand(self, intraAndScale | commandBits | dctField);
+        SendIpuCommand(self, IPU_COMMAND_BDEC | ((*type & MPEG_MB_INTRA) << IPU_BDEC_INTRA_SHIFT)
+                                 | (self->dcReset << IPU_BDEC_DC_RESET_SHIFT)
+                                 | (*dctType << IPU_BDEC_FIELD_DCT_SHIFT)
+                                 | (self->quantizerScale << IPU_BDEC_QUANTIZER_SHIFT));
     } else {
         self->macroblock[self->currentMacroblock].skipped = 1;
     }
@@ -485,7 +470,7 @@ s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType
             *motionType = MPEG_MOTION_FRAME;
         } else {
             *motionType = MPEG_MOTION_FIELD;
-            *select = (self->pictureStructure == MPEG_STRUCTURE_BOTTOM_FIELD);
+            select[MOTION_FORWARD] = (self->pictureStructure == MPEG_STRUCTURE_BOTTOM_FIELD);
         }
     }
     return 1;
