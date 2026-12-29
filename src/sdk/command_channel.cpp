@@ -141,8 +141,8 @@ void InitCommandChannel(void)
         return;
     }
     g_commandChannelReady = 1;
-    g_commandChannel.receiveBuffer = (u32)g_commandReceiveBuffer | EE_UNCACHED;
-    g_commandChannel.unusedBuffer = (u32)g_unusedCommandBuffer | EE_UNCACHED;
+    g_commandChannel.receiveBuffer = (u32)UNCACHED(g_commandReceiveBuffer);
+    g_commandChannel.unusedBuffer = (u32)UNCACHED(g_unusedCommandBuffer);
     g_commandChannel.systemHandlerCount = COMMAND_SYSTEM_SLOT_COUNT;
     g_commandChannel.iopReceiveBuffer = 0;
     g_commandChannel.systemHandlers = g_commandSystemHandlers;
@@ -236,10 +236,10 @@ s32 SendCommandPacket(u32 command, s32 flags, CommandPacketHeader* header, s32 p
         transferCount = 1;
         transfers[0].src = (s32)data;
         transfers[0].dst = iopAddress;
-        header->dataAddress = iopAddress;
-        header->dataSize = dataSize;
         transfers[0].size = dataSize;
         transfers[0].mode = 0;
+        header->dataAddress = iopAddress;
+        header->dataSize = dataSize;
         if (flags & SEND_WRITE_BACK_DATA) {
             WriteBackDataCacheRange(data, dataSize);
         }
