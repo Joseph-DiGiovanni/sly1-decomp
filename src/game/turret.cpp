@@ -112,20 +112,21 @@ void StartTurret(Turret* self)
 void UpdateTurret(Turret* self, f32 dt)
 {
     UpdateControllable(self, dt);
-    if (self->covered) {
-        if (self->covered->descriptor()->getHitPhase(self->covered)) {
-            Agent* guards[8];
-            s32 found = GatherObjectsOfClass(self->world, OBJECT_SEARCH_WORLD, CLASS_AGENT, NULL, ARRAY_COUNT(guards), guards);
-            for (s32 i = 0; i < found; i++) {
-                Agent* guard = guards[i];
-                if (guard != self->covered && guard->state != AGENT_STATE_DEFEATED) {
-                    ChangeAgentState(guard, AGENT_STATE_TAUNT, NULL);
-                }
+    if (!self->covered) {
+        return;
+    }
+    if (self->covered->descriptor()->getHitPhase(self->covered)) {
+        Agent* guards[8];
+        s32 found = GatherObjectsOfClass(self->world, OBJECT_SEARCH_WORLD, CLASS_AGENT, NULL, ARRAY_COUNT(guards), guards);
+        for (s32 i = 0; i < found; i++) {
+            Agent* guard = guards[i];
+            if (guard != self->covered && guard->state != AGENT_STATE_DEFEATED) {
+                ChangeAgentState(guard, AGENT_STATE_TAUNT, NULL);
             }
-            self->collector.pickupReachActive = 0;
-        } else {
-            self->collector.pickupReachActive = 1;
         }
+        self->collector.pickupReachActive = 0;
+    } else {
+        self->collector.pickupReachActive = 1;
     }
 }
 

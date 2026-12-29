@@ -294,16 +294,17 @@ void HandleLiquidVolumeNotification(LiquidVolume* self, s32 kind, void* arg)
 // Bug: with 32 colliders or more in the liquid it writes past the end of the group's items.
 void RegisterLiquidVolumeGroup(LiquidVolume* self)
 {
-    if (self->root == self) {
-        ObjectSet* group = &self->group;
-        UnregisterActivationGroup(self->world, group);
-        group->items[0] = self;
-        group->count = 1;
-        for (ColliderAttachment* node = self->floaters; node; node = node->nextOwn) {
-            group->items[group->count++] = node->target;
-        }
-        RegisterActivationGroup(self->world, group);
+    if (self->root != self) {
+        return;
     }
+    ObjectSet* group = &self->group;
+    UnregisterActivationGroup(self->world, group);
+    group->items[0] = self;
+    group->count = 1;
+    for (ColliderAttachment* node = self->floaters; node; node = node->nextOwn) {
+        group->items[group->count++] = node->target;
+    }
+    RegisterActivationGroup(self->world, group);
 }
 
 // Returns how much of a collider is in the liquid, 0 to 1: the share of the upright line from its lowest point to

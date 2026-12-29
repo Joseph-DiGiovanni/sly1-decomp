@@ -583,12 +583,13 @@ void HandleLandMineContact(LandMine* self, BodyContact* contact, s32 end)
 void UpdateLandMine(LandMine* self, f32 dt)
 {
     UpdateBreakable(self, dt);
-    if (self->victim) {
-        if (self->victim == GetActiveControllable()) {
-            HitRequest request;
-            InitHitRequest(&request, self->hitKind, self);
-            self->victim->descriptor()->applyHit(self->victim, &request);
-        }
-        self->victim = NULL;
+    if (!self->victim) {
+        return;
     }
+    if (self->victim == GetActiveControllable()) {
+        HitRequest request;
+        InitHitRequest(&request, self->hitKind, self);
+        self->victim->descriptor()->applyHit(self->victim, &request);
+    }
+    self->victim = NULL;
 }
