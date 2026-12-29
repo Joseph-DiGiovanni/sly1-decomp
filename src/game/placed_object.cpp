@@ -2492,9 +2492,10 @@ void ChooseActivePoseSources(PlacedObject* self)
 // Puts a pose source in the object's list, which is ordered by key (highest first), ahead of those of an equal key.
 static inline void InsertPoseSourceByKey(PlacedObject* self, PoseSource* source)
 {
-    PoseSource* before = (PoseSource*)self->poseSources.head;
+    SimpleListWalk<PoseSource> walk;
+    PoseSource* before = walk.First(&self->poseSources);
     while (before && before->key > source->key) {
-        before = before->link.next;
+        before = walk.Next(before->link.next);
     }
     InsertBeforeInList(&self->poseSources, before, source);
 }
@@ -2502,12 +2503,11 @@ static inline void InsertPoseSourceByKey(PlacedObject* self, PoseSource* source)
 // Inserts the pose source into the object's list by its key, then lets the class choose its active pose sources again.
 void InsertPoseSource(PlacedObject* self, PoseSource* source)
 {
-    ListFrame frame;
     InsertPoseSourceByKey(self, source);
     self->descriptor()->chooseActivePoseSources(self);
 }
 
-#define MAX_SORTED_POSE_SOURCES 20
+#define MAX_SORTED_POSE_SOURCES 16
 
 // Re-inserts the object's pose sources into its list so they are ordered by key, largest first
 // (equal keys stay in their old order); then lets the class choose its active pose sources again.
