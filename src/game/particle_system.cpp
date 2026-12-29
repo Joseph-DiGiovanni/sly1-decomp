@@ -216,8 +216,7 @@ void RegisterParticleSystem(ParticleSystem* self)
 void UnregisterParticleSystem(ParticleSystem* self)
 {
     ListWalk walk(&self->chunks);
-    ParticleChunk* chunk;
-    while ((chunk = NextInList<ParticleChunk>(&walk))) {
+    while (ParticleChunk* chunk = NextInList<ParticleChunk>(&walk)) {
         DetachParticleChunk(chunk);
     }
     RemoveFromList(&self->world->activeParticleSystems, self);
@@ -478,8 +477,7 @@ void MoveParticleSystem(ParticleSystem* self, f32 dt)
     Quadratic16 lo = { F32_MAX, F32_MAX, F32_MAX, 0.0f };
     Quadratic16 hi = { -F32_MAX, -F32_MAX, -F32_MAX, 0.0f };
     ListWalk walk(&self->chunks);
-    ParticleChunk* chunk = NextInList<ParticleChunk>(&walk);
-    while (chunk) {
+    while (ParticleChunk* chunk = NextInList<ParticleChunk>(&walk)) {
         ParticleBank* from = &chunk->banks[chunk->bank];
         s32 kept = 0;
         s32 dropped = 0;
@@ -526,7 +524,6 @@ void MoveParticleSystem(ParticleSystem* self, f32 dt)
             kept++;
         }
         SwitchParticleBank(self, chunk, otherBank, dropped);
-        chunk = NextInList<ParticleChunk>(&walk);
     }
     Vec4 center;
     FitParticleSystemToBounds(self, lo, hi, center);
@@ -626,8 +623,7 @@ void DrawParticleSystem(DeferredRequest* request)
         placements =
             (ParticlePlacement*)AllocateBackMemory(CountListItems(&self->spawner->instances) * sizeof(ParticlePlacement));
         ParticlePlacement* placement = placements;
-        EffectSpawner* instance;
-        while ((instance = NextInList<EffectSpawner>(&walk))) {
+        while (EffectSpawner* instance = NextInList<EffectSpawner>(&walk)) {
             if ((instance->visibilityMask & g_camera->areaMask) == g_camera->areaMask && IsObjectAttached(instance)) {
                 Vec4 pos;
                 Mat3 rot;
@@ -657,8 +653,7 @@ void DrawParticleSystem(DeferredRequest* request)
     s32 sentChunks = 0;
     BeginDmaTag(&g_vifPacketWriter);
     ListWalk walk(&self->chunks);
-    ParticleChunk* chunk;
-    while ((chunk = NextInList<ParticleChunk>(&walk))) {
+    while (ParticleChunk* chunk = NextInList<ParticleChunk>(&walk)) {
         SwitchVu1Buffer();
         // The first chunk in each of VU1's buffers also brings what all chunks share.
         if (sentChunks++ < VU1_BUFFER_COUNT) {

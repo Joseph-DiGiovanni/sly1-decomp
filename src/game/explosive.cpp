@@ -118,7 +118,7 @@ void StartExplosive(Explosive* self)
 {
     StartPlacedObject(self);
     ListWalk walk(&self->children);
-    for (Collider* child = NextInList<Collider>(&walk); child; child = NextInList<Collider>(&walk)) {
+    while (Collider* child = NextInList<Collider>(&walk)) {
         if (IsObjectOfKind(child, CLASS_DEBRIS) && self->debrisCount < ARRAY_COUNT(self->debris)) {
             self->debris[self->debrisCount++] = child;
             StartAndDetachObject(child);
