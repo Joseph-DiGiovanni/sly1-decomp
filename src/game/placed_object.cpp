@@ -651,16 +651,15 @@ static inline void SetWorldRotationToProduct(PlacedObject* self, const Mat3& a, 
 // again at both ends.
 void ComputePlacedObjectWorldFrame(PlacedObject* self)
 {
-    LinkRecord* link = self->linkRecord;
-    if (link && (link->flags & LINK_FOLLOWS_FRAME)) {
-        PlacedObject* frame = (link->flags & LINK_FOLLOW_POSITION) ? link->followed : self->parent;
+    if (self->linkRecord && (self->linkRecord->flags & LINK_FOLLOWS_FRAME)) {
+        PlacedObject* frame =
+            (self->linkRecord->flags & LINK_FOLLOW_POSITION) ? self->linkRecord->followed : self->parent;
         if (frame) {
             Vu0::Q(self->worldPos) = Vu0::Add(Vu0::Rotate(frame->worldRot, Vu0::Q(self->pos)), Vu0::Q(frame->worldPos));
         } else {
             self->worldPos = self->pos;
         }
-        link = self->linkRecord;
-        frame = (link->flags & LINK_FOLLOW_ROTATION) ? link->followed : self->parent;
+        frame = (self->linkRecord->flags & LINK_FOLLOW_ROTATION) ? self->linkRecord->followed : self->parent;
         if (frame) {
             SetWorldRotationToProduct(self, frame->worldRot, self->rot);
         } else {
@@ -699,10 +698,10 @@ void ComputePlacedObjectWorldFrame(PlacedObject* self)
             child->desc->computeWorldFrame(child);
         }
     }
-    LinkRecord* chain = self->linkRecord;
-    if (chain && (chain->flags & (LINK_RESOLVED | LINK_TWO_SEGMENT_CHAIN)) == (LINK_RESOLVED | LINK_TWO_SEGMENT_CHAIN)) {
-        chain->upperSegment->linkRecord->chainDirty = 1;
-        chain->lowerSegment->linkRecord->chainDirty = 1;
+    LinkRecord* link = self->linkRecord;
+    if (link && (link->flags & (LINK_RESOLVED | LINK_TWO_SEGMENT_CHAIN)) == (LINK_RESOLVED | LINK_TWO_SEGMENT_CHAIN)) {
+        link->upperSegment->linkRecord->chainDirty = 1;
+        link->lowerSegment->linkRecord->chainDirty = 1;
     }
 }
 
@@ -787,12 +786,8 @@ void ComputeObjectFrameAhead(PlacedObject* self, PlacedObject* top, f32 lead, Ve
     // The chain from self up to top, then down it, composing each object's pose and motion
     while (self != top) {
         chain[depth++] = self;
-        LinkRecord* rec = self->linkRecord;
-        if (rec && (rec->flags & LINK_FOLLOWS_FRAME)) {
-            self = rec->followed;
-        } else {
-            self = self->parent;
-        }
+        LinkRecord* link = self->linkRecord;
+        self = (link && (link->flags & LINK_FOLLOWS_FRAME)) ? link->followed : self->parent;
     }
     frame.rot = g_identityMatrix;
     frame.pos = g_zeroVector;
