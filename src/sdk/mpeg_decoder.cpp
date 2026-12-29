@@ -363,7 +363,7 @@ s32 DecodeFramePicture(MpegHandle* self, s32 count, s32 limit)
 {
     s32 result;
     MpegDecoder* decoder = self->decoder;
-    s32 stalled = 0;
+    s32 overLimit = 0;
 
     if (limit == -1 || count < limit) {
         if (decoder->phase == MPEG_PHASE_IDLE) {
@@ -373,11 +373,11 @@ s32 DecodeFramePicture(MpegHandle* self, s32 count, s32 limit)
         result = SelectAndDecodeFrame(decoder);
     } else {
         result = SelectPictureBuffer(decoder, 0);
-        stalled = 1;
+        overLimit = 1;
         RunMpegStallCallback(self);
     }
     OutputPictureIfDecoded(decoder, decoder->pictureNumber, decoder->pending);
-    if (decoder->pictureStructure != MPEG_STRUCTURE_FRAME && stalled == 0) {
+    if (decoder->pictureStructure != MPEG_STRUCTURE_FRAME && overLimit == 0) {
         decoder->secondField = (decoder->secondField == 0);
     }
     self->pictureIndex = decoder->pictureNumber - decoder->firstPictureNumber;
