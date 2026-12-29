@@ -1500,7 +1500,8 @@ Read from haifa-sched.c's sched_analyze and rank_for_schedule and the `-dS -dR
   function: the MMI transpose (pextlw/pextuw, then pcpyld/pcpyud) occurs once in all of `.text`,
   inlined there. Written as MultiplyMatrices is, a local made row by row and each row copied to
   the named return value (`inline Vu0::Rows Vu0::Transpose(const Rows& m) return y`), the dead
-  stores fall in retail's order (local, result, row by row) and the function matches. Two
+  stores fall in retail's order (local, result, row by row) and the function matches. Naming
+  the result's rows as the second statement's outputs, with no local, gives the same code. Two
   limits of g++ 2.95 decide where it is written: a named return value in a class body is a
   parse error, and on a member template the compiler never finishes (cc1 still running after
   120 seconds), so Vu0::Transpose is declared in the class, takes `const Rows&` and is defined

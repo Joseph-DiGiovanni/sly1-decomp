@@ -907,23 +907,14 @@ template <class M> inline u128 Vu0::RotateTransposedVecRows(const M& m, u128 v)
     return out;
 }
 
-inline Vu0::Rows Vu0::Transpose(const Rows& m) return y
+// The result is named in the signature (a GCC extension), so that its rows are written in place.
+inline Vu0::Rows Vu0::Transpose(const Rows& m) return out
 {
-    const u128* p = (const u128*)&m;
-    u128 r0 = p[0], r1 = p[1], r2 = p[2];
-    u128 lo01, hi01, lo2, hi2;
+    u128 xy01, zw01, xy2, zw2;
     __asm__("pextlw %0, %5, %4\n\tpextuw %1, %5, %4\n\tpextlw %2, $0, %6\n\tpextuw %3, $0, %6"
-            : "=&r"(lo01), "=&r"(hi01), "=&r"(lo2), "=&r"(hi2) : "r"(r0), "r"(r1), "r"(r2));
-    u128 c0, c1, c2;
+            : "=&r"(xy01), "=&r"(zw01), "=&r"(xy2), "=&r"(zw2) : "r"(m.r[0]), "r"(m.r[1]), "r"(m.r[2]));
     __asm__("pcpyld %0, %4, %3\n\tpcpyud %1, %3, %4\n\tpcpyld %2, %6, %5"
-            : "=&r"(c0), "=&r"(c1), "=&r"(c2) : "r"(lo01), "r"(lo2), "r"(hi01), "r"(hi2));
-    Rows t;
-    t.r[0] = c0;
-    y.r[0] = t.r[0];
-    t.r[1] = c1;
-    y.r[1] = t.r[1];
-    t.r[2] = c2;
-    y.r[2] = t.r[2];
+            : "=&r"(out.r[0]), "=&r"(out.r[1]), "=&r"(out.r[2]) : "r"(xy01), "r"(xy2), "r"(zw01), "r"(zw2));
 }
 
 #endif
