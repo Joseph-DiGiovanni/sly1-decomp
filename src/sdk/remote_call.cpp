@@ -13,6 +13,7 @@
 #include "functions/request_thread.h"
 #include "functions/remote_call.h"
 #include "ee_registers.h"
+#include "scalar_math.h"
 #include "kernel_calls.h"
 
 // The commands of the remote calls on the command channel.
@@ -123,9 +124,9 @@ struct RemoteCallState {
 
 s32 g_remoteCallsReady = 0;
 
-static u8 g_remoteRequestPackets[REMOTE_POOL_PACKET_COUNT * sizeof(RemoteCallPacket)];
-static u8 g_remoteReplyPackets[REMOTE_POOL_PACKET_COUNT * sizeof(RemoteCallPacket)];
-static u8 g_remoteSparePackets[REMOTE_POOL_PACKET_COUNT * sizeof(RemoteCallPacket)];
+static RemoteCallPacket g_remoteRequestPackets[REMOTE_POOL_PACKET_COUNT];
+static RemoteCallPacket g_remoteReplyPackets[REMOTE_POOL_PACKET_COUNT];
+static RemoteCallPacket g_remoteSparePackets[REMOTE_POOL_PACKET_COUNT];
 static RemoteCallState g_remoteCallState;
 
 // Sets the remote calls up and waits for the IOP's side to be ready; later calls do nothing. mode
@@ -161,7 +162,7 @@ extern "C" void InitRemoteCalls(s32 mode)
     if (ReadIopRegister(IOP_REGISTER_REMOTE_CALLS_READY) != 0) {
         return;
     }
-    RemoteCallPacket* packet = (RemoteCallPacket*)g_remoteRequestPackets + 1;
+    RemoteCallPacket* packet = &g_remoteRequestPackets[1];
     packet->header.option = COMMAND_INIT_REMOTE_CALLS;
     SendCommand(COMMAND_INIT, packet, sizeof(packet->header), NULL, 0, 0);
     while (GetChannelWord(0) == 0) {
@@ -373,7 +374,7 @@ extern "C" s32 CallRemoteService(RemoteCallClient* client, s32 command, s32 mode
     if ((mode & REMOTE_CALL_NO_WRITE_BACK) == 0) {
         // The IOP's DMA goes past the data cache.
         if (send == receive) {
-            WriteBackDataCacheRange(send, sendSize < receiveSize ? receiveSize : sendSize);
+            WriteBackDataCacheRange(send, MaxInt(sendSize, receiveSize));
         } else {
             if (sendSize > 0) {
                 WriteBackDataCacheRange(send, sendSize);
