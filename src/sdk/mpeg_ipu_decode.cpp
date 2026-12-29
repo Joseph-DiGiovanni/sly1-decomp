@@ -134,28 +134,31 @@ s32 DecodeIpuDmvector(MpegDecoder* self)
     return DecodeIpuVariableLength(self, IPU_VDEC_DMVECTOR);
 }
 
+// A number of halves of a value, rounded away from zero.
+#define HALVES_AWAY_FROM_ZERO(value, count) (((value) * (count) + ((value) > 0)) >> 1)
+
 // Works out a dual prime macroblock's vectors toward the fields of opposite parity from its vector and
 // the difference read with it: in a frame picture one for each field, half and one and a half times
-// the vector by which field comes first; in a field picture one, half the vector. The halves are rounded
+// the vector by which field comes first; in a field picture one, half the vector. Both multiples are rounded
 // away from zero. Each vector is then moved a line up from the bottom field or down from the top one.
 void ComputeDualPrimeVectors(MpegDecoder* self, s32* derived, s32* difference, s32 vectorX, s32 vectorY)
 {
     if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
         if (self->topFieldFirst != 0) {
-            derived[0] = ((vectorX + (vectorX > 0)) >> 1) + difference[0];
-            derived[1] = ((vectorY + (vectorY > 0)) >> 1) + difference[1] - 1;
-            derived[2] = ((vectorX * 3 + (vectorX > 0)) >> 1) + difference[0];
-            derived[3] = ((vectorY * 3 + (vectorY > 0)) >> 1) + difference[1] + 1;
+            derived[0] = HALVES_AWAY_FROM_ZERO(vectorX, 1) + difference[0];
+            derived[1] = HALVES_AWAY_FROM_ZERO(vectorY, 1) + difference[1] - 1;
+            derived[2] = HALVES_AWAY_FROM_ZERO(vectorX, 3) + difference[0];
+            derived[3] = HALVES_AWAY_FROM_ZERO(vectorY, 3) + difference[1] + 1;
         } else {
-            derived[0] = ((vectorX * 3 + (vectorX > 0)) >> 1) + difference[0];
-            derived[1] = ((vectorY * 3 + (vectorY > 0)) >> 1) + difference[1] - 1;
-            derived[2] = ((vectorX + (vectorX > 0)) >> 1) + difference[0];
-            derived[3] = ((vectorY + (vectorY > 0)) >> 1) + difference[1] + 1;
+            derived[0] = HALVES_AWAY_FROM_ZERO(vectorX, 3) + difference[0];
+            derived[1] = HALVES_AWAY_FROM_ZERO(vectorY, 3) + difference[1] - 1;
+            derived[2] = HALVES_AWAY_FROM_ZERO(vectorX, 1) + difference[0];
+            derived[3] = HALVES_AWAY_FROM_ZERO(vectorY, 1) + difference[1] + 1;
         }
         return;
     }
-    derived[0] = ((vectorX + (vectorX > 0)) >> 1) + difference[0];
-    derived[1] = ((vectorY + (vectorY > 0)) >> 1) + difference[1];
+    derived[0] = HALVES_AWAY_FROM_ZERO(vectorX, 1) + difference[0];
+    derived[1] = HALVES_AWAY_FROM_ZERO(vectorY, 1) + difference[1];
     if (self->pictureStructure == MPEG_STRUCTURE_TOP_FIELD) {
         derived[1]--;
     } else {
