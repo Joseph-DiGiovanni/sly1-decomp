@@ -51,7 +51,7 @@ static const f32 g_zero = 0.0f;
 static const f32 g_half = 0.5f;
 static const f32 g_digitBase = 2.5600000000e+02f;
 static const f32 g_invHalfPi = 6.3661980629e-01f;
-/* pi/2 in three ever longer forms: the heads up to one, and that one's tail. */
+/* pi/2 in parts. The heads follow each other, and each tail is what is left of pi/2 after the head of its number. */
 static const f32 g_halfPiHead1 = 1.5707855225e+00f;
 static const f32 g_halfPiTail1 = 1.0804334124e-05f;
 static const f32 g_halfPiHead2 = 1.0804273188e-05f;
@@ -65,7 +65,7 @@ static const f32 g_halfPiTail3 = 6.1232342629e-17f;
 s32 ReduceByHalfPi(f32 x, f32* parts)
 {
     s32 bits, magnitude, remBits, quadrant, i, xExp, exponent, digitCount;
-    f32 scaled, rem, correction, reduceFrom, quadrantF, digits[3];
+    f32 value, rem, correction, reduceFrom, quadrantF, digits[3];
 
     FLOAT_TO_BITS(bits, x);
     magnitude = bits & FLOAT_ABS_MASK;
@@ -77,25 +77,25 @@ s32 ReduceByHalfPi(f32 x, f32* parts)
     /* Up to 3pi/4, one pi/2 is taken off, with more precision near pi/2 itself. */
     if (magnitude <= THREE_QUARTER_PI_BITS) {
         if (bits > 0) {
-            scaled = x - g_halfPiHead1;
+            value = x - g_halfPiHead1;
             if ((magnitude & HALF_PI_HIGH_MASK) != HALF_PI_HIGH_BITS) {
-                parts[0] = scaled - g_halfPiTail1;
-                parts[1] = (scaled - parts[0]) - g_halfPiTail1;
+                parts[0] = value - g_halfPiTail1;
+                parts[1] = (value - parts[0]) - g_halfPiTail1;
             } else {
-                scaled -= g_halfPiHead2;
-                parts[0] = scaled - g_halfPiTail2;
-                parts[1] = (scaled - parts[0]) - g_halfPiTail2;
+                value -= g_halfPiHead2;
+                parts[0] = value - g_halfPiTail2;
+                parts[1] = (value - parts[0]) - g_halfPiTail2;
             }
             return 1;
         } else {
-            scaled = x + g_halfPiHead1;
+            value = x + g_halfPiHead1;
             if ((magnitude & HALF_PI_HIGH_MASK) != HALF_PI_HIGH_BITS) {
-                parts[0] = scaled + g_halfPiTail1;
-                parts[1] = (scaled - parts[0]) + g_halfPiTail1;
+                parts[0] = value + g_halfPiTail1;
+                parts[1] = (value - parts[0]) + g_halfPiTail1;
             } else {
-                scaled += g_halfPiHead2;
-                parts[0] = scaled + g_halfPiTail2;
-                parts[1] = (scaled - parts[0]) + g_halfPiTail2;
+                value += g_halfPiHead2;
+                parts[0] = value + g_halfPiTail2;
+                parts[1] = (value - parts[0]) + g_halfPiTail2;
             }
             return -1;
         }
@@ -145,12 +145,12 @@ s32 ReduceByHalfPi(f32 x, f32* parts)
     }
     /* A large x is given as three digits of 8 bits. */
     exponent = (magnitude >> FLOAT_MANTISSA_BITS) - FIRST_DIGIT_EXPONENT;
-    BITS_TO_FLOAT(scaled, magnitude - (exponent << FLOAT_MANTISSA_BITS));
+    BITS_TO_FLOAT(value, magnitude - (exponent << FLOAT_MANTISSA_BITS));
     for (i = 0; i < 2; i++) {
-        digits[i] = (f32)(s32)scaled;
-        scaled = (scaled - digits[i]) * g_digitBase;
+        digits[i] = (f32)(s32)value;
+        value = (value - digits[i]) * g_digitBase;
     }
-    digits[2] = scaled;
+    digits[2] = value;
     digitCount = 3;
     while (digits[digitCount - 1] == g_zero) {
         digitCount--;
