@@ -47,7 +47,7 @@
 #include "libm.h"
 #include "level_data_ids.h"
 
-// How long a sequence waits while it may not start, or a replay is offered.
+// How long a sequence waits while it may not start, and how long a replay is offered, before it gives up.
 #define SEQUENCE_WAIT_TIMEOUT 5.0f
 // How loud the effects and the music are under a cutscene that dims them.
 #define SEQUENCE_DIMMED_VOLUME 0.6f
