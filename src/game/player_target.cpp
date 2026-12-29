@@ -554,6 +554,8 @@ f32 ScoreClimbableAt(void* context, f32 length)
 
 // Whether anything is in the way of a leap from start to end, and from there to afterPoint unless it is null.
 // Bug: looks only at the bodies that reach the box around these points, so one that only the top of the arc meets is missed.
+// Bug: a hit in the arc's last step stops the loop at t == duration, which counts as clear, so he can take a leap that
+// runs into something there.
 s32 IsLeapArcBlocked(f32 duration, Collider* self, ColliderFilterFn filter, void* filterContext, Vec4* start,
                      Vec4* startVel, Vec4* end, Vec4* endVel, Vec4* afterPoint)
 {
@@ -588,7 +590,7 @@ s32 IsLeapArcBlocked(f32 duration, Collider* self, ColliderFilterFn filter, void
     // The way on from its end to the hook or climbable must be clear too.
     if (afterPoint && FindFirstColliderOnSegment(0, &prevPoint, afterPoint, count, colliders, &hit)
         && hit.time[1] != 1.0f && Vu0::Distance(hit.point[0], *afterPoint) > OBSTRUCTION_AFTER_SLACK) {
-        t = duration - 1.0f;    // blocked, as when the loop stops early
+        t = duration - 1.0f;    // any time before the arc's end counts as blocked
     }
     PopBackMemoryMark();
     return t < duration;
