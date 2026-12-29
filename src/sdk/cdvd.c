@@ -490,9 +490,9 @@ s32 InitDiscLibrary(s32 mode)
 }
 
 /* Asks the IOP whether the drive can take a command, waiting until it can when mode is 0. Returns
- * its answer, DISC_READY or DISC_NOT_READY. DISC_NOT_READY also means that another S-command holds the
- * semaphore. When one still runs or the call fails, returns DISC_NOT_READY, or -1 for
- * DISC_READY_MODE_NONBLOCKING. */
+ * its answer, DISC_READY or DISC_NOT_READY. Without asking, returns DISC_NOT_READY when another
+ * S-command holds the semaphore. When an S-command still runs or the call fails, returns -1 for
+ * DISC_READY_MODE_NONBLOCKING and DISC_NOT_READY for any other mode. */
 s32 WaitDiscReady(s32 mode)
 {
     s32 reply;
