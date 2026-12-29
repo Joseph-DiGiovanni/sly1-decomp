@@ -24,7 +24,7 @@ s32 CollectSegmentSpansInPlaneTree(PlaneNode* root, Vec4* a, Vec4* b, s32 max, C
 s32 IsPointPathShortcutBlocked(PlaneNode* tree, Vec4* from, Vec4* to);
 s32 GetGraphPointIndex(PointGraph* graph, GraphPoint* point);
 void SearchPointGraph(PointGraph* graph, GraphPoint* from, GraphPoint* goal, s32 maxPath, s32* outCount, GraphPoint** outPath);
-void SimplifyPointPath(PlaneNode* tree, s32* pathLength, Vec4** path);
+void SimplifyPointPath(PlaneNode* tree, s32* pathLength, GraphPoint** path);
 s32 FindPointGraphPath(PointGraph* graph, Vec4* start, Vec4* goal, s32 maxOut, Vec4* out);
 void SnapPointToPointGraph(PointGraph* self, Vec4* p, Vec4* out);
 void LoadPointGraph(PointGraphObject* self, BufferedStream* stream);

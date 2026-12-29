@@ -350,20 +350,20 @@ void SearchPointGraph(PointGraph* graph, GraphPoint* from, GraphPoint* goal, s32
 
 // Leaves out of a path, in place, the points that a straight way over the graph can pass by, until none is
 // left to drop.
-void SimplifyPointPath(PlaneNode* tree, s32* pathLength, Vec4** path)
+void SimplifyPointPath(PlaneNode* tree, s32* pathLength, GraphPoint** path)
 {
-    Vec4** lastKept = path;
-    Vec4** candidate = path + 1;
-    Vec4** next = path + 2;
+    GraphPoint** lastKept = path;
+    GraphPoint** candidate = path + 1;
+    GraphPoint** next = path + 2;
     PushBackMemoryMark();
     s32 length = *pathLength;
-    Vec4** kept = (Vec4**)AllocateBackMemory(length * sizeof(Vec4*));
-    Vec4** end = path + length;
+    GraphPoint** kept = (GraphPoint**)AllocateBackMemory(length * sizeof(GraphPoint*));
+    GraphPoint** end = path + length;
     kept[0] = path[0];
     s32 count = 1;
     // Keep a point only when the last kept point cannot see past it to the next one.
     while (next < end) {
-        if (IsPointPathShortcutBlocked(tree, *lastKept, *next)) {
+        if (IsPointPathShortcutBlocked(tree, &(*lastKept)->pos, &(*next)->pos)) {
             kept[count++] = *candidate;
             lastKept = candidate;
             candidate = next++;
@@ -376,7 +376,7 @@ void SimplifyPointPath(PlaneNode* tree, s32* pathLength, Vec4** path)
     if (count < length && count >= 3) {
         SimplifyPointPath(tree, &count, kept);
     }
-    CopyMemory(path, kept, count * sizeof(Vec4*));
+    CopyMemory(path, kept, count * sizeof(GraphPoint*));
     *pathLength = count;
     PopBackMemoryMark();
 }
@@ -451,7 +451,7 @@ s32 FindPointGraphPath(PointGraph* graph, Vec4* start, Vec4* goal, s32 maxOut, V
     }
     SearchPointGraph(graph, &startNode, &goalNode, PATH_SEARCH_MAX, &count, path);
     if (count >= 3) {
-        SimplifyPointPath(graph->planes, &count, (Vec4**)path);
+        SimplifyPointPath(graph->planes, &count, path);
     }
     s32 written = MinInt(maxOut, count);
     for (s32 i = 0; i < written; i++) {
