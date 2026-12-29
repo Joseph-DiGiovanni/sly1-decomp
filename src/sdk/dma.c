@@ -60,9 +60,7 @@ DmaSettings g_dmaSettings = { 0 };
 /* Sets count bytes to 0. */
 void ClearBytes(u8* dst, s32 count)
 {
-    s32 i;
-
-    for (i = count - 1; i != -1; i--) {
+    while (--count != -1) {
         *dst++ = 0;
     }
 }
@@ -110,6 +108,7 @@ s32 ResetDmaController(s32 mode)
  * D_CTRL fields that is out of range; the settings then stay as they were. */
 s32 SetDmaSettings(DmaSettings* settings)
 {
+    /* Only D_CTRL keeps some of the bits read here. The other registers are written whole. */
     u32 ctrl = EE_REGISTER(DMA_CTRL);
     u32 pcr = EE_REGISTER(DMA_PCR);
     u32 sqwc = EE_REGISTER(DMA_SQWC);
@@ -139,10 +138,10 @@ s32 SetDmaSettings(DmaSettings* settings)
     }
     pcr = (settings->channelEnables << DMA_PCR_CDE_SHIFT) | settings->copControl;
     sqwc = (settings->transferCount << DMA_SQWC_TQWC_SHIFT) | settings->skipCount;
+    rbor = (u32)settings->ring;
     rbsr = settings->ringSize;
     EE_REGISTER(DMA_CTRL) = ctrl;
     EE_REGISTER(DMA_PCR) = pcr;
-    rbor = (u32)settings->ring;
     EE_REGISTER(DMA_SQWC) = sqwc;
     EE_REGISTER(DMA_RBOR) = rbor;
     EE_REGISTER(DMA_RBSR) = rbsr;
@@ -189,7 +188,8 @@ void StartDmaChainToMemory(DmaChannel* channel)
 {
     WaitWhileRunning(channel);
     channel->qwc = 0;
-    channel->chcr.word = ((((channel->chcr.word & ~DMA_CHCR_MODE_MASK) | DMA_CHCR_CHAIN) & ~DMA_CHCR_FROM_MEMORY) | DMA_CHCR_STR);
+    channel->chcr.word = (((channel->chcr.word & ~DMA_CHCR_MODE_MASK) | DMA_CHCR_CHAIN) & ~DMA_CHCR_FROM_MEMORY)
+                         | DMA_CHCR_STR;
 }
 
 /* DMA_WAIT_BLOCK: waits for a channel's transfer to end, at most timeout polls (0 for the library's
