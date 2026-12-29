@@ -219,7 +219,7 @@ struct Player : Character {
     Animation* jumpAnimRunning;
     Animation* jumpAnimFromHold; // off a hook, a climbable or a ledge
     u8 reserved1[4];
-    Animation* leapAnim;    // the leaps to a leap target point, a spire and a rail
+    Animation* leapAnim;    // the leaps to a spire and a rail
     Animation* doubleJumpAnim;
     Animation* ledgeGrabAnim;
     ClimbClip climbClips[PLAYER_CLIMB_CLIP_COUNT];
