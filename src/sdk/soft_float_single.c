@@ -17,6 +17,7 @@
 #define FLOAT_GUARD_HALF 0x40     /* exactly half a unit in the last place */
 #define FLOAT_POINT 30            /* the implicit one's bit in a taken-apart fraction (the binary point) */
 #define FLOAT_IMPLICIT_BIT 0x40000000
+#define FLOAT_CARRY_BIT 0x80000000 /* the rounding carried past the implicit one */
 #define FLOAT_TO_DOUBLE_SHIFT 30  /* moves the binary point to a double's bit 60 */
 #define FLOAT_DENORMAL_SHIFT_LIMIT 25 /* a denormal shifted further than this keeps no bits */
 
@@ -78,7 +79,7 @@ f32 PackFloat(UnpackedFloat* parts)
             } else {
                 fraction += FLOAT_GUARD_HALF - 1;
             }
-            if ((s32)fraction < 0) {
+            if (fraction >= FLOAT_CARRY_BIT) {
                 fraction >>= 1;
                 exponent++;
             }

@@ -86,7 +86,7 @@ u64 PackDouble(UnpackedDouble* parts)
             exponent = unbiased + DOUBLE_EXP_BIAS;
             /* Just under half is added to round; a tie goes to the even neighbor. */
             if ((fraction & DOUBLE_GUARD_MASK) == DOUBLE_GUARD_HALF) {
-                if ((fraction & (DOUBLE_GUARD_MASK + 1)) != 0) {
+                if ((fraction & (1 << DOUBLE_GUARD_BITS)) != 0) {
                     fraction += DOUBLE_GUARD_HALF;
                 }
             } else {
@@ -199,13 +199,11 @@ UnpackedDouble* AddUnpackedDoubles(UnpackedDouble* a, UnpackedDouble* b, Unpacke
             aExponent++;
             aFraction = (aFraction & 1) | (aFraction >> 1);
         }
+    } else if (aExponent > bExponent) {
+        bFraction = 0;
     } else {
-        if (aExponent > bExponent) {
-            bFraction = 0;
-        } else {
-            aExponent = bExponent;
-            aFraction = 0;
-        }
+        aExponent = bExponent;
+        aFraction = 0;
     }
     if (a->sign != b->sign) {
         if (a->sign) {
@@ -342,7 +340,7 @@ static inline UnpackedDouble* Multiply(UnpackedDouble* a, UnpackedDouble* b, Unp
         low <<= 1;
     }
     if ((high & DOUBLE_GUARD_MASK) == DOUBLE_GUARD_HALF) {
-        if (high & (DOUBLE_GUARD_MASK + 1)) {
+        if (high & (1 << DOUBLE_GUARD_BITS)) {
             high += DOUBLE_GUARD_HALF;
         } else if (low) {
             high += DOUBLE_GUARD_HALF;
@@ -413,7 +411,7 @@ static inline UnpackedDouble* Divide(UnpackedDouble* a, UnpackedDouble* b)
         remainder <<= 1;
     }
     if ((quotient & DOUBLE_GUARD_MASK) == DOUBLE_GUARD_HALF) {
-        if (quotient & (DOUBLE_GUARD_MASK + 1)) {
+        if (quotient & (1 << DOUBLE_GUARD_BITS)) {
             quotient += DOUBLE_GUARD_HALF;
         } else if (remainder) {
             quotient += DOUBLE_GUARD_HALF;
@@ -491,12 +489,9 @@ s32 CompareDoubles(u64 aBits, u64 bBits)
 u64 ConvertS32ToDouble(s32 value)
 {
     UnpackedDouble parts;
-    u64 fraction;
-    s32 exponent;
-    u64 shifted;
 
     parts.kind = FLOAT_CLASS_NUMBER;
-    parts.sign = (u32)value >> 31;
+    parts.sign = value < 0;
     if (value == 0) {
         parts.kind = FLOAT_CLASS_ZERO;
     } else {
@@ -509,16 +504,9 @@ u64 ConvertS32ToDouble(s32 value)
         } else {
             parts.fraction.bits = value;
         }
-        fraction = parts.fraction.bits;
-        if (fraction < DOUBLE_IMPLICIT_BIT) {
-            exponent = parts.exponent;
-            do {
-                shifted = fraction << 1;
-                exponent--;
-                fraction = shifted;
-            } while (shifted < DOUBLE_IMPLICIT_BIT);
-            parts.exponent = exponent;
-            parts.fraction.bits = fraction;
+        while (parts.fraction.bits < DOUBLE_IMPLICIT_BIT) {
+            parts.fraction.bits <<= 1;
+            parts.exponent--;
         }
     }
     return PackDouble(&parts);
@@ -560,7 +548,6 @@ s32 ConvertDoubleToS32(u64 value)
 u32 ConvertDoubleToU32(u64 value)
 {
     UnpackedDouble parts;
-    s32 exponent;
 
     UnpackDouble(&value, &parts);
     if (IsZero(&parts)) {
@@ -581,11 +568,10 @@ u32 ConvertDoubleToU32(u64 value)
     if (parts.exponent >= 32) {
         return 0xFFFFFFFF;
     }
-    exponent = parts.exponent;
-    if (exponent > DOUBLE_POINT) {
-        return (u32)(parts.fraction.bits << (exponent - DOUBLE_POINT));
+    if (parts.exponent > DOUBLE_POINT) {
+        return parts.fraction.bits << (parts.exponent - DOUBLE_POINT);
     }
-    return (u32)(parts.fraction.bits >> (DOUBLE_POINT - exponent));
+    return parts.fraction.bits >> (DOUBLE_POINT - parts.exponent);
 }
 
 /* PackDouble for the single precision, which has parts of its own. */
