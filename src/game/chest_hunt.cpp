@@ -686,18 +686,18 @@ void UpdateChestHuntTuning(ChestHuntManager* self, f32 progress)
     self->crabTurn = Lerp(crabTurnMix, self->tuning.crabTurn.from, self->tuning.crabTurn.to);
 
     f32 chestLimitMix = g_unitRange.Limit(self->tuning.chestLimit.curve.Eval(progress));
-    s32 limit = (s32)Lerp(chestLimitMix, self->tuning.chestLimit.from, self->tuning.chestLimit.to);
-    if (self->chestLimit < limit && self->chestsOut == self->chestLimit) {
+    s32 chestLimit = (s32)Lerp(chestLimitMix, self->tuning.chestLimit.from, self->tuning.chestLimit.to);
+    if (self->chestLimit < chestLimit && self->chestsOut == self->chestLimit) {
         self->nextChestTime = g_gameClock.time + self->chestDelay.Random();
     }
-    self->chestLimit = limit;
+    self->chestLimit = chestLimit;
 
     f32 crabLimitMix = g_unitRange.Limit(self->tuning.crabLimit.curve.Eval(progress));
-    limit = (s32)Lerp(crabLimitMix, self->tuning.crabLimit.from, self->tuning.crabLimit.to);
-    if (self->crabLimit < limit && self->crabsOut == self->crabLimit) {
+    s32 crabLimit = (s32)Lerp(crabLimitMix, self->tuning.crabLimit.from, self->tuning.crabLimit.to);
+    if (self->crabLimit < crabLimit && self->crabsOut == self->crabLimit) {
         self->nextCrabTime = g_gameClock.time + self->crabDelay.Random();
     }
-    self->crabLimit = limit;
+    self->crabLimit = crabLimit;
 }
 
 // Counts an opened chest and takes it back; the crab that was after it goes for the next one.
