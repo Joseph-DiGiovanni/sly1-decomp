@@ -145,7 +145,7 @@ void UpdateSubmarine(Submarine* self, f32 dt)
             Vec4 toTarget;
             Vec4 dir;
             Vec4 sideVel;
-            RampProfile profile;
+            RampProfileHead ramp;
             f32 rampSpeed;
             Vu0::Q(toTarget) = Vu0::Sub(Vu0::Q(pos), Vu0::Q(self->pos));
             dir = toTarget;
@@ -154,10 +154,10 @@ void UpdateSubmarine(Submarine* self, f32 dt)
             // The target's speed away adds to the ramp's; the rest of its velocity is kept as is.
             f32 speedAway = SplitVectorAlongAxis(&vel, &dir, NULL, &sideVel);
             RampProfile* limits = self->positionRamp;
-            profile.ramp.maxSpeed = limits->ramp.maxSpeed + speedAway;
-            profile.ramp.endSpeed = limits->ramp.endSpeed + speedAway;
-            profile.ramp.rampTime = limits->ramp.rampTime;
-            f32 covered = ApproachValueWithRamp(0.0f, distance, g_gameClock.dt, &profile.ramp, &rampSpeed);
+            ramp.maxSpeed = limits->ramp.maxSpeed + speedAway;
+            ramp.endSpeed = limits->ramp.endSpeed + speedAway;
+            ramp.rampTime = limits->ramp.rampTime;
+            f32 covered = ApproachValueWithRamp(0.0f, distance, g_gameClock.dt, &ramp, &rampSpeed);
             Vu0::Q(pos) = Vu0::MulAddX(Vu0::Q(self->pos), Vu0::Q(dir), Vu0::Scalar(covered));
             Vu0::Q(vel) = Vu0::MulAddX(Vu0::Q(sideVel), Vu0::Q(dir), Vu0::LoadScalar(rampSpeed));
         }
