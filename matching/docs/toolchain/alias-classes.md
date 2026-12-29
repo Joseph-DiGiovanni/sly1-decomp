@@ -1712,11 +1712,11 @@ CollectSphereMeshHits (2026-11-10):
   by preference, look for one variable the original reused for both.
 - **A ratio divided into its own divisor (func_00186320).** MeasurePointToSegment tests the
   squared length, then divides the dot product by it and clamps the ratio. With a ratio
-  variable of its own (`f32 r = dot / len2`) the ratio is a global pseudo set by a division:
+  variable of its own (`f32 ratio = dot / lengthSq`) the ratio is a global pseudo set by a division:
   set_preference gives it the dividend's $f0 (the conversion, placed by local-alloc), and it
   ranks first (5 refs over 8 insns against the 1.0's 3 over 8), so it takes $f0 and the 1.0
   $f1. Retail divides into the length's $f1 and puts the 1.0 in $f0. One variable for the
-  length and then the ratio (`r = ToFloat(Dot(e, d)) / r;`) is that: the pseudo is set twice,
+  length and then the ratio (`along = DotProduct(dir, rel) / along;`) is that: the pseudo is set twice,
   holds the length's $f1 from the head, the 1.0 then takes the lowest free $f0 and the 0.0 $f2.
   Three FPR differences in a cascade of nine lines went with it.
 

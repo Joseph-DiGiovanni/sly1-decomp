@@ -721,10 +721,10 @@ bytes: the compare is code).
 
 ### A compiler's qmfc2 of a VU0 product (func_00186230)
 
-MeasurePointToLine (2026-11-09) tests `Dot(e, e) < 0.0001f`. Retail's head is: the product
-in vf1, the dot's 1.0 in vf4, `a` in vf3, `p` loaded into vf2 before the qmfc2, then `qmfc2
-v0,vf1; mtc1 v0,$f2; vsub vf1 = p - a; c.lt.s; sqc2 e; bc1f; (sqc2 w)`. Read from the
-dumps, it needs two things at once:
+MeasurePointToLine (2026-11-09) takes `lengthSq = DotProduct(dir, dir)` and tests `lengthSq <
+0.0001f`. Retail's head is: the product in vf1, the dot's 1.0 in vf4, `a` in vf3, `p` loaded
+into vf2 before the qmfc2, then `qmfc2 v0,vf1; mtc1 v0,$f2; vsub vf1 = p - a; c.lt.s; sqc2 dir;
+bc1f; (sqc2 rel)`. Read from the dumps, it needs two things at once:
 
 - **local-alloc: the product a VU0 pseudo.** With ToFloat or ToFloatFused the product is
   VU_REGS, ranks first (ToFloatFused's two-output asm repeats its input: three refs) and takes
@@ -737,13 +737,13 @@ dumps, it needs two things at once:
   only b could hold vf1 there, which needs the load of p before the subtraction of b, ranked
   4 against the constant's 6 and the subtraction's 7).
 - **sched2: the qmfc2 the compiler's.** At cycle 5 the dot is done and the ready list holds
-  the conversion and the sqc2 of e (priority 2). An asm's qmfc2 (ToFloat, ToFloatFused,
+  the conversion and the sqc2 of dir (priority 2). An asm's qmfc2 (ToFloat, ToFloatFused,
   ToFloatViaBits) has no function unit, so both issue and the store lands before the
-  subtraction of w, which waits on the conversion's read of vf1 (an anti dependence, and
+  subtraction for rel, which waits on the conversion's read of vf1 (an anti dependence, and
   insns made ready in a cycle never issue in it: schedule_block moves the last ready insn
   into the issued one's slot and counts down past it). The compiler's qmfc2 (a movti
   reload, unit vu0) takes the vu0 unit the sqc2 also needs: the store waits, the mtc1 and the
-  subtraction issue at cycle 6, the c.lt.s and the store at 7, and reorg puts the sqc2 of w
+  subtraction issue at cycle 6, the c.lt.s and the store at 7, and reorg puts the sqc2 of rel
   in the branch's delay slot: retail's order. Probed with a ToFpuFloat whose asm also takes
   the product as a dummy `"j"` operand: the product becomes VU_REGS and the qmfc2 the
   compiler's, but the subtraction then waits on the mtc1 that names vf1, and the store still
@@ -757,17 +757,17 @@ the arms' squared distances (global, vf4), a truncating cast (sign extension), a
 `*(f32*)&` (memory), the product converted again in the else arm (CSE shares the float).
 The near miss keeps ToFloatFused (every register retail's, the sqc2 one slot early); ToFloatFused
 for the else arm's dot also puts the division before the mfc1 of 1.0, as retail has it, and
-the distance stored as `*(u32*)dist = ToBits(Sqrt(d))` gives the square root vf1 (StoreX's
+the distance stored as `*(u32*)dist = ToBits(Sqrt(distSq))` gives the square root vf1 (StoreX's
 "r" operand put it in vf2).
 
 MeasurePointToSegment (func_00186320, 2026-11-09) has the same head and the same wall: with
 ToFloatFused for the length, ToBits for the distance and the reused float variable above
 ("A reused float variable joins two lives' conflicts and preferences") every register is
-retail's and only the sqc2 of e is one slot early (73 of 75 lines). Re-probed there: the
+retail's and only the sqc2 of dir is one slot early (73 of 75 lines). Re-probed there: the
 dummy `"j"` operand on ToFpuFloat gives the registers but makes the subtraction of p wait
 on the asm's mtc1 (an anti dependence on vf1: ready at cycle 7, after the store issued at 6);
-ToFpuFloat through Vec values (`Dot(Vec::Of(e), Vec::Of(e))`) still ties the product to
-TI_REGS (the movti copies are tied away by local-alloc); storing e after the subtraction of p
+ToFpuFloat through Vec values (`Dot(Vec::Of(dir), Vec::Of(dir))`) still ties the product to
+TI_REGS (the movti copies are tied away by local-alloc); storing dir after the subtraction of p
 in the source changes nothing (the store is ready from the subtraction of b on, whatever its
 insn position). Retail's form needs the mtc1 to read only the GPR, with the product in
 VU_REGS: two references for the product's class, one leaving no code.
