@@ -1925,7 +1925,7 @@ void InitTitleElement(TitleElement* self)
     SetupScreenElementText(self);
     self->font = self->font->Clone(g_titleFontScaleX, g_titleFontScaleY);
     // Bug: GetFontById falls back to the default font, so without the frame's font the title still gets a frame, which
-    // is then cut from the default font.
+    // is then cut from the default font, if that has the glyph.
     if (GetFontById(SCREEN_ELEMENT_FRAME_FONT)) {
         SetElementFrame(self, &g_titleStyle);
     }
@@ -2011,7 +2011,7 @@ void InitTitlePromptElement(TitlePromptElement* self)
 {
     SetupScreenElementText(self);
     self->font = self->font->Clone(g_titlePromptFontScaleX, g_titlePromptFontScaleY);
-    // Bug: this is true without the frame's font too, as in InitTitleElement.
+    // Bug: as in InitTitleElement, without the frame's font the prompt still gets a frame, cut from the default font.
     if (GetFontById(SCREEN_ELEMENT_FRAME_FONT)) {
         SetElementFrame(self, &g_titlePromptStyle);
     }
