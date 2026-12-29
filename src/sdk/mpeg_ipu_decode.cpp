@@ -169,8 +169,8 @@ s32 ReadMacroblockAddressIncrement(MpegDecoder* self)
     s32 total = 0;
     s32 again;
     do {
-        s32 code = DecodeIpuVariableLength(self, IPU_VDEC_ADDRESS_INCREMENT);
-        switch ((u32)code) {
+        u32 code = DecodeIpuVariableLength(self, IPU_VDEC_ADDRESS_INCREMENT);
+        switch (code) {
         case MPEG_ADDRESS_STUFFING:
             again = 1;
             break;
@@ -183,12 +183,11 @@ s32 ReadMacroblockAddressIncrement(MpegDecoder* self)
             if (self->mpeg2 != 0 && peeked == MPEG2_ADDRESS_STUFFING) {
                 SkipIpuBits(self, MPEG2_ADDRESS_STUFFING_BITS);
                 again = 1;
-            } else {
-                ReportMpegErrorFormat(self, "Invalid macroblock_address_increment code(0x%08x)", code);
-                self->errored = 1;
-                return 1;
+                break;
             }
-            break;
+            ReportMpegErrorFormat(self, "Invalid macroblock_address_increment code(0x%08x)", code);
+            self->errored = 1;
+            return 1;
         }
         default:
             total += code;
