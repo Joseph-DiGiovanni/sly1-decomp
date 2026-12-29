@@ -271,7 +271,7 @@ void MeasurePointToSegment(const Vec4* p, const Vec4* a, const Vec4* b, f32* t, 
     Vec4 dir;
     Vec4 rel;
     Vu0::Q(dir) = Vu0::Sub(Vu0::Q(*b), Vu0::Q(*a));
-    // along: the squared length here, the fraction of the way below
+    // The squared length at first, and below the fraction of the way
     f32 along = DotProduct(dir, dir);
     Vu0::Q(rel) = Vu0::Sub(Vu0::Q(*p), Vu0::Q(*a));
     u128 distSq;
@@ -288,7 +288,7 @@ void MeasurePointToSegment(const Vec4* p, const Vec4* a, const Vec4* b, f32* t, 
             Vu0::Q(rel) = Vu0::Sub(Vu0::Q(*p), Vu0::Q(*b));
         } else {
             *t = along;
-            // dir: the nearest point from here on
+            // dir becomes the nearest point
             Vu0::Q(dir) = Vu0::MulAddX(Vu0::Q(*a), Vu0::Q(dir), Vu0::Scalar(along));
             Vu0::Q(rel) = Vu0::Sub(Vu0::Q(*p), Vu0::Q(dir));
         }
@@ -512,7 +512,7 @@ static inline f32 DistanceFromPlane(const Vec4& point, const MeshFace* face)
     return DotProduct(point, face->normal) - face->dist;
 }
 
-// Finds a vertex's contact with a face in a list, NULL when it has none.
+// Finds a vertex's contact with a face in a list, null when it has none.
 static inline BodyContact* FindVertexFaceContact(BodyContact* list, const Vec4* vertex, const MeshFace* face)
 {
     BodyContact* contact;
@@ -789,9 +789,10 @@ static inline void SetVertexHit(VertexHit* hit, s32 vertex, const Vec4& point, c
 }
 
 // Collects up to cap hits of a sphere on a mesh, each on the largest feature it touches: a face it touches
-// inside its edges, an edge between two faces it reaches but touches neither of so, or a vertex none
-// of those edges ends at. Without cut, list is the root of the mesh's tree or of a cut of it, and count at least the
-// nodes a cut of that can need; with it, list is already the count nodes of the cut near the sphere and cut its root.
+// inside its edges, an edge between two faces that it reaches but has no face hit on, or a vertex that no edge hit
+// ends at. When cut is null, list is the root of the mesh's tree or of a cut of it, and the function makes the cut
+// near the sphere itself, in room for count nodes. Otherwise list holds the count nodes of that cut, and cut is its
+// root.
 s32 CollectSphereMeshHits(Vec4* center, f32 radius, s32 count, FaceTreeNode* list, FaceTreeNode* cut,
                           CollisionMesh* mesh, s32 cap, MeshHitEntry* out)
 {
@@ -849,7 +850,7 @@ s32 CollectSphereMeshHits(Vec4* center, f32 radius, s32 count, FaceTreeNode* lis
         if (index >= spanCount) {
             continue;
         }
-        // The contact is at the bottom, the sphere's point furthest against the normal
+        // The contact is at the bottom again, the sphere's point furthest against the normal
         FindPointAlong(center, face->normal, -radius, &point);
         if (hitCount < cap) {
             hit = &out[hitCount++];
@@ -1108,7 +1109,7 @@ void CollideColliderParts(Collider* self, Collider* other, s32 sweep, s32 nodeCo
             && (part->lockedToBody || other->lockedToBody)) {
             continue;
         }
-        // Whichever of the two moved far enough since the last frame is first swept against the other
+        // If either of the two moved far enough since the last frame, first sweep it against the other
         if (sweep) {
             if (!part->sweepDisabled && Vu0::DistanceSquared(part->previousPos, part->worldPos) > SWEEP_MIN_MOVE_SQUARED) {
                 if (other->isSphere) {
