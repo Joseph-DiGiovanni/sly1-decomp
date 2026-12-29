@@ -346,7 +346,6 @@ static inline u64 BuildTex0FromFrame(u64 frame)
 #define BLIT_ALPHA GS_ALPHA_FIX(GS_BLEND_SOURCE, GS_BLEND_DEST, GS_BLEND_FIX, GS_BLEND_DEST, 0x30)
 #define BLIT_RGBAQ GS_RGBAQ_BITS(0x80, 0x80, 0x80, 0x80, FLOAT_ONE_BITS)   // untinted, q 1.0
 #define BLIT_SPRITE_PRIM (GS_PRIM_SPRITE | GS_PRIM_TEXTURED | GS_PRIM_BLEND | GS_PRIM_UV)
-#define BLIT_FIELD_HALF_LINE 8
 
 // Blends the frame on display into the one just drawn, which softens motion and the flicker between fields. The
 // old frame was drawn for the other field, so on an even one it is taken half a line down.
@@ -370,11 +369,11 @@ void BlendPreviousFrame(void)
     AddGifRegisterWrite(&writer, GS_RGBAQ, BLIT_RGBAQ);
     AddGifRegisterWrite(&writer, GS_SCISSOR_1, GS_SCISSOR(0, BLIT_WIDTH - 1, 1, BLIT_HEIGHT - 2));
     BeginGifTag(&writer, BLIT_SPRITE_PRIM, 2, GIF_REGS2(GIF_REG_UV, GIF_REG_XYZF2));
-    s32 fieldV = (g_displayFieldParity & 1) ? 0 : BLIT_FIELD_HALF_LINE;
+    s32 fieldV = (g_displayFieldParity & 1) ? 0 : HALF_TEXEL_GS_UNITS;
     for (s32 column = 0; column < BLIT_WIDTH; column += BLIT_COLUMN_WIDTH) {
-        AddGifUvEntry(&writer, column << 4, fieldV);
+        AddGifUvEntry(&writer, column * TEXEL_GS_UNITS, fieldV);
         AddGifXyzfEntry(&writer, GS_DRAW_COORD(column - BLIT_WIDTH / 2), GS_DRAW_COORD(-BLIT_HEIGHT / 2), 0, 0);
-        AddGifUvEntry(&writer, (column + BLIT_COLUMN_WIDTH) << 4, fieldV + (BLIT_HEIGHT << 4));
+        AddGifUvEntry(&writer, (column + BLIT_COLUMN_WIDTH) * TEXEL_GS_UNITS, fieldV + BLIT_HEIGHT * TEXEL_GS_UNITS);
         AddGifXyzfEntry(&writer, GS_DRAW_COORD(column + BLIT_COLUMN_WIDTH - BLIT_WIDTH / 2),
                         GS_DRAW_COORD(BLIT_HEIGHT / 2), 0, 0);
     }
