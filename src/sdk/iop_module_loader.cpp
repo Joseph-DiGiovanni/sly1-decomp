@@ -55,8 +55,6 @@ static char g_moduleLoaderVersion[4];
 // Returns 0, or a negative error; a client already bound stays as it is.
 s32 BindModuleLoader(void)
 {
-    s32 spins;
-
     if (g_moduleLoaderBound < 0) {
         for (;;) {
             if (BindRemoteService(&g_moduleLoaderClient, MODULE_LOADER_SERVICE_ID, REMOTE_CALL_WAIT) < 0) {
@@ -71,7 +69,7 @@ s32 BindModuleLoader(void)
                 COPY_WORD(g_moduleLoaderVersion, &g_moduleLoadBuffer);
                 return 0;
             }
-            spins = MODULE_LOADER_BIND_RETRY_SPINS;
+            s32 spins = MODULE_LOADER_BIND_RETRY_SPINS;
             while (spins-- != 0) {
             }
         }
@@ -83,12 +81,9 @@ s32 BindModuleLoader(void)
 s32 IsModuleLoaderMismatched(void)
 {
     const void* libraryVersion = &g_kernelLibraryId[KERNEL_LIBRARY_VERSION_OFFSET];
-    s32 mismatched = 0;
-    if (CompareMemory(g_moduleLoaderVersion, libraryVersion, 4) != 0
-        && CompareMemory(g_moduleLoaderVersion, g_moduleLoaderAnyVersion, 4) != 0) {
-        mismatched = CompareMemory(libraryVersion, g_moduleLoaderAnyVersion, 4) != 0;
-    }
-    return mismatched;
+    return CompareMemory(g_moduleLoaderVersion, libraryVersion, sizeof(g_moduleLoaderVersion)) != 0
+           && CompareMemory(g_moduleLoaderVersion, g_moduleLoaderAnyVersion, sizeof(g_moduleLoaderVersion)) != 0
+           && CompareMemory(libraryVersion, g_moduleLoaderAnyVersion, sizeof(g_moduleLoaderVersion)) != 0;
 }
 
 // Forgets the module loader, which goes away with a reset of the IOP.
