@@ -411,9 +411,7 @@ s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args)
                 } else if (call->next) {
                     self->world->queuedCallHead = call->next;
                 } else {
-                    World* world = self->world;
-                    world->queuedCallTail = NULL;
-                    world->queuedCallHead = NULL;
+                    self->world->queuedCallHead = self->world->queuedCallTail = NULL;
                 }
                 call->next = NULL;
                 ReleaseCallRecords(self->world, call);
