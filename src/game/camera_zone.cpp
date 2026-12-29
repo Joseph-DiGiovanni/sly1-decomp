@@ -435,7 +435,9 @@ void HandleFollowCameraControllerPushed(FollowCameraController* self, void* arg)
 }
 
 // The follow camera ends when it is deactivated.
-void HandleFollowCameraControllerRemoved(FollowCameraController* self, void* arg) {}
+void HandleFollowCameraControllerRemoved(FollowCameraController* self, void* arg)
+{
+}
 
 // Moves the zone's rail position along with the target: the nearest length along a curve, searched for near
 // the last one, or the arc length round a circle.
@@ -469,9 +471,9 @@ static inline f32 ComputeDriftSpeed(const Vec4* lead, f32 scale)
 
 // Whether the camera has just swung onto one of the rail's two angles: it crossed it since the last update, or
 // sits on it, and is not on the far side of the circle.
-#define FOLLOW_CAMERA_HAS_REACHED_SIDE(lastAngle, lastSideAngle, angle, sideAngle)              \
+#define FOLLOW_CAMERA_HAS_REACHED_SIDE(lastAngle, lastSideAngle, angle, sideAngle)           \
     ((WrapAngle((lastAngle) - (lastSideAngle)) * WrapAngle((angle) - (sideAngle)) <= 0.0f || \
-      fabsf(WrapAngle((angle) - (sideAngle))) < 0.0001f) &&                    \
+      fabsf(WrapAngle((angle) - (sideAngle))) < 0.0001f) &&                                  \
      fabsf(WrapAngle((angle) - (sideAngle))) < HALF_PI)
 
 // Sets the mode, and off the rail the angle, for a snap: behind the target, on the rail if there is one, or at the
