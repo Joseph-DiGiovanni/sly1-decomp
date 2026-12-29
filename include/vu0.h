@@ -2,15 +2,22 @@
 // Vector math on the EE's second coprocessor, VU0: each helper is one short instruction sequence.
 //
 // Values. A vector is a u128 or a Vec, four floats x, y, z, w. One in memory is any 16-byte object aligned to
-// 16, read and written whole through Q, V or Set. A scale is a vector of which only x counts: Scalar and its
-// kin make one from a float, and pass it through memory as an s128 (*(u128*)&(s128)r). A lane that a helper's
-// comment does not mention is undefined.
+// 16, read and written whole through Q, V or Set. A scale is a vector of which only x counts, made from a float by
+// Scalar and its variants, which pass it through memory as an s128. A lane that a helper's comment does not
+// mention is undefined.
 //
 // Arithmetic is the hardware's, not IEEE: results round toward 0, denormals are 0, and there is no infinity or
 // NaN: what overflows is the largest float of its sign.
 //
-// There are several ways in and out for the same float, by where it comes from or goes to: a general register, an
-// FPU register or memory.
+// How a float gets in, by where it is and what it is for:
+//   FromFloat        any float, in x
+//   Scalar           a scale, from a value worked out here or a constant
+//   LoadScalar       a scale, from a float in memory: a field, a global, an array's element
+//   LoadScalarRef    the same, with the float passed by reference
+//   ScalarInGpr      a scale kept in a general register, as a function's argument is
+//   LoadScalarInGpr  the same, from a float in memory
+//   ScalarFromGpr    the same, from a float that is in a general register already
+// And how x gets out: ToFloat to store or compare it, ToFpuFloat to calculate with it, StoreX straight to memory.
 #ifndef VU0_H
 #define VU0_H
 
@@ -80,15 +87,15 @@ struct Vu0 {
         return *(u128*)&(s128)r;
     }
 
-    // The same as Scalar.
-    static u128 LoadScalar(const f32 f)
+    // A scale from a float in memory.
+    static u128 LoadScalar(f32 f)
     {
         u128 r;
         __asm__("qmtc2 %1, %0" : "=j"(r) : "rV"(f));
         return *(u128*)&(s128)r;
     }
 
-    // The same for a float taken by reference.
+    // The same, for a float passed by reference.
     static u128 LoadScalarRef(const f32& f)
     {
         u128 r;
@@ -96,7 +103,7 @@ struct Vu0 {
         return *(u128*)&(s128)r;
     }
 
-    // x, on its way to memory or a comparison.
+    // x, to store or to compare.
     static f32 ToFloat(u128 a)
     {
         f32 r;
@@ -104,7 +111,7 @@ struct Vu0 {
         return r;
     }
 
-    // x, in an FPU register for more arithmetic.
+    // x, to calculate with: it comes in an FPU register.
     static f32 ToFpuFloat(u128 a)
     {
         f32 r;
@@ -142,7 +149,7 @@ struct Vu0 {
     // The transpose of a 3x3 matrix, its rows' w 0.
     static Rows Transpose(const Rows& m);
 
-    // f in every lane. It wrecks the register f came in.
+    // f in every lane. It overwrites the register f came in, without declaring it.
     static u128 Splat(f32 f)
     {
         u128 r;
@@ -381,7 +388,7 @@ struct Vu0 {
         return r;
     }
 
-    // A scale from a float in an FPU register.
+    // A scale kept in a general register, from a float in an FPU register.
     static u128 ScalarInGpr(f32 f)
     {
         u128 r;
@@ -390,7 +397,7 @@ struct Vu0 {
         return *(const u128*)&slot;
     }
 
-    // The same for a float still in memory.
+    // The same, from a float in memory.
     static u128 LoadScalarInGpr(const f32& f)
     {
         u128 r;
@@ -399,7 +406,7 @@ struct Vu0 {
         return *(const u128*)&slot;
     }
 
-    // The same value as Scalar(f).
+    // The same, from a float that is in a general register already.
     static u128 ScalarFromGpr(f32 f)
     {
         u128 r;
@@ -479,7 +486,7 @@ struct Vu0 {
             return r;
         }
 
-        static Vec LoadScalar(const f32 f)
+        static Vec LoadScalar(f32 f)
         {
             Vec r;
             r.q = Vu0::LoadScalar(f);
