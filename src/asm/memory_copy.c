@@ -8,8 +8,9 @@
 // Copies n bytes from src to dst and returns dst. The result is that of a copy byte by byte from the
 // first to the last, also when the ranges overlap.
 //
-// Where dst lies inside the source range that copy reads back what it wrote, and the first bytes of the
-// source repeat through dst; such a copy is made in steps no longer than the distance between the two.
+// Where dst lies inside the source range, after its start, that copy reads back what it wrote, and the
+// first bytes of the source repeat through dst; such a copy is made in steps no longer than the distance
+// between the two. A copy onto itself goes the same way and changes nothing.
 //
 // Any other copy may go in larger pieces, each read before anything after it in dst is written: the bytes
 // up to dst's first 16-byte boundary, then blocks of 32 bytes as quadwords when src is aligned there too,
