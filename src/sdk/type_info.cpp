@@ -75,13 +75,14 @@ void* __class_type_info::findBase(const type_info& target, int publicOnly, void*
                     const __user_type_info& targetInfo = static_cast<const __user_type_info&>(target);
                     void* subInFound = targetInfo.findBase(*sub, 1, found);
                     void* subInBase = targetInfo.findBase(*sub, 1, inBase);
-                    if (subInFound == subInBase) {
-                        // Both, or neither.
-                    } else if (subInFound == subObject) {
-                        continue;
-                    } else if (subInBase == subObject) {
-                        found = inBase;
-                        continue;
+                    if (subInFound != subInBase) {
+                        if (subInFound == subObject) {
+                            continue;
+                        }
+                        if (subInBase == subObject) {
+                            found = inBase;
+                            continue;
+                        }
                     }
                 }
                 return NULL;
