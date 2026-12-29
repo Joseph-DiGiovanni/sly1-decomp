@@ -104,10 +104,8 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
 {
     s32 dual[4];
     MpegPicture* refs[2][2];  // [older or newer reference][top or bottom field]
-    s32 bottom;
-    // In a frame picture, QueuePrediction's fieldRows. In a field picture, which reference is used: 1 is
-    // the newer one, which holds the frame's own first field.
-    s32 fieldSelect = 1;
+    // Which reference a field picture is predicted from: the newer one holds the frame's own first field.
+    s32 reference = MPEG_SLOT_NEWER_REFERENCE;
     s32 average = 0;
     s32 forward = flags & MPEG_MB_FORWARD;
 
@@ -116,6 +114,7 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
     // reference.
     if (forward || self->pictureType == MPEG_PICTURE_P) {
         if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
+            s32 fieldRows = 1;  // for the predictions of one field
             // Field motion predicts each field from the reference field it selects; dual prime averages
             // each field's predictions from both reference fields.
             if (type == MPEG_MOTION_FRAME || !forward) {
@@ -123,54 +122,57 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
                                 x, y, vectors[0].x, vectors[0].y, 0, 0);
             } else if (type == MPEG_MOTION_FIELD) {
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], select[0], 0,
-                                0, 8, x, y, vectors[0].x, vectors[0].y >> 1, type, 0);
+                                0, 8, x, y, vectors[0].x, vectors[0].y >> 1, fieldRows, 0);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], select[2], 1,
-                                0, 8, x, y, vectors[2].x, vectors[2].y >> 1, type, 0);
+                                0, 8, x, y, vectors[2].x, vectors[2].y >> 1, fieldRows, 0);
             } else if (type == MPEG_MOTION_DUAL_PRIME) {
                 ComputeDualPrimeVectors(self, dual, dualPrime, vectors[0].x, vectors[0].y >> 1);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], 0, 0, 0, 8,
-                                x, y, vectors[0].x, vectors[0].y >> 1, fieldSelect, 0);
+                                x, y, vectors[0].x, vectors[0].y >> 1, fieldRows, 0);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], 1, 0, 0, 8,
-                                x, y, dual[0], dual[1], fieldSelect, 1);
+                                x, y, dual[0], dual[1], fieldRows, 1);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], 1, 1, 0, 8,
-                                x, y, vectors[0].x, vectors[0].y >> 1, fieldSelect, 0);
+                                x, y, vectors[0].x, vectors[0].y >> 1, fieldRows, 0);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], 0, 1, 0, 8,
-                                x, y, dual[2], dual[3], fieldSelect, 1);
+                                x, y, dual[2], dual[3], fieldRows, 1);
             } else {
                 ReportMpegErrorFormat(self, "(a) invalid motion_type(%d)-0", type);
             }
         } else {
             // The second field of a P picture may be predicted from the first.
-            bottom = self->pictureStructure == MPEG_STRUCTURE_BOTTOM_FIELD;
-            refs[0][0] = self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_OLDER_REFERENCE];
-            refs[0][1] = self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_OLDER_REFERENCE];
-            refs[1][0] = self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_NEWER_REFERENCE];
-            refs[1][1] = self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_NEWER_REFERENCE];
+            s32 bottom = self->pictureStructure == MPEG_STRUCTURE_BOTTOM_FIELD;
+            refs[MPEG_SLOT_OLDER_REFERENCE][0] = self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_OLDER_REFERENCE];
+            refs[MPEG_SLOT_OLDER_REFERENCE][1] = self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_OLDER_REFERENCE];
+            refs[MPEG_SLOT_NEWER_REFERENCE][0] = self->pictures[MPEG_SLOT_TOP_FIELD + MPEG_SLOT_NEWER_REFERENCE];
+            refs[MPEG_SLOT_NEWER_REFERENCE][1] = self->pictures[MPEG_SLOT_BOTTOM_FIELD + MPEG_SLOT_NEWER_REFERENCE];
             if (self->pictureType == MPEG_PICTURE_P && self->secondField != 0 && bottom != select[0]) {
-                fieldSelect = 1;
+                reference = MPEG_SLOT_NEWER_REFERENCE;
             } else {
-                fieldSelect = 0;
+                reference = MPEG_SLOT_OLDER_REFERENCE;
             }
             if (type == MPEG_MOTION_FIELD || !forward) {
-                QueuePrediction(self, refs[fieldSelect][select[0]], 0, 0, 0, 16, x, y, vectors[0].x,
+                QueuePrediction(self, refs[reference][select[0]], 0, 0, 0, 16, x, y, vectors[0].x,
                                 vectors[0].y, 0, 0);
             } else if (type == MPEG_MOTION_FRAME) {
-                QueuePrediction(self, refs[fieldSelect][select[0]], 0, 0, 0, 8, x, y, vectors[0].x,
+                QueuePrediction(self, refs[reference][select[0]], 0, 0, 0, 8, x, y, vectors[0].x,
                                 vectors[0].y, 0, 0);
-                fieldSelect = 0;
                 if (self->pictureType == MPEG_PICTURE_P && self->secondField != 0 && bottom != select[2]) {
-                    fieldSelect = 1;
+                    reference = MPEG_SLOT_NEWER_REFERENCE;
+                } else {
+                    reference = MPEG_SLOT_OLDER_REFERENCE;
                 }
-                QueuePrediction(self, refs[fieldSelect][select[2]], 0, 0, 8, 8, x, y, vectors[2].x,
+                QueuePrediction(self, refs[reference][select[2]], 0, 0, 8, 8, x, y, vectors[2].x,
                                 vectors[2].y, 0, 0);
             } else if (type == MPEG_MOTION_DUAL_PRIME) {
-                fieldSelect = 0;
                 if (self->secondField != 0) {
-                    fieldSelect = 1;
+                    reference = MPEG_SLOT_NEWER_REFERENCE;
+                } else {
+                    reference = MPEG_SLOT_OLDER_REFERENCE;
                 }
                 ComputeDualPrimeVectors(self, dual, dualPrime, vectors[0].x, vectors[0].y);
-                QueuePrediction(self, refs[0][bottom], 0, 0, 0, 16, x, y, vectors[0].x, vectors[0].y, 0, 0);
-                QueuePrediction(self, refs[fieldSelect][!bottom], 0, 0, 0, 16, x, y, dual[0], dual[1], 0, 1);
+                QueuePrediction(self, refs[MPEG_SLOT_OLDER_REFERENCE][bottom], 0, 0, 0, 16, x, y, vectors[0].x,
+                                vectors[0].y, 0, 0);
+                QueuePrediction(self, refs[reference][!bottom], 0, 0, 0, 16, x, y, dual[0], dual[1], 0, 1);
             } else {
                 ReportMpegErrorFormat(self, "(b) invalid motion_type(%d)-1", type);
             }
@@ -181,15 +183,15 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
     // Backward, averaged with the forward one when there are both.
     if (flags & MPEG_MB_BACKWARD) {
         if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
-            fieldSelect = 1;
+            s32 fieldRows = 1;
             if (type == MPEG_MOTION_FRAME) {
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_NEWER_REFERENCE], 0, 0, 0, 16,
                                 x, y, vectors[1].x, vectors[1].y, 0, average);
             } else {
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_NEWER_REFERENCE], select[1], 0,
-                                0, 8, x, y, vectors[1].x, vectors[1].y >> 1, fieldSelect, average);
+                                0, 8, x, y, vectors[1].x, vectors[1].y >> 1, fieldRows, average);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_NEWER_REFERENCE], select[3], 1,
-                                0, 8, x, y, vectors[3].x, vectors[3].y >> 1, fieldSelect, average);
+                                0, 8, x, y, vectors[3].x, vectors[3].y >> 1, fieldRows, average);
             }
         } else if (type == MPEG_MOTION_FIELD) {
             QueuePrediction(self, NewerReferenceField(self, select[1]), 0, 0, 0, 16, x, y,
