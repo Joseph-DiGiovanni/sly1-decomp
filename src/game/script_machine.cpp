@@ -445,7 +445,7 @@ void SetScriptScopeParent(ScriptScope* scope, ScriptScope* parent)
 }
 
 // Adds a parent, searched after those the scope has.
-// Bug: nothing stops one more than SCRIPT_SCOPE_PARENT_CAPACITY from being written over the variables.
+// Bug: nothing checks the room, so a parent past SCRIPT_SCOPE_PARENT_CAPACITY overwrites the scope's variables.
 void AddScriptScopeParent(ScriptScope* scope, ScriptScope* parent)
 {
     scope->parents[scope->parentCount++] = parent;
@@ -726,7 +726,8 @@ void MarkReachableScriptValues(ScriptCollector* self)
 }
 
 // Collects the garbage of the five pools: marks what the root scopes, the objects' custom
-// properties and the arguments of the script events still queued lead to, then frees the rest.
+// properties and the arguments of the script events still queued lead to, then frees the rest, except
+// for what was made after SetScriptSweepStart.
 void CollectScriptGarbage(ScriptCollector* self)
 {
     ClearPoolMarks(&g_scriptCellPool);

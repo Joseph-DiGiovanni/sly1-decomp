@@ -138,7 +138,7 @@ void SetPoolSweepStart(EntryPool* self)
     self->sweepStart = self->liveList;
 }
 
-// Unmarks every entry in use, the start of a collection.
+// Unmarks every entry in use, at the start of a collection.
 void ClearPoolMarks(EntryPool* self)
 {
     for (PoolEntryHeader* entry = self->liveList; entry; entry = entry->next) {
@@ -146,7 +146,7 @@ void ClearPoolMarks(EntryPool* self)
     }
 }
 
-// The end of a collection: finalizes and frees every unmarked entry from sweepStart on.
+// Finalizes and frees every unmarked entry from sweepStart on, at the end of a collection.
 void SweepPool(EntryPool* self)
 {
     // The last entry ahead of sweepStart. The pool's own link to the first entry stands in for a
@@ -192,8 +192,8 @@ void MarkPoolEntry(void* payload)
     GetPoolEntryHeader(payload)->marked = 1;
 }
 
-// Copies the bindings from src on into dst and new ones after it. The closures among their values
-// get scope as their own, unless it is null (CloneScriptValue).
+// Copies the list of bindings that starts at src: the first into dst, the others into new ones. The
+// closures among their values get scope as their own, unless it is null (CloneScriptValue).
 void CopyScriptBindings(ScriptBinding* src, ScriptBinding* dst, ScriptScope* scope)
 {
     dst->key = src->key;

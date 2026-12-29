@@ -40,8 +40,8 @@ ScriptBoundMethod* NewScriptBoundMethod(void)
     return new (&g_scriptMethodPool) ScriptBoundMethod;
 }
 
-// Copies the list from src on into dst and new cells after it. The closures in it get scope as
-// their own, unless it is null (CloneScriptValue).
+// Copies the list that starts at src: the first cell into dst, the others into new ones. The closures
+// in it get scope as their own, unless it is null (CloneScriptValue).
 void CopyScriptList(ScriptCell* src, ScriptCell* dst, ScriptScope* scope)
 {
     CloneScriptValue(&src->value, &dst->value, scope);
