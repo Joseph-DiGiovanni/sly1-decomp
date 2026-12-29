@@ -979,7 +979,7 @@ void SetTrailSegmentAnchor(Effect* self, s32 anchor, void* target)
             self->prevPos = self->anchorEffect->pos;
         }
         break;
-    case TRAIL_ANCHOR_OBJECT: {
+    case TRAIL_ANCHOR_OBJECT:
         self->anchorObject->desc->removeCallback(self->anchorObject, (NotificationFn)OnTrailAnchorEnded, self);
         if (anchor == TRAIL_ANCHOR_FIXED) {
             if (target) {
@@ -989,7 +989,6 @@ void SetTrailSegmentAnchor(Effect* self, s32 anchor, void* target)
             }
         }
         break;
-    }
     }
     self->anchor = anchor;
     // Take the new anchor: start at its position and velocity, and be told when it ends.
