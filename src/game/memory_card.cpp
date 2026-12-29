@@ -237,7 +237,8 @@ void StartBackgroundJob(BackgroundJob* job, MemoryCardJob run, MemoryCard* card)
     RunThread(job->thread, job);
 }
 
-// Waits for the running job, if there is one, to end.
+// Waits for the running job, if there is one, to end, and gives it a higher priority for that. Whether one runs is
+// asked of g_backgroundJob, the only job there is.
 void WaitForBackgroundJob(BackgroundJob* job)
 {
     if (IsBackgroundJobRunning(&g_backgroundJob)) {
@@ -460,6 +461,7 @@ s32 MapMemoryCardErrorCode(s32 call, s32 result)
     case 21:
         if (result >= 0) return MEMORY_CARD_OK;
         if (result >= -100 && result < 0) return MEMORY_CARD_ERROR;
+        // Always MEMORY_CARD_IMMEDIATE: what is left is below the limit.
         return UnlistedCardError(result, MEMORY_CARD_IMMEDIATE, -99);
     default:
         code = MEMORY_CARD_ERROR;
