@@ -183,7 +183,8 @@ void UpdateCollectible(Collectible* self, f32 dt)
 // Plays its collect animations.
 static inline void PlayCollectAnimations(Collectible* self)
 {
-    for (s32 i = self->animationCount; --i >= 0;) {
+    s32 i = self->animationCount;
+    while (--i >= 0) {
         FindOrCreateSeekedAnimationPlayer(self->animations[i], NULL, ANIM_SEEK_RELATIVE, 0, 0.0f, 1.0f);
     }
 }
