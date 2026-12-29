@@ -178,8 +178,6 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
 {
     Vec4 localPos;
     Vec4 nearest;
-    f32 curveLength;
-    f32 grabLength;
     s32 kind = PLAYER_TARGET_KIND_NONE;
     f32 best = target ? -F32_MAX : g_nearbyTargetRange;
     SneakCurve* sneakCurve;
@@ -194,6 +192,7 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
 
     for (SneakCurve* candidateCurve = (SneakCurve*)g_sneakCurveList.head; candidateCurve;
          candidateCurve = (SneakCurve*)candidateCurve->link.next) {
+        f32 curveLength;
         TransformPointBetweenFrames(NULL, candidateCurve->parent, &self->worldPos, &localPos);
         FIND_NEAREST_CURVE_POINT(candidateCurve->curve, &localPos, NULL, &nearest, NULL, NULL, &curveLength);
         f32 distance = Vu0::Distance(localPos, nearest);
@@ -220,8 +219,8 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
         dist = Vu0::Distance(candidateBarrel->worldPos, self->worldPos);
         dist = fabsf(dist - candidateBarrel->ringRadius);
         if (dist < best || candidateBarrel == target) {
-            barrel = candidateBarrel;
             best = MinF(best, dist);
+            barrel = candidateBarrel;
             kind = PLAYER_TARGET_KIND_BARREL;
         }
     }
@@ -240,14 +239,15 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
     }
     for (Climbable* candidateClimbable = (Climbable*)g_climbableList.head; candidateClimbable;
          candidateClimbable = (Climbable*)candidateClimbable->link.next) {
+        f32 grabLength;
         TransformPointBetweenFrames(NULL, candidateClimbable->parent, &self->worldPos, &localPos);
         FIND_NEAREST_CURVE_POINT(candidateClimbable->curve, &localPos, NULL, &nearest, NULL, NULL, &grabLength);
         TransformPointBetweenFrames(candidateClimbable->parent, NULL, &nearest, &nearest);
         f32 distance = Vu0::Distance(nearest, self->worldPos) - g_caneReach;
         if (distance < MinF(best, 0.0f) || candidateClimbable == target) {
             best = MinF(best, distance);
-            climbableLength = grabLength;
             climbable = candidateClimbable;
+            climbableLength = grabLength;
             kind = PLAYER_TARGET_KIND_CLIMBABLE;
         }
     }
@@ -258,15 +258,15 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
         GetObjectWorldPosition(self->world->vault->usePoint, &localPos);
         dist = Vu0::Distance(localPos, self->worldPos);
         if (dist < g_vaultUseDistance || self->world->vault == target) {
-            kind = PLAYER_TARGET_KIND_VAULT;
             targetVault = self->world->vault;
+            kind = PLAYER_TARGET_KIND_VAULT;
         }
     }
     s32 subState;
     switch (kind) {
     case PLAYER_TARGET_KIND_SNEAK_CURVE:
-        subState = PLAYER_SUBSTATE_CONTEXT_ENTER;
         *contextMode = sneakCurve->sneakMode;
+        subState = PLAYER_SUBSTATE_CONTEXT_ENTER;
         self->sneakCurve = sneakCurve;
         self->sneakCurvePos = sneakCurveLength;
         break;
