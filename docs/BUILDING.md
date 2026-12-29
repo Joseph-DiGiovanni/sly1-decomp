@@ -88,6 +88,9 @@ computed for the new code.
 - **A new file** gets a line in `link/us.txt` (and `link/eu.txt` if PAL links it), where its code
   belongs, and a row in `config/cflags.tsv` if it needs flags or a compiler other than the `default` row's. Its static
   initializers run at start-up: the start-up lists take them from its object.
+- **A buffer that goes to the IOP by SIF DMA** needs its 64-byte alignment in the source: the linker
+  lays data out as it likes. With the sound library's command buffers on 8-byte boundaries the game
+  stops on a black screen after its first frame.
 - **PAL's code** is written in the shared files under `VERSION_EU`, at the smallest unit that
   differs (matching/docs/VERSIONS.md, "PAL's own C"). The files of `src/asm/` and the VU section
   source are shared; the section is assembled with `--version eu`, which changes only the height of
@@ -148,30 +151,15 @@ retail's".
 ## Checking that it runs
 
 In PCSX2, boot `build/us/SCUS_971.98` with your disc for its data
-(`pcsx2-qt -elf build/us/SCUS_971.98 -- <disc image>`). On 2026-12-09, with the C replacements,
-it reached the end of the boot videos in 19.5 s and frame 1000 in 36 s, ran at 60 frames a second
-with the game's three code checks passing (`g_memoryChecksumFailed`, `g_codeChecksumFailed` and
-`g_movieChecksumFailed` all 0), and played a movie with the right picture, speed and sound. With
-our microprograms, the title screen, play in a level (lit and skinned characters, outlines,
-particles, the HUD and menus) and a movie looked and played as in the real game, at 59.9 frames a
-second, with the code checks passing.
+(`pcsx2-qt -elf build/us/SCUS_971.98 -- <disc image>`), or `build/eu/SCES_509.17` with the PAL disc.
+Look at
 
-The PAL build, `build/eu/SCES_509.17` with the PAL disc, was run the same way on 2026-12-10: the
-title screen, a level and a movie looked and played as in the real game, at 50 frames a second,
-with the code checks passing.
+- the frame rate, on PCSX2's on-screen counter: 60 frames a second in US and 50 in PAL;
+- the game's checks of its own code, once the title screen shows: `g_memoryChecksumFailed`,
+  `g_codeChecksumFailed` and `g_movieChecksumFailed`. Their addresses are in
+  `build/us/SCUS_971.98.map` (`build/eu/SCES_509.17.map` for PAL); read the words in PCSX2's debugger
+  (its memory view). Each is 0 when its check passed;
+- a movie, for its picture, speed and sound, and a level with lit and skinned characters, outlines,
+  particles, the HUD and the menus.
 
-On 2026-12-18 both builds were run again in PCSX2 2.8.2: the US build ran at 60 frames a second
-and the PAL build at 50, past the boot videos, with the three code checks passing. A build whose
-data the linker lays out freely must give every buffer that goes to the IOP by SIF DMA its 64-byte
-alignment in the source: without it (from 2026-12-10 to 2026-12-18) the sound library's command
-buffers landed on 8-byte boundaries, and the game stopped on a black screen after its first
-frame.
-
-On 2026-12-21 both builds, with Sony's libraries assembled by the June-2000 assembler
-([TOOLCHAIN.md](TOOLCHAIN.md), "The pipeline"), were played in PCSX2 2.8.2 and worked as they
-should. The US build ran at 60 frames a second with the three code checks passing.
-
-To repeat these runs: the frame rate is PCSX2's on-screen counter, and the three checks' flags
-are words whose addresses `build/us/SCUS_971.98.map` (`build/eu/SCES_509.17.map` for PAL) gives;
-read them in PCSX2's debugger (its memory view) once the title screen shows. Each is 0 when its
-check passed.
+Both builds were last played on 2026-12-21, in PCSX2 2.8.2, and worked as they should.
