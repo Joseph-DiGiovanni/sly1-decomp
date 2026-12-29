@@ -413,10 +413,10 @@ static inline void StartLineStep(StepSequence* self, SequenceStep* step)
         // Typed to end a little before the line.
         if (duration > 0.0f) {
 #ifdef VERSION_EU
-            g_binocucomScreen.charsPerSecond = (f32)(GetWideStringLength(step->text) + CAPTION_TYPING_SLACK) / duration;
+            g_binocucomScreen.charsPerSecond = (GetWideStringLength(step->text) + CAPTION_TYPING_SLACK) / duration;
 #else
             BinocucomScreen* screen = &g_binocucomScreen;
-            screen->charsPerSecond = (f32)((u32)GetStringLength(step->text) + CAPTION_TYPING_SLACK) / duration;
+            screen->charsPerSecond = ((u32)GetStringLength(step->text) + CAPTION_TYPING_SLACK) / duration;
 #endif
         } else {
             g_binocucomScreen.charsPerSecond = CAPTION_DEFAULT_CHARS_PER_SECOND;

@@ -305,7 +305,7 @@ f32 HashToUnitFloat(s32 seed)
 {
     seed ^= seed << 13;
     seed = (seed * (seed * seed * NOISE_HASH_SQUARE_FACTOR + NOISE_HASH_LINEAR_FACTOR) + NOISE_HASH_OFFSET) & 0x7FFFFFFF;
-    return (f32)seed * NOISE_HASH_TO_UNIT;
+    return seed * NOISE_HASH_TO_UNIT;
 }
 
 // Smooth noise over the game time, in 0..1: random values, two for each period of the frequency, joined by a
@@ -313,7 +313,7 @@ f32 HashToUnitFloat(s32 seed)
 // and so the more regular the swing.
 f32 SampleSmoothNoise(f32 frequency, f32 offset, f32 damping)
 {
-    f32 t = (2.0f * frequency) * g_gameClock.time + offset;
+    f32 t = 2.0f * frequency * g_gameClock.time + offset;
     s32 below = (s32)t;
     f32 low = HashToUnitFloat(below);
     f32 high = HashToUnitFloat(below + 1);
@@ -324,8 +324,8 @@ f32 SampleSmoothNoise(f32 frequency, f32 offset, f32 damping)
         high *= damping;
         low = damping * (low - 1.0f) + 1.0f;
     }
-    f32 fraction = t - (f32)below;
-    fraction = (fraction * fraction) * (3.0f - (2.0f * fraction));
+    f32 fraction = t - below;
+    fraction = fraction * fraction * (3.0f - 2.0f * fraction);
     return low + fraction * (high - low);
 }
 

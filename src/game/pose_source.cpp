@@ -554,7 +554,7 @@ void InitStoredPoseSource(StoredPoseSource* self, PlacedObject* owner)
     self->pos = owner->initialPos;
     self->rot = owner->initialRot;
     LinkRecord* link = owner->linkRecord;
-    if (link && link->flags & LINK_TWO_SEGMENT_CHAIN) {
+    if (link && (link->flags & LINK_TWO_SEGMENT_CHAIN)) {
         self->chainTwist = link->restChainTwist;
     }
     self->scale = g_identityMatrix;
@@ -604,7 +604,7 @@ void InitLinkedPoseSource(LinkedPoseSource* self, PlacedObject* owner)
     self->spin = &g_zeroVector;
     self->morphWeights = owner->model.defaultMorphWeights;
     LinkRecord* link = owner->linkRecord;
-    if (link && link->flags & LINK_TWO_SEGMENT_CHAIN) {
+    if (link && (link->flags & LINK_TWO_SEGMENT_CHAIN)) {
         self->chainTwistRate = &g_zeroVector.x;
         self->chainTwist = &link->restChainTwist;
     }

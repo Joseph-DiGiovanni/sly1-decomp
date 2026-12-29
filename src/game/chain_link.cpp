@@ -131,7 +131,7 @@ void SimulateChain(ChainLink* self)
         step = &self->steps[i];
         Vu0::Set(step->vel, Vu0::MulAddX(Vec::Of(step->vel), Vec::Of(self->gravity), Vec::LoadScalar(g_gameClock.dt)));
     }
-    f32 subDt = g_gameClock.dt / (f32)self->iterations;
+    f32 subDt = g_gameClock.dt / self->iterations;
     for (s32 iteration = 0; iteration < self->iterations; iteration++) {
         if (self->headSwings != 0) {
             Vu0::Set(bendFrom, Vu0::RotateXyz(self->initialRot, Vec::Of(self->steps[0].restOffset)));
