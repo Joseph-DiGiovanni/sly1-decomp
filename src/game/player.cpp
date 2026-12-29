@@ -133,8 +133,8 @@
 #include "level_data_ids.h"
 #include "sound_level.h"
 
-// The keys that fly between Sly and the padlocks of a key lock: how far each at least counts as
-// flying, and how fast it flies out and back, in units a second.
+// The keys that fly between Sly and the padlocks of a key lock: the shortest distance their flight is timed for, and
+// how fast they fly out and back, in units a second.
 #define KEY_EFFECT_MIN_DISTANCE 300.0f
 #define KEY_EFFECT_OUT_SPEED 1800.0f
 #define KEY_EFFECT_BACK_SPEED 600.0f
@@ -467,7 +467,7 @@ PaddedQuadratic g_knockedTurnCurve = { { -1.0f, 0.004f, 0.0f } };
 f32 g_rollHeadingStartSpeed[] = { 150.0f, -0.75f }; // only the first is used
 s32 g_freezeShockedAnimation = 0;   // set, holds the shocked and burned clips on their first frame; always 0
 
-// Sets Sly up as he is made: in no state yet, with a gravity of his own that StartPlayer scales.
+// Initializes Sly: in no state yet, with a gravity of his own that StartPlayer scales.
 void InitPlayer(Player* self)
 {
     InitCharacter(self);
@@ -519,7 +519,7 @@ static inline void MarkAttackVolume(Collider* volume)
     }
 }
 
-// A pose source that holds an object where it was told to be (StoredPoseSource).
+// Creates a pose source that holds an object where it is told to be (StoredPoseSource).
 static inline StoredPoseSource* CreateStoredPoseSource(World* world, PlacedObject* object)
 {
     return (StoredPoseSource*)CreatePoseSource(world, object, &g_storedPoseSourceMethods);
@@ -635,8 +635,8 @@ void StartPlayer(Player* self)
     }
 }
 
-// The angle between a matrix's z axis and up, with the axis it takes to turn one onto the other
-// and, in out, the matrix turned by it: upright, its heading kept.
+// Turns m so that its z axis points up, with its heading kept. out takes the result, turn the rotation and axis the
+// rotation's axis. Returns the angle.
 static inline f32 TiltRotationUpright(Mat3* out, Mat3* turn, const Mat3& m, const Vec4& up, Vec4* axis)
 {
     f32 angle = ComputeAngleBetweenVectors(&m.r[2], &up, axis);
@@ -645,7 +645,7 @@ static inline f32 TiltRotationUpright(Mat3* out, Mat3* turn, const Mat3& m, cons
     return angle;
 }
 
-// How Sly turns as he runs: slower the faster he goes, and slower on a light push of the stick.
+// Sets how fast Sly turns as he runs: slower the faster he goes, and slower on a light push of the stick.
 static inline void BlendSteeringProfile(Player* self, RampProfile* profile)
 {
     f32 groundSpeed = Vu0::ToFpuFloat(Vu0::LengthXY(Vu0::Q(self->velocity)));
@@ -714,8 +714,8 @@ void ApplyPlayerDefaultSteering(Player* self)
     HoldTurnPivot(self);
 }
 
-// Sly's physics step: each state steers him its own way, the others as ApplyPlayerDefaultSteering
-// does.
+// Sly's physics step. The states without a case of their own use ApplyPlayerDefaultSteering, and a script moves him
+// without steering.
 void StepPlayer(Player* self, f32 dt)
 {
     StepCollider(self, dt);
@@ -850,7 +850,7 @@ void ApplyPendingPlayerStateRequest(Player* self)
     }
 }
 
-// Turns the point of the ledge that Sly's hands hold into where he is as he hangs from it.
+// Turns the point of the ledge that Sly's hands hold into his own position as he hangs from it.
 static inline void MoveFromHandsToBody(Player* self, Vec4* pos)
 {
     Mat3 facing;
@@ -901,9 +901,9 @@ s32 IsPlayerGroundContact(Player* self, BodyContact* contact, s32 side)
     return 0;
 }
 
-// Adds to one end of a contact the motion Sly means to have there: hurt, his lowest point slides
-// along with headingVelocity; in the other states but the roll, the ground carries him as it does
-// any walking character, and a contact on his side does not feel him turn.
+// Corrects the velocity at one end of a contact for how Sly moves. While he is hurt, his lowest point slides along with
+// headingVelocity. In a roll nothing changes. In any other state the ground carries him as it does any character, and
+// his own end of any other contact leaves out his spin.
 void ResolvePlayerContact(Player* self, BodyContact* contact, s32 side)
 {
     ContactEnd* end = &contact->end[side];
@@ -925,7 +925,7 @@ void ResolvePlayerContact(Player* self, BodyContact* contact, s32 side)
     }
 }
 
-// Has Sly change state in the next frame (ApplyPendingPlayerStateRequest).
+// Asks for a change of Sly's state, which ApplyPendingPlayerStateRequest makes.
 static inline void RequestPlayerState(Player* self, s32 state, s32 subState)
 {
     self->pendingState = state;
@@ -983,7 +983,7 @@ static inline void HandlePlayerAnimationEnd(Player* self, AnimationPlayer* animP
     }
 }
 
-// Has the motion in a clip set Sly's velocity and, for the clip of his state, headingVelocity.
+// Sets Sly's velocity from the motion in a clip, and headingVelocity too when it is the clip of his state.
 // Bug: headingVelocity is held in the heading's frame, but takes the velocity already turned to the world's. The
 // ground contacts of that frame turn it a second time.
 static inline void SetVelocityFromRootMotion(Player* self, AnimationPlayer* animPlayer)
@@ -1002,7 +1002,7 @@ static inline void SetVelocityFromRootMotion(Player* self, AnimationPlayer* anim
     }
 }
 
-// A key flies from Sly to each padlock that it opens.
+// Sends a key flying from Sly to each padlock that it opens.
 static inline void FlyKeysToPadlocks(Player* self, ObjectNotice* notice)
 {
     f32 timeLeft = GetAnimationMarkerTime(self->stateAnimPlayer->anim, ANIMATION_MARKER_KEYS_OPEN) - notice->time;
@@ -1025,7 +1025,7 @@ static inline void FlyKeysToPadlocks(Player* self, ObjectNotice* notice)
     }
 }
 
-// Opens each padlock Sly has a key for, and the lock when he has them all, for good; then the keys fly back
+// Opens each padlock Sly has a key for, and the lock itself, for good, when he has them all. Then sends the keys back
 // to him, all to arrive at the same time.
 static inline void OpenKeyLock(Player* self)
 {
@@ -1147,7 +1147,7 @@ static inline void HandlePlayerClipMarker(Player* self, ObjectNotice* notice)
     }
 }
 
-// Has Sly fall when what he holds on to leaves the scene.
+// Drops Sly when what he holds on to leaves the scene.
 static inline void HandleHoldDetached(Player* self, void* object)
 {
     switch (self->state) {
@@ -1178,9 +1178,9 @@ static inline void HandleHoldDetached(Player* self, void* object)
     }
 }
 
-// What Sly's own clips and what he touches tell him: a clip's end moves him on to the state or cane
-// mode after it, its markers drive his motion, his cane's spin, the camera, the key scene and the
-// combo; a liquid volume takes him in or lets him out; and he falls when what he holds goes away.
+// Handles what Sly's clips and the objects around him report. A clip's end moves him on to the state or cane mode after
+// it, and its markers drive his motion, his cane's spin, the camera, the key scene and the combo. A liquid volume takes
+// him in or lets him out, and he falls when what he holds goes away.
 void HandlePlayerNotification(Player* self, s32 kind, void* arg)
 {
     HandleControllableNotification(self, kind, arg);
@@ -1243,7 +1243,7 @@ s32 AimPlayerAtTarget(Player* self)
     return 1;
 }
 
-// The direction in the world of a curve at a length along it.
+// Gets the direction of a curve at a length along it, in the world.
 static inline void SampleCurveDirection(PathCurve* curve, PlacedObject* frame, f32 length, Vec4* dir)
 {
     SAMPLE_CURVE_AT_LENGTH(curve, length, NULL, dir);
@@ -1273,8 +1273,8 @@ static inline void BuildRailAttackPose(Player* self)
     BuildEulerRotationMatrix(angles, &self->bodyPoseSource->rot);
 }
 
-// Weighs the clips of Sly's slide along a rail by its turn, the part of turnDelta to the rail's left, and takes that
-// part out of turnDelta.
+// Leans Sly into the turn of the rail he slides along. The turn is the part of turnDelta to the rail's left, which is
+// taken out of turnDelta.
 static inline void LeanIntoRailTurn(Player* self, const Vec4& railDir, Vec4* turnDelta)
 {
     Vec4 railSide;
@@ -1293,8 +1293,8 @@ static inline void LeanIntoRailTurn(Player* self, const Vec4& railDir, Vec4* tur
     SetBlendItemWeights(self->railLeanBlend, sizeof(BlendItemSlot), RAIL_LEAN_CLIP_COUNT, self->railLeanClips);
 }
 
-// How far an acceleration of the ground pushes Sly's body over, and down, in his heading's frame. The acceleration is
-// turned to that frame in place.
+// Computes how far an acceleration of the ground pushes Sly's body over and down, in his heading's frame. acceleration
+// itself is turned to that frame.
 static inline void ComputeBodySway(Player* self, Vec4& acceleration, Vec4* push)
 {
     f32 magnitude = Vu0::ToFloat(Vu0::LengthXY(Vu0::Q(acceleration)));
@@ -1426,7 +1426,7 @@ sway:
     }
 }
 
-// What plays the clip that places Sly's feet now.
+// Returns the player of the clip that places Sly's feet now.
 static inline AnimationPlayer* GetFootAnimationPlayer(Player* self)
 {
     if (self->state == PLAYER_STATE_STAND) {
@@ -1561,7 +1561,7 @@ void LaunchPlayerOnArc(Player* self, Vec4* target, f32 angle, f32 steerScale)
     }
 }
 
-// Sly falls from what he hangs on or stands on.
+// Drops Sly from the hook, climbable, rail or spire he is on.
 void DropPlayerFromHold(Player* self)
 {
     switch (self->state) {
@@ -1581,8 +1581,8 @@ void DropPlayerFromHold(Player* self)
     }
 }
 
-// The rotation of Sly's right hand as the cane spins in it, a fraction of a frame ago: about the way
-// he faces, or about the vertical in a Dive Collection.
+// Builds the rotation that Sly's right hand had a fraction of a frame ago as the cane spins in it: about the way he
+// faces, or about the vertical in a Dive Collection.
 void BuildPlayerSpinRotation(Player* self, Mat3* out, f32 frameFraction)
 {
     Vec4 axis;
@@ -1613,7 +1613,7 @@ void DrawPlayerTree(Player* self, Camera* camera, FadedTransform* transform)
     f32 innerTarget;
     if (self->state == PLAYER_STATE_CONTEXT && self->contextMode == PLAYER_CONTEXT_MODE_INVISIBLE
         && AreGuardSquadsCalm(self)) {
-        // The outer fade gets there half a second into the move.
+        // The outer fade reaches its goal half a second into the move.
         f32 since = g_gameClock.time - self->stateStartTime;
         f32 blend = since >= 0.5f ? 1.0f : g_gameClock.dt / (0.5f - since);
         self->outerFadeScale = blend * g_invisibleOuterFadeScale + (1.0f - blend) * self->outerFadeScale;
@@ -1662,7 +1662,7 @@ void DrawPlayerTree(Player* self, Camera* camera, FadedTransform* transform)
     self->rightHand->flags &= ~PLACED_FLAG_HIDDEN;
 }
 
-// Works out Sly's frame anew, with the probes that set his feet on the ground.
+// Recomputes Sly's frame, and the probes that set his feet on the ground.
 void RecomputePlayerFrame(Player* self)
 {
     RecomputeCharacterFrame(self);
@@ -1725,7 +1725,7 @@ void UpdatePlayerSpin(Player* self)
     }
 }
 
-// Has the ledge Sly hangs from count as the ground he stands on.
+// Counts the ledge that Sly hangs from as the ground he stands on.
 static inline void StandOnLedge(Player* self)
 {
     self->groundContact = 1;
@@ -1737,7 +1737,7 @@ static inline void StandOnLedge(Player* self)
 
 // Sorts out the contacts of the step before the solver sees them: those of the barrel Sly is in are
 // dropped, but for the darts that hit it, and those he stands on the decoy with become the decoy's.
-// Hanging from a ledge he stands on the ledge, and nothing but his hold touches it.
+// While he hangs from a ledge, that is his ground, and of its contacts only his hold is kept.
 void PrunePlayerContacts(Player* self)
 {
     BodyContact** link;
@@ -1964,8 +1964,8 @@ static inline s32 IsPlayerBusy(Player* self)
     return busy;
 }
 
-// Has the camera look less far ahead of Sly while he turns on the spot, and not at all while he climbs,
-// rolls, dies or is lost in a pit.
+// Shortens how far ahead of Sly the camera looks while he turns on the spot, down to nothing while he climbs, rolls,
+// dies or is lost in a pit.
 static inline void ScaleCameraLookAhead(Player* self, ColliderPose* pose)
 {
     switch (self->state) {
@@ -2202,12 +2202,12 @@ s32 HasFloorAtPlayerOffset(Player* self, Vec4* offset)
 // How long after he last touched the ground Sly may still jump, and how long before he touches it a
 // press of Cross counts, in seconds.
 #define JUMP_GRACE_TIME 0.1f
-// How far below his ground probe, itself probeDepth below his lowest point, Sly still stands on a floor, and while he
-// is invisible.
+// How far below his ground probe a floor still keeps Sly from falling, and the same while he is invisible. The probe
+// itself is probeDepth below his lowest point.
 #define PLAYER_FLOOR_REACH 60.0f
 #define PLAYER_FLOOR_REACH_INVISIBLE 200.0f
 
-// Sounds that a press of Circle has started a move.
+// Plays the sound of a Circle move.
 static inline void PlayCircleMoveSound(Player* self)
 {
     PlaySoundAtPlayer(self, SOUND_EFFECT_CIRCLE_MOVE, g_circleMoveSoundVolume);
@@ -2244,7 +2244,7 @@ static inline void ReleasePlayerToStand(Player* self)
     }
 }
 
-// Start skips the scripted entrance a command queue walks Sly through: the level loads again at the first
+// Lets Start skip the scripted entrance that a command queue walks Sly through: loads the level again at the first
 // arrival point the rest of the queue places him at.
 static inline void SkipEntranceOnStart(PlayerCommandQueue* queue)
 {
@@ -2294,7 +2294,7 @@ static inline void SetHeadingVelocityFromRootMotion(Player* self)
     }
 }
 
-// Sounds that Circle, if it was pressed just now, found nothing near to work on.
+// Plays the refused sound if Circle was pressed just now.
 static inline void RefuseCirclePress(Player* self, PadRecord* pad)
 {
     if (pad->pressed & PAD_BUTTON_CIRCLE) {
@@ -2714,7 +2714,7 @@ jumpChosen:
                     break;
                 }
             }
-            // The times he takes where he has no animation for it.
+            // Without a clip for it, raising takes 0.5 s and lowering 0.25 s.
             if (self->subState == PLAYER_SUBSTATE_BINOCUCOM_RAISE && !self->binocucomRaiseAnim
                 && g_gameClock.time - self->subStateStartTime >= 0.5f) {
                 subState = PLAYER_SUBSTATE_BINOCUCOM_LOOK;
@@ -2782,8 +2782,8 @@ static inline void UpdatePlayerOnLedge(Player* self, f32 dt)
     self->heading = ArctangentOfRatio(-self->ledgeFacing.y, -self->ledgeFacing.x);
 }
 
-// Once a roll is to end, lets Sly drop out of it when he is nearly upright and tumbles slowly enough. Has him roll on
-// when he lands.
+// Once a roll is to end, lets Sly fall out of it as soon as he is nearly upright and tumbles slowly enough. A roll in
+// the air goes on when he lands.
 static inline void UpdatePlayerRolling(Player* self)
 {
     if (self->subState == PLAYER_SUBSTATE_ROLL_END) {
@@ -2798,8 +2798,8 @@ static inline void UpdatePlayerRolling(Player* self)
     }
 }
 
-// Has Sly swing on the hook he reaches for when it is close enough to the line from him to his cane's tip, or to the
-// way the tip moved.
+// Swings Sly on the hook he reaches for when it is close enough to the line from him to his cane's tip, or to the way
+// the tip moved.
 static inline void CatchHook(Player* self)
 {
     Vec4 hookPos;
@@ -3047,7 +3047,7 @@ static inline void SetSelfPoseMode(Player* self, s32 mode)
     self->descriptor()->chooseActivePoseSources(self);
 }
 
-// Lets Sly's hand and his cane go from the hook.
+// Frees Sly's hand and his cane from the hook (hookHandPose, hookCanePose).
 static inline void ReleaseHookPoses(Player* self)
 {
     self->hookHandPose->positionMode = POSE_SOURCE_MODE_UNSET;
@@ -3067,8 +3067,7 @@ static inline void HoldHookPoses(Player* self)
     self->cane->descriptor()->chooseActivePoseSources(self->cane);
 }
 
-// Takes hold of a hook, a climbable, a spire or a rail: tells its script, then listens to hear
-// when it goes away.
+// Takes hold of a hook, a climbable, a spire or a rail: tells its script, then listens for it to go away.
 template <class T>
 static inline void ListenToGrabbedObject(Player* self, T*& slot)
 {
@@ -3285,7 +3284,7 @@ static inline void PenalizeContextTarget(Player* self)
     }
 }
 
-// Ends the move that Circle started: lets go of what it was made with, and of its camera and its hush.
+// Ends the Circle move Sly is in: lets go of what he made it with, and gives back the camera and the sound level.
 static inline void LeaveContextMode(Player* self, s32 nextState)
 {
     switch (self->contextMode) {
@@ -3646,7 +3645,7 @@ static inline void TakeInDecoy(Player* self)
     self->decoy->desc->removeFromParent(self->decoy);
 }
 
-// Starts what every jump has in common.
+// Sets up what every jump has in common.
 static inline void StartJump(Player* self)
 {
     self->airMomentumReleased = 0;
@@ -3754,7 +3753,7 @@ static inline void SetHurtTailGravity(Player* self)
     }
 }
 
-// Notes the state and the sub-state Sly is in now, and the time for each that is new.
+// Records the state and the sub-state Sly is in now, and the start of each that is new.
 static inline void RecordPlayerState(Player* self, s32 state, s32 subState)
 {
     if (state != self->state) {
@@ -3776,7 +3775,7 @@ static inline void StartElectricRoll(Player* self)
     }
 }
 
-// Returns the clip of the kind of jump Sly is in, or otherwise when he is in none.
+// Returns the clip for Player::jumpKind, or otherwise when that is PLAYER_JUMP_KIND_NONE.
 static inline Animation* ChooseJumpClip(Player* self, Animation* otherwise)
 {
     switch (self->jumpKind) {
@@ -4513,8 +4512,8 @@ static inline void DeliverAttackEvents(Player* self, Collider* volume, s32 attac
 // The impulse of a hit (ObjectEvent::strength) for each unit of Sly's mass.
 #define ATTACK_STRENGTH_PER_MASS 1000.0f
 
-// Works out what Sly's attack strikes in this frame: the enabled aim spots within the volume of the
-// attack and what touches it, in order along the volume.
+// Delivers the hits of Sly's attack in this frame, in order along its volume: the enabled aim spots within the volume,
+// and what touches it.
 void ApplyPlayerAttackHits(Player* self)
 {
     ObjectEvent events[64];
@@ -4714,8 +4713,8 @@ static inline void CollectPendingPickup(Pickup*& pending)
     }
 }
 
-// Once Sly is on his feet, has him collect the treasure key or the pickup that waits for it, or try
-// the lock: with keys he opens it in a key scene; without, its padlocks show it and he looks at it.
+// Once Sly is on his feet, collects the treasure key or the pickup that waits for that, or tries the lock: with keys he
+// opens it in a key scene; without, its padlocks show that and he turns to it.
 void RunPlayerPendingInteractions(Player* self)
 {
     switch (self->state) {
