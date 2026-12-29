@@ -161,8 +161,6 @@ void UpdateExplosive(Explosive* self, f32 dt)
 void RecordExplosiveAimSpotHits(Explosive* self)
 {
     SimpleListWalk<AimSpot> walk;
-    Vec4 spotPos;
-    ColliderSpan span;
 
     for (s32 i = 0; i < self->aimSpotHitCount; i++) {
         PlacedObject* hitObject = self->aimSpotHits[i].object;
@@ -182,6 +180,8 @@ void RecordExplosiveAimSpotHits(Explosive* self)
         if (!owner || !IsObjectAttached(owner)) {
             continue;
         }
+        Vec4 spotPos;
+        ColliderSpan span;
         GetObjectWorldPosition(spot, &spotPos);
         if (CollectSphereSpans(&spotPos, &self->previousPos, &self->worldPos, spot->radius, 1, &span) == 0) {
             continue;
@@ -220,14 +220,11 @@ void AddExplosiveAimSpotContact(Explosive* self, Collider* other, s32 count, Fac
 
 void HandleExplosiveContact(Explosive* self, BodyContact* contact, s32 end)
 {
-    Vec4 pos;
-    ColliderSpan span;
-    Vec4 dir;
-
     if (self->hitRecorded != 0) {
         return;
     }
-    pos = self->worldPos;
+    Vec4 pos = self->worldPos;
+    ColliderSpan span;
     ContactEnd* otherEnd = &contact->end[1 - end];
     Collider* hitter = otherEnd->part;
     switch (self->contactMode) {
@@ -247,6 +244,7 @@ void HandleExplosiveContact(Explosive* self, BodyContact* contact, s32 end)
     default:
         return;
     }
+    Vec4 dir;
     Vu0::Set(dir, end == 0 ? Vu0::Vec::Of(contact->normal) : Vu0::Negate(Vu0::Vec::Of(contact->normal)));
     RecordExplosiveHit(self, hitter, &pos, &dir);
     StartExplosiveCountdown(self, 0.0f);
@@ -268,8 +266,6 @@ s32 HandleExplosiveObjectEvent(Explosive* self, ObjectEvent* event)
 // Records its position, rotation and motion at the first hit, for the blast to start from.
 void RecordExplosiveHit(Explosive* self, Collider* hitter, Vec4* pos, Vec4* direction)
 {
-    Mat3 turn;
-
     if (self->hitRecorded != 0) {
         return;
     }
@@ -283,11 +279,13 @@ void RecordExplosiveHit(Explosive* self, Collider* hitter, Vec4* pos, Vec4* dire
     self->hitVelocity = self->velocity;
     self->hitAngularVelocity = self->spin;
     switch (self->poseMode) {
-    case EXPLOSIVE_POSE_FACE_HIT:
+    case EXPLOSIVE_POSE_FACE_HIT: {
+        Mat3 turn;
         BuildShortestArcRotation(&self->worldRot.r[2], direction ? direction : &g_unitZVector, &turn);
         MulRotationInto(&self->hitRot, turn, self->worldRot);
         TransformRotationBetweenFrames(NULL, GetFrameObject(self, LINK_FOLLOW_ROTATION), &self->hitRot, &self->hitRot);
         break;
+    }
     case EXPLOSIVE_POSE_ALONG_VELOCITY:
         BuildBasisFromXAndZHint(&self->hitVelocity, &g_unitZVector, &self->hitRot);
         break;

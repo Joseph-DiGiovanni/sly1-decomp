@@ -340,8 +340,6 @@ void SpawnEffectBurst(EffectBurst* self, ObjectMessage* message)
 {
     SpawnSettings settings = *self->settings;
     SpawnFrame frame;
-    SpawnSystems kept;
-    Vec4 soundPos;
     s32 count = GetBurstCount(self, message);
     if (message->flags & SPAWN_MESSAGE_TARGET) {
         settings.shape.target = message->owner;
@@ -390,6 +388,7 @@ void SpawnEffectBurst(EffectBurst* self, ObjectMessage* message)
         }
     }
     SpawnSystems* systems;
+    SpawnSystems kept;
     if (self->keepsSystems != 0) {
         kept.particleSystem = &self->particleSystem;
         kept.effectSystem = &self->effectSystem;
@@ -400,6 +399,7 @@ void SpawnEffectBurst(EffectBurst* self, ObjectMessage* message)
     }
     SpawnFromSettings(count, &settings, systems);
     if (self->soundParams) {
+        Vec4 soundPos;
         GetSpawnShapeSoundPoint(&settings.shape, &soundPos);
         if (settings.shape.frame) {
             Vu0::Q(soundPos) = Vu0::Add(Vu0::Rotate(settings.shape.frame->rot, Vu0::Q(soundPos)),

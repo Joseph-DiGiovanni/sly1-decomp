@@ -87,13 +87,6 @@ void LaunchExplosiveShot(ExplosiveShot* self, PlacedObject* anchor, Vec4* offset
 // is hidden.
 void DrawExplosiveShotTree(ExplosiveShot* self, Camera* camera, FadedTransform* parentTransform)
 {
-    Vec4 position;
-    Vec4 velocity;
-    Vec4 spin;
-    Mat3 rotation;
-    Mat4A sourceTransform;
-    FadedTransform objectTransform;
-
     if (self->flags & PLACED_FLAG_HIDDEN) {
         return;
     }
@@ -101,6 +94,10 @@ void DrawExplosiveShotTree(ExplosiveShot* self, Camera* camera, FadedTransform* 
         DrawPlacedObjectTree(self, camera, parentTransform);
         return;
     }
+    Vec4 position;
+    Vec4 velocity;
+    Vec4 spin;
+    Mat3 rotation;
     if (self->positionSource) {
         self->positionSource->vt->getPosition(self->positionSource, 0.0f, &position, &velocity);
     } else {
@@ -111,6 +108,8 @@ void DrawExplosiveShotTree(ExplosiveShot* self, Camera* camera, FadedTransform* 
     } else {
         rotation = g_identityMatrix;
     }
+    Mat4A sourceTransform;
+    FadedTransform objectTransform;
     BuildPlacedObjectTransform(self, parentTransform, &objectTransform);
     BuildMatrixFromRotationAndTranslation(&position, &rotation, &sourceTransform);
     objectTransform.matrix = MultiplyMatrices(objectTransform.matrix, sourceTransform);
@@ -185,15 +184,15 @@ void StepStraightShot(SteeredShot* self, f32 dt)
 // used as a speed here, four seconds from now at most.
 void LaunchHomingShot(SteeredShot* self, PlacedObject* anchor, Vec4* offset)
 {
-    Mat3 rot;
-    Vec4 halfBack;
-    Vec4 reach;
-    Vec4 pos;
-    ColliderSpan hit;
     LaunchExplosiveShot(self, anchor, offset);
     if (self->flightTime > 0.0f) {
         self->arrivalTime = g_gameClock.time + self->flightTime;
     } else {
+        Mat3 rot;
+        Vec4 halfBack;
+        Vec4 reach;
+        Vec4 pos;
+        ColliderSpan hit;
         // Where the anchor point will be a moment from now.
         ComputeObjectFrameAhead(self->anchorObject, NULL, g_homingShotLookahead, &pos, &rot, NULL, NULL);
         Vu0::Q(pos) = Vu0::Add(Vu0::Rotate(rot, Vu0::Q(self->anchorOffset)), Vu0::Q(pos));
