@@ -2547,7 +2547,7 @@ s32 IsObjectTreeAtRest(PlacedObject* self)
     return 1;
 }
 
-// Starts the count of frames the object's root has been at rest again, as the object moved.
+// Sets the root's count of frames at rest back to 0, as the object moved.
 void ResetRootRestFrames(PlacedObject* self)
 {
     if (self->root) {
