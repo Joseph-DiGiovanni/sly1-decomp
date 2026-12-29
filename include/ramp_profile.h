@@ -27,9 +27,7 @@ struct RampProfile {
 
     void Set(f32 max, f32 end, f32 time)
     {
-        ramp.maxSpeed = max;
-        ramp.endSpeed = end;
-        ramp.rampTime = time;
+        ramp.Set(max, end, time);
     }
 };
 
