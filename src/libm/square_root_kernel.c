@@ -10,7 +10,8 @@ static const f32 g_tenToMinus30 = 1.0e-30f;
 /* Computed a bit at a time, and rounded to the nearest; NaN below zero. */
 f32 SquareRootKernel(f32 x)
 {
-    s32 bits, exponent, shift, twiceRoot, root, trial, bit;
+    s32 bits, exponent, shift, twiceRoot, root, trial;
+    u32 bit;
     f32 result;
 
     FLOAT_TO_BITS(bits, x);
@@ -41,8 +42,7 @@ f32 SquareRootKernel(f32 x)
     /* A bit of the root stays when the square with it still fits in what is left of the number. */
     twiceRoot = 0;
     root = 0;
-    bit = FLOAT_MIN_NORMAL_BITS << 1;
-    while (bit != 0) {
+    for (bit = FLOAT_MIN_NORMAL_BITS << 1; bit != 0; bit >>= 1) {
         trial = twiceRoot + bit;
         if (trial <= bits) {
             twiceRoot = trial + bit;
@@ -50,7 +50,6 @@ f32 SquareRootKernel(f32 x)
             root += bit;
         }
         bits <<= 1;
-        bit = (u32)bit >> 1;
     }
     if (bits != 0) {
         root += root & 1;
