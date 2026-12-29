@@ -348,11 +348,11 @@ s32 RunMpegPictureLoop(MpegHandle* self)
 }
 
 // Decodes a picture into the buffer chosen for it; whether it was decoded.
-static inline s8 SelectAndDecodeFrame(MpegDecoder* decoder)
+static inline s32 SelectAndDecodeFrame(MpegDecoder* decoder)
 {
-    s32 selected = SelectPictureBuffer(decoder, 0);
-    s8 decoded = 0;
-    if (selected != 0) {
+    s32 decodable = SelectPictureBuffer(decoder, 0);
+    s32 decoded = 0;
+    if (decodable != 0) {
         decoded = DecodePictureData(decoder) != 0;
     }
     return decoded;
@@ -401,13 +401,9 @@ s32 DecodePictureByStructure(MpegHandle* self, s32 count, s32 limit)
 // Returns -1 when the second is not the other field.
 s32 DecodeFieldPicture(MpegHandle* self, s32 count, s32 limit)
 {
-    s32 belowLimit = 0;
-
     MpegDecoder* decoder = self->decoder;
     decoder->secondField = 0;
-    if (limit == -1 || count < limit) {
-        belowLimit = 1;
-    }
+    s32 belowLimit = limit == -1 || count < limit;
     if (decoder->phase == MPEG_PHASE_IDLE) {
         self->pictureIndex = 0;
         decoder->phase = MPEG_PHASE_DECODING;
@@ -417,7 +413,7 @@ s32 DecodeFieldPicture(MpegHandle* self, s32 count, s32 limit)
     }
     // The second field.
     decoder->secondField = 1;
-    if (ParseMpegHeaders(decoder) == 0) {
+    if (ParseMpegHeaders(decoder) == MPEG_PICTURE_LOOP_END) {
         FlushPendingPicture(self);
         decoder->ended = 1;
         return 0;
@@ -427,16 +423,13 @@ s32 DecodeFieldPicture(MpegHandle* self, s32 count, s32 limit)
     if (decoder->pictureStructure != expected) {
         return -1;
     }
-    s32 selected = SelectPictureBuffer(decoder, 1);
-    s32 haveBuffer = 0;
-    if (selected != 0) {
-        haveBuffer = 1;
+    s32 decodable = 0;
+    if (SelectPictureBuffer(decoder, 1) != 0) {
+        decodable = 1;
     }
     s32 result = 0;
-    if (haveBuffer != 0 && belowLimit != 0) {
-        if (DecodePictureData(decoder) != 0) {
-            result = 1;
-        }
+    if (decodable != 0 && belowLimit != 0 && DecodePictureData(decoder) != 0) {
+        result = 1;
     }
     OutputPictureIfDecoded(decoder, decoder->pictureNumber, decoder->pending);
     decoder->secondField = 0;
