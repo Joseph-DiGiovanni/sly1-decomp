@@ -43,14 +43,14 @@ MpegBlockFn g_chromaBlockFunctions[] = {
 // Queues the current macroblock's predictions, starts fetching them into the scratchpad and works out
 // where the macroblock goes in the picture. pending is 1 for a coded macroblock and more for a skipped
 // one. Returns 0 on an invalid motion type.
-s32 PrepareMacroblockPrediction(MpegDecoder* self, s32 index, s32 pending, s32 flags, s32 motionType,
+s32 PrepareMacroblockPrediction(MpegDecoder* self, s32 index, s32 pending, s32 type, s32 motionType,
                                 MpegMotionVector* vectors, s32* select, s32* dualPrime)
 {
-    s32 intra = flags & MPEG_MB_INTRA;
+    s32 intra = type & MPEG_MB_INTRA;
     s32 row = index / self->mbWidth;
     s32 column = index % self->mbWidth;
-    s32 pixelX = column << 4;
-    s32 pixelY = row << 4;
+    s32 pixelX = column * 16;
+    s32 pixelY = row * 16;
 
     if (intra) {
         while ((EE_REGISTER(DMA_TO_SPR_CHCR) >> DMA_CHCR_STR_SHIFT) & 1) {
@@ -62,14 +62,14 @@ s32 PrepareMacroblockPrediction(MpegDecoder* self, s32 index, s32 pending, s32 f
             self->errored = 1;
             return 0;
         }
-        QueueMacroblockPredictions(self, pixelX, pixelY, flags, motionType, vectors, select, dualPrime);
+        QueueMacroblockPredictions(self, pixelX, pixelY, type, motionType, vectors, select, dualPrime);
         while ((EE_REGISTER(DMA_TO_SPR_CHCR) >> DMA_CHCR_STR_SHIFT) & 1) {
         }
         StartBlockChainToScratchpad(self);
         self->macroblock[self->currentMacroblock].predicted = 1;
     }
-    if (pending == 1 && (flags & MPEG_MB_PATTERN)) {
-        self->macroblock[self->currentMacroblock].codedPattern = pending;
+    if (pending == 1 && (type & MPEG_MB_PATTERN)) {
+        self->macroblock[self->currentMacroblock].codedPattern = 1;
     } else {
         self->macroblock[self->currentMacroblock].codedPattern = 0;
     }
@@ -99,15 +99,15 @@ static inline MpegPicture* NewerReferenceField(MpegDecoder* self, s32 bottomFiel
 // Queues a macroblock's predictions. vectors[0] and vectors[2] are its forward vectors, for the first
 // and second field or half, vectors[1] and vectors[3] the backward ones; select tells in the same order
 // which field each is predicted from.
-void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 type, MpegMotionVector* vectors,
-                                s32* select, s32* dualPrime)
+void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 type, s32 motionType,
+                                MpegMotionVector* vectors, s32* select, s32* dualPrime)
 {
     s32 dual[4];
     MpegPicture* refs[2][2];  // [older or newer reference][top or bottom field]
     // Which reference a field picture is predicted from: the newer one holds the frame's own first field.
     s32 reference = MPEG_SLOT_NEWER_REFERENCE;
     s32 average = 0;
-    s32 forward = flags & MPEG_MB_FORWARD;
+    s32 forward = type & MPEG_MB_FORWARD;
 
     self->macroblock[self->currentMacroblock].count = 0;
     // Forward. A P picture's macroblock without a forward vector is predicted from the same place in the
@@ -117,15 +117,15 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
             s32 fieldRows = 1;  // for the predictions of one field
             // Field motion predicts each field from the reference field it selects; dual prime averages
             // each field's predictions from both reference fields.
-            if (type == MPEG_MOTION_FRAME || !forward) {
+            if (motionType == MPEG_MOTION_FRAME || !forward) {
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], 0, 0, 0, 16,
                                 x, y, vectors[0].x, vectors[0].y, 0, 0);
-            } else if (type == MPEG_MOTION_FIELD) {
+            } else if (motionType == MPEG_MOTION_FIELD) {
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], select[0], 0,
                                 0, 8, x, y, vectors[0].x, vectors[0].y >> 1, fieldRows, 0);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], select[2], 1,
                                 0, 8, x, y, vectors[2].x, vectors[2].y >> 1, fieldRows, 0);
-            } else if (type == MPEG_MOTION_DUAL_PRIME) {
+            } else if (motionType == MPEG_MOTION_DUAL_PRIME) {
                 ComputeDualPrimeVectors(self, dual, dualPrime, vectors[0].x, vectors[0].y >> 1);
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], 0, 0, 0, 8,
                                 x, y, vectors[0].x, vectors[0].y >> 1, fieldRows, 0);
@@ -136,7 +136,7 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_OLDER_REFERENCE], 0, 1, 0, 8,
                                 x, y, dual[2], dual[3], fieldRows, 1);
             } else {
-                ReportMpegErrorFormat(self, "(a) invalid motion_type(%d)-0", type);
+                ReportMpegErrorFormat(self, "(a) invalid motion_type(%d)-0", motionType);
             }
         } else {
             // The second field of a P picture may be predicted from the first.
@@ -150,10 +150,10 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
             } else {
                 reference = MPEG_SLOT_OLDER_REFERENCE;
             }
-            if (type == MPEG_MOTION_FIELD || !forward) {
+            if (motionType == MPEG_MOTION_FIELD || !forward) {
                 QueuePrediction(self, refs[reference][select[0]], 0, 0, 0, 16, x, y, vectors[0].x,
                                 vectors[0].y, 0, 0);
-            } else if (type == MPEG_MOTION_FRAME) {
+            } else if (motionType == MPEG_MOTION_FRAME) {
                 QueuePrediction(self, refs[reference][select[0]], 0, 0, 0, 8, x, y, vectors[0].x,
                                 vectors[0].y, 0, 0);
                 if (self->pictureType == MPEG_PICTURE_P && self->secondField != 0 && bottom != select[2]) {
@@ -163,7 +163,7 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
                 }
                 QueuePrediction(self, refs[reference][select[2]], 0, 0, 8, 8, x, y, vectors[2].x,
                                 vectors[2].y, 0, 0);
-            } else if (type == MPEG_MOTION_DUAL_PRIME) {
+            } else if (motionType == MPEG_MOTION_DUAL_PRIME) {
                 if (self->secondField != 0) {
                     reference = MPEG_SLOT_NEWER_REFERENCE;
                 } else {
@@ -174,17 +174,17 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
                                 vectors[0].y, 0, 0);
                 QueuePrediction(self, refs[reference][!bottom], 0, 0, 0, 16, x, y, dual[0], dual[1], 0, 1);
             } else {
-                ReportMpegErrorFormat(self, "(b) invalid motion_type(%d)-1", type);
+                ReportMpegErrorFormat(self, "(b) invalid motion_type(%d)-1", motionType);
             }
         }
         average = 1;
     }
 
     // Backward, averaged with the forward one when there are both.
-    if (flags & MPEG_MB_BACKWARD) {
+    if (type & MPEG_MB_BACKWARD) {
         if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
             s32 fieldRows = 1;
-            if (type == MPEG_MOTION_FRAME) {
+            if (motionType == MPEG_MOTION_FRAME) {
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_NEWER_REFERENCE], 0, 0, 0, 16,
                                 x, y, vectors[1].x, vectors[1].y, 0, average);
             } else {
@@ -193,16 +193,16 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 flags, s32 
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_NEWER_REFERENCE], select[3], 1,
                                 0, 8, x, y, vectors[3].x, vectors[3].y >> 1, fieldRows, average);
             }
-        } else if (type == MPEG_MOTION_FIELD) {
+        } else if (motionType == MPEG_MOTION_FIELD) {
             QueuePrediction(self, NewerReferenceField(self, select[1]), 0, 0, 0, 16, x, y,
                             vectors[1].x, vectors[1].y, 0, average);
-        } else if (type == MPEG_MOTION_FRAME) {
+        } else if (motionType == MPEG_MOTION_FRAME) {
             QueuePrediction(self, NewerReferenceField(self, select[1]), 0, 0, 0, 8, x, y,
                             vectors[1].x, vectors[1].y, 0, average);
             QueuePrediction(self, NewerReferenceField(self, select[3]), 0, 0, 8, 8, x, y,
                             vectors[3].x, vectors[3].y, 0, average);
         } else {
-            ReportMpegErrorFormat(self, "(c) invalid motion_type(%d)-2", type);
+            ReportMpegErrorFormat(self, "(c) invalid motion_type(%d)-2", motionType);
         }
     }
 }
