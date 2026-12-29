@@ -200,7 +200,7 @@ struct World : BaseObject {
     f32 ambientDarkLevel;   // the light every surface gets in its dark tone (LightTone), 0 to 1; read as 0 to 255
     f32 ambientMidLevel;    // and in its middle tone
     s32 soundBank;          // the level's sound bank, -1 for none; sounds of other banks but 0 are not played
-    DiscFileKey* levelMusicKey;
+    const DiscFileKey* levelMusicKey;
     s32 musicOn;            // 0: the level starts with its music silenced (SilenceLevelMusic)
     f32 musicVolume;        // the music's volume factor
     s32 soundCount;
@@ -226,7 +226,7 @@ struct World : BaseObject {
     // The Master Thief Sprint.
     f32 hourglassVanishTime; // the game time after which an hourglass at rest vanishes; 15 at set-up
     f32 sprintDuration;     // the sprint's time in seconds; 180 at set-up
-    DiscFileKey* commentaryKey; // the developer commentary the sprint unlocks
+    const DiscFileKey* commentaryKey; // the developer commentary the sprint unlocks
     const char* creditsText; // the credits shown with it
 
     f32 soundLevel;         // the sound level a script sets in place of the stepped one (SetWorldSoundLevel)

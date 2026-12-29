@@ -44,10 +44,10 @@ struct LevelExit : PlacedObject {
     FaceTreePlane* facePlanes;
     s32 faceTreeNodeCount;
     FaceTreeNode* faceTree;
-    DiscFileKey* destinationKey; // the destination, and the arrival point there
+    const DiscFileKey* destinationKey; // the destination, and the arrival point there
     s32 arrivalPointId;
     s32 keySource;          // LevelExitKeySource
-    DiscFileKey* keyFoundDestinationKey; // the destination once the treasure key is found
+    const DiscFileKey* keyFoundDestinationKey; // the destination once the treasure key is found
     s32 keyFoundArrivalPointId;
     s32 animationCount;
     Animation** animations;

@@ -47,7 +47,7 @@ enum SequenceStepType {
 struct SequenceStep {
     s32 type;               // SequenceStepType
     union {
-        DiscFileKey* key;   // STEP_START_VOICE, STEP_MOVIE: what to play
+        const DiscFileKey* key; // STEP_START_VOICE, STEP_MOVIE: what to play
         s32 portraitId;     // STEP_LEFT_SPEAKER, STEP_RIGHT_SPEAKER: the speaker, -1 for none
         f32 zoomPercent;    // STEP_LINE: the Binocucom's zoom, negative to leave it
         s32 eventValue;     // STEP_SCRIPT_EVENT: what the script gets

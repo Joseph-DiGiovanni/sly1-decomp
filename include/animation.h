@@ -166,7 +166,7 @@ struct AnimEvent {
         EventDrive* drive;
         EventAnimationStart* animation;
         EventSpawnMessage* spawn;
-        DiscFileKey* fileKey;       // or null
+        const DiscFileKey* fileKey; // or null
         struct {
             s16 lo;
             s16 hi;

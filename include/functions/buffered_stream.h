@@ -42,7 +42,7 @@ void ReadFaceTree(BufferedStream* self, CollisionMesh* mesh, MeshTree* out);
 void ReadPlaneTree(BufferedStream* self, s32* count, PlaneNode** out);
 void ReadStreamString(BufferedStream* self, char** out);
 void SkipStreamString(BufferedStream* self);
-void ReadOptionalDiscFileKey(BufferedStream* self, DiscFileKey** out);
+void ReadOptionalDiscFileKey(BufferedStream* self, const DiscFileKey** out);
 
 #ifdef VERSION_EU
 void ReadStreamWideString(BufferedStream* self, u16** out);

@@ -675,7 +675,7 @@ void ReadStreamWideString(BufferedStream* self, u16** out)
 
 // Reads the key of a file the level names (its commentary, its music, an event's voice).
 // *out receives a copy of it in front memory, or null when the key names no file.
-void ReadOptionalDiscFileKey(BufferedStream* self, DiscFileKey** out)
+void ReadOptionalDiscFileKey(BufferedStream* self, const DiscFileKey** out)
 {
     DiscFileKey key;
     ReadStreamBytes(self, sizeof(key), &key);

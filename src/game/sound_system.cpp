@@ -153,7 +153,7 @@ s32 g_musicParams[MUSIC_PARAM_CAPACITY];    // the level music's parameters as l
 extern SoundEntry g_soundEntries[];
 
 s32 g_levelMusicPlayState = LEVEL_MUSIC_NONE;
-DiscFileKey* g_levelMusicKey = NULL;
+const DiscFileKey* g_levelMusicKey = NULL;
 s32 g_levelMusicVoice = 0;
 s32 g_streamVoice = 0;
 s32 g_streamVoicePending = 0;
@@ -318,7 +318,7 @@ static inline void SetStreamDucking(s32 ducked)
 // Starts the streamed voice a disc file key names in place of the one playing and locks it, with the
 // other channels turned down to half. Does nothing when the voice is locked already or there is no key; a
 // key that names no file only stops the one playing.
-void StartLockedStreamVoice(DiscFileKey* key)
+void StartLockedStreamVoice(const DiscFileKey* key)
 {
     if (g_streamVoiceLocked != 0) {
         return;
@@ -503,7 +503,7 @@ static inline void WaitForLevelMusicLoad(void)
 
 // Starts loading a level's music (World::levelMusicKey) in the background, unless it is loaded or
 // loading already. Null stops the music.
-void LoadLevelMusic(DiscFileKey* key)
+void LoadLevelMusic(const DiscFileKey* key)
 {
     if (!key) {
         StopLevelMusic();
@@ -524,7 +524,7 @@ void LoadLevelMusic(DiscFileKey* key)
 }
 
 // Loads a level's music and starts it at full volume.
-void StartLevelMusic(DiscFileKey* key)
+void StartLevelMusic(const DiscFileKey* key)
 {
     LoadLevelMusic(key);
     if (!key) {

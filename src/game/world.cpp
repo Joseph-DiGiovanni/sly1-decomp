@@ -160,7 +160,7 @@ s32 g_levelImageTailBytes = 0;
 #ifdef VERSION_EU
 // The disc file keys of the level's voices, which LoadWorld reads (GetWorldVoiceKey).
 #define WORLD_VOICE_KEY_COUNT 14
-DiscFileKey* g_worldVoiceKeys[WORLD_VOICE_KEY_COUNT] = { NULL };
+const DiscFileKey* g_worldVoiceKeys[WORLD_VOICE_KEY_COUNT] = { NULL };
 #endif
 
 // Sets up the lists that find objects by id.
@@ -952,7 +952,7 @@ void LoadWorld(World* self, BufferedStream* stream)
 
 #ifdef VERSION_EU
 // The key of one of the level's voices; an empty one for an index out of range.
-DiscFileKey* GetWorldVoiceKey(u32 i)
+const DiscFileKey* GetWorldVoiceKey(u32 i)
 {
     if (i < WORLD_VOICE_KEY_COUNT) {
         return g_worldVoiceKeys[i];

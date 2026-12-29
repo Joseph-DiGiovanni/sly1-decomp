@@ -419,7 +419,7 @@ void ConfirmHideoutChoice(Hideout* self)
 }
 
 // Returns the one-time line of an episode already entered.
-static inline DiscFileKey* GetEnteredEpisodeLine()
+static inline const DiscFileKey* GetEnteredEpisodeLine()
 {
 #ifdef VERSION_EU
     return GetWorldVoiceKey(HIDEOUT_CHOICE_LINE_VOICE_KEY);
@@ -429,7 +429,7 @@ static inline DiscFileKey* GetEnteredEpisodeLine()
 }
 
 // Returns the line of an episode not entered yet.
-static inline DiscFileKey* GetEpisodeLine(s32 choice)
+static inline const DiscFileKey* GetEpisodeLine(s32 choice)
 {
 #ifdef VERSION_EU
     return GetWorldVoiceKey(g_hideoutEpisodeLines[choice]);
@@ -447,7 +447,7 @@ void SetHideoutChoice(Hideout* self, s32 choice, s32 keyIndex)
         return;
     }
     if (choice != self->murrayChoice && choice > CHOICE_MOVIES) {
-        DiscFileKey* line = NULL;
+        const DiscFileKey* line = NULL;
         if (IsEpisodeEntered(choice)) {
             if (!(g_saveData->flags & GAME_FLAG_CHOICE_LINE_PLAYED)) {
                 line = GetEnteredEpisodeLine();

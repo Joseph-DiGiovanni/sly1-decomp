@@ -91,11 +91,11 @@ extern s32 g_levelImageTailBytes;
 #ifdef VERSION_EU
 void LoadTextTable(BufferedStream* stream);
 u16* GetTextTableEntry(s32 i);
-DiscFileKey* GetWorldVoiceKey(u32 i);
+const DiscFileKey* GetWorldVoiceKey(u32 i);
 extern u16** g_textTableEntries;
 extern DiscFileKey g_emptyVoiceKey;
 extern s32 g_textTableCount;
-extern DiscFileKey* g_worldVoiceKeys[];
+extern const DiscFileKey* g_worldVoiceKeys[];
 #endif
 
 #endif

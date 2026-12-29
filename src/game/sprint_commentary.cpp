@@ -140,7 +140,7 @@ void InitSprintCaption(SprintCaption* self)
         }
 #ifndef VERSION_EU
         if (!HasDiscFile(g_currentWorld->commentaryKey)) {
-            g_currentWorld->commentaryKey = (DiscFileKey*)&entry->commentary;
+            g_currentWorld->commentaryKey = &entry->commentary;
         }
 #endif
         if (!g_currentWorld->creditsText || GetStringLength(g_currentWorld->creditsText) == 0) {
