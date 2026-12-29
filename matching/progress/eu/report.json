@@ -18727,7 +18727,7 @@
      "address": "5784",
      "metadata": {
       "virtual_address": "1432264",
-      "demangled_name": "UploadFontImages"
+      "demangled_name": "BuildFontUploadPackets"
      }
     },
     {
@@ -18897,7 +18897,7 @@
      "address": "9864",
      "metadata": {
       "virtual_address": "1436344",
-      "demangled_name": "UploadAllFontImages"
+      "demangled_name": "BuildAllFontUploadPackets"
      }
     },
     {
@@ -41678,7 +41678,7 @@
      "address": "1600",
      "metadata": {
       "virtual_address": "1951656",
-      "demangled_name": "SetMusicParamBuiltin"
+      "demangled_name": "SetWorldMusicParam"
      }
     },
     {
@@ -41688,7 +41688,7 @@
      "address": "1632",
      "metadata": {
       "virtual_address": "1951688",
-      "demangled_name": "GetMusicParamBuiltin"
+      "demangled_name": "GetWorldMusicParam"
      }
     },
     {
@@ -41698,7 +41698,7 @@
      "address": "1664",
      "metadata": {
       "virtual_address": "1951720",
-      "demangled_name": "ReadBackMusicParamBuiltin"
+      "demangled_name": "ReadBackWorldMusicParam"
      }
     },
     {
@@ -42205,7 +42205,7 @@
      "address": "936",
      "metadata": {
       "virtual_address": "1959888",
-      "demangled_name": "SetAssistLevelBuiltin"
+      "demangled_name": "SetCurrentAssistLevel"
      }
     },
     {
@@ -42215,7 +42215,7 @@
      "address": "968",
      "metadata": {
       "virtual_address": "1959920",
-      "demangled_name": "GetAssistLevelBuiltin"
+      "demangled_name": "GetCurrentAssistLevel"
      }
     },
     {
@@ -42354,7 +42354,7 @@
      "address": "1536",
      "metadata": {
       "virtual_address": "1960488",
-      "demangled_name": "PushSoundLevelBuiltin"
+      "demangled_name": "PushWorldSoundLevel"
      }
     },
     {
@@ -42364,7 +42364,7 @@
      "address": "1568",
      "metadata": {
       "virtual_address": "1960520",
-      "demangled_name": "RemoveSoundLevelBuiltin"
+      "demangled_name": "RemoveWorldSoundLevel"
      }
     },
     {
@@ -50829,7 +50829,7 @@
      "address": "2160",
      "metadata": {
       "virtual_address": "2094416",
-      "demangled_name": "StopBeforeUncaughtException"
+      "demangled_name": "DoNothingWhenUncaught"
      }
     },
     {
@@ -55909,7 +55909,7 @@
      "address": "3816",
      "metadata": {
       "virtual_address": "2163344",
-      "demangled_name": "ReadFieldMotionVector"
+      "demangled_name": "ReadDirectionVectors"
      }
     },
     {
@@ -56369,7 +56369,7 @@
      "address": "480",
      "metadata": {
       "virtual_address": "2174048",
-      "demangled_name": "GetPositionAhead"
+      "demangled_name": "GetBitAddress"
      }
     }
    ],
