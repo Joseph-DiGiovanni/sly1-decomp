@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
-# The stubs of the kernel's calls (include/kernel_calls.h), each with its call's number. The switches
-# that make four of them with interrupts off are in src/sdk/system_calls.cpp.
+# The stubs of the kernel's calls (include/kernel_calls.h), each with its call's number. The four functions
+# that make one of these calls with interrupts off (DisableInterruptCause and the like) are in
+# src/sdk/system_calls.cpp.
 
 	.include "syscall_stub.inc"
 
