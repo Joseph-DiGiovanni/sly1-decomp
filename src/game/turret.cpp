@@ -191,7 +191,7 @@ s32 IsTurretSightTarget(Turret* self, Collider* collider)
     return 1;
 }
 
-// Returns which of the turret's objects to highlight this object is or belongs to, or null.
+// Returns the one of the turret's objects to highlight that an object is or belongs to, or null.
 static inline BaseObject* FindTurretHighlight(Turret* self, BaseObject* object)
 {
     BaseObject* part;
@@ -309,7 +309,7 @@ void HandleTurretNotification(Turret* self, s32 kind, ObjectNotice* notice)
     }
 }
 
-// It ignores its own shots.
+// The contact filter: a turret also lets its own shots through.
 s32 TestTurretIgnoresContact(Turret* self, Collider* other)
 {
     if (TestCollidersIgnoreContact(self, other)) {
@@ -321,7 +321,7 @@ s32 TestTurretIgnoresContact(Turret* self, Collider* other)
     return 0;
 }
 
-// The covered agent collects the key.
+// Leaves the key scene to the covered agent, when there is one.
 void StartTurretKeyScene(Turret* self, s32 mode, PlacedObject* other)
 {
     if (self->coveredAgent) {

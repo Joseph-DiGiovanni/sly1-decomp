@@ -351,7 +351,7 @@ void AddKeyLockPadlockId(KeyLock* self, s32 id)
     }
 }
 
-// Has the player try the key lock.
+// Makes the player try the key lock as soon as he can.
 void TryKeyLock(KeyLock* self)
 {
     if (g_player) {

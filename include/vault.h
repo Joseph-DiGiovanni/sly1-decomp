@@ -9,7 +9,7 @@ struct StateGraph;   // state_graph.h
 struct StateWalker;  // state_walker.h
 struct StepSequence; // step_sequence.h
 
-// The lines Bentley says at one VaultReaction, each time the next one.
+// The lines Bentley has for one VaultReaction. He says the next of them each time.
 #define VAULT_REACTION_LINE_CAPACITY 4
 struct VaultReactionGroup {
     s32 lineIdCount;
