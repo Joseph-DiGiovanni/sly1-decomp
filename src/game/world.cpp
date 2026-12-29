@@ -490,7 +490,7 @@ void RunQueuedCalls(World* self)
 void RunDueDelayedScriptCalls(World* self, f32 elapsed)
 {
     ScriptValue calls;
-    ScriptValue lastResult;
+    ScriptValue lastResult;  // not read
     SetScriptSweepStart(&g_scriptCollector);
     LookupScriptVariable(self->scriptScope, self->scheduledCallsKey, 0, &calls);
     if (calls.tag != SCRIPT_TAG_LIST) {
@@ -500,14 +500,14 @@ void RunDueDelayedScriptCalls(World* self, f32 elapsed)
     ScriptCell* node;
     s32 anyDue = 0;
     for (node = calls.list; node; node = node->next) {
-        ScriptCell* timeLeft = node->value.list;   // the entry: its time, then its expression
-        f32 remaining = timeLeft->value.f - elapsed;
+        ScriptCell* entry = node->value.list;   // its time left, then its expression
+        f32 remaining = entry->value.f - elapsed;
         if (remaining <= 0.0f) {
             anyDue = 1;
-            lastResult = EvalScriptExpression(timeLeft->next, self->scriptScope);
+            lastResult = EvalScriptExpression(entry->next, self->scriptScope);
             SetScriptValueTag(&node->value, SCRIPT_TAG_EMPTY_LIST);
         } else {
-            SetScriptValueFloat(&timeLeft->value, remaining);
+            SetScriptValueFloat(&entry->value, remaining);
         }
     }
     if (!anyDue) {
