@@ -558,7 +558,7 @@ s32 FindNearestSwitchLeverRotation(Switch* self, f32* angle)
     for (s32 i = self->leverRotationCount - 1; i >= 0; i--) {
         ComputeTurnBetweenRotations(&self->rot, &self->leverRotations[i], &product);
         f32 cosine = GetMatrixRotationCosine(&product);
-        if (bestCosine < cosine) {
+        if (cosine > bestCosine) {
             bestCosine = cosine;
             bestIndex = i;
         }
@@ -657,7 +657,7 @@ static inline void ResetDoneSwitch(Switch* self)
         self->trigger.modeStartTime = g_gameClock.time;
     }
     f32 duration = self->trigger.duration;
-    if (duration >= 0.0f && duration < g_gameClock.time - self->trigger.modeStartTime) {
+    if (duration >= 0.0f && g_gameClock.time - self->trigger.modeStartTime > duration) {
         SetSwitchMode(self, TRIGGER_MODE_RESETTING);
     }
 }
@@ -870,7 +870,7 @@ void UpdateTriggerVolume(TriggerVolume* self, f32 dt)
     UpdateCollider(self, dt);
     switch (self->trigger.mode) {
     case TRIGGER_MODE_DONE:
-        if (self->trigger.duration >= 0.0f && self->trigger.duration < g_gameClock.time - self->trigger.modeStartTime) {
+        if (self->trigger.duration >= 0.0f && g_gameClock.time - self->trigger.modeStartTime > self->trigger.duration) {
             if (self->turnsOnAgain != 0) {
                 SetTriggerVolumeMode(self, TRIGGER_MODE_ON);
             } else {

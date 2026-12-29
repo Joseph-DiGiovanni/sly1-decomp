@@ -164,7 +164,7 @@ void UpdateCollectible(Collectible* self, f32 dt)
     if (touched == 0) {
         f32 reach = collector->pickupReachRadius + self->reachBonus;
         Vu0::Vec gap = Vu0::Sub(Vu0::Vec::Of(self->worldPos), Vu0::Vec::Of(collector->pickupReachObject->worldPos));
-        if (reach * reach <= Vu0::ToFpuFloat(Vu0::Dot(gap, gap))) {
+        if (Vu0::ToFpuFloat(Vu0::Dot(gap, gap)) >= reach * reach) {
             return;
         }
     }
@@ -460,8 +460,8 @@ void UpdateClueBottle(ClueBottle* self, f32 dt)
     if (!collector->pickupReachObject) {
         return;
     }
-    if (g_clueBottleMagnetRadius * g_clueBottleMagnetRadius
-        < Vu0::DistanceSquared(collector->pickupReachObject->worldPos, self->worldPos)) {
+    if (Vu0::DistanceSquared(collector->pickupReachObject->worldPos, self->worldPos)
+        > g_clueBottleMagnetRadius * g_clueBottleMagnetRadius) {
         return;
     }
     // The bottle's motion relative to the reach object, along the direction away from it.
@@ -586,7 +586,7 @@ void DrawClueBottleTree(ClueBottle* self, Camera* camera, FadedTransform* transf
     if (self->keyframeCount > 0) {
         Mat4A bob;
         self->cycleTime += g_gameClock.dt;
-        while (2.0f * self->halfCycle <= self->cycleTime) {
+        while (self->cycleTime >= 2.0f * self->halfCycle) {
             self->cycleTime -= 2.0f * self->halfCycle;
         }
         // Forward through the keyframes in the first half of the cycle, back in the second.

@@ -487,7 +487,7 @@ void UpdateDebris(Debris* self, f32 dt)
     case DEBRIS_STATE_HELD:
         break;
     case DEBRIS_STATE_FLYING:
-        if (self->restFrames >= REST_FRAMES_SETTLED || self->maxFlightTime < g_gameClock.time - self->stateStartTime) {
+        if (self->restFrames >= REST_FRAMES_SETTLED || g_gameClock.time - self->stateStartTime > self->maxFlightTime) {
             next = DEBRIS_STATE_FADING;
         }
         break;
