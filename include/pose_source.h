@@ -272,7 +272,7 @@ struct AnimationPlayer {
 #else
     s8 padSelect;
 #endif
-    TrackPoseSource* driven; // the source whose object the player slows down for as it falls behind
+    TrackPoseSource* driven; // the source whose object the player slows down for as it strays from its track
     AnimEvent* positionFalloff; // the drive event slowing it by the object's distance from the track
     AnimEvent* rotationFalloff; // the drive event slowing it by the object's angle from the track
     AnimationPlayer* next;  // in World::animationPlayers or World::stepClockAnimationPlayers

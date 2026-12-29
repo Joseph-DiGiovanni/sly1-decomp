@@ -48,7 +48,7 @@ enum AnimationTrackStreamFlag {
 // ---------------------------------------------------------------------------------------------
 // The events. Their arguments that do not fit in the two words of an AnimEvent are in a record of their own.
 
-// ANIM_EVENT_DRIVE_POSITION and ANIM_EVENT_DRIVE_ROTATION: the player slows down as this object falls behind
+// ANIM_EVENT_DRIVE_POSITION and ANIM_EVENT_DRIVE_ROTATION: the player slows down as this object strays from
 // its track, from nearDistance on, the most at farDistance.
 struct EventDrive {
     s32 objectId;

@@ -178,7 +178,7 @@ static inline void ReadEventFade(BufferedStream* stream, AnimEvent* event)
     ReadStreamBytes(stream, sizeof(DiscFileKey), (DiscFileKey*)event->secondArg.fade->key);
 }
 
-// Reads which object slows the player down as it falls behind its track, and at what distances.
+// Reads which object slows the player down as it strays from its track, and at what distances.
 static inline void ReadEventDrive(BufferedStream* stream, AnimEvent* event)
 {
     event->firstArg.drive = (EventDrive*)AllocateZeroedFrontMemory(sizeof(EventDrive));
@@ -1015,7 +1015,7 @@ static inline void SetEventColliderAnchors(AnimationPlayer* self, World* world, 
     }
 }
 
-// Makes the player slow down as an object falls behind its track, in position or in rotation, or stops that. The player
+// Makes the player slow down as an object strays from its track, in position or in rotation, or stops that. The player
 // watches the object as long as one of the two is on.
 static inline void SetDriveFalloff(AnimationPlayer* self, AnimEvent* event)
 {
