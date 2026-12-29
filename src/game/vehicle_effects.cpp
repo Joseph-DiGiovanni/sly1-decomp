@@ -182,11 +182,7 @@ void RecordLostRace(Vehicle* self)
     f32 progress = GetRaceProgress(self);
     // The level's record has a bit for each place reached, counted from the last one
     s32 placeMark = self->placeCount - self->place;
-    s32 reachedBefore = 0;
-    if (placeMark >= RACE_ASSIST_PLACES) {
-        reachedBefore = IsProgressMarked(g_currentLevel, placeMark);
-    }
-    if (placeMark < RACE_ASSIST_PLACES || reachedBefore) {
+    if (placeMark < RACE_ASSIST_PLACES || IsProgressMarked(g_currentLevel, placeMark)) {
         RaiseAssistForFailure(&g_assistController, progress);
     }
     for (; placeMark >= 0; placeMark--) {
