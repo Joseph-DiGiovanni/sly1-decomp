@@ -240,7 +240,6 @@ void RunTriggerSide(Trigger* self, s32 side, s32 seekToEnd, s32 restored)
     for (s32 i = 0; i < count; i++) {
         Animation* clip = (Animation*)clips[i];
         BaseObject* target;
-        s32 seek;
         if (MatchesObjectId(self->owner, clip->subjectId)) {
             target = self->owner;
         } else if (clip->subjectId != OBJECT_ID_NONE) {
@@ -249,10 +248,10 @@ void RunTriggerSide(Trigger* self, s32 side, s32 seekToEnd, s32 restored)
             target = NULL;
         }
         if (seekToEnd != 0 && clip->endMode == ANIM_END_HOLD) {
-            seek = self->clipSpeed >= 0.0f ? ANIM_SEEK_FROM_END : ANIM_SEEK_ABSOLUTE;
+            s32 seek = self->clipSpeed >= 0.0f ? ANIM_SEEK_FROM_END : ANIM_SEEK_ABSOLUTE;
             FindOrCreateSeekedAnimationPlayer(clip, target, seek, 0, 0.0f, self->clipSpeed);
         } else if (self->reversed != 0) {
-            seek = self->clipSpeed < 0.0f ? ANIM_SEEK_FROM_END : ANIM_SEEK_ABSOLUTE;
+            s32 seek = self->clipSpeed < 0.0f ? ANIM_SEEK_FROM_END : ANIM_SEEK_ABSOLUTE;
             FindOrCreateSeekedAnimationPlayer(clip, target, seek, 0, 0.0f, self->clipSpeed);
         } else {
             FindOrCreateSeekedAnimationPlayer(clip, target, ANIM_SEEK_RELATIVE, 0, 0.0f, self->clipSpeed);
