@@ -16,8 +16,8 @@ f32 ArctangentOfRatio(f32 y, f32 x)
         return value;
     }
     if (x == 0.0f && y == 0.0f) {
-        error.firstArg = (double)y;
-        error.secondArg = (double)x;
+        error.firstArg = y;
+        error.secondArg = x;
         error.kind = MATH_ERROR_DOMAIN;
         error.function = "atan2f";
         error.result = 0.0;

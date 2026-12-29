@@ -22,7 +22,7 @@ f32 LogarithmBase10(f32 x)
     if (x <= 0.0f) {
         error.errorCode = 0;
         error.function = "log10f";
-        error.firstArg = error.secondArg = (double)x;
+        error.firstArg = error.secondArg = x;
         if (g_mathErrorMode == MATH_ERROR_MODE_FINITE) {
             error.result = -F32_MAX;
         } else {

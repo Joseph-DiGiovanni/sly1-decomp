@@ -19,7 +19,7 @@ f32 SquareRoot(f32 x)
         error.kind = MATH_ERROR_DOMAIN;
         error.function = "sqrtf";
         error.errorCode = 0;
-        error.firstArg = error.secondArg = (double)x;
+        error.firstArg = error.secondArg = x;
         if (g_mathErrorMode == MATH_ERROR_MODE_FINITE) {
             error.result = 0.0;
         } else {

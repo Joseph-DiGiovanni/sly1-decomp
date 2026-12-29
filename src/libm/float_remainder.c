@@ -19,10 +19,10 @@ f32 FloatRemainder(f32 x, f32 y)
         error.kind = MATH_ERROR_DOMAIN;
         error.function = "fmodf";
         error.errorCode = 0;
-        error.firstArg = (double)x;
-        error.secondArg = (double)y;
+        error.firstArg = x;
+        error.secondArg = y;
         if (g_mathErrorMode == MATH_ERROR_MODE_FINITE) {
-            error.result = (double)x;
+            error.result = x;
         } else {
             error.result = 0.0 / 0.0;
         }

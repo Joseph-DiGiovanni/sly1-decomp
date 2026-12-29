@@ -20,7 +20,7 @@ f32 Arcsine(f32 x)
         error.kind = MATH_ERROR_DOMAIN;
         error.function = "asinf";
         error.errorCode = 0;
-        error.firstArg = error.secondArg = (double)x;
+        error.firstArg = error.secondArg = x;
         error.result = 0.0;
         ReportMathError(&error, MATH_ERRNO_DOMAIN);
         return FinishMathError(&error);

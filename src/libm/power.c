@@ -18,8 +18,8 @@ static __inline__ void StartError(MathError* error, s32 kind, f32 x, f32 y)
     error->kind = kind;
     error->function = "powf";
     error->errorCode = 0;
-    error->firstArg = (double)x;
-    error->secondArg = (double)y;
+    error->firstArg = x;
+    error->secondArg = y;
 }
 
 /* The errors are a zero base with a zero or negative power, a negative base with a fractional power, an
@@ -36,7 +36,7 @@ f32 Power(f32 x, f32 y)
         /* A NaN to the power 0 is 1, or the NaN when the hook is called. */
         if (y == 0.0f) {
             StartError(&error, MATH_ERROR_DOMAIN, x, y);
-            error.result = (double)x;
+            error.result = x;
             if (g_mathErrorMode == MATH_ERROR_MODE_ERRNO_ONLY) {
                 error.result = 1.0;
             } else if (!HandleMathError(&error)) {
