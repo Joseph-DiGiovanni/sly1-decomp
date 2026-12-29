@@ -508,6 +508,7 @@ void DrawBinocucomCompass(BinocucomScreen* self, GifWriter* gs)
 // The glyphs of the button icons' font for the two sticks.
 enum { GLYPH_LEFT_STICK = '(', GLYPH_RIGHT_STICK = ')' };
 
+// Sets where a layout's text sits across its rectangle (TextAlign).
 static inline void AlignTextHorizontally(TextBoxLayout* layout, s32 horizontal)
 {
     layout->horizontalAlign = horizontal;
@@ -1103,8 +1104,8 @@ s32 CompareClueBottleCandidates(MarkerCandidate* a, MarkerCandidate* b)
     return 1;
 }
 
-// Lights the arrow of the side a point off screen lies on: its heading, or else its elevation, is off the view's middle
-// by more than 0.45 of the field of view, for the heading times the aspect ratio.
+// Lights the arrow toward a point off screen: left or right once the point is more than 0.45 of the horizontal field of
+// view off the view's middle, else up or down by the same share of the vertical one.
 static inline void LightArrowToward(BinocucomScreen* self, const Vec4& offset)
 {
     f32 worldHeading = ArctangentOfRatio(offset.y, offset.x);
@@ -1221,7 +1222,7 @@ s32 GetMarkerEffectPoints(void* source, s32 maxPoints, void* points)
     return ComputeHullSeenFromCamera((Vec4*)points, 1, (HullPoint*)points);
 }
 
-// Turns the markers on or off. The markers there were go away, at once with removeNow or else fading out.
+// Turns the markers on or off. The present markers go away: at once with removeNow, else fading out.
 void SetBinocucomMarkersOn(BinocucomScreen* self, s32 markersOn, s32 removeNow)
 {
     if (markersOn == self->markersOn) {
@@ -1300,7 +1301,7 @@ void HandleBinocucomInput(BinocucomScreen* self, PadRecord* pad)
     UpdateBinocucomMarkers(self, pad);
 }
 
-// Opens or closes the screen as it becomes the top of the element stack or stops being so: resumes or
+// Opens the screen when it becomes the top of the element stack and closes it when it no longer is: resumes or
 // pauses the sequence's voice, and brings back or saves the markers.
 void SetBinocucomScreenOpen(BinocucomScreen* self, s32 open)
 {
