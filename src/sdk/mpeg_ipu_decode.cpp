@@ -406,10 +406,13 @@ s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType
     s32 isDualPrime = (*motionType == MPEG_MOTION_DUAL_PRIME);
     s32 fieldInFrame = frameMotion == 0 && self->pictureStructure == MPEG_STRUCTURE_FRAME;
     // Field or frame DCT, and a new quantizer scale.
-    *dctType = self->pictureStructure == MPEG_STRUCTURE_FRAME && self->framePredFrameDct == 0
-            && (*type & MPEG_MB_CODED) != 0
-        ? ReadIpuBits(self, 1)
-        : 0;
+    s32 fieldDct;
+    if (self->pictureStructure == MPEG_STRUCTURE_FRAME && self->framePredFrameDct == 0 && (*type & MPEG_MB_CODED)) {
+        fieldDct = ReadIpuBits(self, 1);
+    } else {
+        fieldDct = 0;
+    }
+    *dctType = fieldDct;
     if (*type & MPEG_MB_QUANT) {
         self->quantizerScale = ReadIpuBits(self, 5);
     }
