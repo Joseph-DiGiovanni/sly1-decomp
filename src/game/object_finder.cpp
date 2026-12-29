@@ -248,6 +248,8 @@ s32 IsClassOfKind(s32 index, s32 classId)
 
 // Collects the objects of a class and those derived from it that are in a scope around root
 // (ObjectSearchFlags). Returns how many there are, at most max unless the true count is asked for.
+// Without a root, unlike in GatherObjectsWithId, the scope of descendants is empty and that of nearest leaves out the
+// members of object groups and what is under them.
 s32 GatherObjectsOfClass(World* world, s32 flags, s32 classId, BaseObject* rootObject, s32 max, void* foundObjects)
 {
     PlacedObject* root = (PlacedObject*)rootObject;

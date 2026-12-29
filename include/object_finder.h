@@ -9,9 +9,9 @@
 #include "base_object.h"
 #include "functions/object_finder.h"
 
-// The flags of the finders: a scope in the low byte, and options. A member of an object group bounds the
-// scopes of descendants, children and nearest: from outside its group neither it nor what is under it is
-// found, but for the member itself by the group's id.
+// The flags of the finders: a scope in the low byte, and options. The scopes of descendants, children and
+// nearest do not reach into an object group from outside: neither its members nor what is under them is
+// found, except the members themselves when the search is for the group's id.
 enum ObjectSearchFlags {
     OBJECT_SEARCH_DESCENDANTS = 0x01,   // the asker's descendants
     OBJECT_SEARCH_CHILDREN = 0x02,      // the asker's direct children
