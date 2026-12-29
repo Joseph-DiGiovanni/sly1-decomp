@@ -129,7 +129,8 @@ void WaitForVblank(void)
 // Shows the frame just drawn and sets the other buffer up to be drawn for the field g_drawFieldParity.
 static inline void FlipToNextDrawBuffer(void)
 {
-    DrawRegisterWrites* packet = (g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.draw0.writes : &g_displayDoubleBuffer.draw1;
+    DrawRegisterWrites* packet =
+        (g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.draw0.writes : &g_displayDoubleBuffer.draw1;
     SetFieldDrawOffset(packet, GS_DRAW_CENTER, GS_DRAW_CENTER, g_drawFieldParity);
     SyncCache(CACHE_WRITE_BACK_DATA);
     g_displayFrameCounter++;
@@ -171,7 +172,8 @@ void ApplyPendingDisplayFlip(void)
             (g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.draw1 : &g_displayDoubleBuffer.draw0.writes,
             GS_DRAW_CENTER, GS_DRAW_CENTER, g_drawFieldParity);
         SyncCache(CACHE_WRITE_BACK_DATA);
-        SendDrawRegisterWrites((g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.drawTag1 : &g_displayDoubleBuffer.drawTag0);
+        SendDrawRegisterWrites(
+            (g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.drawTag1 : &g_displayDoubleBuffer.drawTag0);
     }
 }
 
@@ -227,7 +229,8 @@ void BuildScreenClearPacket(u8* buffer, GsColor color, s32 depthOnly)
                         GS_TEST(depthOnly != 0, GS_ATEST_NEVER, 0, GS_AFAIL_DEPTH_ONLY, 0, 0, 1, GS_ZTEST_ALWAYS));
     for (s32 x = 0; x < GS_FIELD_WIDTH; x += SCREEN_CLEAR_STRIP_WIDTH) {
         AddGifRegisterWrite(&packet, GS_XYZ2,
-                            GS_XYZ2_POINT(GS_DRAW_CENTER - GS_FIELD_WIDTH / 2 + x, GS_DRAW_CENTER - GS_FIELD_HEIGHT / 2));
+                            GS_XYZ2_POINT(GS_DRAW_CENTER - GS_FIELD_WIDTH / 2 + x,
+                                          GS_DRAW_CENTER - GS_FIELD_HEIGHT / 2));
         AddGifRegisterWrite(&packet, GS_XYZ2,
                             GS_XYZ2_POINT(GS_DRAW_CENTER - GS_FIELD_WIDTH / 2 + SCREEN_CLEAR_STRIP_WIDTH + x,
                                           GS_DRAW_CENTER + GS_FIELD_HEIGHT / 2));
@@ -245,7 +248,8 @@ void BuildScreenClearPacket(u8* buffer, GsColor color, s32 depthOnly)
 void InitDisplay(void)
 {
     ResetGs(GS_RESET_FULL, 1, DISPLAY_VIDEO_MODE, 1);
-    FillDisplayDoubleBuffer(&g_displayDoubleBuffer, GS_PSMCT32, GS_FIELD_WIDTH, GS_FIELD_HEIGHT, GS_ZTEST_GREATER, GS_PSMZ32, 0);
+    FillDisplayDoubleBuffer(&g_displayDoubleBuffer, GS_PSMCT32, GS_FIELD_WIDTH, GS_FIELD_HEIGHT, GS_ZTEST_GREATER,
+                            GS_PSMZ32, 0);
     // Show circuit 2 alone, and half of each when ApplyFieldDisplayOffset turns circuit 1 on
     for (s32 i = 0; i < 2; i++) {
         GsPmode* pmode = &g_displayDoubleBuffer.display[i].regs.pmode;

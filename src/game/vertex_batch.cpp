@@ -146,7 +146,8 @@ void BuildUnlitVertexPacket(VertexBatch* batch)
     BatchVertex* vertex;
 
     s32 address = VERTEX_PACKET_ARRAYS_ADDR;
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, VERTEX_PACKET_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL, &header);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, VERTEX_PACKET_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL,
+                     &header);
     FillMemory(header, 0, sizeof(UnlitUnpackHeader));
     header->arrayStride = VERTEX_PACKET_UNLIT_STRIDE;
     header->arrayOffset = address;
@@ -154,10 +155,10 @@ void BuildUnlitVertexPacket(VertexBatch* batch)
     header->frameDataOffset = address;
     WriteVifStcycl(&g_vifPacketWriter, 1, VERTEX_PACKET_UNLIT_STRIDE);
     // The w of a position is its fog term, with 0x8000 over it for a vertex that draws nothing.
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V3_32, batch->vertexCount, header->arrayOffset + UNLIT_VERTEX_TEX_COORD, NULL,
-                     &texCoords);
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_32, batch->vertexCount, header->arrayOffset + UNLIT_VERTEX_POSITION, NULL,
-                     &points);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V3_32, batch->vertexCount,
+                     header->arrayOffset + UNLIT_VERTEX_TEX_COORD, NULL, &texCoords);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_32, batch->vertexCount,
+                     header->arrayOffset + UNLIT_VERTEX_POSITION, NULL, &points);
     WriteVifStcycl(&g_vifPacketWriter, 1, 1);
     for (i = 0; i < batch->vertexCount; i++) {
         vertex = &batch->vertex[i];
@@ -172,8 +173,8 @@ void BuildUnlitVertexPacket(VertexBatch* batch)
     WriteVifMscal(&g_vifPacketWriter, g_unlitBatchProjectProgram);
     WriteVifStcycl(&g_vifPacketWriter, 1, VERTEX_PACKET_UNLIT_STRIDE);
     // The material's color times the vertex's.
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_8, batch->vertexCount, header->arrayOffset + UNLIT_VERTEX_COLOR, NULL,
-                     &colors);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_8, batch->vertexCount, header->arrayOffset + UNLIT_VERTEX_COLOR,
+                     NULL, &colors);
     WriteVifStcycl(&g_vifPacketWriter, 1, 1);
     for (i = 0; i < batch->vertexCount; i++) {
         vertex = &batch->vertex[i];
@@ -218,8 +219,8 @@ void BuildLitVertexPacket(VertexBatch* batch)
     address += batch->vertexCount;
     WriteVifStcycl(&g_vifPacketWriter, 1, VERTEX_PACKET_LIT_STRIDE);
     // w is the fog's base, plus 0x8000 for a vertex that draws nothing and 0x7000 for one that does.
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_32, batch->vertexCount, header->arrayOffset + LIT_VERTEX_POSITION, NULL,
-                     &points);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_32, batch->vertexCount,
+                     header->arrayOffset + LIT_VERTEX_POSITION, NULL, &points);
     WriteVifStcycl(&g_vifPacketWriter, 1, 1);
     for (i = 0; i < batch->vertexCount; i++) {
         vertex = &batch->vertex[i];
@@ -235,8 +236,8 @@ void BuildLitVertexPacket(VertexBatch* batch)
     // The normals go four vertices at a time, as a matrix whose first three rows are their x, y and z.
     ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_32, ALIGN_UP(batch->vertexCount, 4),
                      header->arrayOffset + LIT_VERTEX_NORMAL, NULL, &normals);
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_8, batch->vertexCount, header->arrayOffset + LIT_VERTEX_COLOR, NULL,
-                     &colors);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_8, batch->vertexCount, header->arrayOffset + LIT_VERTEX_COLOR,
+                     NULL, &colors);
     WriteVifStcycl(&g_vifPacketWriter, 1, 1);
     WriteVifMscal(&g_vifPacketWriter, g_startLightingProgram);
     for (i = 0; i < batch->vertexCount; i += 4) {
@@ -268,8 +269,8 @@ void BuildLitVertexPacket(VertexBatch* batch)
     WriteVifMscal(&g_vifPacketWriter, g_finishLightingProgram);
     WriteVifFlushE(&g_vifPacketWriter);
     WriteVifStcycl(&g_vifPacketWriter, 1, VERTEX_PACKET_LIT_STRIDE);
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V3_32, batch->vertexCount, header->arrayOffset + LIT_VERTEX_TEX_COORD, NULL,
-                     &texCoords);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V3_32, batch->vertexCount,
+                     header->arrayOffset + LIT_VERTEX_TEX_COORD, NULL, &texCoords);
     WriteVifStcycl(&g_vifPacketWriter, 1, 1);
     WriteVifMscal(&g_vifPacketWriter, g_litBatchProjectProgram);
     for (i = 0; i < batch->vertexCount; i++) {

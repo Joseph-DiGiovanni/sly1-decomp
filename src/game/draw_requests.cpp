@@ -308,7 +308,8 @@ void SubmitDeferredRequests(World* world, Camera* unused)
 }
 
 // Writes a flat rectangle in screen coordinates, whatever the depth; one that is not opaque is blended.
-void WriteColoredSpritePacket(s32 red, s32 green, s32 blue, s32 alpha, f32 x0, f32 y0, f32 x1, f32 y1, GifWriter* writer)
+void WriteColoredSpritePacket(s32 red, s32 green, s32 blue, s32 alpha, f32 x0, f32 y0, f32 x1, f32 y1,
+                              GifWriter* writer)
 {
     BeginGifTag(writer, alpha < 0xFF ? GS_PRIM_SPRITE | GS_PRIM_BLEND : GS_PRIM_SPRITE, 5,
                 GIF_REGS5(GIF_REG_AD, GIF_REG_AD, GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2));

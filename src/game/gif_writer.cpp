@@ -90,7 +90,8 @@ void ReserveGifPackedData(GifWriter* self, u64 prim, s32 loopCount, s32 register
 void BeginGifTag(GifWriter* self, s32 prim, s32 registerCount, u64 registers)
 {
     self->Close(0);
-    u64 fields = ((u64)prim << GIF_TAG_PRIM_SHIFT) | ((u64)1 << GIF_TAG_PRE_SHIFT) | ((u64)registerCount << GIF_TAG_NREG_SHIFT);
+    u64 fields = ((u64)prim << GIF_TAG_PRIM_SHIFT) | ((u64)1 << GIF_TAG_PRE_SHIFT)
+        | ((u64)registerCount << GIF_TAG_NREG_SHIFT);
     self->openGifTag = (u32*)WriteGifTag(self, fields, registers);
     self->registerCount = registerCount;
     self->entryCount = 0;

@@ -81,7 +81,8 @@ s32 AllocateBump(BumpAllocator* self, s32 size)
 }
 
 // Starts an image transfer to GS memory; quadwords of pixels follow.
-void BeginImageTransfer(u32 destBase, u32 destWidth, u32 pixelFormat, u64 width, u32 height, s32 quadwords, GifWriter* writer)
+void BeginImageTransfer(u32 destBase, u32 destWidth, u32 pixelFormat, u64 width, u32 height, s32 quadwords,
+                        GifWriter* writer)
 {
     BeginGifTag(writer, 0, 1, GIF_REG_AD);
     AddGifRegisterWrite(writer, GS_BITBLTBUF, GS_BITBLTBUF_DEST(destBase, destWidth, pixelFormat));
@@ -247,7 +248,8 @@ static inline void LinkCopyToCursor(CursorLink* link, PacketCopy* copy, Material
 // Copies the packet of a material's pass, at the cursor's frame, into place, and keeps the copy, linked to a
 // cursor that moves the frame. The packet of a material whose images are resident and that no cursor
 // animates never changes: it is copied once, as is any once there is no room to keep it.
-void AddMaterialPassCopy(Material* material, MaterialPass* pass, u8* dstAddr, s32 size, s32 vertexCount, MaterialCursor* cursor)
+void AddMaterialPassCopy(Material* material, MaterialPass* pass, u8* dstAddr, s32 size, s32 vertexCount,
+                         MaterialCursor* cursor)
 {
     PacketCopy localCopy;
     PacketCopy* copy;

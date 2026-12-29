@@ -120,7 +120,8 @@ void UpdateTextureProjectorBounds(TextureProjector* self)
         f32 farHalfWidth = self->farHalfWidth;
         f32 farDistance = self->farDistance;
         f32 nearHalfWidth = self->nearHalfWidth;
-        f32 originFromApex = (nearDistance * farHalfWidth - farDistance * nearHalfWidth) / (nearHalfWidth - farHalfWidth);
+        f32 originFromApex =
+            (nearDistance * farHalfWidth - farDistance * nearHalfWidth) / (nearHalfWidth - farHalfWidth);
         f32 length = farDistance - nearDistance;
         f32 nearFromApex = nearDistance + originFromApex;
         f32 farFromApex = farDistance + originFromApex;
@@ -231,7 +232,8 @@ s32 DoesTextureProjectorAffectPart(TextureProjector* self, u32 partFlags)
 {
     return self->image && IsMaterialInAreas(self->image, g_camera->areaMask)
         && (((partFlags & MODEL_PART_RECEIVES_SHADOWS) != 0 && self->image->kind == MATERIAL_KIND_PROJECTED_SHADOW)
-            || ((partFlags & MODEL_PART_RECEIVES_PROJECTED_LIGHT) != 0 && self->image->kind == MATERIAL_KIND_PROJECTED_LIGHT));
+            || ((partFlags & MODEL_PART_RECEIVES_PROJECTED_LIGHT) != 0
+                && self->image->kind == MATERIAL_KIND_PROJECTED_LIGHT));
 }
 
 // Collider filter: accepts a collider whose faces lead to the model strips drawn there.
@@ -246,8 +248,8 @@ static inline void AddProjectorToStrips(TextureProjector* self)
 {
     s32 colliderCount;
     Collider** colliders;
-    GatherCollidersInSphere(g_currentWorld, NULL, self->boundsRadius, &self->boundsCenter, IsTextureProjectorSurface, NULL,
-                            &colliderCount, &colliders);
+    GatherCollidersInSphere(g_currentWorld, NULL, self->boundsRadius, &self->boundsCenter, IsTextureProjectorSurface,
+                            NULL, &colliderCount, &colliders);
     Vec4 nearPoint;
     Vec4 farPoint;
     if (colliderCount != 0) {
@@ -389,7 +391,8 @@ s32 DoesTextureProjectorReachSphere(TextureProjector* self, const Vec4* center, 
 }
 
 // Collects into out up to max of the world's projectors that reach the sphere, and sets *outCount to how many.
-void CollectTextureProjectorsInReach(World* self, const Vec4* center, s32 max, s32* outCount, TextureProjector** out, f32 radius)
+void CollectTextureProjectorsInReach(World* self, const Vec4* center, s32 max, s32* outCount, TextureProjector** out,
+                                     f32 radius)
 {
     s32 count = 0;
     SimpleListWalk<TextureProjector> walk;

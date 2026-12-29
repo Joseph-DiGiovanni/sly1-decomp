@@ -436,7 +436,8 @@ void UpdateLightAreaMask(Light* self)
         self->areaMask = VISIBILITY_ALL_AREAS;
         break;
     case LIGHT_KIND_POINT:
-        FindVisibilityAreasOfSphere(self->world->visibilityAreaTree, self->range.zeroAt, &self->worldPos, &self->areaMask);
+        FindVisibilityAreasOfSphere(self->world->visibilityAreaTree, self->range.zeroAt, &self->worldPos,
+                                    &self->areaMask);
         break;
     case LIGHT_KIND_SPOT_SQUARE:
     case LIGHT_KIND_SPOT_ROUND: {

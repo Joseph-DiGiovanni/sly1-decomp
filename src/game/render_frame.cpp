@@ -356,7 +356,8 @@ void BlendPreviousFrame(void)
     UsePacketBufferMemory(&writer, ARRAY_COUNT(packet), packet);
     BeginDmaTag(&writer);
     BeginGifTag(&writer, 0, 1, GIF_REG_AD);
-    u64 zbuf = *((g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.draw1.zbuf : &g_displayDoubleBuffer.draw0.writes.zbuf);
+    u64 zbuf =
+        *((g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.draw1.zbuf : &g_displayDoubleBuffer.draw0.writes.zbuf);
     AddGifRegisterWrite(&writer, GS_TEXFLUSH, 0);
     AddGifRegisterWrite(&writer, GS_ZBUF_1, GetZbufBaseAndFormat(zbuf) | GS_ZBUF_NO_WRITE);
     u64 sourceFrame =
