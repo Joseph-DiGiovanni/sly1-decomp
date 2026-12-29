@@ -7,8 +7,8 @@
 #define S64_DROPPED_BITS 0x7FF                          /* the low bits a double drops of a larger number */
 #define S64_STICKY_BIT 0x800
 
-/* The conversion goes by way of a double. A number that does not fit one keeps the bits it would lose in
- * the bit above them, so that it is not rounded twice. */
+/* The conversion goes through a double. When the number has bits that a double drops, the bit above them is
+ * set to stand for them, so that the number is not rounded twice. */
 f32 ConvertS64ToFloat(s64 value)
 {
     double result;

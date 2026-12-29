@@ -32,7 +32,7 @@ typedef struct UnpackedDouble {
     s32 exponent;
     union {
         u64 bits;       /* its leading one at bit DOUBLE_POINT, the rounding bits at the bottom */
-        u32 words[2];
+        u32 words[2];   /* not used */
     } fraction;
 } UnpackedDouble;
 
@@ -145,7 +145,7 @@ void UnpackDouble(u64* in, UnpackedDouble* out)
     }
 }
 
-/* Adds two numbers. The sum is in one of them, or in `result`. */
+/* Adds two numbers. Returns the sum: one of the two, `result` or g_invalidOperationNan. */
 UnpackedDouble* AddUnpackedDoubles(UnpackedDouble* a, UnpackedDouble* b, UnpackedDouble* result)
 {
     s32 aExponent, bExponent;
@@ -260,7 +260,7 @@ u64 SubtractDoubles(u64 aBits, u64 bBits)
     return PackDouble(AddUnpackedDoubles(&a, &b, &difference));
 }
 
-/* Multiplies two numbers. The product is in one of them, or in `result`. */
+/* Multiplies two numbers. Returns the product: one of the two, `result` or g_invalidOperationNan. */
 static inline UnpackedDouble* Multiply(UnpackedDouble* a, UnpackedDouble* b, UnpackedDouble* result)
 {
     u64 high;
@@ -362,7 +362,7 @@ u64 MultiplyDoubles(u64 aBits, u64 bBits)
     return PackDouble(Multiply(&a, &b, &product));
 }
 
-/* Divides two numbers. The quotient is in the first. */
+/* Divides a by b. Returns the quotient: a, b when that is a NaN, or g_invalidOperationNan. */
 static inline UnpackedDouble* Divide(UnpackedDouble* a, UnpackedDouble* b)
 {
     u64 remainder;
@@ -574,7 +574,7 @@ u32 ConvertDoubleToU32(u64 value)
     return parts.fraction.bits >> (DOUBLE_POINT - parts.exponent);
 }
 
-/* PackDouble for the single precision, which has parts of its own. */
+/* PackDouble for the single precision's conversion, whose parts are in another structure. */
 u64 PackDoubleFromParts(s32 kind, s32 sign, s32 exponent, u64 fraction)
 {
     UnpackedDouble parts;
@@ -591,8 +591,8 @@ f32 ConvertDoubleToFloat(u64 bits)
     UnpackedDouble parts;
     s32 fraction;
 
-    /* The lowest bit stays set when bits below it are lost, for the rounding. */
     UnpackDouble(&bits, &parts);
+    /* The lowest bit is set when bits below it are lost, for the rounding. */
     fraction = (s32)(parts.fraction.bits >> DOUBLE_TO_FLOAT_SHIFT);
     if ((parts.fraction.bits & DOUBLE_TO_FLOAT_DROPPED) != 0) {
         fraction |= 1;

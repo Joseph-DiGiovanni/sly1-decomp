@@ -150,7 +150,7 @@ u32 ConvertFloatToU32(f32 value)
     return parts.fraction >> (FLOAT_POINT - parts.exponent);
 }
 
-/* PackFloat for the double precision, which has parts of its own. */
+/* PackFloat for the double precision's conversion, whose parts are in another structure. */
 f32 PackFloatFromParts(s32 kind, s32 sign, s32 exponent, s32 fraction)
 {
     UnpackedFloat parts;
