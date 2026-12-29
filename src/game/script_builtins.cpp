@@ -2112,13 +2112,19 @@ ScriptValue MakeScriptObjectList(s32 count, void** objects)
 #define SCRIPT_FOUND_BY_ID_MAX 64
 #define SCRIPT_FOUND_BY_CLASS_MAX 256
 
+// The search flags for the objects under a root object, or in the whole world when the root is null.
+static inline s32 GetScriptSearchFlags(const PlacedObject* root)
+{
+    return OBJECT_SEARCH_UNATTACHED | (root ? OBJECT_SEARCH_DESCENDANTS : OBJECT_SEARCH_WORLD);
+}
+
 // (find-object id root): the first object of the id under the root object, or in the whole world
 // when the root is null; the null object when there is none.
 ScriptValue FindScriptObject(s32 count, ScriptValue* args, ScriptScope* scope)
 {
     ScriptValue result;
-    s32 flags = OBJECT_SEARCH_UNATTACHED | (args[1].placed ? OBJECT_SEARCH_DESCENDANTS : OBJECT_SEARCH_WORLD);
-    BaseObject* found = FindFirstObjectById(g_currentWorld, flags, args[0].i, args[1].placed);
+    PlacedObject* root = args[1].placed;
+    BaseObject* found = FindFirstObjectById(g_currentWorld, GetScriptSearchFlags(root), args[0].i, root);
     SetScriptValueObject(&result, found);
     return result;
 }
@@ -2128,8 +2134,9 @@ ScriptValue FindScriptObjects(s32 count, ScriptValue* args, ScriptScope* scope)
 {
     ScriptValue result;
     void* found[SCRIPT_FOUND_BY_ID_MAX];
-    s32 flags = OBJECT_SEARCH_UNATTACHED | (args[1].placed ? OBJECT_SEARCH_DESCENDANTS : OBJECT_SEARCH_WORLD);
-    s32 foundCount = GatherObjectsWithId(g_currentWorld, flags, args[0].i, args[1].placed, SCRIPT_FOUND_BY_ID_MAX, found);
+    PlacedObject* root = args[1].placed;
+    s32 foundCount = GatherObjectsWithId(g_currentWorld, GetScriptSearchFlags(root), args[0].i, root,
+                                         SCRIPT_FOUND_BY_ID_MAX, found);
     result = MakeScriptObjectList(foundCount, found);
     return result;
 }
@@ -2185,8 +2192,9 @@ ScriptValue FindScriptObjectsOfClass(s32 count, ScriptValue* args, ScriptScope* 
 {
     ScriptValue result;
     void* found[SCRIPT_FOUND_BY_CLASS_MAX];
-    s32 flags = OBJECT_SEARCH_UNATTACHED | (args[1].placed ? OBJECT_SEARCH_DESCENDANTS : OBJECT_SEARCH_WORLD);
-    s32 foundCount = GatherObjectsOfClass(g_currentWorld, flags, args[0].i, args[1].placed, SCRIPT_FOUND_BY_CLASS_MAX, found);
+    PlacedObject* root = args[1].placed;
+    s32 foundCount = GatherObjectsOfClass(g_currentWorld, GetScriptSearchFlags(root), args[0].i, root,
+                                          SCRIPT_FOUND_BY_CLASS_MAX, found);
     result = MakeScriptObjectList(foundCount, found);
     return result;
 }
