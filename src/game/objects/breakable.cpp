@@ -10,7 +10,7 @@
 #include "objects/breakable.h"
 #include "audio/sound_params.h"
 #include "player/controllable.h"
-#include "enemies/hit_request.h"
+#include "characters/hit_request.h"
 #include "objects/object_message.h"
 #include "objects/object_event.h"
 #include "player/attack_kind.h"

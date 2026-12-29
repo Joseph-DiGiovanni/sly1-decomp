@@ -6,7 +6,7 @@
 #include "objects/base_object.h"
 #include "objects/placed_object.h"
 #include "math/shapes.h"
-#include "enemies/walker_target.h"
+#include "characters/walker_target.h"
 
 struct BaseObject;
 struct BufferedStream;

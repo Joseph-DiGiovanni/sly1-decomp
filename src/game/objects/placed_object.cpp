@@ -25,7 +25,7 @@
 #include "objects/object_link.h"
 #include "animation/target_binding.h"
 #include "camera/camera.h"
-#include "enemies/bee.h"
+#include "objects/bee.h"
 #include "minigames/crab.h"
 #include "script/script_value.h"
 #include "math/shapes.h"

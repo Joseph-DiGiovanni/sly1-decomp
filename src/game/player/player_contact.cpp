@@ -6,7 +6,7 @@
 #include "render/gs_color.h"
 #include "animation/oscillator.h"
 #include "system/game_clock.h"
-#include "enemies/hit_kind.h"
+#include "characters/hit_kind.h"
 #include "render/outline_pulse.h"
 #include "player/player_state.h"
 #include "render/deferred_request.h"

@@ -63,7 +63,7 @@ class VersionUnitTest(unittest.TestCase):
     def test_a_file_that_never_names_the_version_is_still_built_as_its_unit(self):
         """PAL's build compiles every file it links with VERSION_EU defined: a type or a constant of
         a header may differ though the file's own text never names PAL."""
-        src = versions.ROOT / "src" / "game" / "enemies" / "agent.cpp"
+        src = versions.ROOT / "src" / "game" / "characters" / "agent.cpp"
         self.assertNotIn("VERSION_", src.read_text())
         flow = c_layout.VersionFlow("eu")
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c_layout.cc, "compile_file") as cc:

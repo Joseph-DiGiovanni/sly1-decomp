@@ -21,7 +21,7 @@ address	size	align	before
 0024C944	12	16	src/game/effects/effect_spawner.cpp .rodata
 0024C978	8	16	src/game/effects/triggered_effect.cpp .rodata
 0024C994	12	16	src/game/objects/object_finder.cpp .rodata
-0024C9B4	12	16	src/game/enemies/bee.cpp .rodata
+0024C9B4	12	16	src/game/objects/bee.cpp .rodata
 0024CA4C	4	8	src/game/ui/font.cpp .rodata
 0024CC21	3	4	src/game/player/hook_spot.cpp .rodata
 0024CC9C	4	16	src/game/player/player.cpp .rodata
@@ -33,10 +33,10 @@ address	size	align	before
 0024D6B4	12	16	src/game/system/memory_card.cpp .rodata
 0024D874	4	8	src/game/ui/movie_player.cpp .rodata
 0024D8B8	8	16	src/game/physics/model_part_collider.cpp .rodata
-0024D8EC	4	16	src/game/enemies/murray.cpp .rodata
+0024D8EC	4	16	src/game/characters/murray.cpp .rodata
 0024D934	12	16	src/game/ui/pause_menu.cpp .rodata
 0024DD34	12	16	src/game/objects/vault.cpp .rodata
-0024DD98	8	16	src/game/enemies/rat.cpp .rodata
+0024DD98	8	16	src/game/objects/rat.cpp .rodata
 0024DDF4	12	16	src/game/effects/effect.cpp .rodata
 0024DE9C	4	16	src/game/minigames/chest_hunt.cpp .rodata
 0024E098	8	16	src/game/ui/screen_element.cpp .rodata
@@ -48,7 +48,7 @@ address	size	align	before
 0024E778	8	16	src/game/script/object_properties.cpp .rodata
 0024E918	8	16	src/game/minigames/hacking_avatar.cpp .rodata
 0024E958	8	16	src/game/player/player_aim.cpp .rodata
-0024EA08	8	16	src/game/enemies/agent.cpp .rodata
+0024EA08	8	16	src/game/characters/agent.cpp .rodata
 0024EE58	8	16	src/game/player/player_target.cpp .rodata
 0024EEDC	4	16	src/game/player/power_up.cpp .rodata
 0024EF18	8	16	src/game/player/player_blend.cpp .rodata
@@ -56,8 +56,8 @@ address	size	align	before
 0024EFE3	1	4	src/game/minigames/vehicle.cpp .rodata
 0024EFFC	4	8	src/game/ui/sprint_commentary.cpp .rodata
 0024F4A3	13	16	src/game/system/text_format.cpp .rodata
-0024F8E4	12	16	src/game/enemies/raleigh_boss.cpp .rodata
-0024F9B4	12	16	src/game/enemies/mz_ruby_boss.cpp .rodata
+0024F8E4	12	16	src/game/bosses/raleigh.cpp .rodata
+0024F9B4	12	16	src/game/bosses/mz_ruby.cpp .rodata
 0024FAB8	8	16	src/game/ui/warp_menu.cpp .rodata
 0024FB02	14	16	src/game/animation/oscillator.cpp .rodata
 0024FC49	7	8	src/sdk/library_state.c .rodata
@@ -101,10 +101,10 @@ address	size	align	before
 00263714	4	8	src/game/render/placed_object_model.cpp .data
 00263A14	4	8	src/game/player/sneak_targets.cpp .data
 00263A44	4	8	src/game/ui/selection_menus.cpp .data
-00263C2C	4	8	src/game/enemies/carmelita.cpp .data
+00263C2C	4	8	src/game/characters/carmelita.cpp .data
 0026406C	4	16	src/game/player/player.cpp .data
 00264C1C	4	16	src/game/player/player_leap.cpp .data
-00264D18	8	16	src/game/enemies/clockwerk_boss.cpp .data
+00264D18	8	16	src/game/bosses/clockwerk.cpp .data
 002650A8	8	16	src/game/player/player_air.cpp .data
 002652F4	4	8	src/game/ui/raccoon_logo.cpp .data
 00265308	8	16	src/game/minigames/turret_van.cpp .data
@@ -119,7 +119,7 @@ address	size	align	before
 0027DC44	4	8	src/game/render/material.cpp .data
 0027E0E4	4	8	src/game/effects/trail_ribbon.cpp .data
 0027E2DC	4	16	src/game/player/player_aim.cpp .data
-0027E368	8	16	src/game/enemies/agent.cpp .data
+0027E368	8	16	src/game/characters/agent.cpp .data
 0027E54C	4	16	src/game/player/player_target.cpp .data
 0027E64C	4	8	src/game/player/player_climb.cpp .data
 0027E6EC	4	8	src/game/player/player_blend.cpp .data

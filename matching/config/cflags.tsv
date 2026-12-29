@@ -18,12 +18,12 @@ src/game/render/draw_requests.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf
 src/game/system/heap.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/audio/iop_commands.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/system/memory_card.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
-src/game/enemies/mz_ruby_boss.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
+src/game/bosses/mz_ruby.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/system/object_list.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/objects/placed_object.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/audio/sound_system.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/system/threads.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/render/texture_upload.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
-src/game/enemies/character.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
+src/game/characters/character.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/script/script_memory.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
 src/game/world/world_update.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15

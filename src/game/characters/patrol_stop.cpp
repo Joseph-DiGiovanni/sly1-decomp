@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: CC0-1.0
+// The patrol stop, a place on a guard's patrol where it does something, and the groups of stops whose guards
+// wait for each other.
+#include "common.h"
+#include "objects/base_object.h"
+#include "system/game_clock.h"
+#include "characters/patrol_stop.h"
+#include "characters/guard_squad.h"
+#include "animation/pose_source.h"
+#include "objects/object_message.h"
+#include "objects/object_link.h"
+#include "world/level_data_ids.h"
+#include "objects/object_finder.h"
+#include "system/heap.h"
+#include "objects/switch.h"
+#include "objects/placed_object.h"
+#include "world/world.h"
+#include "world/global_tables.h"
+#include "sdk/memory_move.h"
+
+PatrolStopLinks g_patrolStopLinks = {
+    { { OBJECT_LINK_OPTIONAL, PATROL_STOP_CLIP, offsetof(PatrolStop, animation) } }
+};
+
+void InitPatrolStop(PatrolStop* self)
+{
+    InitPlacedObject(self);
+    self->state = PATROL_STOP_STATE_NONE;
+    self->groupId = OBJECT_ID_NONE;
+}
+
+void StartPatrolStop(PatrolStop* self)
+{
+    StartPlacedObject(self);
+    ResolveObjectLinks(self, ARRAY_COUNT(g_patrolStopLinks.links), g_patrolStopLinks.links);
+    SetPatrolStopState(self, PATROL_STOP_STATE_OFF);
+    self->desc->removeFromParent(self);
+}
+
+// Adds a state walker that the stop sends to a state when it comes on (isOn) or goes off.
+s32 AddPatrolStopWalkerTarget(PatrolStop* self, s32 isOn, s32 id, s32 graphId, s32 state)
+{
+    return SetWalkerTargetState(self->targets, PATROL_STOP_TARGET_CAPACITY, &self->targetCount, isOn, id, graphId,
+                                state);
+}
+
+void UpdatePatrolStop(PatrolStop* self, f32 dt)
+{
+}
+
+// Changes the stop's state, moves its walker targets and tells those who listen to it.
+void SetPatrolStopState(PatrolStop* self, s32 state)
+{
+    if (self->state == state) {
+        return;
+    }
+    switch (state) {
+    case PATROL_STOP_STATE_ON:
+        SendWalkersToTargets(g_currentWorld, self->targetCount, self->targets, self, 1);
+        break;
+    case PATROL_STOP_STATE_OFF:
+        if (self->state == PATROL_STOP_STATE_ON) {
+            SendWalkersToTargets(g_currentWorld, self->targetCount, self->targets, self, 0);
+        }
+        break;
+    }
+    ObjectNotice change;
+    change.oldState = self->state;
+    change.stop = self;
+    change.state = state;
+    self->state = state;
+    self->stateTime = g_gameClock.time;
+    self->desc->sendNotification(self, OBJECT_NOTIFY_STATE_CHANGED, &change);
+}
+
+void HandlePatrolStopNotification(PatrolStop* self, s32 kind, void* arg)
+{
+    HandlePlacedObjectNotification(self, kind, arg);
+    if (kind == OBJECT_NOTIFY_ANIMATION_ENDED && ((AnimationPlayer*)arg)->anim == self->animation) {
+        SetPatrolStopState(self, PATROL_STOP_STATE_OFF);
+    }
+}
+
+PatrolStopGroup* CreatePatrolStopGroup(void)
+{
+    PatrolStopGroup* group = (PatrolStopGroup*)AllocateZeroedFrontMemory(sizeof(PatrolStopGroup));
+    group->methods = g_patrolStopGroupMethods;
+    return group;
+}
+
+void AddPatrolStopToGroup(PatrolStopGroup* self, PatrolStop* stop)
+{
+    if (self->count < ARRAY_COUNT(self->stops)) {
+        self->stops[self->count++] = stop;
+    }
+}
+
+// Moves size bytes of a group's list of stops to another place in it.
+static inline void MovePatrolStops(PatrolStop** dst, PatrolStop** src, s32 size)
+{
+    MoveMemory(dst, src, size);
+}
+
+void RemovePatrolStopFromGroup(PatrolStopGroup* self, PatrolStop* stop)
+{
+    s32 i;
+    for (i = 0; i < self->count; i++) {
+        if (self->stops[i] == stop) {
+            break;
+        }
+    }
+    if (i < self->count) {
+        MovePatrolStops(&self->stops[i], &self->stops[i + 1], (self->count - i - 1) * sizeof(PatrolStop*));
+        self->count--;
+    }
+}
+
+// For the group its squad waits for, starts all the stops once a guard has reached every one of them. For any
+// other group, ends the stops that have lasted their time; one with an animation ends when that does.
+void UpdatePatrolStopGroup(PatrolStopGroup* self)
+{
+    self->updateQueued = 0;
+    if (self->owner && self->owner->waitingStopGroupId != OBJECT_ID_NONE
+        && self->stops[0]->groupId == self->owner->waitingStopGroupId) {
+        s32 i;
+        for (i = 0; i < self->count; i++) {
+            if (self->stops[i]->state != PATROL_STOP_STATE_READY) {
+                break;
+            }
+        }
+        if (i >= self->count) {
+            for (i = 0; i < self->count; i++) {
+                SetPatrolStopState(self->stops[i], PATROL_STOP_STATE_ON);
+            }
+            self->owner->waitingStopGroupId = OBJECT_ID_NONE;
+        }
+        return;
+    }
+    for (s32 i = 0; i < self->count; i++) {
+        PatrolStop* stop = self->stops[i];
+        if (stop->state == PATROL_STOP_STATE_ON && !stop->animation
+            && stop->stateDuration < g_gameClock.time - stop->stateTime) {
+            SetPatrolStopState(stop, PATROL_STOP_STATE_OFF);
+        }
+    }
+}
+
+// Queues an update of the group, unless one is queued already: each of its guards asks for one every frame.
+void QueuePatrolStopGroupUpdate(PatrolStopGroup* self)
+{
+    if (self->updateQueued == 0) {
+        self->updateQueued = 1;
+        AppendQueuedCall(g_currentWorld, (QueuedCallFn)UpdatePatrolStopGroup, self, -1, 0);
+    }
+}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The liquid volume, a collider that floats what sinks into it.
 #include "common.h"
-#include "enemies/hit_kind.h"
+#include "characters/hit_kind.h"
 #include "system/list_walk.h"
 #include "player/player.h"
 #include "objects/liquid_volume.h"

@@ -21,11 +21,11 @@ It is cut by role, and every cut inside it is a choice:
 
 | Cut | Between | Could lie | Evidence |
 |---|---|---|---|
-| 0x1E9088 | raleigh_boss.cpp, element_stack.cpp | 0x1E8DB0 to 0x1E9088 | the boss's last data (ChooseRaleighBossState's FLT_MAX at 0x24E66C, g_raleighBossLinks) is read before 0x1E8DB0, g_elementStack from 0x1E9088 |
+| 0x1E9088 | raleigh.cpp, element_stack.cpp | 0x1E8DB0 to 0x1E9088 | the boss's last data (ChooseRaleighBossState's FLT_MAX at 0x24E66C, g_raleighBossLinks) is read before 0x1E8DB0, g_elementStack from 0x1E9088 |
 | element stack's end | element_stack.cpp, world_update.cpp | 0x1E98E8 to 0x1E9B30 | SetElementStackState, the last reader of the stack's .rodata, ends at 0x1E98E8; the next file's first datum (StepMemoryChecksum's g_memoryChecksumFailed) is read from 0x1E9B30 |
 | math helpers' start | world_update.cpp, math_helpers.cpp | 0x1EA118 to 0x1EB460 | UpdateWorldBrightness, the last reader of the world value's ramps, ends at 0x1EA118; Mz. Ruby's first datum is read from 0x1EB460; the helpers' data (g_unitRange) between is read only by InitMzRubyDodgeCollider (from 0x1EB460) and other files |
-| math helpers' end | math_helpers.cpp, mz_ruby_boss.cpp | 0x1EA118 to 0x1EB460 | as above; the data between the two neighbors' goes with the helpers |
-| Mz. Ruby's end | mz_ruby_boss.cpp, vector_math.cpp | 0x1ED558 to 0x1EE560 | AppendMzRubyTimelineEntry, the last reader of her data, ends at 0x1ED558; the VIF writer's g_unpackBytesPerElement is read from 0x1EE560 |
+| math helpers' end | math_helpers.cpp, mz_ruby.cpp | 0x1EA118 to 0x1EB460 | as above; the data between the two neighbors' goes with the helpers |
+| Mz. Ruby's end | mz_ruby.cpp, vector_math.cpp | 0x1ED558 to 0x1EE560 | AppendMzRubyTimelineEntry, the last reader of her data, ends at 0x1ED558; the VIF writer's g_unpackBytesPerElement is read from 0x1EE560 |
 | vector helpers' end | vector_math.cpp, vif_writer.cpp | 0x1ED558 to 0x1EE560 | the vector helpers (0x1ED650 to 0x1EE318) have no data |
 | VIF writer's end | vif_writer.cpp, liquid_volume.cpp | 0x1EE5C8 to 0x1EF868 | WriteVifUnpackHeader, the last reader of its data, ends at 0x1EE5C8; the patrol stops' g_patrolStopLinks is read from 0x1EF868, with no data between |
 | liquid volume's and visibility area tree's edges | vif_writer.cpp to patrol_stop.cpp | 0x1EE5C8 to 0x1EF868 | neither file has data |
@@ -44,7 +44,7 @@ It is cut by role, and every cut inside it is a choice:
   QueueShadowCasterDraw, just before it, queues; so the two are one file and the cut comes after
   them (by role). It could lie from 0x153528 to 0x153A50 (PivotActiveSet, the jump table's
   reader); it is at 0x153528, InitActiveSetSolver.
-- **src/game/enemies/agent.cpp, src/game/enemies/guard_squad.cpp.** No file edge shows between the guards and
+- **src/game/characters/agent.cpp, src/game/characters/guard_squad.cpp.** No file edge shows between the guards and
   their squad: their .rodata and .data run on with no padding and neither has a static
   initializer. The agent's last data (PickAgentAssignedTarget's FLT_MAX at 0x24DA90,
   DeliverAgentAttackHits' g_agentHitMaxSpeed) is read before 0x1CB328, the squad's first
@@ -62,7 +62,7 @@ It is cut by role, and every cut inside it is a choice:
   lie from 0x14A7B8 to 0x14ABD0); the opening credits' end and the symmetric solve's start could lie
   from 0x14AF38 to 0x14B0C0; the symmetric solve's end, at 0x14B550, could lie up to 0x14B6A8.
   chicken_hunt_agent.cpp (0x14B550 to 0x14B6A8) could as well open chicken_hunt.cpp.
-- **src/game/player/aim_blend_grid.cpp, src/game/enemies/rat.cpp, src/game/player/rail.cpp, src/game/objects/vault.cpp,
+- **src/game/player/aim_blend_grid.cpp, src/game/objects/rat.cpp, src/game/player/rail.cpp, src/game/objects/vault.cpp,
   src/game/objects/collectible.cpp.** Both ends of each of the rail, the rat and the vault are by role
   (2026-12-13). collectible.cpp starts at swamp_skiff.cpp's end (its .data at 0x26A908); its .data
   starts on 16, 8 bytes after swamp_skiff.cpp's, which a unit of the collectibles' floats alone
@@ -79,7 +79,7 @@ It is cut by role, and every cut inside it is a choice:
   the cut is where the grid's methods begin. The grid ends where draw_requests.cpp starts
   (0x19D410, its .data at 0x26ABF0).
 - **src/game/ui/aim_reticle.cpp, src/game/minigames/turret_van.cpp, src/game/objects/perch_curve.cpp,
-  src/game/enemies/robo_falcon.cpp.** perch_curve.cpp's start is proved: raccoon_logo.cpp ends
+  src/game/characters/robo_falcon.cpp.** perch_curve.cpp's start is proved: raccoon_logo.cpp ends
   with its `_GLOBAL_$I$` at 0x180E90. Its end is by role: none of its functions, nor InitTurretVan
   after them, reads .rodata or .data, and StartTurretVan is the first reader of turret_van.cpp's,
   so the cut could lie at 0x180EE8, 0x180F20, 0x180F68 or 0x180F98; it is at 0x180F68. The
@@ -151,7 +151,7 @@ It is cut by role, and every cut inside it is a choice:
   (g_padPatterns) by StartPadPatternFromTable at 0x1A7CE8: the cut could lie from 0x1A7798 to
   0x1A7CE8; it is at 0x1A7B20, ClaimPadPatternPlayer.
 - **src/game/player/climbable.cpp, src/game/player/controllable.cpp, src/game/objects/point_graph.cpp,
-  src/game/ui/screen_owner.cpp, src/game/objects/point_object.cpp, src/game/enemies/murray.cpp,
+  src/game/ui/screen_owner.cpp, src/game/objects/point_object.cpp, src/game/characters/murray.cpp,
   src/game/physics/model_part_collider.cpp.** model_part_collider.cpp starts
   at movie_player.cpp's `_GLOBAL_$I$`. From there to the controllable the .rodata and .data
   run on with no padding and no static initializer, so the cuts are by role:
@@ -200,7 +200,7 @@ It is cut by role, and every cut inside it is a choice:
   - object properties to scratchpad transfers: from GetObjectProperty (0x1C21A0) to 0x1C2430,
     StartToSprChain, the first reader of the .data (g_sprTransfers at 0x2748F0), which the static
     initializer at the end builds; at 0x1C2430.
-- **src/game/enemies/cone_guard.cpp, src/game/render/display.cpp, src/game/render/texture_upload.cpp,
+- **src/game/characters/cone_guard.cpp, src/game/render/display.cpp, src/game/render/texture_upload.cpp,
   src/game/player/sneak_targets.cpp.** cone_guard.cpp starts at placed_object_model.cpp's proved end (its
   static initializer); its four methods read no .rodata or .data, so the cut to the display could
   lie from 0x167F10 to 0x168130. The display's .data and .bss are read by its functions only, in
@@ -233,7 +233,7 @@ It is cut by role, and every cut inside it is a choice:
   - animations to teleport volume to stream reader to object class: none of the last three has
     data, so each cut could lie from 0x12E5D0, after RunSeekAnimationEvents's jump table, on; they
     are at 0x12F840, 0x12FCF0 and 0x1300E8, where each role begins.
-- **src/game/enemies/flashlight_beam.cpp, src/game/enemies/bee.cpp, src/game/ui/font.cpp,
+- **src/game/characters/flashlight_beam.cpp, src/game/objects/bee.cpp, src/game/ui/font.cpp,
   src/game/render/render_frame.cpp, src/game/world/activation_group.cpp, src/game/world/game_progress.cpp,
   src/game/physics/collision_mesh.cpp, src/game/render/gif_writer.cpp, src/game/render/vertex_batch.cpp.**
   The beam's end, at the bee, is by role. The font's .rodata is the two vtables of its classes (g_fontMethods), which
@@ -253,7 +253,7 @@ It is cut by role, and every cut inside it is a choice:
     (0x1619C0) and the models at CollectModelAnimators (0x162810), which only they call.
 - **src/game/effects/effect_spawner.cpp, src/game/effects/triggered_effect.cpp, src/game/render/crossfade_animator.cpp,
   src/game/objects/object_fade.cpp, src/game/ui/screen_flash.cpp, src/game/objects/object_finder.cpp,
-  src/game/enemies/flashlight_beam.cpp.** effect_spawner.cpp's start is exact. From there to the bee was one
+  src/game/characters/flashlight_beam.cpp.** effect_spawner.cpp's start is exact. From there to the bee was one
   file until 2026-12-23; it is seven, cut by role, as no signal shows a boundary inside. Only the
   spawner, the triggered effects and the finder have data, which each of them alone reads:
   - spawner to triggered effects: from 0x157E00 (SpawnFromSettings) to 0x1590A0 (SpawnEffectBurst,
@@ -285,7 +285,7 @@ It is cut by role, and every cut inside it is a choice:
   signal shows; the cut after it is a choice too, and world.cpp's end is proved.
 - **src/game/render/material.cpp, src/game/render/material_animator.cpp, src/game/system/shift_jis.cpp,
   src/game/render/sky_dome.cpp, src/game/system/slot_pool.cpp, src/game/animation/state_walker.cpp,
-  src/game/enemies/flashlight_guard.cpp.** No file edge shows between them: no static initializer, and no
+  src/game/characters/flashlight_guard.cpp.** No file edge shows between them: no static initializer, and no
   padding that one file would not leave too. All the cuts are by role:
   - materials to material animators: from ConvertHsv255ToRgb255 (0x1B4580) to GetAnimatorSize
     (0x1B4920, the reader of the first jump table after the materials' .rodata); at 0x1B4878,
@@ -348,7 +348,7 @@ It is cut by role, and every cut inside it is a choice:
   the cut from the object groups to the skiff: LoadObjectGroup reads the FLT_MAX at 0x24C860,
   InitSwampSkiff the skiff's first data, so it could lie from 0x196810 to 0x196938; it is at
   0x196938.
-- **src/game/objects/object_pool.cpp, src/game/enemies/panda_king_boss.cpp, src/game/ui/screen_element_set.cpp,
+- **src/game/objects/object_pool.cpp, src/game/bosses/panda_king.cpp, src/game/ui/screen_element_set.cpp,
   src/game/ui/screen_element.cpp.** From object_pool.cpp's start (after pad_pattern.cpp) to 0x1AA268
   was one file until 2026-12-10; it is three, cut by role. Its end is proved: screen_element.cpp's
   .rodata starts a file on 16 at 0x24CBD0 (its first string, aligned to 8, would follow the
@@ -384,7 +384,7 @@ It is cut by role, and every cut inside it is a choice:
   (ReadPropertyRecords) to 0x121160 (CreateScalarCurve, the reader of the jump table at 0x249970); it is
   at 0x11EE70, FindCurveSegment. The pose sources' could lie from 0x121228 to 0x1218C0
   (ApplyPoseSourcePosition, the first reader of their .rodata); it is at 0x121228, CreatePoseSource.
-- **src/game/enemies/raleigh_boss.cpp.** Its start is portrait_window.cpp's `_GLOBAL_$I$`; its end, see the
+- **src/game/bosses/raleigh.cpp.** Its start is portrait_window.cpp's `_GLOBAL_$I$`; its end, see the
   range 0x1E88D0 to 0x1F2758.
 - **src/game/script/script_builtins.cpp, src/game/script/script_machine.cpp.** script_machine.cpp's .rodata
   provably starts a file: EvalScriptAssert's "Splice assert: " lies on 16 at 0x249200 after 12

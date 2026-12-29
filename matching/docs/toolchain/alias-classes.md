@@ -2648,7 +2648,7 @@ before the integer arguments, as calls.c's reversed evaluation does for a last p
 its three floats first (`(f32, f32, f32, RampProfile*, f32*)`, as the file's other callers
 declare it), which gives retail's argument order around its call. The ramp record is filled
 `y` before `x`, as the same file's other ramp fill does (func_001CFFD0's `i.y = ...; i.x = ...`),
-and the clamp of the dot is clockwerk_boss.cpp's ClampBetween, which returns each outcome into one
+and the clamp of the dot is clockwerk.cpp's ClampBetween, which returns each outcome into one
 value (retail's merge in $f0).
 
 ### A call's result register ends a use's dependences in sched2 (func_00131198)

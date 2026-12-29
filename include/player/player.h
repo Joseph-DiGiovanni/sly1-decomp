@@ -3,9 +3,9 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include "enemies/character.h"
+#include "characters/character.h"
 #include "animation/blend_item_slot.h"
-#include "enemies/hit_request.h"
+#include "characters/hit_request.h"
 #include "player/player_state.h"
 #include "player/target_hit.h"
 #include "effects/trail_ring.h"

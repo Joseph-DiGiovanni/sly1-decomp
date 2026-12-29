@@ -6,7 +6,7 @@
 #include "common.h"
 #include "animation/animation.h"
 #include "player/player.h"
-#include "enemies/character.h"
+#include "characters/character.h"
 #include "math/math_helpers.h"
 
 // Returns how far through its clip the animation of the player's state is, 0 to 1, read g_phaseTimeOffset ahead.

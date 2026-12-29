@@ -162,7 +162,7 @@ def load_key_lock(s, obj, ctx):
 
 @loader("LoadFlashlightBeam")
 def load_flashlight_beam(s, obj, ctx):
-    """LoadFlashlightBeam (src/game/enemies/flashlight_beam.cpp)."""
+    """LoadFlashlightBeam (src/game/characters/flashlight_beam.cpp)."""
     common.load_placed_object(s, obj, ctx)
     common.read_mesh_tables(s)
 
@@ -184,7 +184,7 @@ def load_camera_zone(s, obj, ctx):
 
 @loader("LoadCarmelitaAttackPattern")
 def load_entry_table(s, obj, ctx):
-    """LoadCarmelitaAttackPattern (src/game/enemies/carmelita.cpp); GatherObjectsOfClass reads nothing."""
+    """LoadCarmelitaAttackPattern (src/game/characters/carmelita.cpp); GatherObjectsOfClass reads nothing."""
     common.load_placed_object(s, obj, ctx)
 
 

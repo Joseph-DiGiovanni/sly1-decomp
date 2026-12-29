@@ -8,7 +8,7 @@
 #define SWITCH_H
 
 #include "physics/collider.h"
-#include "enemies/walker_target.h"
+#include "characters/walker_target.h"
 
 struct BaseObject;
 struct Collider;

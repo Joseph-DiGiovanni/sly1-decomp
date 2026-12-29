@@ -10,7 +10,7 @@
 #include "animation/pose_source.h"
 #include "objects/object_finder.h"
 #include "animation/state_walker.h"
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "objects/base_object.h"
 #include "physics/collider.h"
 #include "objects/signal_repeater.h"

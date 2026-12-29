@@ -3,7 +3,7 @@
 #ifndef HOVER_BLASTER_H
 #define HOVER_BLASTER_H
 
-#include "enemies/character.h"
+#include "characters/character.h"
 #include "objects/object_link.h"
 #include "math/quadratic_curve.h"
 #include "math/value_range.h"

@@ -3,7 +3,7 @@
 #ifndef SWAMP_SKIFF_H
 #define SWAMP_SKIFF_H
 
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "objects/object_link.h"
 #include "objects/placed_object.h"
 #include "math/quadratic_curve.h"

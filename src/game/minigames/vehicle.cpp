@@ -6,7 +6,7 @@
 #include "objects/class_id.h"
 #include "system/game_clock.h"
 #include "vu0.h"
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "minigames/vehicle.h"
 #include "math/shapes.h"
 #include "ui/screen_element.h"

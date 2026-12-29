@@ -4,12 +4,12 @@
 #define CLASS_DESCRIPTORS_H
 
 #include "common.h"
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "animation/anim_curve.h"
 #include "objects/base_object.h"
 #include "objects/breakable.h"
 #include "camera/camera_controller.h"
-#include "enemies/character.h"
+#include "characters/character.h"
 #include "objects/collectible.h"
 #include "physics/collider.h"
 #include "player/controllable.h"

@@ -5,7 +5,7 @@
 #include "math/heading_direction.h"
 #include "minigames/chicken_hunt.h"
 #include "world/world.h"
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "system/object_list.h"
 #include "math/math_helpers.h"
 

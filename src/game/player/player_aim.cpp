@@ -24,7 +24,7 @@
 #include "world/transform_object.h"
 #include "player/player_aim.h"
 #include "animation/state_walker.h"
-#include "enemies/character.h"
+#include "characters/character.h"
 #include "math/math_helpers.h"
 #include "audio/sound_system.h"
 #include "libm/arctangent_of_ratio.h"

@@ -18276,7 +18276,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/flashlight_beam.cpp"
+    "source_path": "src/game/characters/flashlight_beam.cpp"
    }
   },
   {
@@ -18466,7 +18466,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/bee.cpp"
+    "source_path": "src/game/objects/bee.cpp"
    }
   },
   {
@@ -20485,7 +20485,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/cone_guard.cpp"
+    "source_path": "src/game/characters/cone_guard.cpp"
    }
   },
   {
@@ -21803,7 +21803,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/carmelita.cpp"
+    "source_path": "src/game/characters/carmelita.cpp"
    }
   },
   {
@@ -22803,7 +22803,7 @@
    }
   },
   {
-   "name": "game/clockwerk_boss",
+   "name": "game/clockwerk",
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "9636",
@@ -23139,7 +23139,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/clockwerk_boss.cpp"
+    "source_path": "src/game/bosses/clockwerk.cpp"
    }
   },
   {
@@ -24159,7 +24159,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/robo_falcon.cpp"
+    "source_path": "src/game/characters/robo_falcon.cpp"
    }
   },
   {
@@ -25857,7 +25857,7 @@
    }
   },
   {
-   "name": "game/muggshot_boss",
+   "name": "game/muggshot",
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "4552",
@@ -26083,7 +26083,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/muggshot_boss.cpp"
+    "source_path": "src/game/bosses/muggshot.cpp"
    }
   },
   {
@@ -27614,7 +27614,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/murray.cpp"
+    "source_path": "src/game/characters/murray.cpp"
    }
   },
   {
@@ -29982,7 +29982,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/rat.cpp"
+    "source_path": "src/game/objects/rat.cpp"
    }
   },
   {
@@ -32604,7 +32604,7 @@
    }
   },
   {
-   "name": "game/panda_king_boss",
+   "name": "game/panda_king",
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "860",
@@ -32720,7 +32720,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/panda_king_boss.cpp"
+    "source_path": "src/game/bosses/panda_king.cpp"
    }
   },
   {
@@ -35798,7 +35798,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/flashlight_guard.cpp"
+    "source_path": "src/game/characters/flashlight_guard.cpp"
    }
   },
   {
@@ -38740,7 +38740,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/character.cpp"
+    "source_path": "src/game/characters/character.cpp"
    }
   },
   {
@@ -39650,7 +39650,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/agent.cpp"
+    "source_path": "src/game/characters/agent.cpp"
    }
   },
   {
@@ -39869,7 +39869,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/guard_squad.cpp"
+    "source_path": "src/game/characters/guard_squad.cpp"
    }
   },
   {
@@ -44241,7 +44241,7 @@
    }
   },
   {
-   "name": "game/raleigh_boss",
+   "name": "game/raleigh",
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "1944",
@@ -44397,7 +44397,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/raleigh_boss.cpp"
+    "source_path": "src/game/bosses/raleigh.cpp"
    }
   },
   {
@@ -44969,7 +44969,7 @@
    }
   },
   {
-   "name": "game/mz_ruby_boss",
+   "name": "game/mz_ruby",
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "8580",
@@ -45514,7 +45514,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/mz_ruby_boss.cpp"
+    "source_path": "src/game/bosses/mz_ruby.cpp"
    }
   },
   {
@@ -46311,7 +46311,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/enemies/patrol_stop.cpp"
+    "source_path": "src/game/characters/patrol_stop.cpp"
    }
   },
   {

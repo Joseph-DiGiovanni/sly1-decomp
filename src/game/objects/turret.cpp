@@ -3,7 +3,7 @@
 // Temporary Truce). It is aimed through the binocucom.
 #include "common.h"
 #include "objects/class_id.h"
-#include "enemies/murray.h"
+#include "characters/murray.h"
 #include "player/player.h"
 #include "objects/turret.h"
 #include "ui/binocucom.h"
@@ -18,7 +18,7 @@
 #include "objects/object_finder.h"
 #include "objects/object_link.h"
 #include "animation/pose_source.h"
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "objects/base_object.h"
 #include "physics/collider.h"
 #include "system/heap.h"
@@ -33,7 +33,7 @@
 #include "libm/arctangent_of_ratio.h"
 #include "sdk/memory_set.h"
 #include "ui/screen_element.h"
-#include "enemies/agent_state.h"
+#include "characters/agent_state.h"
 #include "render/screen_to_gs.h"
 #include "world/level_data_ids.h"
 

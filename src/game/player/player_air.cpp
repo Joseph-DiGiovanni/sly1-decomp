@@ -48,7 +48,7 @@
 #include "system/pad_input.h"
 #include "player/player_air.h"
 #include "player/leap_target_point.h"
-#include "enemies/character.h"
+#include "characters/character.h"
 #include "math/math_constants.h"
 #include "math/scalar_math.h"
 #include "math/normalize.h"

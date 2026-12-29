@@ -19,25 +19,25 @@ def load_player(s, obj, ctx):
 
 @loader("LoadAgent")
 def load_agent(s, obj, ctx):
-    """LoadAgent (src/game/enemies/agent.cpp)."""
+    """LoadAgent (src/game/characters/agent.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadMuggshotBoss")
 def load_muggshot_boss(s, obj, ctx):
-    """LoadMuggshotBoss (src/game/enemies/muggshot_boss.cpp)."""
+    """LoadMuggshotBoss (src/game/bosses/muggshot.cpp)."""
     load_agent(s, obj, ctx)
 
 
 @loader("LoadMzRubyBoss")
 def load_mz_ruby_boss(s, obj, ctx):
-    """LoadMzRubyBoss (src/game/enemies/mz_ruby_boss.cpp)."""
+    """LoadMzRubyBoss (src/game/bosses/mz_ruby.cpp)."""
     load_agent(s, obj, ctx)
 
 
 @loader("LoadMzRubyDodgeCollider")
 def load_mz_ruby_dodge_collider(s, obj, ctx):
-    """LoadMzRubyDodgeCollider (src/game/enemies/mz_ruby_boss.cpp)."""
+    """LoadMzRubyDodgeCollider (src/game/bosses/mz_ruby.cpp)."""
     common.load_collider(s, obj, ctx)
 
 

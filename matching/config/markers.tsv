@@ -41,7 +41,7 @@ src/game/render/gif_writer.cpp	}	20	void BeginGifRegListTag(GifWriter* self, u32
 src/game/render/gif_writer.cpp	}	22	void AddGifUvRegListEntry(GifWriter* self, s32 u, s32 v)	\nLINKER_REMNANT(func_00161858);\n\n	\n
 src/game/render/gif_writer.cpp	}	24	void AddGifImageTag(GifWriter* self, s32 count)	\nLINKER_REMNANT(func_00161950);\n\n	\n
 src/game/render/vertex_batch.cpp	}	31	void SetVertexColor(VertexBatch* batch, GsColor color)	\nLINKER_REMNANT(func_001626A0);\n\n	\n
-src/game/enemies/guard_squad.cpp	}	74		\nLINKER_REMNANT(func_001CC3F8);\n	
+src/game/characters/guard_squad.cpp	}	74		\nLINKER_REMNANT(func_001CC3F8);\n	
 src/game/system/heap.cpp	}	4	void CheckAllocationSize(s32 size)	\nLINKER_REMNANT(func_0018D4F0);\n\n	\n
 src/game/audio/iop_commands.cpp	}	28	s32 IsIopReplyReady(void)	\nLINKER_REMNANT(func_0011D060);\n\n	\n
 src/game/audio/iop_commands.cpp	}	33	extern const char g_bankLoadInProgressMessage[] = "snd_BankLoad: Load already in progress!\\n";	\nLINKER_REMNANT(func_0011D138);\n\n	\n
@@ -74,7 +74,7 @@ src/game/system/memory_card.cpp	}	102	#define SAVE_ICON_FILE_NAME "sly.ico"	\nLI
 src/game/system/memory_card.cpp	}	134	s32 ReadMemoryCardFile(MemoryCard* card, s32 fd, void* buf, s32 size, s32* got)	\nLINKER_REMNANT(func_0018D2E0);\n\n	\n
 src/game/system/memory_card.cpp	}	137		\nLINKER_REMNANT(func_0018D408);\n	
 src/game/ui/movie_player.cpp	#endif	24		\nLINKER_REMNANT(func_0018F938);\n	
-src/game/enemies/mz_ruby_boss.cpp	}	145		\nLINKER_REMNANT(func_001ED638);\n	
+src/game/bosses/mz_ruby.cpp	}	145		\nLINKER_REMNANT(func_001ED638);\n	
 src/game/system/object_list.cpp	}	11	void RemoveFromList(ObjectList* self, void* item)	\nLINKER_REMNANT(func_001525F8);\n\n	\n
 src/game/system/spr_transfer.cpp	}	9		\nLINKER_REMNANT(func_001C27A8);\n	
 src/game/render/packet_writer.cpp	}	18	static inline void OpenCountTag(PacketWriter* self)	\nLINKER_REMNANT(func_00152B30);\n\n	\n
@@ -84,7 +84,7 @@ src/game/system/pad_input.cpp	}	89	void ResetButtonCodes(void)	\nLINKER_REMNANT(
 src/game/system/pad_input.cpp	}	106	void ShowPasswordMessage(s32)	\nLINKER_REMNANT(func_0016F470);\n\n	\n
 src/game/objects/path_curve.cpp	}	50	f32 MeasurePathCurveDistanceToSegment(void* context, f32 time)	\nLINKER_REMNANT(func_0014DB70);\n\n	\n
 src/game/objects/path_curve.cpp	}	55	f32 GetPathCurveSearchStep(PathCurve* self)	\nLINKER_REMNANT(func_0014DCF8);\n\n	\n
-src/game/enemies/patrol_stop.cpp	}	28		\nLINKER_REMNANT(func_001EFCE0);\n	
+src/game/characters/patrol_stop.cpp	}	28		\nLINKER_REMNANT(func_001EFCE0);\n	
 src/game/ui/pause_menu.cpp	}	191		\n// The style above is built by the file's static initializer (ConstructPauseMenuStatics), and its\n// startup entry (ConstructPauseMenuStaticsAtStartup) follows the 16 bytes left of two layout setters\n// this file wrote out after it.\nLINKER_REMNANT_AFTER_INIT(func_001963A8);\n	
 src/game/objects/placed_object.cpp	}	217	void SetPlacedObjectRotation(PlacedObject* self, const Mat3* rot)	\nLINKER_REMNANT(func_00127468);\n\n	\n
 src/game/objects/placed_object.cpp	}	567		\nLINKER_REMNANT(func_0012B6A0);\n	

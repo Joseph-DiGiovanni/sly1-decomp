@@ -6,7 +6,7 @@
 #ifndef CHICKEN_HUNT_H
 #define CHICKEN_HUNT_H
 
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "objects/placed_object.h"
 #include "math/progress_blend.h"
 #include "math/shapes.h"

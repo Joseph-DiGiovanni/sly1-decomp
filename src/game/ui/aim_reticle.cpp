@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // The aim reticle (g_aimReticle): the spinning sprite that the turret van (turret_van.cpp) and Sly's
-// jetpack (clockwerk_boss.cpp) aim with. This file steers it for the turret van; the jetpack's own
+// jetpack (clockwerk.cpp) aim with. This file steers it for the turret van; the jetpack's own
 // code does so for the jetpack.
 #include "common.h"
 #include "render/gs_color.h"

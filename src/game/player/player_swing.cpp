@@ -25,7 +25,7 @@
 #include "objects/placed_object.h"
 #include "player/player_swing.h"
 #include "math/lu_solve.h"
-#include "enemies/character.h"
+#include "characters/character.h"
 #include "physics/world_contacts.h"
 #include "math/math_helpers.h"
 #include "math/vector_math.h"

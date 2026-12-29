@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: CC0-1.0
 // The object pool: the objects it holds, the one it chooses, and how it launches it.
 #include "common.h"
-#include "enemies/agent_state.h"
+#include "characters/agent_state.h"
 #include "player/aim_spot.h"
 #include "objects/breakable.h"
 #include "objects/class_id.h"
 #include "physics/collider.h"
-#include "enemies/cone_guard.h"
+#include "characters/cone_guard.h"
 #include "objects/explosive.h"
 #include "system/game_clock.h"
 #include "math/heading_direction.h"
@@ -20,7 +20,7 @@
 #include "math/quadratic_curve.h"
 #include "math/scalar_math.h"
 #include "math/value_range.h"
-#include "enemies/agent.h"
+#include "characters/agent.h"
 #include "libm/arctangent_of_ratio.h"
 #include "objects/base_object.h"
 #include "world/global_tables.h"
