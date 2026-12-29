@@ -343,7 +343,6 @@ void ScorePlayerLanding(Player* self, Vec4* launchVel, PlacedObject* frame, Vec4
     Vec4 reach;
     Vec4 startAccel;
     Vec4 endAccel;
-    Vec4 lead;
     f32 arrival;
     ComputeObjectMotionInFrame(frame, NULL, targetPos, &vel, NULL, NULL, NULL);
     if (!SolveArrivalTimeAtHeight(self, self->probeVertex, launchVel, targetPos, &vel, &arrival)) {
@@ -360,8 +359,8 @@ void ScorePlayerLanding(Player* self, Vec4* launchVel, PlacedObject* frame, Vec4
         }
         return;
     }
-    Vu0::Set(lead, Vu0::FromFloat(Lesser(arrival, TARGET_MAX_LEAD_TIME)));
-    Vu0::Set(reach, Vu0::MulAddX(Vu0::Q(*targetPos), Vu0::Q(vel), Vu0::Q(lead)));
+    f32 lead = Lesser(arrival, TARGET_MAX_LEAD_TIME);
+    Vu0::Set(reach, Vu0::MulAddX(Vu0::Q(*targetPos), Vu0::Q(vel), Vu0::Scalar(lead)));
     if (targetStep) {
         Vu0::V(vel) = Vu0::Add(Vu0::Vec::Of(vel), Vu0::Vec::Of(*targetStep));
     }
