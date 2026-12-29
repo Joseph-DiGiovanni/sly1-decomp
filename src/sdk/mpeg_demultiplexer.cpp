@@ -72,11 +72,6 @@ struct DemultiplexedHeaders {
     PacketHeader packet;
 };
 
-// The length in bits of the optional fields that a packet header's flags announce, by those flags.
-struct FieldLengths {
-    u8 bits[16];
-};
-
 extern StreamIdMask g_streamIds[MPEG_STREAM_ID_KINDS];
 
 // Returns the id the packets of a stream carry, from its kind (an index of g_streamIds) and number, or
@@ -271,11 +266,6 @@ s32 ParseSystemHeader(BitReader* reader, PackHeader*)
     return 1;
 }
 
-// The flags: elementary stream rate (24 bits), trick mode (8), additional copy info (8) and CRC (16).
-extern const FieldLengths g_packetOptionalFieldLengths = {
-    { 0, 16, 8, 24, 8, 24, 16, 32, 24, 40, 32, 48, 32, 48, 40, 56 },
-};
-
 // Reads a time stamp of a packet header: a 4-bit prefix, then its 33 bits in three pieces, each
 // followed by a marker bit.
 static inline s64 ReadTimeStamp(BitReader* reader)
@@ -295,7 +285,9 @@ static inline s64 ReadTimeStamp(BitReader* reader)
 // Reads a packet's header and skips the packet. Returns 0 on a header a program stream may not have.
 s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* header)
 {
-    FieldLengths optionalBits;
+    // The length in bits of the optional fields, by the flags that announce them: elementary stream rate
+    // (24 bits), trick mode (8), additional copy info (8) and CRC (16).
+    u8 optionalBits[16] = { 0, 16, 8, 24, 8, 24, 16, 32, 24, 40, 32, 48, 32, 48, 40, 56 };
     s32 timeStampFlags;
     s32 hasEscr;
     s32 optionalFlags;
@@ -307,7 +299,6 @@ s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* hea
     s32 rest;
 
     header->position = reader->consumed;
-    optionalBits = g_packetOptionalFieldLengths;
     ReadBits(reader, 24);
     header->id = MPEG_STREAM_ID(ReadBits(reader, 8));
     header->length = ReadBits(reader, 16);
@@ -340,7 +331,7 @@ s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* hea
             ReadBits(reader, 48);
         }
         if (optionalFlags != 0) {
-            ReadBits(reader, optionalBits.bits[optionalFlags]);
+            ReadBits(reader, optionalBits[optionalFlags]);
         }
         if (hasExtension == 1) {
             s32 hasPrivateData = ReadBits(reader, 1);

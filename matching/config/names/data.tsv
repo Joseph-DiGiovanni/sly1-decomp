@@ -608,8 +608,6 @@ D_0024F758	g_padDmaInvalidMessage	"libpad: tPadDma Structure Invalid" text of a 
 D_0024FF70	g_mathInfinity	a double's positive infinity, which the checked functions return as an error's result (infinity.c)
 D_0024FF78	g_mathErrorMode	the math library's error mode, 1; the checked functions return the kernel's result unchanged when it is -1 (error_mode.c)
 D_00250008	g_cardNewCardFailureMessage	the string "sceMcUdCheckNewCard RPC faild" the card library prints (memory_card_client.cpp 114)
-D_00250028	g_packetOptionalFieldLengths	16 lengths in bits (0, 16, 8, 24, ...) ParsePacketHeader copies and indexes with the header's flags for the length of each optional field the header announces
-D_00250430	g_mpegExtensionHandlers	the table of 12 extension handlers (RejectUnknownExtension, ReadSequenceExtension, ...) ReadExtensionsAndUserData copies
 D_00250580	g_reservedData	the 56 zero bytes that open .data (global_tables.cpp's first datum, before g_emptyClass); no code or data of US or PAL refers to them (no reader)
 D_002505B8	g_emptyClass	the last entry of g_classDescriptorTable: a class head with no parent and no methods (kind empty in matching/config/us/classes.tsv)
 D_002505C0	g_patrolStopGroupMethods	method table CreatePatrolStopGroup stores in the PatrolStopGroup it allocates (PatrolStopGroup::methods, patrol_stop.h; zero in the image)

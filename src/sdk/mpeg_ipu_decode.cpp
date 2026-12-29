@@ -798,44 +798,37 @@ void ReadPictureHeader(MpegDecoder* self)
 // An extension's handler: reads the extension's fields after its id.
 typedef void (*ExtensionHandlerFn)(MpegDecoder* self);
 
-// The handlers of the extensions, by their id.
-extern const ExtensionHandlerFn g_mpegExtensionHandlers[] = {
-    RejectUnknownExtension,
-    ReadSequenceExtension,
-    ReadSequenceDisplayExtension,
-    ReadQuantizerMatrixExtension,
-    ReadCopyrightExtension,
-    RejectSequenceScalableExtension,
-    RejectUnknownExtension,
-    ReadPictureDisplayExtension,
-    ReadPictureCodingExtension,
-    RejectSpatialScalableExtension,
-    RejectTemporalScalableExtension,
-    NULL,
-};
-#define MPEG_EXTENSION_ID_LAST 10
-
 // Reads the extensions after a header and skips the user data.
 void ReadExtensionsAndUserData(MpegDecoder* self)
 {
     s32 userDataCode = MPEG_START_USER_DATA;
-    struct ExtensionHandlerSet {
-        ExtensionHandlerFn fn[MPEG_EXTENSION_ID_LAST + 1];
+    // By the extension's id.
+    ExtensionHandlerFn handlers[] = {
+        RejectUnknownExtension,
+        ReadSequenceExtension,
+        ReadSequenceDisplayExtension,
+        ReadQuantizerMatrixExtension,
+        ReadCopyrightExtension,
+        RejectSequenceScalableExtension,
+        RejectUnknownExtension,
+        ReadPictureDisplayExtension,
+        ReadPictureCodingExtension,
+        RejectSpatialScalableExtension,
+        RejectTemporalScalableExtension,
     };
-    ExtensionHandlerSet handlers = *(const ExtensionHandlerSet*)g_mpegExtensionHandlers;
     s32 extensionCode = MPEG_START_EXTENSION;
     s32 startCode;
 
     FindNextStartCode(self);
-    u32 lastId = MPEG_EXTENSION_ID_LAST;
+    u32 lastId = sizeof(handlers) / sizeof(handlers[0]) - 1;
     while ((startCode = PeekIpuBits(self, 32)) == extensionCode || startCode == userDataCode) {
         if (startCode == extensionCode) {
             SkipIpuBits(self, 32);
             u32 id = ReadIpuBits(self, 4);
-            if (lastId < id) {
+            if (id > lastId) {
                 id = 0;
             }
-            handlers.fn[id](self);
+            handlers[id](self);
             FindNextStartCode(self);
         } else {
             SkipIpuBits(self, 32);

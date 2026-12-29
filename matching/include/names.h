@@ -616,8 +616,6 @@
 #define g_mathInfinity                              D_0024FF70
 #define g_mathErrorMode                             D_0024FF78
 #define g_cardNewCardFailureMessage                 D_00250008
-#define g_packetOptionalFieldLengths                D_00250028
-#define g_mpegExtensionHandlers                     D_00250430
 #define g_reservedData                              D_00250580
 #define g_emptyClass                                D_002505B8
 #define g_patrolStopGroupMethods                    D_002505C0

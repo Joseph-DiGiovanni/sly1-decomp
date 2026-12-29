@@ -23,7 +23,7 @@ func_0020F708	FindNextStartCode	aligns the IPU's bit stream to a byte and skips 
 func_0020F788	ReadSliceQuantizer	reads a slice's 5-bit quantizer scale and skips the extra slice information bytes
 func_0020F7F0	ParseMpegHeaders	reads start codes and their headers: a sequence header (MPEG_START_SEQUENCE), a group of pictures (MPEG_START_GROUP), a picture (MPEG_START_PICTURE), until a picture's header is read or the sequence ends (MPEG_START_SEQUENCE_END)
 func_0020F900	ReadPictureHeader	reads a picture header: its temporal reference, coding type, delay and the forward and backward codes of P and B pictures
-func_0020F9C8	ReadExtensionsAndUserData	reads the extensions and user data after a header, dispatching each extension through the table g_mpegExtensionHandlers
+func_0020F9C8	ReadExtensionsAndUserData	reads the extensions and user data after a header, dispatching each extension through a table of handlers by its id
 func_0020FAF0	ReadPictureCodingExtension	reads the picture coding extension's four 4-bit vector sizes, the intra DC precision, the picture structure and the flags of the picture's coding, setting the IPU's control register bits
 func_0020FCE0	SkipExtraInformation	skips bytes of extra information while the bit before each is set
 func_0020FD28	UpdatePictureOrder	adds the picture header's temporal reference to the group of pictures' base to get the picture's order number, raised to the highest seen
