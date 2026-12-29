@@ -20,12 +20,14 @@
 #include "varargs.h"
 #include "functions/player_blend.h"
 
+// The markers that start the two phases of a foot's cycle (FootPhase).
 s32 g_leftFootStepMarkers[] = {GAIT_MARKER_LEFT_FOOT_DOWN, GAIT_MARKER_LEFT_FOOT_UP};
 s32 g_rightFootStepMarkers[] = {GAIT_MARKER_RIGHT_FOOT_DOWN, GAIT_MARKER_RIGHT_FOOT_UP};
-// The key sequences of a gait blend.
+
+// The key sequences of a gait blend, one for each foot's steps.
 enum GaitSequence { GAIT_SEQUENCE_LEFT_FOOT, GAIT_SEQUENCE_RIGHT_FOOT, GAIT_SEQUENCE_COUNT };
 
-// Their ranges in a GaitClip.
+// How many key ranges each sequence has, and where they are in a GaitClip.
 s32 g_gaitRangeCounts[] = {FOOT_PHASE_COUNT, FOOT_PHASE_COUNT};
 s32 g_gaitRangeOffsets[] = {offsetof(GaitClip, leftFoot), offsetof(GaitClip, rightFoot)};
 
@@ -95,8 +97,8 @@ void CreateGaitBlend(Character* self, GaitClip* clips, BlendAnimation** out)
     }
 }
 
-// The velocity of a gait blend: each clip's by its weight, a clip whose foot stays down longer
-// than the blend's (planted) counting for more.
+// Works out the velocity of a gait blend: the sum of the clips' own by their weights. A clip whose foot stays down
+// longer than the blend's (planted) counts for more.
 void SumGaitVelocities(s32 count, GaitClip* clips, BlendKeyRange* planted, Vec4* out)
 {
     Vu0::Q(*out) = Vu0::Zero();
@@ -107,9 +109,10 @@ void SumGaitVelocities(s32 count, GaitClip* clips, BlendKeyRange* planted, Vec4*
     }
 }
 
-// Where the next foot would come down on the slope of the clips slow and fast, mixed with fastShare of
-// the second. swingRemaining is the time until then, as a fraction of the left foot's swing.
-void PredictGaitFoothold(Character* self, GaitClip* clips, f32 swingRemaining, f32 fastShare, s32 slow, s32 fast, Vec4* foothold)
+// Predicts where the next foot comes down, in the world, with the clips of one slope: slow and fast, mixed with
+// fastShare of the fast one. swingRemaining is the time until then, as a fraction of the left foot's swing.
+void PredictGaitFoothold(Character* self, GaitClip* clips, f32 swingRemaining, f32 fastShare, s32 slow, s32 fast,
+                         Vec4* foothold)
 {
     GaitClip* slowClip = &clips[slow];
     GaitClip* fastClip = &clips[fast];
@@ -133,8 +136,8 @@ void PredictGaitFoothold(Character* self, GaitClip* clips, f32 swingRemaining, f
     Vu0::Q(*foothold) = Vu0::Add(Vu0::Q(*self->probeVertex), Vu0::Q(turned));
 }
 
-// Whether the segment meets a collider other than self's own, and the fraction of the way to the
-// nearest hit in *ratio (1 with none).
+// Returns whether the segment meets a collider other than self's own. *ratio takes how far along it the nearest hit is,
+// from 0 to 1, or 1 when there is none.
 s32 CastSegmentAgainstColliders(PlacedObject* self, Vec4* from, Vec4* to, f32* ratio)
 {
     Vec4 start = *from;
@@ -155,9 +158,9 @@ s32 CastSegmentAgainstColliders(PlacedObject* self, Vec4* from, Vec4* to, f32* r
 // The most rows or columns FillBlendWeightGrid takes.
 #define BLEND_GRID_SIDE_CAPACITY 16
 
-// Fills a grid of weights, rowCount by columnCount floats stride bytes apart at out: each is its
-// row's weight times its column's. The weights follow as arguments, the rows' then the columns',
-// each set without its first, which is what the others leave of 1. Returns whether any changed.
+// Fills a grid of rowCount by columnCount weights, floats that lie stride bytes apart from out on: each is its row's
+// weight times its column's. The rows' weights and then the columns' follow as arguments, without the first of either,
+// which is what the others leave of 1. Returns whether any weight changed.
 s32 FillBlendWeightGrid(s32 stride, s32 rowCount, s32 columnCount, void* out, ...)
 {
     f32 rows[BLEND_GRID_SIDE_CAPACITY];
@@ -204,7 +207,7 @@ static inline f32 GetSwingRemaining(BlendAnimation* blend, AnimationPlayer* play
     return untilDown / feet[GAIT_SEQUENCE_LEFT_FOOT].ranges[FOOT_PHASE_SWINGING].length;
 }
 
-// Gives a gait blend the weights in its clips, and the character the velocity they come to.
+// Passes the clips' weights on to a gait blend, and sets the character's headingVelocity to what they come to.
 static inline void ApplyGaitWeights(Character* self, GaitClip* clips, BlendAnimation* blend)
 {
     SetBlendItemWeights(blend, sizeof(GaitClip), GAIT_CLIP_COUNT, clips);
@@ -212,9 +215,9 @@ static inline void ApplyGaitWeights(Character* self, GaitClip* clips, BlendAnima
                       &self->headingVelocity);
 }
 
-// Weighs a gait blend each frame: between the slow and the fast clips by the speed he moves at,
-// and between level ground, up and down by where the next foothold is. The three slopes' footholds
-// are joined top to bottom, and the slope to use is taken from where that line meets the ground.
+// Weighs a gait blend each frame: the slow clips against the fast ones by the speed he moves at, and the three slopes
+// by where the next foothold is. A line runs from the foothold uphill through the one on level ground to the one
+// downhill, and the place where it meets the ground says how much of each slope to take.
 void UpdateGaitBlendWeights(Character* self, GaitClip* clips, BlendAnimation* blend, AnimationPlayer* player)
 {
     f32 fastWeight;
@@ -235,7 +238,7 @@ void UpdateGaitBlendWeights(Character* self, GaitClip* clips, BlendAnimation* bl
         downWeight = 0.0f;
         upWeight = 0.0f;
     } else {
-        // The foot that comes down sooner counts.
+        // Only the foot that comes down sooner counts.
         f32 leftRemaining = GetSwingRemaining(blend, player, GAIT_SEQUENCE_LEFT_FOOT);
         f32 rightRemaining = GetSwingRemaining(blend, player, GAIT_SEQUENCE_RIGHT_FOOT);
         f32 swingRemaining = MinF(rightRemaining, leftRemaining);
@@ -270,9 +273,9 @@ void UpdateGaitBlendWeights(Character* self, GaitClip* clips, BlendAnimation* bl
     }
 }
 
-// Steers a gait by the stick, on level ground: he heads its way at once (the body turns after him,
-// ApplyPlayerDefaultSteering), at a speed between the slow and the fast clip's own by how far it is
-// pushed.
+// Steers a gait by the stick, with the clips for level ground. The heading follows the stick at once, and the body
+// turns after it (ApplyPlayerDefaultSteering). How far the stick is pushed sets the speed, from the slow clip's to the
+// fast one's.
 void SetGaitBlendFromStick(f32 stickHeading, f32 stickLevel, Character* self, GaitClip* clips, BlendAnimation* blend)
 {
     self->heading = stickHeading;
@@ -415,9 +418,9 @@ static inline void MixStrafeVelocity(Player* self, const StrafeClip* clips, s32 
 // How fast he must move sideways for the stick to choose the side he strafes to.
 #define STRAFE_SIDE_MIN_SPEED 10.0f
 
-// headingVelocity for the way the stick points while he strafes, his facing kept: the clips of the
-// side it points to, each direction by the stick's part along it. While a side is held, a push to
-// the other side does not count.
+// Sets headingVelocity by the stick while he strafes, which does not turn him: the motion of the clips of the side the
+// stick points to, each direction by the stick's part along it. While he strafes to one side, a push to the other is
+// meant not to count.
 // Bug: STRAFE_SIDE_MIN_SPEED is a speed, but the caller passes the stick's level (0 to 1), which never reaches it. So a
 // push to the other side does count, and while no side is held the right one's clips are used whichever way it points.
 void SetStrafeVelocityFromStick(Player* self, const StrafeClip* clips, BlendAnimation* blend, f32 stickHeading,
@@ -425,7 +428,7 @@ void SetStrafeVelocityFromStick(Player* self, const StrafeClip* clips, BlendAnim
 {
     Vec4 stick; // x ahead, y to his left
     ComputePolarOffset(&stick, stickHeading - self->heading, stickLevel, 0.0f);
-    f32 side;   // a StrafeSide, kept as a float
+    f32 side; // a StrafeSide, kept as a float
     if (stick.y > STRAFE_SIDE_MIN_SPEED) {
         if (self->strafeSide == STRAFE_SIDE_RIGHT) {
             stick.y = 0.0f;
