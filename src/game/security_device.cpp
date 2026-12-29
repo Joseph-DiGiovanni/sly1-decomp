@@ -891,17 +891,6 @@ void UpdateSearchlight(Searchlight* self, f32 dt)
     self->descriptor()->enterState(self, state);
 }
 
-// Holds the scale across of a zapping searchlight between its thinnest and its full width.
-static inline f32 ClampSearchlightWidth(f32 width)
-{
-    if (width < SEARCHLIGHT_THINNEST) {
-        width = SEARCHLIGHT_THINNEST;
-    } else if (width > 1.0f) {
-        width = 1.0f;
-    }
-    return width;
-}
-
 // Draws the zap's beam from the light to Sly. The end at the light moves up to him as the step goes on.
 static inline void DrawSearchlightZapBeam(Searchlight* self, Camera* camera, FadedTransform* transform)
 {
@@ -964,10 +953,11 @@ void DrawSearchlight(Searchlight* self, Camera* camera, FadedTransform* transfor
         case SEARCHLIGHT_ZAP_STEP_SHRINK:
             if (self->shrinkDuration == 0.0f) {
                 scale.z = scale.y = SEARCHLIGHT_THINNEST;
-                break;
+            } else {
+                width = 1.0f - GetTimeInZapStep(self) / self->shrinkDuration;
+                width = ClampBetween(width, SEARCHLIGHT_THINNEST, 1.0f);
+                scale.z = scale.y = width;
             }
-            width = ClampSearchlightWidth(1.0f - GetTimeInZapStep(self) / self->shrinkDuration);
-            scale.z = scale.y = width;
             break;
         case SEARCHLIGHT_ZAP_STEP_BEAM:
             DrawSearchlightZapBeam(self, camera, &drawTransform);
@@ -977,7 +967,7 @@ void DrawSearchlight(Searchlight* self, Camera* camera, FadedTransform* transfor
             if (self->growDuration == 0.0f) {
                 width = 1.0f;
             } else {
-                width = ClampSearchlightWidth(GetTimeInZapStep(self) / self->growDuration);
+                width = ClampBetween(GetTimeInZapStep(self) / self->growDuration, SEARCHLIGHT_THINNEST, 1.0f);
             }
             scale.z = scale.y = width;
             break;
