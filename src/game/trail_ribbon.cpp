@@ -53,8 +53,10 @@ static inline void PushTrailPoint(TrailRing* self, TrailPoint* point, f32 alpha,
     if (++self->next >= TRAIL_RING_SIZE) {
         self->next = 0;
     }
-    if (self->next == self->oldest && ++self->oldest >= TRAIL_RING_SIZE) {
-        self->oldest = 0;
+    if (self->next == self->oldest) {
+        if (++self->oldest >= TRAIL_RING_SIZE) {
+            self->oldest = 0;
+        }
     }
 }
 
