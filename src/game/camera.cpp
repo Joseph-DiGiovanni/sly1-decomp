@@ -40,7 +40,7 @@
 #include "functions/class_descriptors.h"
 #include "functions/game_clock.h"
 #include "functions/global_tables.h"
-#include "functions/memory_move.h"
+#include "move_items.h"
 #include "functions/pad_input.h"
 #include "functions/player.h"
 #include "functions/render_frame.h"
@@ -879,12 +879,6 @@ void ComputeCameraRelativeStickHeading(Camera* self, PadRecord* pad, s32 stick, 
     *out = WrapAngle(stickAngle + ArctangentOfRatio(self->forward.y, self->forward.x));
 }
 
-// Moves count entries of the controllers up or down their list.
-static inline void MoveControllerEntries(CameraControllerEntry* dst, const CameraControllerEntry* src, s32 count)
-{
-    MoveMemory(dst, src, count * sizeof(CameraControllerEntry));
-}
-
 // Adds a controller to the camera, after those of the same priority or a higher one. The first moves the camera.
 void PushCameraController(Camera* self, s32 priority, CameraController* controller, Collider* target, void* argument)
 {
@@ -896,7 +890,7 @@ void PushCameraController(Camera* self, s32 priority, CameraController* controll
         }
     }
     // Bug: the capacity is not checked, so with too many controllers this writes past the entries.
-    MoveControllerEntries(&self->controllers[i + 1], &self->controllers[i], self->controllerCount - i);
+    MoveItems(&self->controllers[i + 1], &self->controllers[i], self->controllerCount - i);
     self->controllers[i].priority = priority;
     self->controllers[i].controller = controller;
     self->controllers[i].target = target;

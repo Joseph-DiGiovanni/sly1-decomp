@@ -12,7 +12,7 @@ src/game/buffered_stream.cpp	}	59	s32 ReadStreamS8(BufferedStream* self)	\nLINKE
 src/game/buffered_stream.cpp	}	65	f32 ReadStreamFloat(BufferedStream* self)	\nLINKER_REMNANT(func_00137DF0);\n\n	\n
 src/game/buffered_stream.cpp	}	85	void SkipStreamString(BufferedStream* self)	\nLINKER_REMNANT(func_00138510);\n\n	\n
 src/game/buffered_stream.cpp	}	87	#endif	\nLINKER_REMNANT(func_eu_00138840);\n	\n
-src/game/camera.cpp	}	102	static inline void MoveControllerEntries(CameraControllerEntry* dst, const CameraControllerEntry* src, s32 count)	\nLINKER_REMNANT(func_00145080);\n\n	\n
+src/game/camera.cpp	}	102	void PushCameraController(Camera* self, s32 priority, CameraController* controller, Collider* target, void* argument)	\nLINKER_REMNANT(func_00145080);\n\n	\n
 src/game/world_load.cpp	}	14		\n#ifdef VERSION_EU\nLINKER_REMNANT(func_eu_001E6350);\n#endif\n	
 src/game/collider.cpp	}	80	void ApplyColliderInverseInertia(Collider* self, Vec4* in, Vec4* out)	\nLINKER_REMNANT(func_001B8FE0);\n\n	\n
 src/game/collider.cpp	}	119	void SetColliderVelocity(Collider* self, const Vec4* velocity)	\nLINKER_REMNANT(func_001B9938);\n\n	\n

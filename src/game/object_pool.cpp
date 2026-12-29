@@ -29,7 +29,7 @@
 #include "functions/heap.h"
 #include "functions/math_helpers.h"
 #include "functions/matrix.h"
-#include "functions/memory_move.h"
+#include "move_items.h"
 #include "functions/memory_set.h"
 #include "functions/object_class.h"
 #include "functions/object_finder.h"
@@ -388,11 +388,6 @@ done:
     }
 }
 
-static inline void MovePoolObjects(Collider** dst, Collider** src, s32 count)
-{
-    MoveMemory(dst, src, count * sizeof(Collider*));
-}
-
 // Chooses the object to launch next, if any is free: from the next entry, or the same one when the pool holds
 // it. The object leaves its entry unless the entry keeps its objects.
 void ChoosePoolObject(ObjectPool* self)
@@ -413,7 +408,7 @@ void ChoosePoolObject(ObjectPool* self)
                     }
                     if (!entry->keepsObjects) {
                         entry->count--;
-                        MovePoolObjects(&entry->objects[i], &entry->objects[i + 1], entry->count - i);
+                        MoveItems(&entry->objects[i], &entry->objects[i + 1], entry->count - i);
                     }
                     break;
                 }

@@ -37,7 +37,7 @@
 #include "functions/arccosine.h"
 #include "functions/game_clock.h"
 #include "functions/global_tables.h"
-#include "functions/memory_move.h"
+#include "move_items.h"
 #include "functions/object_list.h"
 #include "functions/player.h"
 #include "player_state.h"
@@ -311,12 +311,6 @@ void LoadSwitch(Switch* self, BufferedStream* stream)
 {
     LoadCollider(self, stream);
     LoadTrigger(&self->trigger, self);
-}
-
-// Moves count items of an array to another place in it.
-template <class T> static inline void MoveItems(T* dst, T* src, s32 count)
-{
-    MoveMemory(dst, src, count * sizeof(T));
 }
 
 // Adds a point marker's position to a slider's points: the marker of SWITCH_OFF_MARKER_ID goes
