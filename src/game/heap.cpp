@@ -35,7 +35,7 @@ u8* g_backMarks[HEAP_BACK_MARK_COUNT];
 u8* g_heapStart = NULL;
 u8* g_heapEnd;
 
-// Clears a disc file's place to no file.
+// Sets a disc file's range to that of no file: all zeros.
 void ClearDiscFileRange(DiscFileRange* range)
 {
     FillMemory(range, 0, sizeof(DiscFileRange));
@@ -52,7 +52,7 @@ void InitHeap(void)
     InitRecursiveLock(&g_heapLock);
 }
 
-// Takes a block that is never freed, and starts the front memory over above it. null for no bytes.
+// Takes a block that is never freed, and starts the front memory over above it. Returns null for a size of 0.
 void* ReservePermanentMemory(s32 size)
 {
     if (size == 0) {
@@ -64,12 +64,12 @@ void* ReservePermanentMemory(s32 size)
     return block;
 }
 
-// Checks nothing: a block of any size is taken as fitting.
+// Does nothing: the size of a block is never checked.
 void CheckAllocationSize(s32 size)
 {
 }
 
-// Takes a block of front memory. null for no bytes.
+// Takes a block of front memory. Returns null for a size of 0.
 void* AllocateFrontMemory(s32 size)
 {
     if (size == 0) {
@@ -87,7 +87,7 @@ void ResetFrontMemory(void)
     g_frontCursor = g_frontResetMark;
 }
 
-// Puts a copy of size bytes in front memory. null for no bytes.
+// Copies size bytes into a new block of front memory. Returns null for a size of 0.
 void* CopyToFrontMemory(s32 size, void* src)
 {
     void* block = AllocateFrontMemory(size);
@@ -97,7 +97,7 @@ void* CopyToFrontMemory(s32 size, void* src)
     return block;
 }
 
-// Takes a block of front memory filled with zeros. null for no bytes.
+// Takes a block of front memory filled with zeros. Returns null for a size of 0.
 void* AllocateZeroedFrontMemory(s32 size)
 {
     void* block = AllocateFrontMemory(size);
@@ -114,7 +114,7 @@ void PushBackMemoryMark(void)
     g_backMarks[++g_backMarkIndex] = g_backCursor;
 }
 
-// Takes a block of back memory. null for no bytes.
+// Takes a block of back memory. Returns null for a size of 0.
 void* AllocateBackMemory(s32 size)
 {
     if (size == 0) {
@@ -125,7 +125,7 @@ void* AllocateBackMemory(s32 size)
     return g_backCursor;
 }
 
-// Takes a block of back memory filled with zeros. null for no bytes.
+// Takes a block of back memory filled with zeros. Returns null for a size of 0.
 void* AllocateZeroedBackMemory(s32 size)
 {
     void* block = AllocateBackMemory(size);
@@ -148,7 +148,7 @@ extern "C" void* AllocateRuntimeMemory(u32 size)
     return NULL;
 }
 
-// The C library's allocator for its signal table: none.
+// The C library's allocator for its signal table: it never has any memory either.
 extern "C" void* AllocateSignalTable(LibraryState* state, s32 size)
 {
     return NULL;
@@ -165,7 +165,7 @@ void* AllocateObjectMemory(u32 size)
     return AllocateZeroedFrontMemory(size);
 }
 
-// Operator delete: nothing, front memory is freed all at once.
+// Operator delete. Does nothing: front memory is freed all at once.
 void FreeObjectMemory(void* object)
 {
 }
@@ -195,8 +195,8 @@ void CopyQuadwords(void* dst, const void* src, s32 count)
     }
 }
 
-// Copies size bytes, by quadwords, by words or by bytes, whichever the addresses and the size are all multiples of. It
-// goes from the first byte on, so where the blocks overlap dst must be the lower one.
+// Copies size bytes, in the largest units (quadwords, words or bytes) that both addresses and the size are multiples
+// of. It copies from the first byte on, so where the blocks overlap dst must be the lower one.
 void CopyMemory(void* dst, const void* src, u32 size)
 {
     u32 alignment = (u32)dst | (u32)src | size;
