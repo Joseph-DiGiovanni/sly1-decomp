@@ -69,7 +69,7 @@ void FindCurveSegment(f32 time, s32 flags, s32 stride, s32 count, u8* keys, f32*
     *outKey = segment;
 }
 
-// The same over the keys of a curve.
+// FindCurveSegment for the keys of a curve.
 template <class Key>
 static inline void FindKeySegment(f32 time, s32 flags, s32 count, Key* keys, f32* outSegmentTime, f32* outSegmentLength,
                                   Key** outKey)
