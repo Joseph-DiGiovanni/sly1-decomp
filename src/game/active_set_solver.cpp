@@ -117,13 +117,13 @@ void BuildContactItemRows(ActiveSetSolver* self, s32 passFlags, ActiveSetItem* i
                 Vu0::Q(endVelocity[endIndex]) = Vu0::Zero();
             }
         }
-        Vu0::Q(*responses) = Vu0::Sub(Vu0::Vec::Of(endVelocity[0]), Vu0::Vec::Of(endVelocity[1])).q;
+        Vu0::Q(*responses) = Vu0::Sub(Vu0::Q(endVelocity[0]), Vu0::Q(endVelocity[1]));
     }
     f32* row = (f32*)AllocateBackMemory(self->capacity * sizeof(f32));
     item->row = row;
     for (s32 i = 0; i < self->count; i++) {
         ActiveSetItem* other = GetSolverItem(self, i);
-        Vu0::StoreX(*row, Vu0::Dot(Vu0::Vec::Of(other->axis), Vu0::Vec::Of(item->responses[other->contact->groupIndex])).q);
+        Vu0::StoreX(*row, Vu0::Dot(Vu0::Q(other->axis), Vu0::Q(item->responses[other->contact->groupIndex])));
         row++;
     }
 }
@@ -379,9 +379,9 @@ static inline void AddClampedVector(Vec4* sum, Vec4* v, f32 limitSq, f32 limit)
     if (limitSq < lengthSq) {
         Vu0::Vec start = Vu0::Vec::Of(*sum);
         Vu0::Vec scale = Vu0::Vec::Scalar(limit / Fpu::Sqrt(lengthSq));
-        Vu0::Q(*sum) = Vu0::MulAddX(start, Vu0::Vec::Of(*v), scale).q;
+        Vu0::Set(*sum, Vu0::MulAddX(start, Vu0::Vec::Of(*v), scale));
     } else {
-        Vu0::Q(*sum) = Vu0::Add(Vu0::Vec::Of(*sum), Vu0::Vec::Of(*v)).q;
+        Vu0::Set(*sum, Vu0::Add(Vu0::Vec::Of(*sum), Vu0::Vec::Of(*v)));
     }
 }
 
@@ -438,10 +438,10 @@ void ApplySolvedImpulsesToParts(ActiveSetSolver* self, s32 bodyCount, s32* partC
                 Vec4 linLocal;
                 Vec4 angLocal;
                 ComputeColliderPointVelocity(parent, &part->worldPos, carried, &lin);
-                Vu0::Q(lin) = Vu0::Sub(Vu0::Vec::Of(own->linear), Vu0::Vec::Of(lin)).q;
-                Vu0::Q(ang) = Vu0::Sub(Vu0::Vec::Of(own->angular), Vu0::Vec::Of(carried->angular)).q;
-                Vu0::Q(linLocal) = Vu0::RotateTransposed(parent->worldRot, Vu0::Vec::Of(lin)).q;
-                Vu0::Q(angLocal) = Vu0::RotateTransposed(parent->worldRot, Vu0::Vec::Of(ang)).q;
+                Vu0::Q(lin) = Vu0::Sub(Vu0::Q(own->linear), Vu0::Q(lin));
+                Vu0::Q(ang) = Vu0::Sub(Vu0::Q(own->angular), Vu0::Q(carried->angular));
+                Vu0::Q(linLocal) = Vu0::RotateTransposed(parent->worldRot, Vu0::Q(lin));
+                Vu0::Q(angLocal) = Vu0::RotateTransposed(parent->worldRot, Vu0::Q(ang));
                 ConstrainColliderVector(part, &part->linearAnchor, &linLocal, &linLocal, NULL);
                 ConstrainColliderVector(part, &part->angularAnchor, &angLocal, &angLocal, NULL);
                 AddClampedVector(&part->pendingLinear, &linLocal, maxLinearSq, maxLinear);

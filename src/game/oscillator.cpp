@@ -428,7 +428,7 @@ void EvaluateOscillator(Oscillator* self)
             Vec4 axis;
             f32 tiltAngle = EvaluateNoiseBlend(&entry->tiltNoise);
             BuildAxisAngleMatrix(&entry->tiltAxis, tiltAngle, &tilt);
-            Vu0::Set(axis, Vu0::Rotate(tilt, Vu0::Vec::Of(entry->turnAxis)).q);
+            Vu0::Set(axis, Vu0::Rotate(tilt, Vu0::Vec::Of(entry->turnAxis)));
             BuildAxisAngleMatrix(&axis, angle, &turn);
             SetFrameToTurn(positionFrame, turn);
             break;

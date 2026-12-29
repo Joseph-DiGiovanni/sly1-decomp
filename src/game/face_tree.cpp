@@ -92,8 +92,8 @@ s32 CollectFaceTreeSpans(FaceTreeNode* root, Vec4* segStart, Vec4* segEnd, s32* 
         // A node: both ends on one side follow that side; a crossing within the part splits it,
         // the far piece pushed for later.
         MeshFace* face = cur.node->face;
-        f32 startDistance = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Vec::Of(*segStart), Vu0::Vec::Of(face->normal))) - face->dist;
-        f32 endDistance = Vu0::ToFloat(Vu0::Dot(Vu0::Vec::Of(*segEnd), Vu0::Vec::Of(face->normal))) - face->dist;
+        f32 startDistance = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(*segStart), Vu0::Q(face->normal))) - face->dist;
+        f32 endDistance = Vu0::ToFloat(Vu0::Dot(Vu0::Q(*segEnd), Vu0::Q(face->normal))) - face->dist;
         if (startDistance <= 0.0f && endDistance <= 0.0f) {
             cur.solid = cur.node;
             cur.node = cur.node->back;

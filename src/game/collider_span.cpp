@@ -113,8 +113,8 @@ static inline void WriteSphereSpan(const Vec4* center, const Vec4* from, const V
         f32 time = times[i];
         out->time[i] = time;
         Vu0::Q(out->point[i]) = Vu0::PointBetweenEndFirst(*from, *to, time);
-        Vu0::Q(out->normal[i]) = Vu0::Sub(Vu0::Vec::Of(out->point[i]), Vu0::Vec::Of(*center)).q;
-        Vu0::Q(out->normal[i]) = Vu0::NormalizeOr(Vu0::Vec::Of(out->normal[i]), Vu0::Vec::Of(g_unitXVector)).q;
+        Vu0::Set(out->normal[i], Vu0::Sub(Vu0::Vec::Of(out->point[i]), Vu0::Vec::Of(*center)));
+        Vu0::Set(out->normal[i], Vu0::NormalizeOr(Vu0::Vec::Of(out->normal[i]), Vu0::Vec::Of(g_unitXVector)));
     }
     out->spanKind = SPAN_KIND_SPHERE;
 }
@@ -307,15 +307,15 @@ s32 IntersectSegmentWithCylinder(Vec4* a, Vec4* b, Vec4* c, Vec4* d, f32 radius,
     axis = ab;
     Vu0::Set(axis, Vu0::NormalizeOr(Vu0::Q(axis), Vu0::Q(g_unitXVector)));
     for (s32 i = 0; i < 2; i++) {
-        Vu0::Q(out->point[i]) = Vu0::PointBetweenAsVec(*c, *d, out->time[i]).q;
+        Vu0::Set(out->point[i], Vu0::PointBetweenAsVec(*c, *d, out->time[i]));
         if (out->param[0] == 0.0f) {
-            Vu0::Q(out->normal[i]) = Vu0::Negate(Vu0::Vec::Of(axis)).q;
+            Vu0::Q(out->normal[i]) = Vu0::Negate(Vu0::Q(axis));
         } else if (out->param[0] == 1.0f) {
             out->normal[i] = axis;
         } else {
-            Vu0::Q(offset) = Vu0::Sub(Vu0::Vec::Of(out->point[i]), Vu0::Vec::Of(*a)).q;
+            Vu0::Q(offset) = Vu0::Sub(Vu0::Q(out->point[i]), Vu0::Q(*a));
             SplitVectorAlongAxis(&offset, &axis, NULL, &out->normal[i]);
-            Vu0::Q(out->normal[i]) = Vu0::NormalizeOr(Vu0::Vec::Of(out->normal[i]), Vu0::Vec::Of(g_unitZVector)).q;
+            Vu0::Set(out->normal[i], Vu0::NormalizeOr(Vu0::Vec::Of(out->normal[i]), Vu0::Vec::Of(g_unitZVector)));
         }
     }
     out->spanKind = SPAN_KIND_CYLINDER;
