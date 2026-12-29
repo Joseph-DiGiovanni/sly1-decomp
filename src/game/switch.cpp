@@ -79,7 +79,7 @@ s32 IsObjectInIdList(TriggerIdList* list, BaseObject* object)
 {
     s32* ids = list->values;
     for (s32 i = list->count - 1; i >= 0; i--) {
-        if (MatchesObjectId(object, ids[i]) != 0) {
+        if (MatchesObjectId(object, ids[i])) {
             return 1;
         }
     }
@@ -166,10 +166,10 @@ void SetTriggerMode(Trigger* self, s32 mode)
     self->mode = mode;
     self->modeStartTime = g_gameClock.time;
     ResetRootRestFrames(self->owner);
-    if (turnsOn != 0) {
+    if (turnsOn) {
         TurnTriggerOn(self, 0, 0);
     }
-    if (turnsOff != 0) {
+    if (turnsOff) {
         TurnTriggerOff(self, 0);
     }
 }
@@ -478,7 +478,7 @@ s32 PassesSwitchFilters(Switch* self, BaseObject* object)
     if (self->includedIdCount > 0) {
         s32 i;
         for (i = 0; i < self->includedIdCount; i++) {
-            if (MatchesObjectId(object, self->includedIds[i]) != 0) {
+            if (MatchesObjectId(object, self->includedIds[i])) {
                 break;
             }
         }
@@ -488,7 +488,7 @@ s32 PassesSwitchFilters(Switch* self, BaseObject* object)
     } else if (self->excludedIdCount > 0) {
         s32 i;
         for (i = 0; i < self->excludedIdCount; i++) {
-            if (MatchesObjectId(object, self->excludedIds[i]) != 0) {
+            if (MatchesObjectId(object, self->excludedIds[i])) {
                 break;
             }
         }
@@ -857,7 +857,7 @@ static inline void LocateWatchedObject(PlacedObject* object, Vec4* pos)
 static inline bool IsInsideTriggerVolume(TriggerVolume* self, Vec4* pos)
 {
     return (self->isSphere && Vu0::Distance(*pos, self->worldPos) < self->sphereRadius)
-        || (self->tree.nodes && FindFaceTreeNodeForPoint(pos, self->tree.nodes) != 0);
+        || (self->tree.nodes && FindFaceTreeNodeForPoint(pos, self->tree.nodes));
 }
 
 // Updates a trigger volume: it is on while an object it watches is inside its sphere or its face
