@@ -32,22 +32,19 @@ s32 WriteSerialChar(s32 c)
 // or a full buffer.
 void BufferOutputChar(s32 c)
 {
-    s32 length = g_outputLineLength;
-    if (length >= OUTPUT_LINE_SIZE - 2) {
-        g_outputLineLength = 0;
+    if (g_outputLineLength >= OUTPUT_LINE_SIZE - 2) {
         g_outputLine[OUTPUT_LINE_SIZE - 1] = 0;
+        g_outputLineLength = 0;
         PrintToDebugConsole(g_outputLine);
-        length = g_outputLineLength;
     }
     if (c == '\n') {
+        g_outputLine[g_outputLineLength++] = c;
+        g_outputLine[g_outputLineLength] = 0;
         g_outputLineLength = 0;
-        g_outputLine[length] = (u8)c;
-        g_outputLine[length + 1] = 0;
         PrintToDebugConsole(g_outputLine);
-        return;
+    } else {
+        g_outputLine[g_outputLineLength++] = c;
     }
-    g_outputLineLength = length + 1;
-    g_outputLine[length] = (u8)c;
 }
 
 // Writes a character to the serial port as a terminal wants it.
@@ -196,7 +193,7 @@ void FormatOutput(const char* format, char* args)
                         }
                         format += 2;
                     } else {
-                        format += 1;
+                        format++;
                     }
                     padding = &digits[MAX_NUMBER_WIDTH - width];
                     for (; width > 0; width--) {
