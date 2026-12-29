@@ -1104,8 +1104,9 @@ s32 CompareClueBottleCandidates(MarkerCandidate* a, MarkerCandidate* b)
     return 1;
 }
 
-// Lights the arrow toward a point off screen: left or right once the point is more than 0.45 of the horizontal field of
-// view off the view's middle, else up or down by the same share of the vertical one.
+// Lights the arrow toward a point off screen: left or right when its heading is off the view's middle by more than 0.45
+// of the field of view times the aspect ratio, else up or down when its elevation is off by more than 0.45 of the field
+// of view.
 static inline void LightArrowToward(BinocucomScreen* self, const Vec4& offset)
 {
     f32 worldHeading = ArctangentOfRatio(offset.y, offset.x);
