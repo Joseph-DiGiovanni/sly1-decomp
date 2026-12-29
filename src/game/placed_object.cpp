@@ -1506,7 +1506,6 @@ void CopyPlacedObjectFrame(PlacedObject* self, PlacedObject* other)
     Vec4 vel;
     Vec4 spin;
     Mat3 rot;
-    ListFrame frame;
     TransformPointBetweenFrames(NULL, self->parent, &other->worldPos, &pos);
     TransformRotationBetweenFrames(NULL, self->parent, &other->worldRot, &rot);
     ConvertMotionBetweenObjectFrames(other->parent, self->parent, &other->worldPos, &other->velocity,
@@ -1522,7 +1521,8 @@ void CopyPlacedObjectFrame(PlacedObject* self, PlacedObject* other)
     }
     // Each placed child copies the frame of other's child with its id, unless its link record
     // gives its frame
-    for (PlacedObject* child = (PlacedObject*)self->children.head; child; child = (PlacedObject*)child->next) {
+    SimpleListWalk<PlacedObject> walk;
+    for (PlacedObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (!(child->desc->flags & CLASS_FLAG_PLACED_OBJECT)) {
             continue;
         }
