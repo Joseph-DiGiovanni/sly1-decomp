@@ -64,7 +64,7 @@ s32 DrainRingBuffer(RingBuffer* self, s32 maxBytes, TransferSink* sink)
 {
     s32 total = 0;
     s32 remaining = maxBytes;
-    if (remaining <= 0 || self->filled < remaining) {
+    if (maxBytes <= 0 || self->filled < maxBytes) {
         remaining = self->filled;
     }
     while (remaining != 0) {
@@ -76,7 +76,7 @@ s32 DrainRingBuffer(RingBuffer* self, s32 maxBytes, TransferSink* sink)
         self->readPos += moved;
         self->readPos %= self->size;
         self->filled -= moved;
-        if (sink->ReadsInPlace() != 0) {
+        if (sink->ReadsInPlace()) {
             self->held += moved;
         } else {
             self->space += moved;
@@ -110,9 +110,9 @@ void ReleaseRingBufferBytes(RingBuffer* self, s32 count)
 {
     if (count == 0) {
         count = self->held;
-        if (count == 0) {
-            return;
-        }
+    }
+    if (count == 0) {
+        return;
     }
     self->space += count;
     self->held -= count;
