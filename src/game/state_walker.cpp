@@ -122,8 +122,8 @@ StateWalker* CreateStateWalker(StateGraph* self, BaseObject* object, s32 startKe
         NotifyStateWalkerChange(walker, STATE_WALKER_STATE_NONE, state);
     }
     StartNextStateWalkerEdge(walker);
-    StateWalker** walkerArg = &walker;
-    TriggerScriptEvent(self, SCRIPT_EVENT_WALKER_CREATED, 1, &walkerArg);
+    void* arg = &walker;
+    TriggerScriptEvent(self, SCRIPT_EVENT_WALKER_CREATED, 1, &arg);
     return walker;
 }
 

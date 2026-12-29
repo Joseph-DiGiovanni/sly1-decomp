@@ -143,8 +143,8 @@ static inline s32 IsPlacedTargetNearby(TeleportVolume* self)
 void HandleTeleportVolumeContact(TeleportVolume* self, BodyContact* contact, s32 end)
 {
     TriggerScriptEvent(self, SCRIPT_EVENT_ACTIVATED, 0, NULL);
-    Collider** otherPart = &contact->end[1 - end].part;
-    TriggerScriptEvent(self, SCRIPT_EVENT_PAIR_CONTACT, 1, &otherPart);
+    void* arg = &contact->end[1 - end].part;
+    TriggerScriptEvent(self, SCRIPT_EVENT_PAIR_CONTACT, 1, &arg);
     if (self->mode != TELEPORT_INACTIVE && !self->pendingTarget) {
         if (!self->placedTarget || !IsPlacedTargetNearby(self)) {
             self->pendingTarget = contact->end[1 - end].body;

@@ -1605,8 +1605,8 @@ void StopAnimationPlayer(AnimationPlayer* self)
     if (self->sound) {
         DetachPlayingSoundHandle(&self->sound);
     }
-    BaseObject** object = &self->object;
-    TriggerScriptEvent(anim, SCRIPT_EVENT_ANIMATION_STOPPED, 1, &object);
+    void* arg = &self->object;
+    TriggerScriptEvent(anim, SCRIPT_EVENT_ANIMATION_STOPPED, 1, &arg);
 }
 
 // Releases the player's pose source of the owner with the id, if it has one (flags: PoseSourceReleaseFlag).

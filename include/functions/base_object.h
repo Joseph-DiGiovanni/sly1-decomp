@@ -50,7 +50,7 @@ s32 GetEffectiveObjectId(BaseObject* self);
 void GetObjectGroupId(BaseObject* self, s32* out);
 void RunScriptEventHandler(BaseObject* self, s32 event, ScriptCell* args);
 s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args);
-void TriggerScriptEvent(BaseObject* self, s32 event, s32 argCount, void* args);
+void TriggerScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args);
 void SetCustomObjectPropertyBool(BaseObject* self, s32 key, s32 flag);
 void SetCustomObjectPropertyInt(BaseObject* self, s32 key, s32 n);
 void SetCustomObjectPropertyFloat(BaseObject* self, s32 key, f32 number);

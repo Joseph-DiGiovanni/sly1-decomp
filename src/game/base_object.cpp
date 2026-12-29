@@ -425,18 +425,18 @@ s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args)
 
 // Raises an event for the object's script: when the script has a handler for it, queues a call of the handler
 // with the event's arguments. args is an array of pointers to them.
-void TriggerScriptEvent(BaseObject* self, s32 event, s32 argCount, void* args)
+void TriggerScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args)
 {
     ScriptValue handler;
     if (!self->scriptScope || LookupScriptVariable(self->scriptScope, event, 1, &handler) == 0) {
         return;
     }
     SetScriptSweepStart(&g_scriptCollector);
-    if (SuppressScriptEvent(self, event, argCount, (void**)args) == 0) {
+    if (SuppressScriptEvent(self, event, argCount, args) == 0) {
         ScriptCell* argList;
         if (argCount != 0) {
             handler = BuildScriptListFromValues(
-                argCount, &g_propertyRegistry.eventArgKinds[g_scriptEventArgKindOffsets[event] + 1], (void**)args);
+                argCount, &g_propertyRegistry.eventArgKinds[g_scriptEventArgKindOffsets[event] + 1], args);
             argList = handler.list;
         } else {
             argList = NULL;

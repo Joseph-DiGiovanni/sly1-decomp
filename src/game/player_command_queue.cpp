@@ -357,8 +357,8 @@ void StartNextPlayerCommand(PlayerCommandQueue* self)
         MakeCommandMove(player, command->value);
         break;
     case PLAYER_COMMAND_SCRIPT_EVENT: {
-        s32* eventArg = &command->value;
-        TriggerScriptEvent(self, SCRIPT_EVENT_COMMAND_SIGNAL, 1, &eventArg);
+        void* arg = &command->value;
+        TriggerScriptEvent(self, SCRIPT_EVENT_COMMAND_SIGNAL, 1, &arg);
         break;
     }
     // Force the node on if it is a camera zone; anything else only releases the zone held.

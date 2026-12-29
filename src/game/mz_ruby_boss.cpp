@@ -1077,8 +1077,8 @@ void RunMzRubyTimelineEntry(MzRubyTimeline* self, MzRubyTimelineEntry* entry)
         ScheduleMzRubyBossNote(self->boss, entry);
         break;
     case MZ_RUBY_TIMELINE_SCRIPT_EVENT: {
-        s32* value = &entry->value;
-        TriggerScriptEvent(self, SCRIPT_EVENT_TIMELINE_ENTRY, 1, &value);
+        void* arg = &entry->value;
+        TriggerScriptEvent(self, SCRIPT_EVENT_TIMELINE_ENTRY, 1, &arg);
         break;
     }
     case MZ_RUBY_TIMELINE_RESPONSE_START:

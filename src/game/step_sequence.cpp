@@ -452,8 +452,8 @@ static inline void StartLineStep(StepSequence* self, SequenceStep* step)
 // Tells the script of a STEP_SCRIPT_EVENT step, with the step's value.
 static inline void SendStepScriptEvent(StepSequence* self, SequenceStep* step)
 {
-    s32* value = &step->eventValue;
-    TriggerScriptEvent(self, SCRIPT_EVENT_STEP, 1, &value);
+    void* arg = &step->eventValue;
+    TriggerScriptEvent(self, SCRIPT_EVENT_STEP, 1, &arg);
 }
 
 // Starts a step, and notes in waitFlags what must end before the next.

@@ -340,8 +340,8 @@ s32 ApplyHitToPlayer(Player* self, HitRequest* hit)
         return 0;
     }
     if (self->state == PLAYER_STATE_CONTEXT && self->contextMode == PLAYER_CONTEXT_MODE_BARREL) {
-        s32* kind = &hit->kind;
-        TriggerScriptEvent(self->barrel, SCRIPT_EVENT_HIT, 1, &kind);
+        void* arg = &hit->kind;
+        TriggerScriptEvent(self->barrel, SCRIPT_EVENT_HIT, 1, &arg);
         SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_BARREL_EXIT);
         return 0;
     }
