@@ -50,6 +50,9 @@ struct CaneModeCounterparts {
 // side.
 #define IS_BACKHAND_NEXT(middle) (g_forceForehand == 0 && (g_forceBackhand != 0 || !((middle).y < 0.0f)))
 
+// Whether a mode has the cane on his back: he climbs, or lets go of what he climbed.
+#define IS_CLIMB_CANE_MODE(mode) ((mode) == PLAYER_CANE_MODE_CLIMB_RELEASE || (mode) == PLAYER_CANE_MODE_CLIMB)
+
 #define CANE_REACH_DURATION 0.1f
 #define SQUARE_PRESS_WINDOW 0.35f   // how long ago a Square press still starts an attack
 // From where the attack strikes; a spot on a controllable counts as 250 nearer (g_characterAimBias).
@@ -145,13 +148,11 @@ static inline void PlayStandingAttackState(Player* self)
     }
 }
 
-// The cane on his back takes the place of the one in his hand while he climbs.
+// Swaps the cane in his hand for the one on his back as he starts to climb, and back again.
 static inline void SwapClimbCane(Player* self, s32 mode)
 {
-    s32 wasClimbing = self->caneMode == PLAYER_CANE_MODE_CLIMB_RELEASE || self->caneMode == PLAYER_CANE_MODE_CLIMB;
-    s32 isClimbing = mode == PLAYER_CANE_MODE_CLIMB_RELEASE || mode == PLAYER_CANE_MODE_CLIMB;
-    if (wasClimbing != isClimbing) {
-        if (mode == PLAYER_CANE_MODE_CLIMB_RELEASE || mode == PLAYER_CANE_MODE_CLIMB) {
+    if (IS_CLIMB_CANE_MODE(self->caneMode) != IS_CLIMB_CANE_MODE(mode)) {
+        if (IS_CLIMB_CANE_MODE(mode)) {
             self->climbCane->desc->addToParent(self->climbCane);
             self->climbCane->descriptor()->copyFrameFrom(self->climbCane, self->cane);
             self->cane->desc->removeFromParent(self->cane);
