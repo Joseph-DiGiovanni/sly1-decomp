@@ -16,14 +16,14 @@ struct LayoutBuilder : TextBoxLayout {
 #ifdef VERSION_EU
     void Set(f32 x_, f32 y_, f32 w_, f32 h_, s32 colorWord, PalTextLines* textLines, s32 horizontal, s32 vertical)
     {
-        TextBoxLayout::Pos(x_, y_);
-        TextBoxLayout::Size(w_, h_);
+        Pos(x_, y_);
+        Size(w_, h_);
         Rgba textColor;
         textColor.word = colorWord;
         TextBoxLayout::Color(&textColor);
-        TextBoxLayout::SetLines(textLines);
-        TextBoxLayout::SetHorizontalAlign(horizontal);
-        TextBoxLayout::SetVerticalAlign(vertical);
+        SetLines(textLines);
+        SetHorizontalAlign(horizontal);
+        SetVerticalAlign(vertical);
     }
 
     LayoutBuilder(f32 x_, f32 y_, f32 w_, f32 h_, s32 colorWord, PalTextLines* textLines, s32 horizontal, s32 vertical)
@@ -33,13 +33,13 @@ struct LayoutBuilder : TextBoxLayout {
 #else
     void Set(f32 x_, f32 y_, f32 w_, f32 h_, s32 colorWord, s32 horizontal, s32 vertical)
     {
-        TextBoxLayout::Pos(x_, y_);
-        TextBoxLayout::Size(w_, h_);
+        Pos(x_, y_);
+        Size(w_, h_);
         Rgba textColor;
         textColor.word = colorWord;
         TextBoxLayout::Color(&textColor);
-        TextBoxLayout::SetHorizontalAlign(horizontal);
-        TextBoxLayout::SetVerticalAlign(vertical);
+        SetHorizontalAlign(horizontal);
+        SetVerticalAlign(vertical);
     }
 
     LayoutBuilder(f32 x_, f32 y_, f32 w_, f32 h_, s32 colorWord, s32 horizontal, s32 vertical)
@@ -47,15 +47,8 @@ struct LayoutBuilder : TextBoxLayout {
         Set(x_, y_, w_, h_, colorWord, horizontal, vertical);
     }
 #endif
-    void Pos(f32 x_, f32 y_) { TextBoxLayout::Pos(x_, y_); }
-    void Size(f32 w_, f32 h_) { TextBoxLayout::Size(w_, h_); }
     void Color(const Rgba* value) { TextBoxLayout::Color(value); }
     void Color(u32 word) { TextBoxLayout::Color((const Rgba*)&word); }
-#ifdef VERSION_EU
-    void SetLines(PalTextLines* value) { TextBoxLayout::SetLines(value); }
-#endif
-    void SetHorizontalAlign(s32 value) { TextBoxLayout::SetHorizontalAlign(value); }
-    void SetVerticalAlign(s32 value) { TextBoxLayout::SetVerticalAlign(value); }
 };
 
 // Sets a layout up for a text of one line or for a box, aligned to its top, and to its left by default, and returns it.
