@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The C++ runtime's throw: the search for the handler of an exception up the stack and the jump to
- * it, with the registers as the handler's function left them; and the older kind of throw, which
+ * it, with the registers as the handler's function left them; and the other kind of throw, which
  * jumps to the top of a chain of handlers. */
 #include "common.h"
 #include "exception_record.h"
@@ -76,8 +76,7 @@ void RunTerminateHook(void)
     (*g_terminateHandler)();
 }
 
-/* Returns the object when the thrown type's name is the one a handler takes, else NULL. This is how types
- * were matched before there was type information. */
+/* Returns the object when the thrown type's name is the one a handler takes, else NULL. Nothing calls it. */
 void* MatchTypeNames(const char* handlerType, const char* thrownType, void* object)
 {
     return CompareStrings(handlerType, thrownType) == 0 ? object : NULL;
@@ -233,7 +232,7 @@ s16 GetExceptionRecordLanguage(void* exception)
     return ((ExceptionRecordHeader*)exception)->language;
 }
 
-/* An entry of the older kind of handler table, which does not tell a handler from a cleanup. */
+/* An entry of the other kind of handler table, which does not tell a handler from a cleanup. */
 typedef struct HandlerRange {
     u32 start;                      /* HANDLER_SPAN_END in the entry after the last */
     u32 end;

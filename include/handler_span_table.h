@@ -22,7 +22,7 @@ typedef struct HandlerSpanTable {
     HandlerSpan spans[1];
 } HandlerSpanTable;
 
-// Tells a handler span table from the older kind of table, a list of ranges, which has no marker.
+// Tells a handler span table from the other kind of table, a list of ranges, which has no marker.
 #define HANDLER_SPAN_TABLE_MARKER 0xFFFFFFFEu
 
 #endif
