@@ -451,7 +451,6 @@ s32 GetPadModeInfo(s32 port, s32 slot, s32 kind, s32 index)
 s32 RequestPadMode(s32 port, s32 slot, s32 mode, s32 lock)
 {
     PadModeRequest* request = (PadModeRequest*)g_padRequest;
-    s32 result;
 
     request->mode = mode;
     request->lock = lock;
@@ -461,12 +460,10 @@ s32 RequestPadMode(s32 port, s32 slot, s32 mode, s32 lock)
     if (!SendPadRequest(request)) {
         return 0;
     }
-    result = request->result;
-    if (result == 1) {
+    if (request->result == 1) {
         SetPadRequestState(port, slot, PAD_REQUEST_BUSY);
-        result = request->result;
     }
-    return result;
+    return request->result;
 }
 
 /* Sends the bytes that drive the actuators of a slot's controller. */
@@ -475,7 +472,6 @@ s32 SetPadActuatorBytes(s32 port, s32 slot, u8* src)
     u32* dma;
     u8* bytes;
     s32 i;
-    s32 ok;
 
     if (GetNewerPadFrame(port, slot)->valid != 1) {
         return 0;
@@ -485,13 +481,12 @@ s32 SetPadActuatorBytes(s32 port, s32 slot, u8* src)
     for (i = 0; i < PAD_ACTUATOR_BYTES; i++) {
         bytes[i] = src[i];
     }
-    ok = 1;
     dma[PAD_DMA_KIND] = PAD_DMA_KIND_ACTUATORS;
     dma[PAD_DMA_SIZE] = PAD_ACTUATOR_BYTES;
     if (SendPadDma(port, slot) != 1) {
-        ok = 0;
+        return 0;
     }
-    return ok;
+    return 1;
 }
 
 /* Asks for the vibration bytes to drive the given actuators of a slot's controller. */
@@ -541,7 +536,6 @@ s32 GetPadReportMask(s32 port, s32 slot)
 s32 RequestPadReportMask(s32 port, s32 slot, s32 mask)
 {
     PadMaskRequest* request = (PadMaskRequest*)g_padRequest;
-    s32 result;
 
     request->mask = mask;
     request->command = PAD_COMMAND_SET_MASK;
@@ -550,12 +544,10 @@ s32 RequestPadReportMask(s32 port, s32 slot, s32 mask)
     if (!SendPadRequest(request)) {
         return 0;
     }
-    result = request->result;
-    if (result == 1) {
+    if (request->result == 1) {
         SetPadRequestState(port, slot, PAD_REQUEST_BUSY);
-        result = request->result;
     }
-    return result;
+    return request->result;
 }
 
 /* Whether a slot's controller has pressure-sensitive buttons. */
