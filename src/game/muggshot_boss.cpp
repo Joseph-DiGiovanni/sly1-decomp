@@ -126,7 +126,7 @@ void DrawMuggshotBossBurnRing(DeferredRequest* request)
                           self->ringAnchors, &params, request);
 }
 
-// The speed he takes his shots to fly at when he leads his target.
+// How fast he expects his shots to fly when he leads his target.
 #define MUGGSHOT_SHOT_SPEED 6000.0f
 
 // The classes that never block his line of fire.
@@ -139,10 +139,11 @@ f32 g_muggshotBossLeadTimeLimits[] = { 0.0f, 0.25f };
 s32 g_muggshotBossPhaseEndStates[] = { AGENT_STATE_HURT, AGENT_STATE_HURT, AGENT_STATE_DEFEATED };
 s32 g_muggshotBossRetreatStages[] = { MUGGSHOT_STAGE_KEY_RETREAT_1, MUGGSHOT_STAGE_KEY_RETREAT_2,
                                       MUGGSHOT_STAGE_KEY_DEFEATED };
-// The share of his run in his chase by the distance to his target: with no assist, then with full.
+// How much of a run his chase is, from a walk at 0 to a full run at 1, by the distance to his target: with no
+// assist, then with full.
 PaddedQuadratic g_muggshotBossPaceCurve = { { 0.0f, 0.00125f, 0.0f } };
 PaddedQuadratic g_muggshotBossAssistedPaceCurve = { { 0.0f, 0.0004f, 0.0f } };
-// That share's scale by how far he still has to turn.
+// What that is multiplied by for the angle he still has to turn.
 PaddedQuadratic g_muggshotBossTurnBlendCurve = { { 1.3f, -0.2546479f, 0.0f } };
 f32 g_muggshotBossUnusedTime = 0.1f;    // unused
 f32 g_muggshotBossShotHeight = 20.0f;
@@ -191,7 +192,7 @@ Collider* FindFirstColliderOnSweptSegment(s32 flags, Vec4* start, Vec4* end, s32
     return best;
 }
 
-// Whether a collider blocks Muggshot's line of fire.
+// Whether a collider blocks Muggshot's line of fire. A teleport volume does only when it would not teleport him.
 s32 IsMuggshotBossBlocker(void* boss, Collider* collider)
 {
     u32 i;
@@ -315,8 +316,8 @@ s32 ChooseMuggshotBossState(MuggshotBoss* self)
     return ChooseAgentState(self);
 }
 
-// Ends a fight, which the level's script does once Sly has turned enough mirrors on him: he burns,
-// loses a segment of his gauge, which is one cell, and retreats, or is beaten after the last.
+// Ends a fight, which the level's script does once Sly has turned enough mirrors on him: he burns, his gauge drops
+// by one fight, and he retreats, or is beaten after the last.
 void AdvanceMuggshotBossPhase(MuggshotBoss* self)
 {
     DecrementBossGauge(&g_bossGauge);
@@ -330,7 +331,7 @@ void UpdateMuggshotBoss(MuggshotBoss* self, f32 dt)
     UpdateAgent(self, dt);
 }
 
-// Shows the gauge of the fights he has left during each of them.
+// Shows his gauge, the fights he has left, during each fight.
 void ShowMuggshotBossGauge(MuggshotBoss* self)
 {
     s32 stage = GetMuggshotStage(self);
