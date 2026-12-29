@@ -1,7 +1,8 @@
 ; SPDX-License-Identifier: CC0-1.0
 ;
-; The names the microprograms share: the bits of the flags and of what the GS reads. section.vsm includes
-; this file ahead of the programs.
+; The names the microprograms share: the bits of the flags and of what the GS reads, and what lies where
+; in VU1's data memory (docs/VU_MICROCODE.md, "Data memory"). section.vsm includes this file ahead of the
+; programs.
 
 ; The MAC flags (FMAND, FMEQ): which fields of a result are negative or zero.
 MAC_X_NEGATIVE = 0x80
@@ -39,3 +40,63 @@ ALL_FAR = 0xFFFFFF & ~(CLIP_FAR * IN_LAST_THREE)
 ; from drawing a triangle that ends at it.
 GIF_TAG_EOP = 0x8000
 VERTEX_NOT_DRAWN = 0x8000
+
+; ---------------------------------------------------------------------------------------------
+; VU1's data memory, in quadwords. First what is at a fixed place.
+; ---------------------------------------------------------------------------------------------
+VU1_PROJECTION_SCALE = 0
+VU1_PROJECTION_OFFSET = 1
+VU1_EMPTY_PACKET = 2            ; made by B_KickEmptyPacket
+VU1_LIGHTING_PARAMS = 3         ; x, y: the world's light in its dark and its middle tone
+VU1_VIEW_PROJECTION = 4         ; four quadwords
+VU1_INVERSE_VIEW_PROJECTION = 8 ; four
+VU1_CLIP_GIF_TAG = 12           ; the tag the clipped polygon after it is kicked behind
+VU1_CLIP_POLYGON = 13           ; up to nine vertices of three quadwords
+
+; The two buffers the batches go in by turns are at 0x28 and 0x214: TOP is the one of the batch at
+; hand, and this less TOP the other.
+VU1_BUFFER_BASE_SUM = 0x23C
+
+; A batch, from TOP (the C's PartBatchHeader and StripUnpackHeader). Addresses it holds are from TOP too.
+BATCH_TRANSFORM = 0             ; four quadwords
+BATCH_INVERSE = 4               ; the transform's rigid inverse, four
+BATCH_FOG = 8                   ; Camera::fogTerms. x: 2^23 plus the fog's constant term, what an integer
+                                ;   in a float's low bits is added to; y: what the nearness, 1 up to the
+                                ;   distance z and z / depth past it, is multiplied by; w: x plus 0x9000,
+                                ;   the w of a vertex whose triangle is to be clipped
+BATCH_LIGHTING = 9              ; x: the alpha scale, y: the LightingMode, z: whether faces turned away are
+                                ;   culled, w: the brightest LightTone of the lights
+BATCH_CENTER = 10               ; the object's position, w: the brightness of the world
+BATCH_ARRAYS = 11               ; x: the vertices, y: their end, z: the bone matrices, w: the bones'
+                                ;   weights, the morphs' weights or an oscillation's terms
+BATCH_FRAMES = 12               ; x, y, z: the GIF data of up to three frames, w: a quadword a vertex, for the
+                                ;   morph deltas and then the light; a four-pass strip's four GIF tags
+BATCH_STATE = 13                ; x: the quadwords of a vertex, y: added to the light in the middle tone, a
+                                ;   fraction of 32768, z: set when a triangle is to be clipped, w: set once
+                                ;   the vertices' light is started
+BATCH_COMBINED = 14             ; the transform and the camera's view-projection, four quadwords
+BATCH_PASS = 22                 ; the parameters of the program at hand
+
+; A light's parameters.
+LIGHT_COLOR = BATCH_PASS
+LIGHT_SLOPES = BATCH_PASS + 1       ; the lines of the three tones: x dark, y middle, z bright
+LIGHT_INTERCEPTS = BATCH_PASS + 2
+LIGHT_DIRECTION = BATCH_PASS + 3    ; a directional light's, or the one a grouped light is given
+POINT_FALLOFF = BATCH_PASS + 3      ; x + y / distance
+POINT_POSITION = BATCH_PASS + 4
+SPOT_INTERCEPTS = BATCH_PASS + 3    ; the lines of the four falloffs of a spot light
+SPOT_SLOPES = BATCH_PASS + 4
+SPOT_DIRECTION = BATCH_PASS + 5
+SPOT_VIEW = BATCH_PASS + 6          ; four quadwords
+
+; A texture projector's parameters.
+PROJECTOR_VIEW = BATCH_PASS         ; four quadwords
+PROJECTOR_COLOR = BATCH_PASS + 4
+PROJECTOR_DEPTHS = BATCH_PASS + 5   ; x: near, y: far, w: nothing is drawn nearer than this
+PROJECTOR_IMAGE = BATCH_PASS + 6    ; the packet that sets the GS up for the image
+
+; The outline of what the clipper cuts from a four-pass strip (B_FillOutline), over the parts of the
+; batch that are done with: its GIF tag, up to 19 points, and x: the end of those in the list.
+FAN_GIF_TAG = 14
+FAN_POINTS = 15
+FAN_END = 34

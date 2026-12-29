@@ -47,12 +47,12 @@ g_litBatchFinishProgram:
         nop                             | xtop vi4
         nop                             | bal vi15, B_ScaleBaseColors
         nop                             | nop
-        nop                             | ilw.x vi2, 12(vi4)
+        nop                             | ilw.x vi2, BATCH_FRAMES(vi4)
         nop                             | bal vi15, B_KickFrame
         nop                             | iadd vi2, vi2, vi4
         nop                             | bal vi15, B_ClipLitFrame
         nop                             | iaddiu vi3, vi0, 1          ; colors from +1
-        nop                             | ilw.y vi1, 9(vi4)
+        nop                             | ilw.y vi1, BATCH_LIGHTING(vi4)
         nop                             | nop
         nop                             | ibne vi1, vi0, B_LightFrames
         nop                             | nop
@@ -65,30 +65,30 @@ g_litBatchFinishProgram:
 ; ---------------------------------------------------------------------------------------------
 g_litBatchLightLayersProgram:
         nop                             | xtop vi4
-        nop                             | ilw.y vi1, 9(vi4)
+        nop                             | ilw.y vi1, BATCH_LIGHTING(vi4)
         nop                             | nop
         nop                             | ibne vi1, vi0, B_lightFramesEnd
         nop                             | nop
 B_LightFrames:
-        nop                             | ilw.w vi1, 9(vi4)
+        nop                             | ilw.w vi1, BATCH_LIGHTING(vi4)
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_lightFramesEnd
         nop                             | nop
         nop                             | bal vi15, B_LitSecondColors
         nop                             | nop
-        nop                             | ilw.y vi2, 12(vi4)
+        nop                             | ilw.y vi2, BATCH_FRAMES(vi4)
         nop                             | bal vi15, B_KickFrame
         nop                             | iadd vi2, vi2, vi4
         nop                             | bal vi15, B_ClipLitFrame
         nop                             | iaddiu vi3, vi0, 2          ; colors from +2
-        nop                             | ilw.w vi1, 9(vi4)
+        nop                             | ilw.w vi1, BATCH_LIGHTING(vi4)
         nop                             | iaddiu vi2, vi0, 1
         nop                             | nop
         nop                             | ibeq vi1, vi2, B_lightFramesEnd
         nop                             | nop
         nop                             | bal vi15, B_LitThirdColors
         nop                             | nop
-        nop                             | ilw.z vi2, 12(vi4)
+        nop                             | ilw.z vi2, BATCH_FRAMES(vi4)
         nop                             | bal vi15, B_KickFrame
         nop                             | iadd vi2, vi2, vi4
         nop                             | bal vi15, B_ClipLitFrame
@@ -103,8 +103,8 @@ B_lightFramesEnd:
 g_unlitBatchFinishProgram:
         nop                             | xtop vi4
         nop                             | bal vi15, B_ScaleBaseColors
-        nop                             | ilw.z vi13, 13(vi4)         ; whether any triangle is marked
-        nop                             | ilw.x vi2, 12(vi4)
+        nop                             | ilw.z vi13, BATCH_STATE(vi4)  ; whether any triangle is marked
+        nop                             | ilw.x vi2, BATCH_FRAMES(vi4)
         nop                             | bal vi15, B_KickFrame
         nop                             | iadd vi2, vi2, vi4
         nop                             | iaddiu vi3, vi0, 0
@@ -128,23 +128,23 @@ g_unlitFourPassBatchFinishProgram:
         nop                             | xtop vi4
         nop                             | bal vi15, B_ScaleBaseColors
         nop                             | nop
-        nop                             | ilw.x vi2, 12(vi4)
+        nop                             | ilw.x vi2, BATCH_FRAMES(vi4)
         nop                             | bal vi15, B_KickFrame
         nop                             | iadd vi2, vi2, vi4
-        nop                             | ilw.z vi1, 13(vi4)
-        nop                             | ilw.w vi3, 12(vi4)
+        nop                             | ilw.z vi1, BATCH_STATE(vi4)
+        nop                             | ilw.w vi3, BATCH_FRAMES(vi4)
         nop                             | ibeq vi1, vi0, B_fourPassFrame1
         nop                             | iadd vi3, vi3, vi4
-        nop                             | lq.xyzw vf28, 12(vi0)       ; the projection's tag
+        nop                             | lq.xyzw vf28, VU1_CLIP_GIF_TAG(vi0)
         nop                             | lq.xyzw vf2, 0(vi3)
         nop                             | iaddiu vi5, vi0, 2
-        nop                             | sq.xyzw vf2, 12(vi0)
+        nop                             | sq.xyzw vf2, VU1_CLIP_GIF_TAG(vi0)
         nop                             | bal vi15, B_ClipUnlitStrip
         nop                             | iaddiu vi3, vi3, 2
         nop                             | lq.xyzw vf2, -1(vi3)
-        nop                             | sq.xyzw vf2, 12(vi0)
+        nop                             | sq.xyzw vf2, VU1_CLIP_GIF_TAG(vi0)
 B_fourPassFrame1:
-        nop                             | ilw.y vi2, 12(vi4)
+        nop                             | ilw.y vi2, BATCH_FRAMES(vi4)
         nop                             | bal vi15, B_KickState      ; first: it waits for frame 0's
         nop                             | iadd vi2, vi2, vi4          ; vertices to leave the array
         nop                             | bal vi15, B_SwapDrawnFaces
@@ -153,8 +153,8 @@ B_fourPassFrame1:
         nop                             | iaddiu vi3, vi0, 0
         nop                             | bal vi15, B_ClipUnlitFrame
         nop                             | iaddiu vi5, vi0, 0
-        nop                             | ilw.z vi2, 12(vi4)
-        nop                             | lq.x vf3, 9(vi4)
+        nop                             | ilw.z vi2, BATCH_FRAMES(vi4)
+        nop                             | lq.x vf3, BATCH_LIGHTING(vi4)
         nop                             | iadd vi2, vi2, vi4
         nop                             | lq.w vf4, 6(vi2)
         itof0.w vf4, vf4                | nop
@@ -167,14 +167,14 @@ B_fourPassFrame1:
         nop                             | move.xyzw vf2, vf3          ; the tag, left in vf2
         nop                             | bal vi15, B_KickVertices
         nop                             | nop
-        nop                             | ilw.z vi1, 13(vi4)
-        nop                             | ilw.w vi3, 12(vi4)
+        nop                             | ilw.z vi1, BATCH_STATE(vi4)
+        nop                             | ilw.w vi3, BATCH_FRAMES(vi4)
         nop                             | ibeq vi1, vi0, B_fourPassEnd
         nop                             | iadd vi3, vi3, vi4
         nop                             | iaddiu vi5, vi0, 2
         nop                             | bal vi15, B_ClipUnlitStrip
         nop                             | iaddiu vi3, vi3, 3
-        nop                             | sq.yzw vf28, 12(vi0)
+        nop                             | sq.yzw vf28, VU1_CLIP_GIF_TAG(vi0)
 B_fourPassEnd:
         nop[e]                          | nop
         nop                             | nop
@@ -190,32 +190,32 @@ B_fourPassEnd:
 ; ---------------------------------------------------------------------------------------------
 g_textureProjectorProgram:
         nop                             | xtop vi4
-        nop                             | iaddiu vi2, vi0, 8          ; the camera's inverse
-        nop                             | iaddiu vi1, vi4, 0x16
+        nop                             | iaddiu vi2, vi0, VU1_INVERSE_VIEW_PROJECTION
+        nop                             | iaddiu vi1, vi4, PROJECTOR_VIEW
         nop                             | iaddiu vi15, vi0, Mat4Product / 8   ; too far for bal
         nop                             | jalr vi15, vi15
         nop                             | iadd vi3, vi0, vi1
-        nop                             | lq.xyz vf19, 0(vi0)         ; projection scale
-        nop                             | lq.xyz vf15, 1(vi0)         ; and offset
-        nop                             | ilw.x vi6, 11(vi4)
+        nop                             | lq.xyz vf19, VU1_PROJECTION_SCALE(vi0)
+        nop                             | lq.xyz vf15, VU1_PROJECTION_OFFSET(vi0)
+        nop                             | ilw.x vi6, BATCH_ARRAYS(vi4)
         nop                             | div q, vf0.w, vf19.x
-        nop                             | ilw.y vi7, 11(vi4)
-        nop                             | ilw.x vi9, 13(vi4)
+        nop                             | ilw.y vi7, BATCH_ARRAYS(vi4)
+        nop                             | ilw.x vi9, BATCH_STATE(vi4)
         nop                             | iadd vi6, vi6, vi4
         nop                             | iadd vi7, vi7, vi4
         nop                             | waitq
         addq.x vf16, vf0, q             | nop
         nop                             | div q, vf0.w, vf19.y
-        nop                             | lq.xyzw vf2, 0x16(vi4)
-        nop                             | lq.xyzw vf12, 0x17(vi4)
-        nop                             | lq.xyzw vf13, 0x18(vi4)
-        nop                             | lq.xyzw vf10, 0x19(vi4)
-        nop                             | lq.xyzw vf17, 0x1A(vi4)     ; color
+        nop                             | lq.xyzw vf2, PROJECTOR_VIEW(vi4)
+        nop                             | lq.xyzw vf12, PROJECTOR_VIEW + 1(vi4)
+        nop                             | lq.xyzw vf13, PROJECTOR_VIEW + 2(vi4)
+        nop                             | lq.xyzw vf10, PROJECTOR_VIEW + 3(vi4)
+        nop                             | lq.xyzw vf17, PROJECTOR_COLOR(vi4)
         nop                             | waitq
         addq.y vf16, vf0, q             | nop
         nop                             | div q, vf0.w, vf19.z
-        nop                             | lq.xyzw vf18, 0x1B(vi4)     ; slab limits
-        nop                             | iaddiu vi1, vi4, 0x1C
+        nop                             | lq.xyzw vf18, PROJECTOR_DEPTHS(vi4)
+        nop                             | iaddiu vi1, vi4, PROJECTOR_IMAGE
         nop                             | xgkick vi1
         nop                             | isub vi12, vi7, vi9         ; the last vertex
         nop                             | iadd vi8, vi0, vi6
@@ -266,7 +266,7 @@ B_projectorStore:
         nop                             | iadd vi8, vi8, vi9
         nop                             | iaddi vi1, vi6, -1
         nop                             | xgkick vi1
-        nop                             | ilw.z vi1, 13(vi4)
+        nop                             | ilw.z vi1, BATCH_STATE(vi4)
         nop                             | iaddiu vi5, vi0, 2
         nop                             | ibeq vi1, vi0, B_projectorEnd
         nop                             | isubiu vi2, vi9, 3
@@ -296,11 +296,11 @@ B_projectorEnd:
 ; vf2.w). Uses vi1..vi3, vi10..vi12, vf2..vf4, vf20..vf22. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_ScaleBaseColors:
-        nop                             | lq.x vf20, 9(vi4)
-        nop                             | lq.w vf20, 10(vi4)
-        nop                             | ilw.x vi1, 11(vi4)
-        subw.xw vf21, vf20, vf0         | ilw.y vi2, 11(vi4)
-        nop                             | ilw.x vi3, 13(vi4)
+        nop                             | lq.x vf20, BATCH_LIGHTING(vi4)
+        nop                             | lq.w vf20, BATCH_CENTER(vi4)
+        nop                             | ilw.x vi1, BATCH_ARRAYS(vi4)
+        subw.xw vf21, vf20, vf0         | ilw.y vi2, BATCH_ARRAYS(vi4)
+        nop                             | ilw.x vi3, BATCH_STATE(vi4)
         nop                             | iaddiu vi10, vi0, (MAC_X_ZERO | MAC_W_ZERO)
         nop                             | iadd vi1, vi1, vi4
         nop                             | iadd vi2, vi2, vi4
@@ -358,9 +358,9 @@ B_scaleBaseDone:
 ; Uses vi1, vi2, vi10..vi12, vf11..vf13, vf20..vf22. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_LitSecondColors:
-        nop                             | lq.w vf20, 10(vi4)
-        nop                             | ilw.x vi1, 11(vi4)
-        nop                             | ilw.y vi2, 11(vi4)
+        nop                             | lq.w vf20, BATCH_CENTER(vi4)
+        nop                             | ilw.x vi1, BATCH_ARRAYS(vi4)
+        nop                             | ilw.y vi2, BATCH_ARRAYS(vi4)
         subw.w vf21, vf20, vf0          | iaddiu vi10, vi0, MAC_W_ZERO
         nop                             | iadd vi1, vi1, vi4
         nop                             | iadd vi2, vi2, vi4
@@ -414,10 +414,10 @@ B_secondColorsOne:
 ; Uses vi1, vi2, vi10..vi13, vf11, vf12, vf20..vf22. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_LitThirdColors:
-        nop                             | lq.w vf20, 10(vi4)
-        nop                             | ilw.x vi1, 11(vi4)
-        nop                             | ilw.y vi2, 11(vi4)
-        subw.w vf21, vf20, vf0          | ilw.w vi11, 12(vi4)
+        nop                             | lq.w vf20, BATCH_CENTER(vi4)
+        nop                             | ilw.x vi1, BATCH_ARRAYS(vi4)
+        nop                             | ilw.y vi2, BATCH_ARRAYS(vi4)
+        subw.w vf21, vf20, vf0          | ilw.w vi11, BATCH_FRAMES(vi4)
         nop                             | iaddiu vi10, vi0, MAC_W_ZERO
         nop                             | iadd vi1, vi1, vi4
         nop                             | iadd vi2, vi2, vi4
@@ -470,8 +470,8 @@ B_thirdColorsOne:
 ; Uses vi10..vi13, vf4, vf5. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_SwapDrawnFaces:
-        nop                             | ilw.x vi11, 11(vi4)
-        nop                             | ilw.y vi12, 11(vi4)
+        nop                             | ilw.x vi11, BATCH_ARRAYS(vi4)
+        nop                             | ilw.y vi12, BATCH_ARRAYS(vi4)
         nop                             | loi 16384.0
         nop                             | iaddiu vi13, vi0, 0x4000
         nop                             | iadd vi11, vi11, vi4
@@ -514,7 +514,7 @@ B_KickFrame:
         nop                             | iaddiu vi1, vi2, 1
         nop                             | xgkick vi1
 B_KickVertices:
-        nop                             | ilw.x vi1, 11(vi4)
+        nop                             | ilw.x vi1, BATCH_ARRAYS(vi4)
         nop                             | iadd vi1, vi1, vi4
         nop                             | iaddi vi1, vi1, -1
         nop                             | sq.xyzw vf3, 0(vi1)
@@ -535,7 +535,7 @@ B_KickVertices:
 ; or the address of the outline fan's tag (outline mode). Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_ClipLitFrame:
-        nop                             | ilw.z vi1, 13(vi4)
+        nop                             | ilw.z vi1, BATCH_STATE(vi4)
         nop                             | iaddiu vi2, vi0, 4
         nop                             | mfir.x vf31, vi2
         nop                             | mfir.y vf31, vi3
@@ -550,7 +550,7 @@ B_ReturnToProgram:
         nop                             | nop
 
 B_ClipUnlitFrame:
-        nop                             | ilw.z vi1, 13(vi4)
+        nop                             | ilw.z vi1, BATCH_STATE(vi4)
         nop                             | nop
         nop                             | ibeq vi1, vi0, B_ReturnToProgram
         nop                             | nop
@@ -572,8 +572,8 @@ B_ClipUnlitStrip:
 ; clipper's new vertices are gathered and fanned at the end. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_ClipStrip:
-        nop                             | ilw.x vi8, 11(vi4)
-        nop                             | ilw.y vi9, 11(vi4)
+        nop                             | ilw.x vi8, BATCH_ARRAYS(vi4)
+        nop                             | ilw.y vi9, BATCH_ARRAYS(vi4)
         nop                             | mtir vi1, vf31.x
         nop                             | iadd vi8, vi8, vi4
         nop                             | iadd vi9, vi9, vi4
@@ -582,11 +582,11 @@ B_ClipStrip:
         nop                             | mtir vi2, vf31.z
         nop                             | mfir.w vf31, vi0            ; the clipper's constants: not yet
         nop                             | ibeq vi2, vi0, B_stripUnlitStart
-        nop                             | iaddiu vi1, vi4, 15
+        nop                             | iaddiu vi1, vi4, FAN_POINTS
         nop                             | b B_stripScanStart
-        nop                             | isw.z vi0, 13(vi4)
+        nop                             | isw.z vi0, BATCH_STATE(vi4)
 B_stripUnlitStart:
-        nop                             | isw.x vi1, 34(vi4)
+        nop                             | isw.x vi1, FAN_END(vi4)
 ; The scan: vi11 runs one past the w of each triangle's last vertex, vi13 is where it ends;
 ; vi8 and vi5 move along with it, so a marked triangle's own are one step back.
 B_stripScanStart:
@@ -622,8 +622,8 @@ B_stripHaveSetup:
         nop                             | iadd vi6, vi6, vi12         ; its color
         nop                             | iadd vi7, vi12, vi10
         nop                             | iaddi vi7, vi7, -1          ; its position
-        nop                             | iaddiu vi11, vi0, 13
-        nop                             | iaddiu vi13, vi0, 21
+        nop                             | iaddiu vi11, vi0, VU1_CLIP_POLYGON
+        nop                             | iaddiu vi13, vi0, VU1_CLIP_POLYGON + 8
 B_stripCopy:
         nop                             | lq.xyzw vf2, 0(vi12)
         nop                             | lq.xyzw vf3, 0(vi6)
@@ -636,9 +636,9 @@ B_stripCopy:
         nop                             | nop
         nop                             | ibne vi11, vi13, B_stripCopy
         nop                             | sqi.xyzw vf4, (vi11++)
-        nop                             | iaddiu vi6, vi0, 13
+        nop                             | iaddiu vi6, vi0, VU1_CLIP_POLYGON
         nop                             | bal vi14, B_ClipPolygon
-        nop                             | iaddiu vi7, vi0, 22
+        nop                             | iaddiu vi7, vi0, VU1_CLIP_POLYGON + 9
         nop                             | ibeq vi6, vi7, B_stripNext
         nop                             | nop
         nop                             | ibeq vi3, vi0, B_stripCull
@@ -652,12 +652,12 @@ B_stripCull:
         nop                             | iaddiu vi1, vi0, GIF_TAG_EOP - 1
         nop                             | iaddiu vi1, vi1, 1
         nop                             | iadd vi1, vi1, vi10
-        nop                             | isw.x vi1, 12(vi0)
+        nop                             | isw.x vi1, VU1_CLIP_GIF_TAG(vi0)
         nop                             | mtir vi2, vf31.z
-        nop                             | iaddiu vi1, vi0, 12
+        nop                             | iaddiu vi1, vi0, VU1_CLIP_GIF_TAG
         nop                             | ibeq vi2, vi0, B_stripKick
         nop                             | nop
-        nop                             | isw.z vi2, 13(vi4)
+        nop                             | isw.z vi2, BATCH_STATE(vi4)
 B_stripKick:
         nop                             | xgkick vi1
         nop                             | bal vi14, B_KickEmptyPacket
@@ -680,9 +680,9 @@ B_stripDone:
 B_KickEmptyPacket:
         nop                             | iaddiu vi1, vi0, GIF_TAG_EOP - 1
         nop                             | iaddiu vi1, vi1, 1
-        nop                             | sq.yzw vf0, 2(vi0)
-        nop                             | isw.x vi1, 2(vi0)
-        nop                             | iaddiu vi1, vi0, 2
+        nop                             | sq.yzw vf0, VU1_EMPTY_PACKET(vi0)
+        nop                             | isw.x vi1, VU1_EMPTY_PACKET(vi0)
+        nop                             | iaddiu vi1, vi0, VU1_EMPTY_PACKET
         nop                             | nop
         nop                             | jr vi14
         nop                             | xgkick vi1
@@ -694,7 +694,7 @@ B_KickEmptyPacket:
 ; Link vi14.
 ; ---------------------------------------------------------------------------------------------
 B_CullBackface:
-        nop                             | ilw.z vi1, 9(vi4)
+        nop                             | ilw.z vi1, BATCH_LIGHTING(vi4)
         suba.x acc, vf0, vf0            | lq.xy vf2, 2(vi6)
         nop                             | lq.xy vf3, 5(vi6)
         nop                             | ibeq vi1, vi0, B_cullDone
@@ -725,18 +725,18 @@ B_cullDone:
 ; Link vi14.
 ; ---------------------------------------------------------------------------------------------
 B_CollectOutline:
-        nop                             | ilw.x vi13, 34(vi4)
+        nop                             | ilw.x vi13, FAN_END(vi4)
         nop                             | iadd vi11, vi0, vi6
         nop                             | loi 16384.0
 B_collectVertex:
-        nop                             | iaddiu vi2, vi4, 34
+        nop                             | iaddiu vi2, vi4, FAN_END
         nop                             | nop
         nop                             | ibeq vi13, vi2, B_collectDone
         nop                             | ilw.w vi1, 0(vi11)
         nop                             | lq.xyzw vf4, 2(vi11)
         nop                             | iaddiu vi11, vi11, 3
         nop                             | ibeq vi1, vi0, B_collectNextVertex
-        nop                             | iaddiu vi12, vi4, 15
+        nop                             | iaddiu vi12, vi4, FAN_POINTS
 B_collectSearch:
         nop                             | nop
         nop                             | ibeq vi12, vi13, B_collectAppend
@@ -761,7 +761,7 @@ B_collectNextVertex:
         nop                             | nop
 B_collectDone:
         nop                             | jr vi14
-        nop                             | isw.x vi13, 34(vi4)
+        nop                             | isw.x vi13, FAN_END(vi4)
 
 ; ---------------------------------------------------------------------------------------------
 ; B_FillOutline: with three or more points gathered, sorts them around their mean by a
@@ -770,8 +770,8 @@ B_collectDone:
 ; Link vi14.
 ; ---------------------------------------------------------------------------------------------
 B_FillOutline:
-        nop                             | ilw.x vi12, 34(vi4)
-        nop                             | iaddiu vi11, vi4, 15
+        nop                             | ilw.x vi12, FAN_END(vi4)
+        nop                             | iaddiu vi11, vi4, FAN_POINTS
         sub.xy vf4, vf0, vf0            | nop
         nop                             | isub vi1, vi12, vi11
         nop                             | mfir.w vf2, vi1
@@ -785,7 +785,7 @@ B_fillSum:
         nop                             | ibne vi11, vi12, B_fillSum
         nop                             | nop
         mulq.xy vf4, vf4, q             | waitq
-        sub.w vf5, vf0, vf0             | iaddiu vi11, vi4, 15
+        sub.w vf5, vf0, vf0             | iaddiu vi11, vi4, FAN_POINTS
         add.w vf6, vf0, vf0             | nop
         add.w vf7, vf6, vf6             | nop
 B_fillAngle:
@@ -808,7 +808,7 @@ B_fillAngle:
 B_fillStore:
         nop                             | ibne vi11, vi12, B_fillAngle
         nop                             | sq.xyzw vf3, -1(vi11)
-        nop                             | iaddiu vi11, vi4, 16
+        nop                             | iaddiu vi11, vi4, FAN_POINTS + 1
 B_fillInsert:
         nop                             | iaddi vi1, vi11, -1
 B_fillSink:
@@ -822,7 +822,7 @@ B_fillSink:
         nop                             | fsand vi2, STATUS_NEGATIVE
         nop                             | nop
         nop                             | ibeq vi2, vi0, B_fillInserted
-        nop                             | iaddiu vi2, vi4, 15
+        nop                             | iaddiu vi2, vi4, FAN_POINTS
         nop                             | sq.xyzw vf9, 1(vi1)
         nop                             | sq.xyzw vf10, 0(vi1)
         nop                             | ibne vi1, vi2, B_fillSink
@@ -833,12 +833,12 @@ B_fillInserted:
         nop                             | ibne vi11, vi12, B_fillInsert
         nop                             | nop
         nop                             | lq.xyzw vf2, 0(vi3)
-        nop                             | iaddiu vi2, vi4, 14
+        nop                             | iaddiu vi2, vi4, FAN_GIF_TAG
         nop                             | isub vi1, vi12, vi2
         nop                             | iaddiu vi1, vi1, GIF_TAG_EOP - 1 ; and the count
         nop                             | sq.xyzw vf2, 0(vi2)
         nop                             | isw.x vi1, 0(vi2)
-        nop                             | iaddiu vi11, vi4, 15
+        nop                             | iaddiu vi11, vi4, FAN_POINTS
 B_fillClear:
         nop                             | sqi.w vf5, (vi11++)
         nop                             | nop
@@ -862,9 +862,9 @@ B_ReturnToRoutine:
 ; edges to w (SCREEN_SCALE_X, SCREEN_SCALE_Y, 1, 1), vf20 the fog terms (z: the largest w). Link vi14.
 ; ---------------------------------------------------------------------------------------------
 B_ClipSetup:
-        nop                             | lq.xyzw vf17, 0(vi0)
-        nop                             | lq.xyzw vf16, 1(vi0)
-        nop                             | lq.xyzw vf20, 8(vi4)
+        nop                             | lq.xyzw vf17, VU1_PROJECTION_SCALE(vi0)
+        nop                             | lq.xyzw vf16, VU1_PROJECTION_OFFSET(vi0)
+        nop                             | lq.xyzw vf20, BATCH_FOG(vi4)
         maxw.zw vf19, vf0, vf0          | div q, vf0.w, vf17.x
         mulx.w vf16, vf0, vf20          | loi SCREEN_SCALE_X
         addi.x vf19, vf0, i             | loi SCREEN_SCALE_Y
