@@ -30,6 +30,9 @@ enum SneakCurveOpenEnds {
     SNEAK_CURVE_BOTH_ENDS_OPEN = 0x3,
 };
 
+// How far from the ends of a sneak curve the player stays.
+#define SNEAK_CURVE_END_MARGIN 30.0f
+
 // A wall or ledge the player sneaks along.
 struct SneakCurve : PathCurveObject {
     PathCurveObjectLink link; // in g_sneakCurveList

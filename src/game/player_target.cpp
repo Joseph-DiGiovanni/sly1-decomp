@@ -318,11 +318,9 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
 #define LEAP_TIME_STEP 0.25f
 #define LEAP_TIME_MIN 0.25f
 #define LEAP_TIME_MAX 3.0f
-// The first step of a search along a climbable, how far from its ends a leap to it lands, and how far from the ends of
-// a sneak curve he stays.
+// The first step of a search along a climbable, and how far from its ends a leap to it lands.
 #define CLIMB_SEARCH_STEP 100.0f
 #define CLIMB_EDGE_INSET 50.0f
-#define CURVE_EDGE_INSET 30.0f
 // Sneaking: the least push of the stick, and the speeds that pick the SneakPhase.
 #define SNEAK_STICK_DEAD_ZONE 0.2f
 #define SNEAK_FAST_SPEED 45.0f
@@ -862,8 +860,9 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
         }
         LandingScoreContext search(self, sneakCurve);
         f32 curveLength;
-        FindLocalMinimum(ScoreSneakCurveAt, &search, nearestLength, g_sneakCurveSearchStep, CURVE_EDGE_INSET,
-                         sneakCurve->curve->vt->endLength(sneakCurve->curve) - CURVE_EDGE_INSET, &curveLength, &cost);
+        FindLocalMinimum(ScoreSneakCurveAt, &search, nearestLength, g_sneakCurveSearchStep, SNEAK_CURVE_END_MARGIN,
+                         sneakCurve->curve->vt->endLength(sneakCurve->curve) - SNEAK_CURVE_END_MARGIN,
+                         &curveLength, &cost);
         cost *= costWeight;
         if (sneakCurve != target) {
             if (cost >= maxCost) {
@@ -1083,9 +1082,9 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
         if (self->sneakCurve && !self->sneakCurve->curve->wrap) {
             f32 lo;
             f32 hi;
-            ApproachValueWithRamp(self->sneakCurvePos, CURVE_EDGE_INSET, g_gameClock.dt, &ramp, &lo);
+            ApproachValueWithRamp(self->sneakCurvePos, SNEAK_CURVE_END_MARGIN, g_gameClock.dt, &ramp, &lo);
             PathCurve* curve = self->sneakCurve->curve;
-            ApproachValueWithRamp(self->sneakCurvePos, curve->lengths[curve->count - 1] - CURVE_EDGE_INSET,
+            ApproachValueWithRamp(self->sneakCurvePos, curve->lengths[curve->count - 1] - SNEAK_CURVE_END_MARGIN,
                                   g_gameClock.dt, &ramp, &hi);
             limitedSpeed = ClampBetween(sideSpeed, lo, hi);
         } else {

@@ -41,8 +41,6 @@
 // How far the player stands off a sneak curve, a sneak point's circle or a barrel in each sneak mode.
 #define SNEAK_STAND_OFF 20.0f
 #define SNEAK_REVERSED_STAND_OFF 70.0f
-// How far from the ends of a sneak curve that is not a closed loop the player is kept.
-#define SNEAK_CURVE_END_MARGIN 30.0f
 
 ObjectList g_sneakCurveList = { NULL };
 ObjectList g_sneakPointList = { NULL };
