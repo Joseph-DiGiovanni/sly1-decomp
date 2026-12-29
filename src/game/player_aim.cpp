@@ -86,7 +86,7 @@ Vec4 g_jumpAttackAimOffset = { 125.0f, 0.0f, 0.0f, 0.0f };
 s32 g_forceForehand = 0;
 s32 g_forceBackhand = 0;
 
-// Ends the cane's mode: lets go of what it held, with its sound, and has him just stand after a standing attack.
+// Ends the cane's mode: lets go of what it held, with its sound, and stands him up after a standing attack or a recoil.
 static inline void LeavePlayerCaneMode(Player* self)
 {
     s32 releaseSound;
@@ -115,7 +115,7 @@ static inline void LeavePlayerCaneMode(Player* self)
     }
 }
 
-// Has the parts that ease toward an animation's pose reach it in delay seconds.
+// Makes the parts that ease toward an animation's pose reach it in delay seconds.
 static inline void ReachAnimationPoseWithin(AnimationPlayer* player, f32 delay)
 {
     for (TrackPoseSource* follower = (TrackPoseSource*)player->followers.head; follower;
@@ -283,7 +283,7 @@ void SetPlayerCaneMode(Player* self, s32 mode)
         anim = self->backhandRecoilAnim;
         break;
     }
-    // The clip goes on from where it was.
+    // The clip of the new stance goes on from where the old one was.
     if (stanceChanged) {
         f32 playing = self->caneAnimPlayer->speed;
         start = self->caneAnimPlayer->time;
@@ -334,9 +334,8 @@ void UpdatePlayerAimTarget(Player* self)
     }
 }
 
-// The player's reaction to Square: lets go of a hook, or attacks with the cane. A press counts for
-// SQUARE_PRESS_WINDOW, so that the next attack of a combo can be asked for early; it starts once the clip
-// allows it.
+// Handles Square: lets go of a hook, or attacks with the cane. A press counts for SQUARE_PRESS_WINDOW, so that it can
+// come before the clip of one attack allows the next.
 void HandlePlayerSquareButton(Player* self, PadRecord* pad)
 {
     s32 mayAttack = 1;
@@ -458,7 +457,7 @@ void FindNearestAimSpotAhead(Player* self, s32 attackMask, Vec4* offset, AimSpot
     *outDir = wayToBest;
 }
 
-// Makes a spot, or none, what the player aims at, in place of a hook or a climbable.
+// Aims the player at a spot, or at nothing, in place of a hook or a climbable.
 static inline void TakeAimTarget(Player* self, AimSpot* spot)
 {
     self->swingHook = NULL;
