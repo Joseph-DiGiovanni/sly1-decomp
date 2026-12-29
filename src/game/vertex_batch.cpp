@@ -2,6 +2,7 @@
 // The vertex batch (vertex_batch.h): the packets of unlit and lit triangle strips built a vertex at a time.
 #include "common.h"
 #include "placed_object.h"
+#include "placed_model_parts.h"
 #include "material.h"
 #include "packet_writer.h"
 #include "vertex_batch.h"
@@ -25,31 +26,6 @@
 #include "functions/memory_set.h"
 #include "functions/render_frame.h"
 #include "vu_programs.h"
-
-// The headers of the unlit and the lit vertex packet, as VU1 reads them (docs/VU_MICROCODE.md): the
-// addresses of the packet's parts, in quadwords. Each quadword of VU1's takes four of a header's halfwords.
-struct UnlitUnpackHeader {
-    u16 arrayOffset;        // the vertices, arrayStride quadwords each
-    u16 frameDataOffset;
-    u8 reserved0[4];
-    u16 frameOffsets[4];    // the GIF tags of each of the material's passes
-    u16 arrayStride;        // the quadwords of a vertex
-    u8 reserved1[6];
-};
-
-struct LitUnpackHeader {
-    u16 arrayOffset;
-    u16 arraysEnd;          // where the lit programs' loops over the vertices stop
-    u8 reserved0[4];
-    u16 frameOffsets[3];
-    u16 lightAccumulators;  // a quadword of light per vertex, which the programs add into
-    u16 arrayStride;        // the quadwords of a vertex
-    u8 reserved1[6];
-};
-
-#define VERTEX_PACKET_HEADER_QUADS (sizeof(UnlitUnpackHeader) / (4 * sizeof(u16)))
-
-typedef char check_LitUnpackHeader[sizeof(LitUnpackHeader) == sizeof(UnlitUnpackHeader) ? 1 : -1];
 
 VertexBatch::VertexBatch()
 {
@@ -138,7 +114,7 @@ static inline void WritePassGifTags(VertexBatch* batch, MaterialPass* pass, s32 
 // coordinates, positions and colors, and the GIF tags of the material.
 void BuildUnlitVertexPacket(VertexBatch* batch)
 {
-    UnlitUnpackHeader* header;
+    StripUnpackHeader* header;
     Vec3* texCoords;
     VifPoint* points;
     u8* colors;
@@ -146,13 +122,13 @@ void BuildUnlitVertexPacket(VertexBatch* batch)
     BatchVertex* vertex;
 
     s32 address = VERTEX_PACKET_ARRAYS_ADDR;
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, VERTEX_PACKET_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL,
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, STRIP_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL,
                      &header);
-    FillMemory(header, 0, sizeof(UnlitUnpackHeader));
+    FillMemory(header, 0, sizeof(StripUnpackHeader));
     header->arrayStride = VERTEX_PACKET_UNLIT_STRIDE;
     header->arrayOffset = address;
     address += batch->vertexCount * VERTEX_PACKET_UNLIT_STRIDE;
-    header->frameDataOffset = address;
+    header->arraysEnd = address;
     WriteVifStcycl(&g_vifPacketWriter, 1, VERTEX_PACKET_UNLIT_STRIDE);
     // The w of a position is its fog term, with 0x8000 over it for a vertex that draws nothing.
     ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V3_32, batch->vertexCount,
@@ -197,7 +173,7 @@ void BuildUnlitVertexPacket(VertexBatch* batch)
 // its lights between the programs that start and finish the lighting.
 void BuildLitVertexPacket(VertexBatch* batch)
 {
-    LitUnpackHeader* header;
+    StripUnpackHeader* header;
     VifPoint* points;
     Mat4* normals;
     u8* colors;
@@ -206,16 +182,16 @@ void BuildLitVertexPacket(VertexBatch* batch)
     s32 i;
     BatchVertex* vertex;
 
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, VERTEX_PACKET_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL,
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, STRIP_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL,
                      &header);
-    FillMemory(header, 0, sizeof(LitUnpackHeader));
+    FillMemory(header, 0, sizeof(StripUnpackHeader));
     header->arrayStride = VERTEX_PACKET_LIT_STRIDE;
     header->arrayOffset = address;
     address += batch->vertexCount * VERTEX_PACKET_LIT_STRIDE;
     header->arraysEnd = address;
     // Room up to a multiple of four vertices, as the programs light four at a time.
     address += (ALIGN_UP(batch->vertexCount, 4) - batch->vertexCount) * VERTEX_PACKET_LIT_STRIDE;
-    header->lightAccumulators = address;
+    header->vertexScratch = address;
     address += batch->vertexCount;
     WriteVifStcycl(&g_vifPacketWriter, 1, VERTEX_PACKET_LIT_STRIDE);
     // w is the fog's base, plus 0x8000 for a vertex that draws nothing and 0x7000 for one that does.
@@ -285,7 +261,7 @@ void BuildLitVertexPacket(VertexBatch* batch)
     for (s32 passIndex = 0; passIndex < batch->material->passCount; passIndex++) {
         MaterialPass* pass = &batch->material->passes[passIndex];
         WritePassGifTags(batch, pass, address);
-        header->frameOffsets[slot++] = address;
+        header->litFrameOffsets[slot++] = address;
         address += pass->frameQuadwords;
     }
     WriteVifMscalf(&g_vifPacketWriter, g_litBatchFinishProgram);

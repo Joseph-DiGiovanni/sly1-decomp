@@ -503,10 +503,6 @@ void ReadPlacedObjectModel(PlacedObjectModel* self, BufferedStream* stream, Plac
     CollectModelAnimators(self);
 }
 
-// The quadwords of the headers, each four halfwords unpacked.
-#define STRIP_HEADER_QUADS (sizeof(StripUnpackHeader) / (4 * sizeof(u16)))
-#define OUTLINE_HEADER_QUADS (sizeof(OutlineUnpackHeader) / (4 * sizeof(u16)))
-
 // By the number of bones a vertex is weighted to: the STMASK that fills the fields past its weights from the row
 // register (two bits a field, 01 for the row), which holds zeros, and the UNPACK format of the weights.
 #define BONE_WEIGHT_STMASKS { 0, 0x54545454, 0x50505050, 0x40404040, 0 }

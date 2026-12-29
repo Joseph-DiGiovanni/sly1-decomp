@@ -46,7 +46,8 @@ struct MorphTargetIndices {
 };
 
 // The header the group programs read in a batch buffer (VERTEX_PACKET_HEADER_ADDR): where each block of the
-// strip is, in quadwords from TOP. Written into the strip's first packet (ModelStrip::unpack).
+// strip is, in quadwords from TOP. Written into the strip's first packet (ModelStrip::unpack), and into that of a
+// vertex batch (vertex_batch.cpp).
 struct StripUnpackHeader {
     u16 arrayOffset;        // the interleaved vertex arrays
     u16 arraysEnd;
@@ -64,6 +65,8 @@ struct StripUnpackHeader {
     u16 reserved[2];        // sent as 0; the microprograms keep flags of their own in their place
 };
 typedef char check_StripUnpackHeader[sizeof(StripUnpackHeader) == 0x18 ? 1 : -1];
+// Its quadwords in VU memory, each four halfwords unpacked.
+#define STRIP_HEADER_QUADS (sizeof(StripUnpackHeader) / (4 * sizeof(u16)))
 
 // The same for an outline (OUTLINE_VU_HEADER_ADDR, particle_outline.vsm; ModelOutline::unpack).
 struct OutlineUnpackHeader {
@@ -77,6 +80,7 @@ struct OutlineUnpackHeader {
     u16 reserved;
 };
 typedef char check_OutlineUnpackHeader[sizeof(OutlineUnpackHeader) == 0x10 ? 1 : -1];
+#define OUTLINE_HEADER_QUADS (sizeof(OutlineUnpackHeader) / (4 * sizeof(u16)))
 
 // A bone of a skinned model (PlacedObjectModel::bones): the object that moves it
 // (BindModelBones) and the matrix that takes a vertex from the model's rest pose to where the bone has it
