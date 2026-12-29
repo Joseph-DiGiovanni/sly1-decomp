@@ -26,6 +26,13 @@ ShiftJisCharacter g_shiftJisRanges[] = {
     { 0x824F, '0' }, { 0x8260, 'A' }, { 0x8281, 'a' }, { 0, 0 }
 };
 
+// The entries of g_shiftJisRanges.
+enum ShiftJisRange {
+    SHIFT_JIS_RANGE_DIGITS = 0,
+    SHIFT_JIS_RANGE_CAPITALS = 1,
+    SHIFT_JIS_RANGE_SMALL_LETTERS = 2,
+};
+
 extern const char g_unusedKanjiTag[] = ".Kanji.";
 
 // Returns the Shift-JIS code of a printable ASCII character, or 0 for any other.
@@ -34,19 +41,19 @@ u16 MapAsciiToShiftJis(u8 ch)
     // For punctuation, 1 + the digits and letters that come before its run in ASCII (so
     // ch - ' ' - (punctuationSkip - 1) is its index in g_shiftJisPunctuation); 0 for a range.
     s32 punctuationSkip = 0;
-    s32 rangeIndex;
+    s32 range;                  // a ShiftJisRange, for a digit or a letter
     if (ch >= ' ' && ch < '0') {
         punctuationSkip = 1;
     } else if (ch >= '0' && ch <= '9') {
-        rangeIndex = 0;
+        range = SHIFT_JIS_RANGE_DIGITS;
     } else if (ch >= ':' && ch < 'A') {
         punctuationSkip = 1 + 10;
     } else if (ch >= 'A' && ch <= 'Z') {
-        rangeIndex = 1;
+        range = SHIFT_JIS_RANGE_CAPITALS;
     } else if (ch >= '[' && ch < 'a') {
         punctuationSkip = 1 + 10 + 26;
     } else if (ch >= 'a' && ch <= 'z') {
-        rangeIndex = 2;
+        range = SHIFT_JIS_RANGE_SMALL_LETTERS;
     } else if (ch >= '{' && ch <= '~') {
         punctuationSkip = 1 + 10 + 26 + 26;
     } else {
@@ -58,7 +65,7 @@ u16 MapAsciiToShiftJis(u8 ch)
         ShiftJisCharacter* entry = &g_shiftJisPunctuation[ch - (punctuationSkip + ' ' - 1)];
         code = entry->code;
     } else {
-        code = g_shiftJisRanges[rangeIndex].code + ch - g_shiftJisRanges[rangeIndex].ascii;
+        code = g_shiftJisRanges[range].code + ch - g_shiftJisRanges[range].ascii;
     }
     return code;
 }
