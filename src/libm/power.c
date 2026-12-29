@@ -83,17 +83,18 @@ f32 Power(f32 x, f32 y)
             ReportMathError(&error, MATH_ERRNO_DOMAIN);
         } else {
             /* An overflow, negative for a negative number to an odd power (half of y has a fraction). */
+            f32 halfY;
             StartError(&error, MATH_ERROR_OVERFLOW, x, y);
             if (g_mathErrorMode == MATH_ERROR_MODE_FINITE) {
                 error.result = F32_MAX;
-                y *= 0.5;
-                if ((double)x < 0.0 && RoundToInteger((double)y) != (double)y) {
+                halfY = y * 0.5;
+                if (x < 0.0 && RoundToInteger(halfY) != halfY) {
                     error.result = -F32_MAX;
                 }
             } else {
                 error.result = g_mathInfinity;
-                y *= 0.5;
-                if ((double)x < 0.0 && RoundToInteger((double)y) != (double)y) {
+                halfY = y * 0.5;
+                if (x < 0.0 && RoundToInteger(halfY) != halfY) {
                     error.result = -g_mathInfinity;
                 }
             }
