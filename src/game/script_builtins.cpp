@@ -1418,7 +1418,7 @@ ScriptValue GetScriptElement(s32 count, ScriptValue* args, ScriptScope* scope)
     ScriptCell* index = args[1].list;
     switch (args[0].tag) {
     case SCRIPT_TAG_VECTOR:
-        SetScriptValueFloat(&result, args[0].triple->v[index->value.i]);
+        SetScriptValueFloat(&result, (*args[0].vector)[index->value.i]);
         break;
     case SCRIPT_TAG_MATRIX: {
         s32 rowIndex = index->value.i;
