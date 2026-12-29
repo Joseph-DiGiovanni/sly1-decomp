@@ -1,73 +1,53 @@
 // SPDX-License-Identifier: CC0-1.0
-// The motion compensation for the MPEG library (src/sdk/mpeg_motion_compensation.cpp): eighteen
-// routines built on the EE's 128-bit multimedia instructions, here in C over 128-bit values.
+// The MPEG library's motion compensation. Sixteen routines predict one block of a macroblock from the
+// reference picture: the functions of g_lumaBlockFunctions and g_chromaBlockFunctions
+// (src/sdk/mpeg_macroblock.cpp), by the motion vector's half-pixel bits and by whether the prediction is
+// the first (Fetch) or is averaged with the one already there (Blend). Two more write a finished
+// macroblock to the picture.
 //
-// Sixteen of them predict one block of a macroblock from the reference picture. QueuePrediction
-// (src/sdk/mpeg_macroblock.cpp) picks one from g_lumaBlockFunctions or g_chromaBlockFunctions by
-// the motion vector's half-pixel bits and by whether the prediction is the first (Fetch...) or a
-// second one averaged with it (Blend...), and fills in the MpegBlockPart they read. The other two
-// write a finished macroblock to the picture as bytes clamped to 0..255.
+// The reference macroblocks lie in the decoder's work area column by column, one under the other, 0x180
+// bytes each: 16 rows of 16 luma bytes, then 8 rows of 8 Cb bytes and 8 rows of 8 Cr bytes. src0 points
+// into one column and src1 to the same place in the column to its right, so a row of source pixels is the
+// tail of src0's row followed by the head of src1's. The first `rows` rows come from the macroblock the
+// block starts in, the `rest` after them from the one below. The prediction is written as halfwords, 16 to
+// a luma row and 8 to a chroma row, and its rows are twice the source's stride apart, so that a field
+// prediction writes every other row.
 //
-// The reference macroblocks sit in the decoder's work area column by column, one under the other,
-// 0x180 bytes each: 16 rows of 16 luma bytes, then 8 rows of 8 Cb bytes and 8 rows of 8 Cr bytes.
-// src0 points into one column and src1 to the same place in the column to its right, so a row of
-// source pixels at a horizontal offset is the tail of src0's row followed by the head of src1's.
-// The first `rows` rows come from the macroblock the block starts in, the `rest` after them from
-// the one below. The prediction is written as halfwords, 16 to a luma row and 8 to a chroma row,
-// with a row step of twice the source's stride (field predictions write every other row).
+// The routines run for every macroblock of every movie frame, and C on one pixel at a time is several times
+// too slow. So they work on a row of pixels at once, in 128-bit values, with the EE's multimedia
+// instructions, each in a helper of its own.
 //
-// Why assembly: the routines run for every macroblock of every movie frame, and C's arithmetic
-// one pixel at a time is several times too slow for the movies to keep up. The EE's multimedia
-// instructions work on a row of 8 or 16 pixels at once, and C cannot express them, so each one
-// used here is a static inline helper of one instruction (FunnelShift, two: the shift amount and
-// the shift; FunnelShiftBoth, three) on u128 values, each a whole row in one 128-bit value.
-// Loads and stores of 16 bytes are plain C on u128, one quadword each.
-//
-// For speed (none of it changes a result): a routine that shifts every row by one amount sets
-// the shift once (SetShift); the chroma pairs take the pixels to the right from the shifted row
-// with 64-bit shifts instead of a second shift amount; the chroma routines do their two blocks
-// one after the other in straight code; the rounding of AveragePositiveH subtracts a comparison's
-// -1 instead of adding its shifted 1; and the clamps do four rows a pass, all read before any is
-// written (their destination is the picture, never one of their sources).
-//
-// The code keeps every detail of the game's results, including those no caller exercises:
-// - The 16-byte loads and stores (lq, sq) ignore an address's low four bits, and the shift its
-//   amount's high bits. The chroma sources are read as two 8-byte words (ld), which fault on an
-//   address that is not a multiple of 8; the callers' addresses are aligned in any case.
-// - A chroma row's 16 source bytes are rotated by the offset, so a chroma offset over 8 wraps to
-//   the row's start (the callers' are below 8).
-// - The row loops test their count after a row, so a count of zero or less still makes one row,
-//   except where the first count is tested before the loop (the vertical half-pixel routines).
-// - The chroma routines with a vertical half pixel take the rows from the macroblock below only
-//   if the low 16 bits of `rest` are not zero; the others if `rest` is not zero.
-// - Blending averages with the halfwords already there in 16-bit arithmetic. Most halves of a row
-//   round the average up; the chroma rows and the right half of the luma rows that have a half
-//   pixel in only one direction round up only when the 16-bit sum is positive as a signed
-//   halfword. For the pixels a Fetch routine leaves there (sums 0..510) both are (a + b + 1) / 2.
-// - BlendLumaBlockHalfBoth rounds its first row's mean of four pixels with + 2, then every later
-//   row with + 1: the game sets its rounding register to 1 for the blend inside the loop.
+// What depends on the arithmetic's details:
+// - Blending rounds the average up in 16-bit arithmetic. The chroma rows, and the right half of the luma
+//   rows with a half pixel in one direction only, round up only where the sum is positive as a signed
+//   halfword. For the values a Fetch routine leaves both are (a + b + 1) / 2.
+// - A loop tests its count after a row, so a count of zero or less still makes one row, but where the count
+//   is tested ahead of the loop (the routines with a vertical half pixel).
+// - The chroma routines with a vertical half pixel take rows from the macroblock below only when the low
+//   16 bits of `rest` are not zero.
+// - 16-byte loads and stores ignore an address's low four bits.
 #include "common.h"
 #include "mpeg_block_part.h"
 #include "u128.h"
 #include "functions/mpeg_motion_compensation.h"
 
-// The reference macroblocks' layout in the work area.
+// A reference macroblock's bytes of luma, and of each of its two chroma blocks.
 #define LUMA_BYTES 256
 #define CHROMA_BLOCK_BYTES 64
-// What a luma source skips after the rows of one macroblock: its chroma, up to the luma of the
-// macroblock below. A chroma source skips the rest of that macroblock after its Cb or Cr rows.
+// How far a luma or a chroma source is, after its last row in one macroblock, from its first in the one
+// below.
 #define LUMA_TO_NEXT_MACROBLOCK (MPEG_MACROBLOCK_BYTES - LUMA_BYTES)
 #define CHROMA_TO_NEXT_MACROBLOCK (MPEG_MACROBLOCK_BYTES - CHROMA_BLOCK_BYTES)
 // The Cr block's place in the prediction, after the Cb block's 8 rows of 8 halfwords.
 #define CR_PREDICTION_OFFSET 0x80
-// A macroblock in the scratchpad buffers: 16x16 luma and two 8x8 chroma halfwords, in rows of 16.
+// The rows of 16 halfwords a decoded macroblock has: 16 of luma, then 4 for each chroma block.
 #define MACROBLOCK_ROWS 24
 
-// The 16 bytes at p (lq, sq).
+// The 16 bytes at p.
 #define QUAD(p) (*(u128*)(p))
 #define CONST_QUAD(p) (*(const u128*)(p))
 
-// The multimedia instructions. Halfword lanes are 16-bit, bytes 8-bit; ($0) is zero.
+// The multimedia instructions. A name that ends in H works on each halfword.
 
 // The 16 bytes starting `bytes` bytes into the 32 of low then high: mtsab, qfsrv.
 static __inline__ u128 FunnelShift(u128 high, u128 low, s32 bytes)
@@ -88,11 +68,10 @@ static __inline__ void FunnelShiftBoth(u128 high, u128 low, s32 bytes, u128* for
     *backward = b;
 }
 
-// A routine that shifts every row by the same amount sets the shift amount register (SA) once:
-// SetShift is mtsab alone, and Funnel qfsrv alone. C does not see SA, so SetShift
-// returns a value that stands for it and Funnel takes that value as an input it does not read:
-// a qfsrv then cannot be placed before the mtsab whose amount it uses. Only routines with one
-// amount use them (no other mtsab can come between).
+// FunnelShift in two parts, for a routine that shifts every row by the same amount: SetShift sets the
+// shift amount register, and Funnel shifts by it. The compiler does not know that register, so SetShift
+// returns a value that stands for it, which Funnel takes and does not read; that keeps the two in order.
+// FunnelShift sets the register too, so the two ways cannot be mixed in a routine.
 typedef s32 Shift;
 
 static __inline__ Shift SetShift(s32 bytes)
@@ -229,8 +208,6 @@ static __inline__ u128 BytesLowOf(u64 v)
     return r;
 }
 
-// Built from those.
-
 // 1 in each halfword.
 static __inline__ u128 OnesH(void)
 {
@@ -243,8 +220,7 @@ static __inline__ u128 AverageH(u128 a, u128 b, u128 ones)
     return ShiftRightH(AddH(AddH(a, b), ones), 1);
 }
 
-// The same, adding the 1 only where the 16-bit sum is positive as a signed halfword: subtracting
-// the comparison's 0xFFFF (-1) there.
+// The same, adding the 1 only where the sum is positive as a signed halfword: PositiveH gives -1 there.
 static __inline__ u128 AveragePositiveH(u128 a, u128 b)
 {
     u128 sum = AddH(a, b);
@@ -266,7 +242,8 @@ static __inline__ u128 LumaRow(const u8* src0, const u8* src1, Shift sa)
 }
 
 // A luma row's 16 source pixels and the 16 one to the right of each, as halfwords.
-static __inline__ void LumaRowPairs(const u8* src0, const u8* src1, s32 shift, u128* lo, u128* hi, u128* rightLo, u128* rightHi)
+static __inline__ void LumaRowPairs(const u8* src0, const u8* src1, s32 shift, u128* lo, u128* hi,
+                                    u128* rightLo, u128* rightHi)
 {
     u128 pixels, swapped, next;
 
@@ -295,9 +272,8 @@ static __inline__ u128 ChromaRow(const u8* src0, const u8* src1, Shift sa)
     return Funnel(row, row, sa);
 }
 
-// A chroma row's 8 source pixels as halfwords and the 8 one to the right of each. The pixels
-// are the rotated row's low 8 bytes, those to their right its bytes 1 to 8: the low doubleword
-// shifted down a byte, with the high doubleword's first byte put on top.
+// A chroma row's 8 source pixels as halfwords and the 8 one to the right of each, which are the rotated
+// row's bytes 1 to 8: its low doubleword shifted down a byte, with the high one's first byte on top.
 static __inline__ void ChromaRowPairs(const u8* src0, const u8* src1, Shift sa, u128* pixels, u128* right)
 {
     u128 row = ChromaRow(src0, src1, sa);
@@ -306,6 +282,7 @@ static __inline__ void ChromaRowPairs(const u8* src0, const u8* src1, Shift sa, 
     *right = BytesLowOf(LowDwordDownByte(row) | HighDword(row) << 56);
 }
 
+// Predicts a luma block at a whole pixel.
 void FetchLumaBlock(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -335,7 +312,7 @@ void FetchLumaBlock(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlock.
+// FetchChromaBlock for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void FetchChromaComponent(MpegBlockPart* part, s32 component, Shift sa)
 {
     const u8* src0 = part->src0 + component * CHROMA_BLOCK_BYTES;
@@ -361,6 +338,7 @@ static __inline__ void FetchChromaComponent(MpegBlockPart* part, s32 component, 
     }
 }
 
+// The same for the two chroma blocks.
 void FetchChromaBlock(MpegBlockPart* part)
 {
     Shift sa = SetShift(part->offset);
@@ -369,6 +347,7 @@ void FetchChromaBlock(MpegBlockPart* part)
     FetchChromaComponent(part, 1, sa);
 }
 
+// Predicts a luma block halfway between two rows, the mean of each pixel and the one below it.
 void FetchLumaBlockHalfVertical(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -409,7 +388,7 @@ void FetchLumaBlockHalfVertical(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlockHalfVertical.
+// FetchChromaBlockHalfVertical for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void FetchChromaComponentHalfVertical(MpegBlockPart* part, s32 component,
                                                         u128 ones, Shift sa)
 {
@@ -443,6 +422,7 @@ static __inline__ void FetchChromaComponentHalfVertical(MpegBlockPart* part, s32
     }
 }
 
+// The same for the two chroma blocks.
 void FetchChromaBlockHalfVertical(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -452,6 +432,7 @@ void FetchChromaBlockHalfVertical(MpegBlockPart* part)
     FetchChromaComponentHalfVertical(part, 1, ones, sa);
 }
 
+// Predicts a luma block halfway between two columns, the mean of each pixel and the one to its right.
 void FetchLumaBlockHalfHorizontal(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -483,7 +464,7 @@ void FetchLumaBlockHalfHorizontal(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlockHalfHorizontal.
+// FetchChromaBlockHalfHorizontal for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void FetchChromaComponentHalfHorizontal(MpegBlockPart* part, s32 component,
                                                           u128 ones, Shift sa)
 {
@@ -513,6 +494,7 @@ static __inline__ void FetchChromaComponentHalfHorizontal(MpegBlockPart* part, s
     }
 }
 
+// The same for the two chroma blocks.
 void FetchChromaBlockHalfHorizontal(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -522,6 +504,7 @@ void FetchChromaBlockHalfHorizontal(MpegBlockPart* part)
     FetchChromaComponentHalfHorizontal(part, 1, ones, sa);
 }
 
+// Predicts a luma block halfway between both, the mean of four pixels.
 void FetchLumaBlockHalfBoth(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -562,7 +545,7 @@ void FetchLumaBlockHalfBoth(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of FetchChromaBlockHalfBoth.
+// FetchChromaBlockHalfBoth for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void FetchChromaComponentHalfBoth(MpegBlockPart* part, s32 component, u128 twos,
                                                     Shift sa)
 {
@@ -599,6 +582,7 @@ static __inline__ void FetchChromaComponentHalfBoth(MpegBlockPart* part, s32 com
     }
 }
 
+// The same for the two chroma blocks.
 void FetchChromaBlockHalfBoth(MpegBlockPart* part)
 {
     u128 twos = AddH(OnesH(), OnesH());
@@ -608,6 +592,7 @@ void FetchChromaBlockHalfBoth(MpegBlockPart* part)
     FetchChromaComponentHalfBoth(part, 1, twos, sa);
 }
 
+// Averages what FetchLumaBlock predicts with the prediction already there.
 void BlendLumaBlock(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -638,7 +623,7 @@ void BlendLumaBlock(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlock.
+// BlendChromaBlock for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void BlendChromaComponent(MpegBlockPart* part, s32 component, Shift sa)
 {
     const u8* src0 = part->src0 + component * CHROMA_BLOCK_BYTES;
@@ -664,6 +649,7 @@ static __inline__ void BlendChromaComponent(MpegBlockPart* part, s32 component, 
     }
 }
 
+// The same for the two chroma blocks.
 void BlendChromaBlock(MpegBlockPart* part)
 {
     Shift sa = SetShift(part->offset);
@@ -672,6 +658,7 @@ void BlendChromaBlock(MpegBlockPart* part)
     BlendChromaComponent(part, 1, sa);
 }
 
+// Averages what FetchLumaBlockHalfVertical predicts with the prediction already there.
 void BlendLumaBlockHalfVertical(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -712,7 +699,7 @@ void BlendLumaBlockHalfVertical(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlockHalfVertical.
+// BlendChromaBlockHalfVertical for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void BlendChromaComponentHalfVertical(MpegBlockPart* part, s32 component,
                                                         u128 ones, Shift sa)
 {
@@ -746,6 +733,7 @@ static __inline__ void BlendChromaComponentHalfVertical(MpegBlockPart* part, s32
     }
 }
 
+// The same for the two chroma blocks.
 void BlendChromaBlockHalfVertical(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -755,6 +743,7 @@ void BlendChromaBlockHalfVertical(MpegBlockPart* part)
     BlendChromaComponentHalfVertical(part, 1, ones, sa);
 }
 
+// Averages what FetchLumaBlockHalfHorizontal predicts with the prediction already there.
 void BlendLumaBlockHalfHorizontal(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -786,7 +775,7 @@ void BlendLumaBlockHalfHorizontal(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlockHalfHorizontal.
+// BlendChromaBlockHalfHorizontal for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void BlendChromaComponentHalfHorizontal(MpegBlockPart* part, s32 component,
                                                           u128 ones, Shift sa)
 {
@@ -816,6 +805,7 @@ static __inline__ void BlendChromaComponentHalfHorizontal(MpegBlockPart* part, s
     }
 }
 
+// The same for the two chroma blocks.
 void BlendChromaBlockHalfHorizontal(MpegBlockPart* part)
 {
     u128 ones = OnesH();
@@ -825,6 +815,8 @@ void BlendChromaBlockHalfHorizontal(MpegBlockPart* part)
     BlendChromaComponentHalfHorizontal(part, 1, ones, sa);
 }
 
+// Averages what FetchLumaBlockHalfBoth predicts with the prediction already there. The first row rounds
+// its mean of four up from the half, every later one from three quarters.
 void BlendLumaBlockHalfBoth(MpegBlockPart* part)
 {
     const u8* src0 = part->src0;
@@ -835,7 +827,6 @@ void BlendLumaBlockHalfBoth(MpegBlockPart* part)
     s32 rows = part->rows;
     s32 rest = part->rest;
     u128 ones = OnesH();
-    // The first row computed rounds its mean of four with 2, every later one with 1.
     u128 rounding = AddH(ones, ones);
     u128 lo, hi, rightLo, rightHi, aboveLo, aboveHi;
 
@@ -867,7 +858,7 @@ void BlendLumaBlockHalfBoth(MpegBlockPart* part)
     }
 }
 
-// One of the two chroma blocks (component 0, Cb, or 1, Cr) of BlendChromaBlockHalfBoth.
+// BlendChromaBlockHalfBoth for one of the two, component 0 (Cb) or 1 (Cr).
 static __inline__ void BlendChromaComponentHalfBoth(MpegBlockPart* part, s32 component, u128 twos,
                                                     Shift sa)
 {
@@ -904,6 +895,7 @@ static __inline__ void BlendChromaComponentHalfBoth(MpegBlockPart* part, s32 com
     }
 }
 
+// The same for the two chroma blocks.
 void BlendChromaBlockHalfBoth(MpegBlockPart* part)
 {
     u128 twos = AddH(OnesH(), OnesH());
@@ -919,13 +911,11 @@ static __inline__ u128 ClampRow(u128 lo, u128 hi, u128 max)
     return PackBytes(NonNegativeH(MinH(hi, max)), NonNegativeH(MinH(lo, max)));
 }
 
-// Writes a predicted macroblock plus its decoded residual to the picture: each pair of halfwords
-// summed in 16 bits and clamped to 0..255 as signed halfwords. Four rows a pass, all read before
-// any is written (a store may write the bytes a later load reads), so that some rows' arithmetic
-// runs while others' loads complete.
+// Writes a predicted macroblock plus its decoded residual to the picture, each sum clamped to 0..255. A
+// pass reads four rows before it writes any, so that one row's arithmetic runs while the next is loaded.
 void AddAndClampMacroblock(u8* destination, const u8* prediction, const u8* residual)
 {
-    u128 max = ShiftRightH(AllBits(), 8);     // 255 in each halfword
+    u128 max = ShiftRightH(AllBits(), 8);  // 255 in each halfword
     s32 i;
 
     for (i = 0; i < MACROBLOCK_ROWS; i += 4) {
@@ -948,12 +938,11 @@ void AddAndClampMacroblock(u8* destination, const u8* prediction, const u8* resi
     }
 }
 
-// Writes a macroblock's halfwords (an intra macroblock's decoded output, or a skipped one's
-// prediction) to the picture, clamped to 0..255 as signed halfwords. Four rows a pass, all read
-// before any is written.
+// Writes a macroblock's halfwords, an intra one's decoded output or a skipped one's prediction, to the
+// picture, clamped to 0..255.
 void ClampMacroblock(u8* destination, const u8* buffer)
 {
-    u128 max = ShiftRightH(AllBits(), 8);     // 255 in each halfword
+    u128 max = ShiftRightH(AllBits(), 8);  // 255 in each halfword
     s32 i;
 
     for (i = 0; i < MACROBLOCK_ROWS; i += 4) {
