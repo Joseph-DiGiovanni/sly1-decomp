@@ -41,14 +41,14 @@
 #include "libm.h"
 #include "normalize.h"
 
-// How far the cane's tip must be from a released hook before it can be caught again; a released climbable is forgotten by
-// the same distance.
+// How far the cane's tip must be from a released hook before that can be caught again; a released climbable is
+// forgotten at the same distance.
 #define RELEASED_GRAB_DISTANCE 50.0f
 #define SWING_STICK_DEAD_ZONE 0.3f          // Player::stickLevel above which the stick counts
 #define SWING_STICK_TOWARD_ANGLE DEGREES_TO_RADIANS(60.0f)   // either side of the heading: a push toward
 #define SWING_STICK_AWAY_ANGLE DEGREES_TO_RADIANS(120.0f)    // beyond it: a push away
 
-// The swing: its drag along and across the hook's way, the pushes, and the length from the hook to Sly.
+// The swing: its drag along and across the hook's direction, the pushes, and the length from the hook to Sly.
 f32 g_swingDrag = -0.25f;
 f32 g_swingSidewaysDragPushing = -2.5f;
 f32 g_swingSidewaysDrag = -1.0f;
@@ -139,10 +139,10 @@ void SolveHookSwingImpulse(PlacedObject* playerBody, PlacedObject* anchorBody, V
             Vu0::Set(torqueArm, Vu0::Cross(arm, Vu0::Vec::Of(axis)));
             Vu0::Set(linearResponse, Vu0::DivX(Vu0::Vec::Of(axis), Vu0::Vec::LoadScalar(body->mass)));
             ConstrainColliderWorldVector(body, &body->linearAnchor, &linearResponse,
-                                          &responses[bodyIndex][axisIndex].linear, NULL);
+                                         &responses[bodyIndex][axisIndex].linear, NULL);
             ApplyColliderInverseInertia(body, &torqueArm, &angularResponse);
             ConstrainColliderWorldVector(body, &body->angularAnchor, &angularResponse,
-                                          &responses[bodyIndex][axisIndex].angular, NULL);
+                                         &responses[bodyIndex][axisIndex].angular, NULL);
             ComputeColliderPointVelocity(body, point, &responses[bodyIndex][axisIndex], &pointVelocity[bodyIndex]);
         }
         Vu0::V(relativeResponse[axisIndex]) = Vu0::Sub(Vu0::Vec::Of(pointVelocity[0]), Vu0::Vec::Of(pointVelocity[1]));
@@ -211,7 +211,7 @@ void ComputePlayerSwingAcceleration(Player* self)
     Vec4 swingRate;
     Vu0::Set(swingNormal, Vu0::NormalizeOr(Vu0::Cross(Vu0::Q(dir), Vu0::Q(across)), Vu0::Q(g_unitXVector)));
     Vu0::Q(swingRate) = Vu0::MulX(Vu0::Q(swingNormal), Vu0::Scalar(Vu0::ToFpuFloat(Vu0::Length(Vu0::Q(across))) / dist));
-    Vec4 accel;     // first gravity's, across the way to him; at the end what he needs besides gravity
+    Vec4 accel; // first gravity's part across the way to him, at the end what he needs besides gravity
     Vu0::Set(accel, Vu0::PartAcross(Vu0::Q(self->gravity), Vu0::Q(dir)));
     Vec4 gravityNormal;
     Vu0::Set(gravityNormal, Vu0::NormalizeOr(Vu0::Cross(Vu0::Q(dir), Vu0::Q(accel)), Vu0::Q(g_unitYVector)));
@@ -235,7 +235,7 @@ void ComputePlayerSwingAcceleration(Player* self)
     // Ease the length, and keep the speed as it changes: a shorter swing turns faster.
     f32 lengthRate;
     f32 length = ApproachValueLimitingAcceleration(dist, speed, g_swingLengthMax - self->swingHook->tipOvershoot,
-                                               g_gameClock.dt, &g_swingLengthRamp, &lengthRate);
+                                                   g_gameClock.dt, &g_swingLengthRamp, &lengthRate);
     Vu0::Q(turnRate) = Vu0::MulX(Vu0::Q(turnRate), Vu0::Scalar(MinF(g_swingLengthMax, dist) / MaxF(g_swingLengthMin, length)));
     // The hook's velocity next step, with the pull of the springs its body hangs from.
     Vec4 anchorVel;
@@ -332,9 +332,9 @@ static inline f32 ComputeSwingAngle(Player* self)
     return WrapAngle(ArctangentOfRatio(localDir.z, localDir.x) - HALF_PI);
 }
 
-// Finds the sub-state the stick and the swing lead to. A push ends when the stick is let go or pushes the other way, or once
-// it has been held for its longest time; the same way is then not pushed again (swingSpentPush) until the stick is let go
-// or pushes the other way. Below the hook and slow, he hangs still.
+// Finds the sub-state the stick and the swing lead to. A push ends when the stick is let go or pushes the other way, or
+// after its longest time. In that last case he does not push the same way again (swingSpentPush) until the stick has
+// been let go or has pushed the other way. When he is slow and right below the hook, he hangs still.
 static inline s32 ChooseSwingSubState(Player* self, s32 toward, s32 away, f32 swingAngle)
 {
     s32 subState = self->subState;
@@ -423,8 +423,8 @@ static inline void PoseSwingClips(Player* self, f32 swingAngle)
                                                     g_swingClipSpeedLimit);
 }
 
-// The player's control while he swings: the stick within 60 degrees of his heading pushes the swing one
-// way, beyond 120 the other.
+// The player's control while he swings: the stick pushes the swing one way when it points ahead of him and the other
+// when it points behind (SWING_STICK_TOWARD_ANGLE, SWING_STICK_AWAY_ANGLE).
 void ControlPlayerOnHook(Player* self, PadRecord* pad)
 {
     f32 stickHeading;
@@ -459,8 +459,8 @@ void ControlPlayerOnHook(Player* self, PadRecord* pad)
     }
 }
 
-// Lets the hook just let go of be caught again once the cane has left it, and forgets the climbable just let go of, which
-// nothing keeps him from catching.
+// Forgets the hook the player last let go of once the cane's tip is clear of it, so that he can catch it again. The
+// climbable he last let go of is forgotten too, though nothing keeps him from catching that.
 void ForgetReleasedGrabTargets(Player* self)
 {
     HookSpot* hook = self->releasedHook;
@@ -508,9 +508,9 @@ struct PlayerContactFrame {
     Mat3 axes;
 };
 
-// Adds the contact at point that flags (PlayerContactAxes) ask for along an axis of the frame, 0 to 2: one that holds him
-// both ways, or a floor once he has come down to it. The flags of the three axes are consecutive bits. A floor along z is
-// the player's ground, which the probe vertex marks.
+// Adds the contact at point that flags (PlayerContactAxes) ask for along an axis of the frame, 0 to 2: one that holds
+// him both ways, or a floor once he has come down to it. The flags of the three axes are consecutive bits. A floor
+// along z is the player's ground, which the probe vertex marks.
 static inline void AddAxisContact(Player* self, s32 flags, s32 axis, Collider* owner, Vec4* point,
                                   const PlayerContactFrame& frame, BodyContact** head)
 {
@@ -522,9 +522,9 @@ static inline void AddAxisContact(Player* self, s32 flags, s32 axis, Collider* o
     }
 }
 
-// Holds the player to the collider that carries node: a contact at point, a place on him in the world, for each axis that
-// PlayerContactAxes flags ask for, against the plane through origin. The axes are the world's, or a frame
-// with x along axis. The player falls when node is no longer attached.
+// Holds the player to the collider that carries node. For each axis that flags (PlayerContactAxes) name, a contact at
+// point, a place on him in the world, holds him at the plane through origin. The axes are the world's or, when axis is
+// given, those of a frame with x along it. When node is no longer attached, the player falls.
 void AddPlayerObjectContacts(Player* self, s32 flags, BaseObject* node, Vec4* origin, Vec4* axis, Vec4* point)
 {
     PlayerContactFrame frame;
