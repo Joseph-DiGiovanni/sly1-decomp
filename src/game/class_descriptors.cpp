@@ -224,31 +224,38 @@
 #endif
 
 extern const CameraControllerVt g_cameraControllerBaseMethods = { NULL, NULL, NULL, NULL, NULL, NULL };
+
 extern const CameraControllerVt g_idleCameraControllerMethods = {
     NULL, NULL, NULL, NULL,
     UpdateIdleCameraController, NULL,
 };
+
 extern const CameraControllerVt g_targetCameraControllerMethods = {
     (CameraControllerFn)ActivateTargetCameraController, (CameraControllerFn)DeactivateTargetCameraController,
     NULL, NULL,
     (CameraControllerUpdateFn)UpdateTargetCameraController, NULL,
 };
+
 extern const CameraControllerVt g_mountedCameraControllerMethods = {
     (CameraControllerFn)ActivateMountedCameraController, NULL, NULL, NULL,
     (CameraControllerUpdateFn)UpdateMountedCameraController, NULL,
 };
+
 extern const CameraControllerVt g_shotCameraControllerMethods = {
     (CameraControllerFn)ActivateShotCameraController, (CameraControllerFn)DeactivateShotCameraController,
     NULL, NULL,
     (CameraControllerUpdateFn)UpdateShotCameraController, NULL,
 };
+
 extern const CameraControllerVt g_followCameraControllerMethods = {
     (CameraControllerFn)ActivateFollowCameraController, (CameraControllerFn)DeactivateFollowCameraController,
     (CameraControllerFn)HandleFollowCameraControllerPushed, (CameraControllerFn)HandleFollowCameraControllerRemoved,
     (CameraControllerUpdateFn)UpdateFollowCameraController, NULL,
 };
+
 // Where every chain of parents ends.
 extern const ClassHead g_classRoot = { NULL, 0 };
+
 extern const BaseObjectDescriptor g_objectClass = {
     { &g_classRoot, CLASS_OBJECT }, 0, sizeof(BaseObject),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -259,6 +266,7 @@ extern const BaseObjectDescriptor g_objectClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const PlacedObjectDescriptor g_placedObjectClass = {
     { &g_objectClass.head, CLASS_PLACED_OBJECT }, CLASS_FLAG_PLACED_OBJECT, sizeof(PlacedObject),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -278,6 +286,7 @@ extern const PlacedObjectDescriptor g_placedObjectClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ColliderDescriptor g_colliderClass = {
     { &g_placedObjectClass.head, CLASS_COLLIDER }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Collider),
     (ObjectFn)InitCollider, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -307,18 +316,21 @@ extern const ColliderDescriptor g_colliderClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PathCurveVt g_pathCurveMethods = {
     NULL, NULL, NULL, NULL,
     NULL, GetBaseCurveLengthAtTime, GetBaseCurveTimeAtLength, GetPathCurveEndTime,
     GetPathCurveEndLength, NULL, NULL, NULL,
     NULL, NULL,
 };
+
 extern const PathCurveVt g_polylinePathCurveMethods = {
     ReadPolyline, SamplePolylineAtTime, SamplePolylineAtLength, DrawPolylineSegment,
     TransformPolylinePoints, GetPolylineLengthAtTime, GetPolylineTimeAtLength, GetPathCurveEndTime,
     GetPathCurveEndLength, FillPolylineLengths, FindPolylineNearestPoint, FindPolylineNearestPointNearTime,
     FindPolylineNearestPointNearLength, NULL,
 };
+
 extern const PathCurveVt g_splinePathCurveMethods = {
     (PathCurveReadFn)ReadSpline, (PathCurveSampleFn)SampleSplineAtTime,
     (PathCurveSampleFn)SampleSplineAtLength, (PathCurveDrawFn)DrawSplineSegment,
@@ -328,6 +340,7 @@ extern const PathCurveVt g_splinePathCurveMethods = {
     (PathCurveNearestFn)FindSplineNearestPoint, (PathCurveNearestNearFn)FindSplineNearestPointNearTime,
     (PathCurveNearestNearFn)FindSplineNearestPointNearLength, NULL,
 };
+
 extern const BaseObjectDescriptor g_pathCurveObjectClass = {
     { &g_objectClass.head, CLASS_PATH_CURVE_OBJECT }, 0, sizeof(PathCurveObject),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -338,6 +351,7 @@ extern const BaseObjectDescriptor g_pathCurveObjectClass = {
     NULL, (ObjectPairFn)ReparentPathCurveObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_pointObjectClass = {
     { &g_objectClass.head, CLASS_POINT_OBJECT }, 0, sizeof(PointObject),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -348,6 +362,7 @@ extern const BaseObjectDescriptor g_pointObjectClass = {
     NULL, (ObjectPairFn)ReparentPointObject, (ObjectPairFn)ConvertPointObjectToWorld, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_binocucomLabelClass = {
     { &g_pointObjectClass.head, CLASS_BINOCUCOM_LABEL }, 0, sizeof(BinocucomLabel),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -358,6 +373,7 @@ extern const BaseObjectDescriptor g_binocucomLabelClass = {
     NULL, (ObjectPairFn)ReparentPointObject, (ObjectPairFn)ConvertPointObjectToWorld, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_transformObjectClass = {
     { &g_objectClass.head, CLASS_TRANSFORM_OBJECT }, 0, sizeof(TransformObject),
     (ObjectFn)InitTransformObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -368,6 +384,7 @@ extern const BaseObjectDescriptor g_transformObjectClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_arrivalPointClass = {
     { &g_transformObjectClass.head, CLASS_ARRIVAL_POINT }, 0, sizeof(ArrivalPoint),
     (ObjectFn)InitTransformObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -378,6 +395,7 @@ extern const BaseObjectDescriptor g_arrivalPointClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const PlacedObjectDescriptor g_levelExitClass = {
     { &g_placedObjectClass.head, CLASS_LEVEL_EXIT }, CLASS_FLAG_PLACED_OBJECT, sizeof(LevelExit),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -397,6 +415,7 @@ extern const PlacedObjectDescriptor g_levelExitClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const PlacedObjectDescriptor g_cameraShotClass = {
     { &g_placedObjectClass.head, CLASS_CAMERA_SHOT }, CLASS_FLAG_PLACED_OBJECT, sizeof(CameraShot),
     (ObjectFn)InitCameraShot, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -416,6 +435,7 @@ extern const PlacedObjectDescriptor g_cameraShotClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const PlacedObjectDescriptor g_lightClass = {
     { &g_placedObjectClass.head, CLASS_LIGHT }, CLASS_FLAG_PLACED_OBJECT, sizeof(Light),
     (ObjectFn)InitLight, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -434,6 +454,7 @@ extern const PlacedObjectDescriptor g_lightClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ControllableDescriptor g_controllableClass = {
     { &g_colliderClass.head, CLASS_CONTROLLABLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Controllable),
@@ -471,6 +492,7 @@ extern const ControllableDescriptor g_controllableClass = {
     FinishControllableHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const ScreenElementMethods g_screenElementMethods = {
     InitScreenElement, SetupScreenElementText, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -478,6 +500,7 @@ extern const ScreenElementMethods g_screenElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 // The methods of a counter caption. Only how long one stays up differs.
 #define COUNTER_METHODS(getHoldTime)                                                               \
     {                                                                                              \
@@ -487,6 +510,7 @@ extern const ScreenElementMethods g_screenElementMethods = {
         getHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,           \
         SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,              \
     }
+
 extern const ScreenElementMethods g_counterCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
 extern const ScreenElementMethods g_livesCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
 extern const ScreenElementMethods g_clueBottleCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
@@ -503,6 +527,7 @@ extern const ScreenElementMethods g_piranhaCountCaptionMethods = COUNTER_METHODS
 extern const ScreenElementMethods g_completionPercentCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
 extern const ScreenElementMethods g_vanTallyCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
 extern const ScreenElementMethods g_fireSlugTallyCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+
 extern const ScreenElementMethods g_bossGaugeMethods = {
     InitScreenElement, (ElementFn)InitBossGauge, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -510,6 +535,7 @@ extern const ScreenElementMethods g_bossGaugeMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_framedCaptionMethods = {
     InitScreenElement, (ElementFn)InitFramedCaption, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -522,6 +548,7 @@ extern const ScreenElementMethods g_framedCaptionMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_slidingCaptionMethods = {
     InitScreenElement, (ElementFn)InitSlidingCaption, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -532,6 +559,7 @@ extern const ScreenElementMethods g_slidingCaptionMethods = {
     (ElementIntFn)SetSlidingCaptionMode, SetScreenElementClock,
     (ElementPairFn)IsSlidingCaptionOnScreenWith, NULL,
 };
+
 extern const ScreenElementMethods g_locationCaptionMethods = {
     InitScreenElement, (ElementFn)InitLocationCaption, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -541,6 +569,7 @@ extern const ScreenElementMethods g_locationCaptionMethods = {
     (ElementFn)ShowLocationCaption, (ElementFn)HideLocationCaption,
     (ElementIntFn)SetLocationCaptionMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_replayPromptElementMethods = {
     InitScreenElement, (ElementFn)InitReplayPromptElement, (ElementFn)UpdateReplayPromptElement, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -548,6 +577,7 @@ extern const ScreenElementMethods g_replayPromptElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_titleElementMethods = {
     InitScreenElement, (ElementFn)InitTitleElement, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -555,6 +585,7 @@ extern const ScreenElementMethods g_titleElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_titlePromptElementMethods = {
     InitScreenElement, (ElementFn)InitTitlePromptElement, (ElementFn)UpdateTitlePromptElement, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -567,6 +598,7 @@ extern const ScreenElementMethods g_titlePromptElementMethods = {
 #endif
     SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_timerElementMethods = {
     InitScreenElement, (ElementFn)InitTimerElement, (ElementFn)UpdateTimerElement, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -574,6 +606,7 @@ extern const ScreenElementMethods g_timerElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_letterboxElementMethods = {
     InitScreenElement, (ElementFn)InitLetterboxElement, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -581,6 +614,7 @@ extern const ScreenElementMethods g_letterboxElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     (ElementIntFn)SetLetterboxElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_beatGlyphElementMethods = {
     InitScreenElement, (ElementFn)InitBeatGlyphElement, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -588,6 +622,7 @@ extern const ScreenElementMethods g_beatGlyphElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_savingIconElementMethods = {
     InitScreenElement, (ElementFn)InitSavingIconElement, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -595,6 +630,7 @@ extern const ScreenElementMethods g_savingIconElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     (ElementIntFn)SetSavingIconElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const BaseObjectDescriptor g_raccoonLogoClass = {
     { &g_objectClass.head, CLASS_RACCOON_LOGO }, 0, sizeof(RaccoonLogo),
     (ObjectFn)InitRaccoonLogo, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -605,6 +641,7 @@ extern const BaseObjectDescriptor g_raccoonLogoClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ScreenElementMethods g_pauseMenuElementMethods = {
     InitScreenElement, (ElementFn)InitPauseMenu, UpdateScreenElementSlide, (ElementIntFn)SetPauseMenuOpen,
     (ElementPadFn)HandlePauseMenuInput, ResetScreenElement, NULL, NULL,
@@ -612,6 +649,7 @@ extern const ScreenElementMethods g_pauseMenuElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, (ElementFn)ShowPauseMenu, (ElementFn)HidePauseMenu,
     (ElementIntFn)SetPauseMenuMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_openingCreditsMethods = {
     (ElementIntFn)InitOpeningCredits, (ElementFn)SetupOpeningCredits, (ElementFn)UpdateOpeningCredits, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -619,6 +657,7 @@ extern const ScreenElementMethods g_openingCreditsMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, (ElementClockFn)SetOpeningCreditsClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ColliderDescriptor g_liquidVolumeClass = {
     { &g_colliderClass.head, CLASS_LIQUID_VOLUME },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_LIQUID_VOLUME, sizeof(LiquidVolume),
@@ -650,6 +689,7 @@ extern const ColliderDescriptor g_liquidVolumeClass = {
     SaveColliderPreviousPosition, CaptureColliderPose,
     ApplyColliderLiquidContact, (ColliderHitFn)PrepareLiquidVolumeHit,
 };
+
 extern const PlacedObjectDescriptor g_cameraZoneClass = {
     { &g_placedObjectClass.head, CLASS_CAMERA_ZONE }, CLASS_FLAG_PLACED_OBJECT, sizeof(CameraZone),
     (ObjectFn)InitCameraZone, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -670,6 +710,7 @@ extern const PlacedObjectDescriptor g_cameraZoneClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const BreakableDescriptor g_breakableClass = {
     { &g_colliderClass.head, CLASS_BREAKABLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Breakable),
@@ -701,6 +742,7 @@ extern const BreakableDescriptor g_breakableClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     BreakOpen, NULL,
 };
+
 extern const ColliderDescriptor g_debrisClass = {
     { &g_colliderClass.head, CLASS_DEBRIS }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Debris),
     (ObjectFn)InitCollider, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -730,6 +772,7 @@ extern const ColliderDescriptor g_debrisClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BreakableDescriptor g_strikeBreakableClass = {
     { &g_breakableClass.head, CLASS_STRIKE_BREAKABLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_STRIKE_BREAKABLE, sizeof(StrikeBreakable),
@@ -762,6 +805,7 @@ extern const BreakableDescriptor g_strikeBreakableClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     BreakOpen, NULL,
 };
+
 extern const BreakableDescriptor g_contactBreakableClass = {
     { &g_breakableClass.head, CLASS_CONTACT_BREAKABLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ContactBreakable),
@@ -793,6 +837,7 @@ extern const BreakableDescriptor g_contactBreakableClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     BreakOpen, NULL,
 };
+
 extern const BreakableDescriptor g_landMineClass = {
     { &g_contactBreakableClass.head, CLASS_LAND_MINE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(LandMine),
@@ -824,6 +869,7 @@ extern const BreakableDescriptor g_landMineClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     BreakOpen, NULL,
 };
+
 extern const ColliderDescriptor g_triggerVolumeClass = {
     { &g_colliderClass.head, CLASS_TRIGGER_VOLUME },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(TriggerVolume),
@@ -854,6 +900,7 @@ extern const ColliderDescriptor g_triggerVolumeClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_switchClass = {
     { &g_colliderClass.head, CLASS_SWITCH }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Switch),
     (ObjectFn)InitSwitch, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -883,6 +930,7 @@ extern const ColliderDescriptor g_switchClass = {
     (ColliderFn)RebuildSwitchLimitContacts, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BaseObjectDescriptor g_activationGroupClass = {
     { &g_objectClass.head, CLASS_ACTIVATION_GROUP }, 0, sizeof(ActivationGroup),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -893,6 +941,7 @@ extern const BaseObjectDescriptor g_activationGroupClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const PlacedObjectDescriptor g_boneClass = {
     { &g_placedObjectClass.head, CLASS_BONE }, CLASS_FLAG_PLACED_OBJECT, sizeof(PlacedObject),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -912,6 +961,7 @@ extern const PlacedObjectDescriptor g_boneClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ColliderDescriptor g_bossBodyClass = {
     { &g_colliderClass.head, CLASS_BOSS_BODY }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Collider),
     (ObjectFn)InitCollider, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -941,6 +991,7 @@ extern const ColliderDescriptor g_bossBodyClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BaseObjectDescriptor g_visibilityAreaTreeClass = {
     { &g_objectClass.head, CLASS_VISIBILITY_AREA_TREE }, 0, sizeof(VisibilityAreaTree),
     (ObjectFn)InitVisibilityAreaTree, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -951,6 +1002,7 @@ extern const BaseObjectDescriptor g_visibilityAreaTreeClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_emptyObjectClass = {
     { &g_objectClass.head, CLASS_EMPTY_OBJECT }, 0, sizeof(BaseObject),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -961,94 +1013,117 @@ extern const BaseObjectDescriptor g_emptyObjectClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const PoseSourceMethods g_restPoseSourceMethods = {
     InitPoseSource, CopyPoseSource, ReleasePoseSource, NULL,
     GetRestPosition, GetRestRotation, GetRestChainTwist, GetIdentityScaleMatrix,
     GetRestMorphWeight, NULL,
 };
+
 extern const PoseSourceMethods g_storedPoseSourceMethods = {
     (PoseSourceInitFn)InitStoredPoseSource, CopyPoseSource, ReleasePoseSource, NULL,
     (PoseSourceGetPositionFn)GetStoredPosition, (PoseSourceGetRotationFn)GetStoredRotation,
     (PoseSourceGetChainTwistFn)GetStoredChainTwist, (PoseSourceGetScaleMatrixFn)GetStoredScaleMatrix,
     (PoseSourceGetMorphWeightFn)GetStoredMorphWeight, NULL,
 };
+
 extern const PoseSourceMethods g_linkedPoseSourceMethods = {
     (PoseSourceInitFn)InitLinkedPoseSource, CopyPoseSource, ReleasePoseSource, NULL,
     (PoseSourceGetPositionFn)GetLinkedPosition, (PoseSourceGetRotationFn)GetLinkedRotation,
     (PoseSourceGetChainTwistFn)GetLinkedChainTwist, (PoseSourceGetScaleMatrixFn)GetLinkedScaleMatrix,
     (PoseSourceGetMorphWeightFn)GetLinkedMorphWeight, NULL,
 };
+
 extern const PoseSourceMethods g_offsetPoseSourceMethods = {
     (PoseSourceInitFn)InitOffsetPoseSource, CopyPoseSource, ReleasePoseSource, NULL,
     (PoseSourceGetPositionFn)GetOffsetPosition, (PoseSourceGetRotationFn)GetOffsetRotation, GetOffsetChainTwist,
     (PoseSourceGetScaleMatrixFn)GetOffsetScaleMatrix, GetOffsetMorphWeight, NULL,
 };
+
 extern const PoseSourceMethods g_velocityAimPoseSourceMethods = {
     (PoseSourceInitFn)InitVelocityAimPoseSource, CopyPoseSource, ReleasePoseSource, NULL, GetRestPosition,
     (PoseSourceGetRotationFn)GetVelocityAimRotation, GetRestChainTwist, GetIdentityScaleMatrix,
     GetRestMorphWeight, NULL,
 };
+
 extern const PositionCurveMethods g_positionCurveMethods = {
     EvaluateNoPositionCurve, NULL, GetNoPositionCurveTimes, NULL,
 };
+
 extern const RotationCurveMethods g_rotationCurveMethods = {
     EvaluateNoRotationCurve, GetNoRotationCurveAngles, NULL, GetNoRotationCurveTimes,
 };
+
 extern const ScaleCurveMethods g_scaleCurveMethods = {
     EvaluateNoScaleCurve, NULL, GetNoScaleCurveTimes, NULL,
 };
+
 extern const ScalarCurveMethods g_scalarCurveMethods = {
     EvaluateNoScalarCurve, NULL, GetNoScalarCurveTimes, NULL,
 };
+
 extern const ScalarCurveMethods g_hermiteScalarCurveMethods = {
     (ScalarCurveEvaluateFn)EvaluateHermiteScalarCurve, (ScalarCurveReadFn)ReadHermiteScalarCurve,
     (ScalarCurveGetTimesFn)GetHermiteScalarCurveTimes, NULL,
 };
+
 extern const ScalarCurveMethods g_bezierScalarCurveMethods = {
     (ScalarCurveEvaluateFn)EvaluateBezierScalarCurve, (ScalarCurveReadFn)ReadBezierScalarCurve,
     (ScalarCurveGetTimesFn)GetBezierScalarCurveTimes, NULL,
 };
+
 extern const ScalarCurveMethods g_linearScalarCurveMethods = {
     (ScalarCurveEvaluateFn)EvaluateLinearScalarCurve, (ScalarCurveReadFn)ReadLinearScalarCurve,
     (ScalarCurveGetTimesFn)GetLinearScalarCurveTimes, NULL,
 };
+
 extern const ScalarCurveMethods g_angleBlendScalarCurveMethods = {
     (ScalarCurveEvaluateFn)EvaluateAngleBlendCurve, NULL, GetNoScalarCurveTimes, NULL,
 };
+
 extern const ScalarCurveMethods g_weightBlendScalarCurveMethods = {
     (ScalarCurveEvaluateFn)EvaluateWeightBlendCurve, NULL, GetNoScalarCurveTimes, NULL,
 };
+
 extern const PositionCurveMethods g_axisPositionCurveMethods = {
     (PositionCurveEvaluateFn)EvaluateAxisPositionCurve, (PositionCurveReadFn)ReadAxisPositionCurve,
     (PositionCurveGetTimesFn)GetAxisPositionCurveTimes, NULL,
 };
+
 extern const PositionCurveMethods g_keyedPositionCurveMethods = {
     (PositionCurveEvaluateFn)EvaluateKeyedPositionCurve, (PositionCurveReadFn)ReadKeyedPositionCurve,
     (PositionCurveGetTimesFn)GetKeyedPositionCurveTimes, NULL,
 };
+
 extern const PositionCurveMethods g_blendedPositionCurveMethods = {
     (PositionCurveEvaluateFn)EvaluateBlendedPositionCurve, NULL, GetNoPositionCurveTimes, NULL,
 };
+
 extern const RotationCurveMethods g_axisRotationCurveMethods = {
     (RotationCurveEvaluateFn)EvaluateAxisRotationCurve, (RotationCurveGetAnglesFn)GetAxisRotationCurveAngles,
     (RotationCurveReadFn)ReadAxisRotationCurve, (RotationCurveGetTimesFn)GetAxisRotationCurveTimes,
 };
+
 extern const RotationCurveMethods g_keyedRotationCurveMethods = {
     (RotationCurveEvaluateFn)EvaluateKeyedRotationCurve, (RotationCurveGetAnglesFn)GetKeyedRotationCurveAngles,
     (RotationCurveReadFn)ReadKeyedRotationCurve, (RotationCurveGetTimesFn)GetKeyedRotationCurveTimes,
 };
+
 extern const RotationCurveMethods g_blendedRotationCurveMethods = {
     (RotationCurveEvaluateFn)EvaluateBlendedRotationCurve, GetNoRotationCurveAngles, NULL,
     GetNoRotationCurveTimes,
 };
+
 extern const ScaleCurveMethods g_axisScaleCurveMethods = {
     (ScaleCurveEvaluateFn)EvaluateAxisScaleCurve, (ScaleCurveReadFn)ReadAxisScaleCurve,
     (ScaleCurveGetTimesFn)GetAxisScaleCurveTimes, NULL,
 };
+
 extern const ScaleCurveMethods g_keyedScaleCurveMethods = {
     (ScaleCurveEvaluateFn)EvaluateKeyedScaleCurve, (ScaleCurveReadFn)ReadKeyedScaleCurve,
     (ScaleCurveGetTimesFn)GetKeyedScaleCurveTimes, NULL,
 };
+
 extern const BaseObjectDescriptor g_animationClass = {
     { &g_objectClass.head, CLASS_ANIMATION }, CLASS_FLAG_ANIMATION, sizeof(Animation),
     (ObjectFn)InitAnimation, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1059,13 +1134,16 @@ extern const BaseObjectDescriptor g_animationClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ClassHead g_animationPlayerClass = { &g_classRoot, CLASS_ANIMATION_PLAYER_METHODS };
+
 extern const PoseSourceMethods g_trackPoseSourceMethods = {
     InitPoseSource, (PoseSourceCopyFn)CopyTrackPoseSource, (PoseSourceReleaseFn)ReleaseTrackPoseSource, NULL,
     (PoseSourceGetPositionFn)GetTrackPosition, (PoseSourceGetRotationFn)GetTrackRotation,
     (PoseSourceGetChainTwistFn)GetTrackChainTwist, (PoseSourceGetScaleMatrixFn)GetTrackScaleMatrix,
     (PoseSourceGetMorphWeightFn)GetTrackMorphWeight, NULL,
 };
+
 extern const BaseObjectDescriptor g_blendAnimationClass = {
     { &g_animationClass.head, CLASS_BLEND_ANIMATION }, CLASS_FLAG_ANIMATION, sizeof(BlendAnimation),
     (ObjectFn)InitAnimation, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1076,6 +1154,7 @@ extern const BaseObjectDescriptor g_blendAnimationClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_stateGraphClass = {
     { &g_objectClass.head, CLASS_STATE_GRAPH }, 0, sizeof(StateGraph),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1086,7 +1165,9 @@ extern const BaseObjectDescriptor g_stateGraphClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ClassHead g_stateWalkerClass = { &g_classRoot, CLASS_STATE_WALKER_METHODS };
+
 extern const ColliderDescriptor g_drawForwardingColliderClass = {
     { &g_colliderClass.head, CLASS_DRAW_FORWARDING_COLLIDER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(DrawForwardingCollider),
@@ -1117,6 +1198,7 @@ extern const ColliderDescriptor g_drawForwardingColliderClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PlacedObjectDescriptor g_drawForwardingObjectClass = {
     { &g_placedObjectClass.head, CLASS_DRAW_FORWARDING_OBJECT }, CLASS_FLAG_PLACED_OBJECT, sizeof(PlacedObject),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1137,6 +1219,7 @@ extern const PlacedObjectDescriptor g_drawForwardingObjectClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ColliderDescriptor g_effectSystemClass = {
     { &g_colliderClass.head, CLASS_EFFECT_SYSTEM },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(EffectSystem),
@@ -1167,115 +1250,143 @@ extern const ColliderDescriptor g_effectSystemClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 // The methods of each EffectKind (GetEffectMethods), all in effect.cpp.
 extern const EffectMethods g_basicEffectMethods = {
     InitEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_dropletEffectMethods = {
     InitDropletEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndDropletInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_bubbleEffectMethods = {
     InitBubbleEffect, NULL, NULL, MoveBubbleEffect,
     UpdateEffect, DrawEffect, EndBubbleOutsideTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_rippleEffectMethods = {
     InitRippleEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_growingEffectMethods = {
     InitGrowingEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_shrinkingFallEffectMethods = {
     InitShrinkingFallEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_droppingEffectMethods = {
     InitDroppingEffect, NULL, NULL, MoveEffect,
     UpdateDroppingEffect, DrawDroppingEffect, EndDroppingEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_sparkEffectMethods = {
     InitSparkEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawSparkEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_scaledEffectMethods = {
     InitScaledEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_trailSegmentEffectMethods = {
     InitTrailSegment, NULL, ReleaseTrailSegment, MoveTrailSegment,
     UpdateEffect, DrawTrailSegment, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_blastEffectMethods = {
     InitBlastEffect, NULL, NULL, MoveEffect,
     UpdateBlastEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_smokeEffectMethods = {
     InitSmokeEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_wideTrailSegmentEffectMethods = {
     InitWideTrailSegment, NULL, ReleaseTrailSegment, MoveTrailSegment,
     UpdateEffect, DrawTrailSegment, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_shortDropletEffectMethods = {
     InitShortDropletEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_flashEmitterEffectMethods = {
     InitFlashEmitterEffect, NULL, NULL, MoveFlashEmitterEffect,
     UpdateFlashEmitterEffect, DrawFlashEmitterEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_collectFlightEffectMethods = {
     InitCollectFlightEffect, NULL, NULL, MoveCollectFlightEffect,
     UpdateCollectFlightEffect, DrawCollectFlightEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_longSparkEffectMethods = {
     InitLongSparkEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawSparkEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_dashedOutlineEffectMethods = {
     InitDashedOutlineEffect, NULL, NULL, MoveDashedOutlineEffect,
     UpdateDashedOutlineEffect, DrawDashedOutlineEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_splatterEffectMethods = {
     InitEffect, ApplySplatterEffectSettings, NULL, MoveEffect,
     UpdateEffect, DrawSplatterEffect, EndEffectInTarget, HandleSplatterEffectContact,
 };
+
 extern const EffectMethods g_hitMarkEffectMethods = {
     InitEffect, NULL, NULL, MoveEffect,
     UpdateHitMarkEffect, DrawHitMarkEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_tumblingEffectMethods = {
     InitEffect, ApplyTumblingEffectSettings, NULL, MoveTumblingEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleTumblingEffectContact,
 };
+
 extern const EffectMethods g_rayEffectMethods = {
     InitEffect, ApplyRayEffectSettings, NULL, MoveEffect,
     UpdateEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_shardEffectMethods = {
     InitEffect, ApplyShardEffectSettings, NULL, MoveEffect,
     UpdateEffect, DrawShardEffect, EndEffectInTarget, HandleShardEffectContact,
 };
+
 extern const EffectMethods g_debrisEffectMethods = {
     InitEffect, ApplyDebrisEffectSettings, NULL, MoveEffect,
     UpdateEffect, DrawDebrisEffect, EndEffectInTarget, HandleDebrisEffectContact,
 };
+
 extern const EffectMethods g_glintEffectMethods = {
     InitGlintEffect, NULL, NULL, MoveEffect,
     UpdateEffect, DrawGlintEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_keyFlightEffectMethods = {
     InitKeyFlightEffect, NULL, NULL, MoveKeyFlightEffect,
     UpdateKeyFlightEffect, DrawKeyFlightEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const EffectMethods g_trailEmitterEffectMethods = {
     InitEffect, ApplyTrailEmitterEffectSettings, NULL, MoveEffect,
     UpdateTrailEmitterEffect, DrawEffect, EndEffectInTarget, HandleEffectContact,
 };
+
 extern const PlacedObjectDescriptor g_particleSystemClass = {
     { &g_placedObjectClass.head, CLASS_PARTICLE_SYSTEM }, CLASS_FLAG_PLACED_OBJECT, sizeof(ParticleSystem),
     (ObjectFn)InitParticleSystem, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1296,6 +1407,7 @@ extern const PlacedObjectDescriptor g_particleSystemClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const PlacedObjectDescriptor g_effectSpawnerClass = {
     { &g_placedObjectClass.head, CLASS_EFFECT_SPAWNER }, CLASS_FLAG_PLACED_OBJECT, sizeof(EffectSpawner),
     (ObjectFn)InitEffectSpawner, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1315,6 +1427,7 @@ extern const PlacedObjectDescriptor g_effectSpawnerClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const BaseObjectDescriptor g_triggeredEffectClass = {
     { &g_transformObjectClass.head, CLASS_TRIGGERED_EFFECT }, 0, sizeof(TriggeredEffect),
     (ObjectFn)InitTransformObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1325,6 +1438,7 @@ extern const BaseObjectDescriptor g_triggeredEffectClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, (ObjectMessageFn)ReceiveTriggeredEffectMessage,
 };
+
 extern const BaseObjectDescriptor g_triggeredEffectGroupClass = {
     { &g_triggeredEffectClass.head, CLASS_TRIGGERED_EFFECT_GROUP }, 0, sizeof(TriggeredEffectGroup),
     (ObjectFn)InitTransformObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1335,6 +1449,7 @@ extern const BaseObjectDescriptor g_triggeredEffectGroupClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, (ObjectMessageFn)ReceiveTriggeredEffectGroupMessage,
 };
+
 extern const BaseObjectDescriptor g_effectSourceClass = {
     { &g_triggeredEffectClass.head, CLASS_EFFECT_SOURCE }, 0, sizeof(EffectSource),
     (ObjectFn)InitEffectSource, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1345,6 +1460,7 @@ extern const BaseObjectDescriptor g_effectSourceClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, (ObjectMessageFn)ReceiveEffectSourceMessage,
 };
+
 extern const BaseObjectDescriptor g_effectBurstClass = {
     { &g_effectSourceClass.head, CLASS_EFFECT_BURST }, 0, sizeof(EffectBurst),
     (ObjectFn)InitEffectBurst, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1355,6 +1471,7 @@ extern const BaseObjectDescriptor g_effectBurstClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, (ObjectMessageFn)ReceiveEffectBurstMessage,
 };
+
 extern const PlacedObjectDescriptor g_objectGroupClass = {
     { &g_placedObjectClass.head, CLASS_OBJECT_GROUP },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_OBJECT_GROUP, sizeof(ObjectGroup),
@@ -1375,6 +1492,7 @@ extern const PlacedObjectDescriptor g_objectGroupClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ScreenElementMethods g_portraitWindowMethods = {
     (ElementIntFn)InitPortraitWindow, (ElementFn)CreatePortraitLight, (ElementFn)UpdatePortraitWindow, NULL,
     NULL, (ElementFn)ResetPortraitWindow, NULL, NULL,
@@ -1382,6 +1500,7 @@ extern const ScreenElementMethods g_portraitWindowMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     (ElementIntFn)SetPortraitWindowMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_binocucomScreenMethods = {
     (ElementIntFn)InitBinocucomScreen, (ElementFn)SetupBinocucomScreen,
     UpdateScreenElementSlide, (ElementIntFn)SetBinocucomScreenOpen,
@@ -1391,6 +1510,7 @@ extern const ScreenElementMethods g_binocucomScreenMethods = {
     GetScreenElementHoldTime, (ElementTimeFn)GetBinocucomSlideOutTime, ShowScreenElement, HideScreenElement,
     (ElementIntFn)SetBinocucomScreenMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const PlacedObjectDescriptor g_stepSequenceClass = {
     { &g_placedObjectClass.head, CLASS_STEP_SEQUENCE }, CLASS_FLAG_PLACED_OBJECT, sizeof(StepSequence),
     (ObjectFn)InitStepSequence, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1410,6 +1530,7 @@ extern const PlacedObjectDescriptor g_stepSequenceClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const BaseObjectDescriptor g_sneakCurveClass = {
     { &g_pathCurveObjectClass.head, CLASS_SNEAK_CURVE }, 0, sizeof(SneakCurve),
     (ObjectFn)InitSneakCurve, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1420,6 +1541,7 @@ extern const BaseObjectDescriptor g_sneakCurveClass = {
     NULL, (ObjectPairFn)ReparentPathCurveObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_sneakPointClass = {
     { &g_pointObjectClass.head, CLASS_SNEAK_POINT }, 0, sizeof(SneakPoint),
     (ObjectFn)InitSneakPoint, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1430,6 +1552,7 @@ extern const BaseObjectDescriptor g_sneakPointClass = {
     NULL, (ObjectPairFn)ReparentPointObject, (ObjectPairFn)ConvertPointObjectToWorld, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ColliderDescriptor g_barrelClass = {
     { &g_colliderClass.head, CLASS_BARREL }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Barrel),
     (ObjectFn)InitBarrel, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1459,11 +1582,13 @@ extern const ColliderDescriptor g_barrelClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PoseSourceMethods g_targetAimPoseSourceMethods = {
     (PoseSourceInitFn)InitTargetAimPoseSource, CopyPoseSource, ReleasePoseSource, (PoseSourceUpdateFn)SwitchAimByTargetDistance,
     GetRestPosition, (PoseSourceGetRotationFn)GetAimRotation, GetRestChainTwist, GetIdentityScaleMatrix,
     GetRestMorphWeight, NULL,
 };
+
 extern const BaseObjectDescriptor g_aimBlendGridClass = {
     { &g_objectClass.head, CLASS_AIM_BLEND_GRID }, 0, sizeof(AimBlendGrid),
     (ObjectFn)InitAimBlendGrid, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1474,6 +1599,7 @@ extern const BaseObjectDescriptor g_aimBlendGridClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const CharacterDescriptor g_characterClass = {
     { &g_controllableClass.head, CLASS_CHARACTER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Character),
@@ -1515,11 +1641,13 @@ extern const CharacterDescriptor g_characterClass = {
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
     BuildCharacterHeadingMatrix, GetCharacterContactAnchorMode, IsCharacterGroundContact, NULL,
 };
+
 extern const PoseSourceMethods g_layerSumPoseSourceMethods = {
     InitPoseSource, CopyPoseSource, ReleasePoseSource, NULL,
     (PoseSourceGetPositionFn)SumLayerPositions, (PoseSourceGetRotationFn)SumLayerRotations,
     GetRestChainTwist, GetIdentityScaleMatrix, GetRestMorphWeight, NULL,
 };
+
 extern const BreakableDescriptor g_alarmBoxClass = {
     { &g_strikeBreakableClass.head, CLASS_ALARM_BOX },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_STRIKE_BREAKABLE, sizeof(AlarmBox),
@@ -1552,6 +1680,7 @@ extern const BreakableDescriptor g_alarmBoxClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     (BreakableFn)BreakAlarmBox, NULL,
 };
+
 extern const ColliderDescriptor g_alarmClass = {
     { &g_colliderClass.head, CLASS_ALARM }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Alarm),
     (ObjectFn)InitAlarm, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1581,6 +1710,7 @@ extern const ColliderDescriptor g_alarmClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const SecurityDeviceDescriptor g_securityDeviceClass = {
     { &g_colliderClass.head, CLASS_SECURITY_DEVICE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(SecurityDevice),
@@ -1613,6 +1743,7 @@ extern const SecurityDeviceDescriptor g_securityDeviceClass = {
     NULL, NULL, NULL, NULL,
     SetSecurityDeviceAlarm, EnterSecurityDeviceState,
 };
+
 extern const SecurityDeviceDescriptor g_laserClass = {
     { &g_securityDeviceClass.head, CLASS_LASER }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Laser),
     (ObjectFn)InitLaser, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1644,6 +1775,7 @@ extern const SecurityDeviceDescriptor g_laserClass = {
     (SecurityDeviceFn)ShutDownLaser, (SecurityDeviceFn)SwitchLaserToAlarm,
     SetSecurityDeviceAlarm, (SecurityDeviceModeFn)EnterLaserState,
 };
+
 extern const SecurityDeviceDescriptor g_searchlightClass = {
     { &g_securityDeviceClass.head, CLASS_SEARCHLIGHT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Searchlight),
@@ -1677,6 +1809,7 @@ extern const SecurityDeviceDescriptor g_searchlightClass = {
     (SecurityDeviceFn)ShutDownSearchlight, (SecurityDeviceFn)SwitchSearchlightToAlarm,
     SetSecurityDeviceAlarm, (SecurityDeviceModeFn)EnterSearchlightState,
 };
+
 extern const SecurityDeviceDescriptor g_floorSensorClass = {
     { &g_securityDeviceClass.head, CLASS_FLOOR_SENSOR },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(FloorSensor),
@@ -1710,6 +1843,7 @@ extern const SecurityDeviceDescriptor g_floorSensorClass = {
     (SecurityDeviceFn)ShutDownFloorSensor, (SecurityDeviceFn)SwitchFloorSensorToAlarm,
     SetSecurityDeviceAlarm, (SecurityDeviceModeFn)EnterFloorSensorState,
 };
+
 extern const BaseObjectDescriptor g_aimSpotClass = {
     { &g_transformObjectClass.head, CLASS_AIM_SPOT }, 0, sizeof(AimSpot),
     (ObjectFn)InitAimSpot, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1720,6 +1854,7 @@ extern const BaseObjectDescriptor g_aimSpotClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_hookSpotClass = {
     { &g_aimSpotClass.head, CLASS_HOOK_SPOT }, 0, sizeof(HookSpot),
     (ObjectFn)InitHookSpot, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1730,6 +1865,7 @@ extern const BaseObjectDescriptor g_hookSpotClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_climbableClass = {
     { &g_pathCurveObjectClass.head, CLASS_CLIMBABLE }, 0, sizeof(Climbable),
     (ObjectFn)InitClimbable, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1740,6 +1876,7 @@ extern const BaseObjectDescriptor g_climbableClass = {
     NULL, (ObjectPairFn)ReparentPathCurveObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ColliderDescriptor g_teleportVolumeClass = {
     { &g_colliderClass.head, CLASS_TELEPORT_VOLUME },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(TeleportVolume),
@@ -1770,6 +1907,7 @@ extern const ColliderDescriptor g_teleportVolumeClass = {
     NULL, (ColliderContactFn)HandleTeleportVolumeContact, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PlacedObjectDescriptor g_chainLinkClass = {
     { &g_placedObjectClass.head, CLASS_CHAIN_LINK }, CLASS_FLAG_PLACED_OBJECT, sizeof(ChainLink),
     (ObjectFn)InitChainLink, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1789,6 +1927,7 @@ extern const PlacedObjectDescriptor g_chainLinkClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     (PlacedObjectFn)SimulateChain, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ColliderDescriptor g_explosiveClass = {
     { &g_colliderClass.head, CLASS_EXPLOSIVE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_EXPLOSIVE, sizeof(Explosive),
@@ -1820,6 +1959,7 @@ extern const ColliderDescriptor g_explosiveClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BaseObjectDescriptor g_playerCommandQueueClass = {
     { &g_objectClass.head, CLASS_PLAYER_COMMAND_QUEUE }, 0, sizeof(PlayerCommandQueue),
     (ObjectFn)InitPlayerCommandQueue, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1830,6 +1970,7 @@ extern const BaseObjectDescriptor g_playerCommandQueueClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const CharacterDescriptor g_playerClass = {
     { &g_characterClass.head, CLASS_PLAYER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Player),
@@ -1872,6 +2013,7 @@ extern const CharacterDescriptor g_playerClass = {
     BuildCharacterHeadingMatrix, (CharacterTestFn)GetPlayerContactAnchorMode,
     (CharacterContactTestFn)IsPlayerGroundContact, NULL,
 };
+
 extern const BaseObjectDescriptor g_leapTargetPointClass = {
     { &g_pointObjectClass.head, CLASS_LEAP_TARGET_POINT }, 0, sizeof(LeapTargetPoint),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1882,6 +2024,7 @@ extern const BaseObjectDescriptor g_leapTargetPointClass = {
     NULL, (ObjectPairFn)ReparentPointObject, (ObjectPairFn)ConvertPointObjectToWorld, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ColliderDescriptor g_explosiveHatClass = {
     { &g_explosiveClass.head, CLASS_EXPLOSIVE_HAT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_EXPLOSIVE, sizeof(ExplosiveHat),
@@ -1913,6 +2056,7 @@ extern const ColliderDescriptor g_explosiveHatClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_decoyClass = {
     { &g_colliderClass.head, CLASS_DECOY }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Decoy),
     (ObjectFn)InitCollider, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1942,6 +2086,7 @@ extern const ColliderDescriptor g_decoyClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BaseObjectDescriptor g_guardSquadClass = {
     { &g_objectClass.head, CLASS_GUARD_SQUAD }, 0, sizeof(GuardSquad),
     (ObjectFn)InitGuardSquad, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -1952,6 +2097,7 @@ extern const BaseObjectDescriptor g_guardSquadClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const AgentDescriptor g_agentClass = {
     { &g_characterClass.head, CLASS_AGENT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Agent),
@@ -1995,6 +2141,7 @@ extern const AgentDescriptor g_agentClass = {
     (AgentStateFn)EnterAgentState, CanAgentAttackTarget, UpdateAgentGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const AgentDescriptor g_coneGuardClass = {
     { &g_agentClass.head, CLASS_CONE_GUARD },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(ConeGuard),
@@ -2039,6 +2186,7 @@ extern const AgentDescriptor g_coneGuardClass = {
     (AgentStateFn)EnterAgentState, CanAgentAttackTarget, UpdateAgentGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const AgentDescriptor g_flashlightGuardClass = {
     { &g_agentClass.head, CLASS_FLASHLIGHT_GUARD },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(FlashlightGuard),
@@ -2083,6 +2231,7 @@ extern const AgentDescriptor g_flashlightGuardClass = {
     UpdateAgentGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const ColliderDescriptor g_contactHazardClass = {
     { &g_colliderClass.head, CLASS_CONTACT_HAZARD },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ContactHazard),
@@ -2114,6 +2263,7 @@ extern const ColliderDescriptor g_contactHazardClass = {
     SaveColliderPreviousPosition, CaptureColliderPose,
     ApplyColliderLiquidContact, (ColliderHitFn)PrepareContactHazardHit,
 };
+
 extern const ColliderDescriptor g_hazardZoneClass = {
     { &g_contactHazardClass.head, CLASS_HAZARD_ZONE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(HazardZone),
@@ -2145,6 +2295,7 @@ extern const ColliderDescriptor g_hazardZoneClass = {
     SaveColliderPreviousPosition, CaptureColliderPose,
     ApplyColliderLiquidContact, (ColliderHitFn)PrepareContactHazardHit,
 };
+
 extern const BaseObjectDescriptor g_zoneShapeClass = {
     { &g_transformObjectClass.head, CLASS_ZONE_SHAPE }, 0, sizeof(ZoneShape),
     (ObjectFn)InitTransformObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2155,6 +2306,7 @@ extern const BaseObjectDescriptor g_zoneShapeClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ColliderDescriptor g_signalRepeaterClass = {
     { &g_colliderClass.head, CLASS_SIGNAL_REPEATER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(SignalRepeater),
@@ -2185,6 +2337,7 @@ extern const ColliderDescriptor g_signalRepeaterClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BaseObjectDescriptor g_pointGraphObjectClass = {
     { &g_objectClass.head, CLASS_POINT_GRAPH_OBJECT }, 0, sizeof(PointGraphObject),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2195,6 +2348,7 @@ extern const BaseObjectDescriptor g_pointGraphObjectClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const PlacedObjectDescriptor g_skyDomeClass = {
     { &g_placedObjectClass.head, CLASS_SKY_DOME }, CLASS_FLAG_PLACED_OBJECT, sizeof(SkyDome),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2214,6 +2368,7 @@ extern const PlacedObjectDescriptor g_skyDomeClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ColliderDescriptor g_beeClass = {
     { &g_colliderClass.head, CLASS_BEE }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Bee),
     (ObjectFn)InitBee, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2242,6 +2397,7 @@ extern const ColliderDescriptor g_beeClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PickupDescriptor g_pickupClass = {
     { &g_placedObjectClass.head, CLASS_PICKUP }, CLASS_FLAG_PLACED_OBJECT, sizeof(Pickup),
     (ObjectFn)InitPickup, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2261,6 +2417,7 @@ extern const PickupDescriptor g_pickupClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, (PlacedObjectEventFn)HandlePickupObjectEvent, NULL, SetPickupState,
 };
+
 extern const PickupDescriptor g_coinPickupClass = {
     { &g_pickupClass.head, CLASS_COIN_PICKUP }, CLASS_FLAG_PLACED_OBJECT, sizeof(CoinPickup),
     (ObjectFn)InitCoinPickup, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2280,6 +2437,7 @@ extern const PickupDescriptor g_coinPickupClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, (PlacedObjectEventFn)HandlePickupObjectEvent, NULL, (PickupStateFn)SetCoinPickupState,
 };
+
 extern const PickupDescriptor g_luckyCharmPickupClass = {
     { &g_pickupClass.head, CLASS_LUCKY_CHARM_PICKUP }, CLASS_FLAG_PLACED_OBJECT, sizeof(Pickup),
     (ObjectFn)InitLuckyCharmPickup, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2299,6 +2457,7 @@ extern const PickupDescriptor g_luckyCharmPickupClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, (PlacedObjectEventFn)HandlePickupObjectEvent, NULL, (PickupStateFn)SetLuckyCharmPickupState,
 };
+
 extern const PickupDescriptor g_treasureKeyClass = {
     { &g_pickupClass.head, CLASS_TREASURE_KEY }, CLASS_FLAG_PLACED_OBJECT, sizeof(Pickup),
     (ObjectFn)InitTreasureKey, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2318,6 +2477,7 @@ extern const PickupDescriptor g_treasureKeyClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, (PlacedObjectEventFn)HandlePickupObjectEvent, NULL, (PickupStateFn)SetTreasureKeyState,
 };
+
 extern const PickupDescriptor g_sprintHourglassClass = {
     { &g_pickupClass.head, CLASS_SPRINT_HOURGLASS }, CLASS_FLAG_PLACED_OBJECT, sizeof(Pickup),
     (ObjectFn)InitSprintHourglass, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2337,6 +2497,7 @@ extern const PickupDescriptor g_sprintHourglassClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, (PlacedObjectEventFn)HandlePickupObjectEvent, NULL, (PickupStateFn)SetSprintHourglassState,
 };
+
 extern const PickupDescriptor g_extraLifePickupClass = {
     { &g_pickupClass.head, CLASS_EXTRA_LIFE_PICKUP }, CLASS_FLAG_PLACED_OBJECT, sizeof(ExtraLifePickup),
     (ObjectFn)InitExtraLifePickup, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2356,6 +2517,7 @@ extern const PickupDescriptor g_extraLifePickupClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, (PlacedObjectEventFn)HandlePickupObjectEvent, NULL, (PickupStateFn)SetExtraLifePickupState,
 };
+
 extern const PickupDescriptor g_nitroPickupClass = {
     { &g_pickupClass.head, CLASS_NITRO_PICKUP }, CLASS_FLAG_PLACED_OBJECT, sizeof(Pickup),
     (ObjectFn)InitNitroPickup, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2375,6 +2537,7 @@ extern const PickupDescriptor g_nitroPickupClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, (PlacedObjectEventFn)HandlePickupObjectEvent, NULL, SetPickupState,
 };
+
 extern const CollectibleDescriptor g_collectibleClass = {
     { &g_colliderClass.head, CLASS_COLLECTIBLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Collectible),
@@ -2406,6 +2569,7 @@ extern const CollectibleDescriptor g_collectibleClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     GetCollectibleActivationState, CollectCollectible, PlayCollectEffect, NULL,
 };
+
 extern const CollectibleDescriptor g_persistentCollectibleClass = {
     { &g_collectibleClass.head, CLASS_PERSISTENT_COLLECTIBLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(PersistentCollectible),
@@ -2439,6 +2603,7 @@ extern const CollectibleDescriptor g_persistentCollectibleClass = {
     (CollectibleStateFn)GetPersistentCollectibleActivationState, (CollectibleFn)CollectPersistentCollectible,
     PlayCollectEffect, NULL,
 };
+
 extern const CollectibleDescriptor g_clueBottleClass = {
     { &g_collectibleClass.head, CLASS_CLUE_BOTTLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ClueBottle),
@@ -2470,6 +2635,7 @@ extern const CollectibleDescriptor g_clueBottleClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     GetCollectibleActivationState, (CollectibleFn)CollectClueBottle, PlayCollectEffect, NULL,
 };
+
 extern const PlacedObjectDescriptor g_padlockClass = {
     { &g_placedObjectClass.head, CLASS_PADLOCK }, CLASS_FLAG_PLACED_OBJECT, sizeof(Padlock),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2489,6 +2655,7 @@ extern const PlacedObjectDescriptor g_padlockClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const PlacedObjectDescriptor g_keyLockClass = {
     { &g_placedObjectClass.head, CLASS_KEY_LOCK }, CLASS_FLAG_PLACED_OBJECT, sizeof(KeyLock),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2508,6 +2675,7 @@ extern const PlacedObjectDescriptor g_keyLockClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ControllableDescriptor g_vaultClass = {
     { &g_controllableClass.head, CLASS_VAULT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Vault),
@@ -2545,6 +2713,7 @@ extern const ControllableDescriptor g_vaultClass = {
     FinishControllableHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const BaseObjectDescriptor g_ratHoleClass = {
     { &g_zoneShapeClass.head, CLASS_RAT_HOLE }, 0, sizeof(RatHole),
     (ObjectFn)InitTransformObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2555,6 +2724,7 @@ extern const BaseObjectDescriptor g_ratHoleClass = {
     NULL, (ObjectPairFn)ReparentObjectKeepingTransform, (ObjectPairFn)ReframeTransformObject, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ColliderDescriptor g_ratClass = {
     { &g_colliderClass.head, CLASS_RAT }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Rat),
     (ObjectFn)InitRat, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2583,6 +2753,7 @@ extern const ColliderDescriptor g_ratClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PlacedObjectDescriptor g_chestHuntManagerClass = {
     { &g_placedObjectClass.head, CLASS_CHEST_HUNT_MANAGER }, CLASS_FLAG_PLACED_OBJECT, sizeof(ChestHuntManager),
     (ObjectFn)InitChestHuntManager, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2602,6 +2773,7 @@ extern const PlacedObjectDescriptor g_chestHuntManagerClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, (PlacedObjectFn)ShowChestHuntCount, NULL,
 };
+
 extern const ControllableDescriptor g_submarineClass = {
     { &g_controllableClass.head, CLASS_SUBMARINE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Submarine),
@@ -2640,6 +2812,7 @@ extern const ControllableDescriptor g_submarineClass = {
     FinishControllableHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const ColliderDescriptor g_crabClass = {
     { &g_colliderClass.head, CLASS_CRAB }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Crab),
     (ObjectFn)InitCrab, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2669,6 +2842,7 @@ extern const ColliderDescriptor g_crabClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_treasureChestClass = {
     { &g_colliderClass.head, CLASS_TREASURE_CHEST },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(TreasureChest),
@@ -2699,6 +2873,7 @@ extern const ColliderDescriptor g_treasureChestClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_spawnPointClass = {
     { &g_colliderClass.head, CLASS_SPAWN_POINT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(SpawnPoint),
@@ -2729,6 +2904,7 @@ extern const ColliderDescriptor g_spawnPointClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_chestHuntKeyHolderClass = {
     { &g_colliderClass.head, CLASS_CHEST_HUNT_KEY_HOLDER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ChestHuntKeyHolder),
@@ -2759,6 +2935,7 @@ extern const ColliderDescriptor g_chestHuntKeyHolderClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_dartClass = {
     { &g_colliderClass.head, CLASS_DART }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Dart),
     (ObjectFn)InitDart, ApplyObjectClassDefaults, AddObjectToParentList, (ObjectFn)ReturnDartToQueue,
@@ -2788,6 +2965,7 @@ extern const ColliderDescriptor g_dartClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BreakableDescriptor g_dartShooterClass = {
     { &g_strikeBreakableClass.head, CLASS_DART_SHOOTER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_STRIKE_BREAKABLE, sizeof(DartShooter),
@@ -2819,6 +2997,7 @@ extern const BreakableDescriptor g_dartShooterClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     (BreakableFn)BreakDartShooter, NULL,
 };
+
 extern const PlacedObjectDescriptor g_flashlightBeamClass = {
     { &g_placedObjectClass.head, CLASS_FLASHLIGHT_BEAM }, CLASS_FLAG_PLACED_OBJECT, sizeof(FlashlightBeam),
     (ObjectFn)InitFlashlightBeam, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2839,6 +3018,7 @@ extern const PlacedObjectDescriptor g_flashlightBeamClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ExplosiveShotDescriptor g_explosiveShotClass = {
     { &g_explosiveClass.head, CLASS_EXPLOSIVE_SHOT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_EXPLOSIVE, sizeof(ExplosiveShot),
@@ -2871,6 +3051,7 @@ extern const ExplosiveShotDescriptor g_explosiveShotClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     LaunchExplosiveShot, NULL,
 };
+
 extern const ExplosiveShotDescriptor g_straightShotClass = {
     { &g_explosiveShotClass.head, CLASS_STRAIGHT_SHOT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_EXPLOSIVE, sizeof(SteeredShot),
@@ -2903,6 +3084,7 @@ extern const ExplosiveShotDescriptor g_straightShotClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     (ExplosiveShotLaunchFn)LaunchStraightShot, NULL,
 };
+
 extern const ExplosiveShotDescriptor g_homingShotClass = {
     { &g_explosiveShotClass.head, CLASS_HOMING_SHOT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_EXPLOSIVE, sizeof(SteeredShot),
@@ -2935,6 +3117,7 @@ extern const ExplosiveShotDescriptor g_homingShotClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     (ExplosiveShotLaunchFn)LaunchHomingShot, NULL,
 };
+
 extern const BaseObjectDescriptor g_objectPoolClass = {
     { &g_objectClass.head, CLASS_OBJECT_POOL }, 0, sizeof(ObjectPool),
     (ObjectFn)InitObjectPool, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -2945,50 +3128,60 @@ extern const BaseObjectDescriptor g_objectPoolClass = {
     (ObjectFlagFn)SetObjectPoolFrozen, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const MaterialAnimatorMethods g_cursorAnimatorMethods = {
     LoadMaterialAnimator, BindAnimatorMaterial, NULL, GetAnimatorZeroProgress, NULL,
     FindAnimatorCursor, NULL, NULL,
 };
+
 extern const MaterialAnimatorMethods g_frameRunAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadFrameRunAnimator, (MaterialAnimatorBindFn)BindFrameRunAnimator,
     (MaterialAnimatorStepFn)StepFrameRunAnimator, (MaterialAnimatorProgressFn)GetFrameRunProgress, NULL,
     FindAnimatorCursor, NULL, NULL,
 };
+
 extern const MaterialAnimatorMethods g_framePingPongAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadFramePingPongAnimator, (MaterialAnimatorBindFn)BindFramePingPongAnimator,
     (MaterialAnimatorStepFn)StepFramePingPongAnimator, (MaterialAnimatorProgressFn)GetFramePingPongProgress,
     NULL, FindAnimatorCursor, NULL, NULL,
 };
+
 extern const MaterialAnimatorMethods g_randomJumpAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadRandomJumpAnimator, BindAnimatorMaterial,
     (MaterialAnimatorStepFn)StepRandomJumpAnimator, GetAnimatorZeroProgress, NULL,
     FindAnimatorCursor, NULL, NULL,
 };
+
 extern const MaterialAnimatorMethods g_angleFrameAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadAngleFrameAnimator, (MaterialAnimatorBindFn)BindAngleFrameAnimator, NULL,
     GetAnimatorZeroProgress, (MaterialAnimatorFollowFn)FollowObjectAngle,
     FindAnimatorCursor, NULL, NULL,
 };
+
 extern const MaterialAnimatorMethods g_scrollAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadScrollAnimator, BindAnimatorMaterial,
     (MaterialAnimatorStepFn)StepScrollAnimator, (MaterialAnimatorProgressFn)GetScrollProgress, NULL,
     FindAnimatorCursor, NULL, NULL,
 };
+
 extern const MaterialAnimatorMethods g_circleAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadCircleAnimator, BindAnimatorMaterial,
     (MaterialAnimatorStepFn)StepCircleAnimator, (MaterialAnimatorProgressFn)GetCircleProgress, NULL,
     FindAnimatorCursor, NULL, NULL,
 };
+
 extern const MaterialAnimatorMethods g_eyeAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadEyeAnimator, BindAnimatorMaterial, NULL,
     GetAnimatorZeroProgress, (MaterialAnimatorFollowFn)AimEyeAnimator,
     FindAnimatorCursor, (MaterialAnimatorOutputsFn)GetEyeStripOutputs, NULL,
 };
+
 extern const MaterialAnimatorMethods g_crossfadeAnimatorMethods = {
     (MaterialAnimatorLoadFn)LoadCrossfadeAnimator, (MaterialAnimatorBindFn)BindCrossfadeAnimator,
     (MaterialAnimatorStepFn)StepCrossfadeAnimator, GetAnimatorZeroProgress,
     NULL, (MaterialAnimatorFindCursorFn)FindCrossfadeCursor, NULL, NULL,
 };
+
 extern const ColliderDescriptor g_conveyorBeltClass = {
     { &g_colliderClass.head, CLASS_CONVEYOR_BELT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ConveyorBelt),
@@ -3019,6 +3212,7 @@ extern const ColliderDescriptor g_conveyorBeltClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PlacedObjectDescriptor g_shadowCasterClass = {
     { &g_placedObjectClass.head, CLASS_SHADOW_CASTER },
     CLASS_FLAG_PLACED_OBJECT, sizeof(ShadowCaster),
@@ -3040,6 +3234,7 @@ extern const PlacedObjectDescriptor g_shadowCasterClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const PlacedObjectDescriptor g_patrolStopClass = {
     { &g_placedObjectClass.head, CLASS_PATROL_STOP }, CLASS_FLAG_PLACED_OBJECT, sizeof(PatrolStop),
     (ObjectFn)InitPatrolStop, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3059,6 +3254,7 @@ extern const PlacedObjectDescriptor g_patrolStopClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const AgentDescriptor g_raleighBossClass = {
     { &g_coneGuardClass.head, CLASS_RALEIGH_BOSS },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(RaleighBoss),
@@ -3106,6 +3302,7 @@ extern const AgentDescriptor g_raleighBossClass = {
     (AgentGoalFn)UpdateRaleighBossGoal, BuildAgentPath,
     (AgentFn)LandRaleighBossLeap, (AgentFn)LeapRaleighBossToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const AgentDescriptor g_muggshotBossClass = {
     { &g_agentClass.head, CLASS_MUGGSHOT_BOSS },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(MuggshotBoss),
@@ -3153,6 +3350,7 @@ extern const AgentDescriptor g_muggshotBossClass = {
     (AgentGoalFn)UpdateMuggshotBossGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const AgentDescriptor g_pandaKingBossClass = {
     { &g_agentClass.head, CLASS_PANDA_KING_BOSS },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(PandaKingBoss),
@@ -3198,6 +3396,7 @@ extern const AgentDescriptor g_pandaKingBossClass = {
     (AgentGoalFn)UpdatePandaKingBossGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const ControllableDescriptor g_mzRubyDodgeColliderClass = {
     { &g_controllableClass.head, CLASS_MZ_RUBY_DODGE_COLLIDER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(MzRubyDodgeCollider),
@@ -3237,6 +3436,7 @@ extern const ControllableDescriptor g_mzRubyDodgeColliderClass = {
     FinishControllableHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const AgentDescriptor g_mzRubyBossClass = {
     { &g_agentClass.head, CLASS_MZ_RUBY_BOSS },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(MzRubyBoss),
@@ -3284,6 +3484,7 @@ extern const AgentDescriptor g_mzRubyBossClass = {
     (AgentGoalFn)UpdateMzRubyBossGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const BaseObjectDescriptor g_mzRubyTimelineClass = {
     { &g_objectClass.head, CLASS_MZ_RUBY_TIMELINE }, 0, sizeof(MzRubyTimeline),
     (ObjectFn)InitMzRubyTimeline, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3294,6 +3495,7 @@ extern const BaseObjectDescriptor g_mzRubyTimelineClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const PlacedObjectDescriptor g_carmelitaAttackPatternClass = {
     { &g_placedObjectClass.head, CLASS_CARMELITA_ATTACK_PATTERN },
     CLASS_FLAG_PLACED_OBJECT, sizeof(CarmelitaAttackPattern),
@@ -3315,6 +3517,7 @@ extern const PlacedObjectDescriptor g_carmelitaAttackPatternClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ColliderDescriptor g_carmelitaPerchZoneClass = {
     { &g_triggerVolumeClass.head, CLASS_CARMELITA_PERCH_ZONE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(CarmelitaPerchZone),
@@ -3345,6 +3548,7 @@ extern const ColliderDescriptor g_carmelitaPerchZoneClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_carmelitaClass = {
     { &g_colliderClass.head, CLASS_CARMELITA }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Carmelita),
     (ObjectFn)InitCarmelita, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3374,6 +3578,7 @@ extern const ColliderDescriptor g_carmelitaClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BaseObjectDescriptor g_spirePointClass = {
     { &g_pointObjectClass.head, CLASS_SPIRE_POINT }, 0, sizeof(SpirePoint),
     (ObjectFn)InitSpirePoint, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3384,6 +3589,7 @@ extern const BaseObjectDescriptor g_spirePointClass = {
     NULL, (ObjectPairFn)ReparentPointObject, (ObjectPairFn)ConvertPointObjectToWorld, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_railClass = {
     { &g_pathCurveObjectClass.head, CLASS_RAIL }, 0, sizeof(Rail),
     (ObjectFn)InitRail, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3394,6 +3600,7 @@ extern const BaseObjectDescriptor g_railClass = {
     NULL, (ObjectPairFn)ReparentPathCurveObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_perchCurveClass = {
     { &g_pathCurveObjectClass.head, CLASS_PERCH_CURVE }, 0, sizeof(PerchCurve),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3404,6 +3611,7 @@ extern const BaseObjectDescriptor g_perchCurveClass = {
     NULL, (ObjectPairFn)ReparentPathCurveObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_oscillatorClass = {
     { &g_objectClass.head, CLASS_OSCILLATOR }, 0, sizeof(Oscillator),
     (ObjectFn)InitOscillator, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3414,6 +3622,7 @@ extern const BaseObjectDescriptor g_oscillatorClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const CharacterDescriptor g_hoverBlasterClass = {
     { &g_characterClass.head, CLASS_HOVER_BLASTER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(HoverBlaster),
@@ -3455,6 +3664,7 @@ extern const CharacterDescriptor g_hoverBlasterClass = {
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
     BuildCharacterHeadingMatrix, GetCharacterContactAnchorMode, IsCharacterGroundContact, NULL,
 };
+
 extern const ControllableDescriptor g_turretClass = {
     { &g_controllableClass.head, CLASS_TURRET },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Turret),
@@ -3492,6 +3702,7 @@ extern const ControllableDescriptor g_turretClass = {
     FinishControllableHit, (ControllableSequencePermissionFn)GetTurretSequencePermissions,
     ShowSequenceOnBinocucomScreen, (ControllableTargetFn)GetTurretEnemyTarget,
 };
+
 extern const AgentDescriptor g_murrayClass = {
     { &g_agentClass.head, CLASS_MURRAY },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Murray),
@@ -3536,6 +3747,7 @@ extern const AgentDescriptor g_murrayClass = {
     (AgentGoalFn)UpdateMurrayGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const ControllableDescriptor g_swampSkiffClass = {
     { &g_controllableClass.head, CLASS_SWAMP_SKIFF },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(SwampSkiff),
@@ -3574,6 +3786,7 @@ extern const ControllableDescriptor g_swampSkiffClass = {
     FinishControllableHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const AgentDescriptor g_piranhaAgentClass = {
     { &g_agentClass.head, CLASS_PIRANHA_AGENT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Piranha),
@@ -3619,6 +3832,7 @@ extern const AgentDescriptor g_piranhaAgentClass = {
     (AgentGoalFn)UpdatePiranhaGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const ColliderDescriptor g_tikiTorchClass = {
     { &g_colliderClass.head, CLASS_TIKI_TORCH }, CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(TikiTorch),
     (ObjectFn)InitCollider, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3648,6 +3862,7 @@ extern const ColliderDescriptor g_tikiTorchClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_contactlessColliderClass = {
     { &g_colliderClass.head, CLASS_CONTACTLESS_COLLIDER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ContactlessCollider),
@@ -3678,6 +3893,7 @@ extern const ColliderDescriptor g_contactlessColliderClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const AgentDescriptor g_chickenHuntAgentClass = {
     { &g_agentClass.head, CLASS_CHICKEN_HUNT_AGENT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(ChickenHuntAgent),
@@ -3722,6 +3938,7 @@ extern const AgentDescriptor g_chickenHuntAgentClass = {
     (AgentStateFn)EnterAgentState, CanAgentAttackTarget, UpdateAgentGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const AgentDescriptor g_chickenAgentClass = {
     { &g_chickenHuntAgentClass.head, CLASS_CHICKEN_AGENT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Chicken),
@@ -3766,6 +3983,7 @@ extern const AgentDescriptor g_chickenAgentClass = {
     (AgentStateFn)EnterChickenState, CanAgentAttackTarget, (AgentGoalFn)UpdateChickenFleeGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const AgentDescriptor g_bombRoosterAgentClass = {
     { &g_chickenHuntAgentClass.head, CLASS_BOMB_ROOSTER_AGENT },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(BombRooster),
@@ -3810,6 +4028,7 @@ extern const AgentDescriptor g_bombRoosterAgentClass = {
     (AgentStateFn)EnterBombRoosterState, CanAgentAttackTarget, UpdateAgentGoal, BuildAgentPath,
     LandAgentLeap, LeapAgentToPathPoint, SelectAgentTarget, NULL,
 };
+
 extern const PlacedObjectDescriptor g_chickenHuntManagerClass = {
     { &g_placedObjectClass.head, CLASS_CHICKEN_HUNT_MANAGER }, CLASS_FLAG_PLACED_OBJECT, sizeof(ChickenHuntManager),
     (ObjectFn)InitChickenHuntManager, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -3829,6 +4048,7 @@ extern const PlacedObjectDescriptor g_chickenHuntManagerClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, (PlacedObjectFn)ShowChickenHuntDisplays, NULL,
 };
+
 extern const ControllableDescriptor g_vehicleClass = {
     { &g_controllableClass.head, CLASS_VEHICLE },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Vehicle),
@@ -3868,6 +4088,7 @@ extern const ControllableDescriptor g_vehicleClass = {
     FinishControllableHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const ControllableDescriptor g_jetpackClass = {
     { &g_controllableClass.head, CLASS_JETPACK },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(Jetpack),
@@ -3905,6 +4126,7 @@ extern const ControllableDescriptor g_jetpackClass = {
     (ControllableFn)FinishJetpackHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const ColliderDescriptor g_clockwerkBossClass = {
     { &g_colliderClass.head, CLASS_CLOCKWERK_BOSS },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ClockwerkBoss),
@@ -3936,6 +4158,7 @@ extern const ColliderDescriptor g_clockwerkBossClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const ColliderDescriptor g_clockwerkHeadClass = {
     { &g_colliderClass.head, CLASS_CLOCKWERK_HEAD },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(ClockwerkHead),
@@ -3967,6 +4190,7 @@ extern const ColliderDescriptor g_clockwerkHeadClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const BreakableDescriptor g_roboFalconClass = {
     { &g_strikeBreakableClass.head, CLASS_ROBO_FALCON },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_STRIKE_BREAKABLE, sizeof(RoboFalcon),
@@ -3998,6 +4222,7 @@ extern const BreakableDescriptor g_roboFalconClass = {
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
     BreakOpen, NULL,
 };
+
 extern const ControllableDescriptor g_turretVanClass = {
     { &g_vehicleClass.head, CLASS_TURRET_VAN },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(TurretVan),
@@ -4037,6 +4262,7 @@ extern const ControllableDescriptor g_turretVanClass = {
     (ControllableFn)FinishTurretVanHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const ScreenElementMethods g_aimReticleMethods = {
     InitScreenElement, SetupScreenElementText, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -4044,6 +4270,7 @@ extern const ScreenElementMethods g_aimReticleMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const BaseObjectDescriptor g_screenFlashClass = {
     { &g_objectClass.head, CLASS_SCREEN_FLASH }, 0, sizeof(ScreenFlash),
     InitObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -4054,6 +4281,7 @@ extern const BaseObjectDescriptor g_screenFlashClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const ControllableDescriptor g_hackingAvatarClass = {
     { &g_controllableClass.head, CLASS_HACKING_AVATAR },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER | CLASS_FLAG_CONTROLLABLE, sizeof(HackingAvatar),
@@ -4092,6 +4320,7 @@ extern const ControllableDescriptor g_hackingAvatarClass = {
     (ControllableFn)FinishHackingAvatarHit, GetControllableSequencePermissions,
     ShowSequenceOnBinocucomScreen, GetControllableEnemyTarget,
 };
+
 extern const ColliderDescriptor g_modelPartColliderClass = {
     { &g_colliderClass.head, CLASS_MODEL_PART_COLLIDER },
     CLASS_FLAG_PLACED_OBJECT | CLASS_FLAG_COLLIDER, sizeof(Collider),
@@ -4121,6 +4350,7 @@ extern const ColliderDescriptor g_modelPartColliderClass = {
     NULL, NULL, NULL, NotifyContactHandlers,
     SaveColliderPreviousPosition, CaptureColliderPose, ApplyColliderLiquidContact, PrepareColliderHit,
 };
+
 extern const PlacedObjectDescriptor g_captionSpeakerClass = {
     { &g_placedObjectClass.head, CLASS_CAPTION_SPEAKER }, CLASS_FLAG_PLACED_OBJECT, sizeof(CaptionSpeaker),
     (ObjectFn)InitCaptionSpeaker, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -4140,6 +4370,7 @@ extern const PlacedObjectDescriptor g_captionSpeakerClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const PlacedObjectDescriptor g_warpPageClass = {
     { &g_placedObjectClass.head, CLASS_WARP_PAGE }, CLASS_FLAG_PLACED_OBJECT, sizeof(WarpPage),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -4159,6 +4390,7 @@ extern const PlacedObjectDescriptor g_warpPageClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ScreenElementMethods g_warpMenuMethods = {
     InitScreenElement, (ElementFn)InitWarpMenu, UpdateScreenElementSlide, (ElementIntFn)SetWarpMenuOpen,
     (ElementPadFn)HandleWarpMenuInput, ResetScreenElement, NULL, NULL,
@@ -4166,6 +4398,7 @@ extern const ScreenElementMethods g_warpMenuMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const PlacedObjectDescriptor g_souvenirDisplayClass = {
     { &g_placedObjectClass.head, CLASS_SOUVENIR_DISPLAY }, CLASS_FLAG_PLACED_OBJECT, sizeof(SouvenirDisplay),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -4185,6 +4418,7 @@ extern const PlacedObjectDescriptor g_souvenirDisplayClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const PlacedObjectDescriptor g_hideoutClass = {
     { &g_placedObjectClass.head, CLASS_HIDEOUT }, CLASS_FLAG_PLACED_OBJECT, sizeof(Hideout),
     (ObjectFn)InitPlacedObject, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -4204,6 +4438,7 @@ extern const PlacedObjectDescriptor g_hideoutClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const ScreenElementMethods g_hideoutCaptionMethods = {
     InitScreenElement, (ElementFn)InitHideoutCaption,
     (ElementFn)UpdateHideoutCaption, (ElementIntFn)SetHideoutCaptionOpen,
@@ -4212,6 +4447,7 @@ extern const ScreenElementMethods g_hideoutCaptionMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_movieSelectorMethods = {
     InitScreenElement, (ElementFn)InitMovieSelector, UpdateScreenElementSlide, (ElementIntFn)SetMovieSelectorOpen,
     (ElementPadFn)HandleMovieSelectorInput, ResetScreenElement, NULL, NULL,
@@ -4219,6 +4455,7 @@ extern const ScreenElementMethods g_movieSelectorMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const ScreenElementMethods g_sprintCaptionMethods = {
     InitScreenElement, (ElementFn)InitSprintCaption, (ElementFn)UpdateSprintCaption, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -4226,6 +4463,7 @@ extern const ScreenElementMethods g_sprintCaptionMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+
 extern const PlacedObjectDescriptor g_codeChecksumClass = {
     { &g_placedObjectClass.head, CLASS_CODE_CHECKSUM }, CLASS_FLAG_PLACED_OBJECT, sizeof(CodeChecksum),
     (ObjectFn)InitCodeChecksum, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -4245,6 +4483,7 @@ extern const PlacedObjectDescriptor g_codeChecksumClass = {
     NULL, ApplyObjectFrameOffsetToPose, RemoveObjectFrameOffsetFromPose, ChooseActivePoseSources,
     UpdateLinkConstraint, HasObjectEventFlags, NULL, NULL,
 };
+
 extern const BaseObjectDescriptor g_worldClass = {
     { &g_objectClass.head, CLASS_WORLD }, 0, sizeof(World),
     (ObjectFn)InitWorld, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
@@ -4255,6 +4494,7 @@ extern const BaseObjectDescriptor g_worldClass = {
     NULL, ReparentObject, NULL, AddObjectListener,
     RemoveObjectListener, AddObjectCallback, RemoveObjectCallback, NULL,
 };
+
 extern const BaseObjectDescriptor g_cameraClass = {
     { &g_objectClass.head, CLASS_CAMERA }, 0, sizeof(Camera),
     (ObjectFn)InitCamera, ApplyObjectClassDefaults, AddObjectToParentList, RemoveObjectFromParentList,
