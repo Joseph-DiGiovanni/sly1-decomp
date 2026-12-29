@@ -20,7 +20,7 @@ struct OutputBuffer;
 s32 ParseSignedDecimal(GlyphChar* text, s32* out);
 s32 ParseFormatSpec(GlyphChar* at, FormatSpec* spec, u8** va);
 void FormatStringArg(FormatSpec* spec, OutputBuffer* sink, const char* str);
-s32 ExtractIntegerSign(FormatSpec* spec, u64* arg);
+s32 ExtractIntegerSign(FormatSpec* spec, u64* value);
 s32 GetConversionRadix(GlyphChar conversion);
 s32 WriteIntegerDigits(u8* buf, s32 capacity, u64 value, u32 radix);
 void FormatIntegerArg(FormatSpec* spec, OutputBuffer* sink, u64 value);

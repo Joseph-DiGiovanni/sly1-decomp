@@ -265,17 +265,30 @@ void FormatStringArg(FormatSpec* spec, OutputBuffer* sink, const char* str)
     PadOutputBuffer(sink, ' ', trailing);
 }
 
+// An integer argument at each size it can have. The smaller ones are its low part.
+union IntegerArg {
+    u64 value;
+    s64 signedValue;
+    struct {
+        s32 low;
+        u32 high;
+    } words;
+    s16 half;
+    u16 unsignedHalf;
+};
+
 // Turns an integer argument into its magnitude in 64 bits, as the conversion and the size say, and
 // returns whether it was negative.
-s32 ExtractIntegerSign(FormatSpec* spec, u64* arg)
+s32 ExtractIntegerSign(FormatSpec* spec, u64* value)
 {
+    IntegerArg* arg = (IntegerArg*)value;
     s32 negative = 0;
     switch (spec->length) {
     case FORMAT_LENGTH_INT:
-        ((u32*)arg)[1] = 0;
+        arg->words.high = 0;
         break;
     case FORMAT_LENGTH_SHORT:
-        *arg = *(u16*)arg;
+        arg->value = arg->unsignedHalf;
         break;
     case FORMAT_LENGTH_LONG:
         break;
@@ -283,20 +296,20 @@ s32 ExtractIntegerSign(FormatSpec* spec, u64* arg)
     if (spec->conversion == 'd' || spec->conversion == 'i') {
         switch (spec->length) {
         case FORMAT_LENGTH_INT:
-            if (*(s32*)arg < 0) {
-                *(s32*)arg = -*(s32*)arg;
+            if (arg->words.low < 0) {
+                arg->words.low = -arg->words.low;
                 negative = 1;
             }
             break;
         case FORMAT_LENGTH_SHORT:
-            if (*(s16*)arg < 0) {
-                *(s16*)arg = -*(u16*)arg;
+            if (arg->half < 0) {
+                arg->half = -arg->half;
                 negative = 1;
             }
             break;
         case FORMAT_LENGTH_LONG:
-            if ((s64)*arg < 0) {
-                *arg = -*arg;
+            if (arg->signedValue < 0) {
+                arg->signedValue = -arg->signedValue;
                 negative = 1;
             }
             break;
