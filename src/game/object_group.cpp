@@ -167,6 +167,7 @@ void CopyObjectGroup(ObjectGroup* self, ObjectGroup* src)
     }
 }
 
+// Starts the group and takes it out of the level. Its members stay.
 void StartObjectGroup(ObjectGroup* self)
 {
     StartPlacedObject(self);

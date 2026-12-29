@@ -14,8 +14,8 @@ void LoadPointObject(PointObject* self, BufferedStream* stream)
     ReadPropertyRecords(self, stream);
 }
 
-// Converts the position an object keeps in its parent's frame to the world's. A transform object will do too: it
-// keeps its position at the same place.
+// Converts the position of a point object from its parent's frame to the world's. This works for a transform object
+// too, whose pos is at the same offset.
 void ConvertPositionToWorld(BaseObject* self, Vec4* out)
 {
     TransformPointBetweenFrames(self->parent, NULL, &((PointObject*)self)->pos, out);

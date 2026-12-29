@@ -59,7 +59,7 @@ struct SpirePoint : PointObject {
 // (DrawBinocucomLabels). The label nearest the focus is larger and more opaque.
 struct BinocucomLabel : PointObject {
     GameChar* text;         // the label's text; in US underscores are drawn as spaces
-    f32 labelAlpha;         // ramped toward the alpha it should have; unused, as that one is drawn
+    f32 labelAlpha;         // ramped toward the alpha the label should have; unused, it is drawn with that alpha at once
     f32 labelScale;         // the text's scale, ramped toward the one it should have
 };
 

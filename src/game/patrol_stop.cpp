@@ -97,7 +97,7 @@ void AddPatrolStopToGroup(PatrolStopGroup* self, PatrolStop* stop)
     }
 }
 
-// MoveMemory for a group's list of stops; size is in bytes.
+// Moves size bytes of a group's list of stops to another place in it.
 static inline void MovePatrolStops(PatrolStop** dst, PatrolStop** src, s32 size)
 {
     MoveMemory(dst, src, size);
@@ -147,7 +147,7 @@ void UpdatePatrolStopGroup(PatrolStopGroup* self)
     }
 }
 
-// Has the group updated once this frame, however many of its guards ask.
+// Queues an update of the group, unless one is queued already: each of its guards asks for one every frame.
 void QueuePatrolStopGroupUpdate(PatrolStopGroup* self)
 {
     if (self->updateQueued == 0) {

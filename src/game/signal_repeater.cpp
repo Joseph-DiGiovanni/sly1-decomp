@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The flag table, which keeps what a level remembers across a lost life, and Bentley's signal repeaters,
-// the checkpoints that save it (SignalRepeater). The objects that are a volume are here too (LoadZoneShape,
-// IsPointInsideZoneShape).
+// the checkpoints that save it (SignalRepeater). The loading and the point test of the zone shapes, which
+// trigger a repeater, are here too (LoadZoneShape, IsPointInsideZoneShape).
 #include "common.h"
 #include "controllable.h"
 #include "world_load_request.h"
