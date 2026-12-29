@@ -340,8 +340,7 @@ void PinPlayerToClimbable(Player* self)
         head = &row->head;
         mirror = row->mirrorHead;
     } else {
-        head = &self->extraContacts;
-        mirror = head;
+        head = mirror = &self->extraContacts;
     }
     Vec4 pos;
     Vec4 dir;

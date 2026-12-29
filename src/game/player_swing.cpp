@@ -537,15 +537,14 @@ void AddPlayerObjectContacts(Player* self, s32 flags, BaseObject* node, Vec4* or
         owner = owner->parent;
     }
     // The contacts join the row of the owner's root, or the player's extra contacts.
-    BodyContact** last;
+    BodyContact** mirror;
     BodyContact** head;
     if (owner) {
         ContactRow* row = FindPlayerContactRow(self, ((Collider*)owner)->body());
         head = &row->head;
-        last = row->mirrorHead;
+        mirror = row->mirrorHead;
     } else {
-        last = &self->extraContacts;
-        head = last;
+        head = mirror = &self->extraContacts;
     }
     if (axis) {
         BuildBasisFromXAndZHint(axis, &g_unitZVector, &frame.axes);
@@ -557,7 +556,7 @@ void AddPlayerObjectContacts(Player* self, s32 flags, BaseObject* node, Vec4* or
     AddAxisContact(self, flags, 0, (Collider*)owner, point, frame, head);
     AddAxisContact(self, flags, 1, (Collider*)owner, point, frame, head);
     AddAxisContact(self, flags, 2, (Collider*)owner, point, frame, head);
-    *last = *head;
+    *mirror = *head;
 }
 
 // Finds the heading of the hook the player hangs from: that of its x axis.
