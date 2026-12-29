@@ -716,9 +716,9 @@ struct Vu0 {
     static u128 PartAlong(u128 v, u128 axis) { return MulX(axis, Dot(v, axis)); }
     static Vec PartAlong(Vec v, Vec axis) { return MulX(axis, Dot(v, axis)); }
 
-    // What is left of v without that part, at right angles to the axis.
-    static u128 PartAcross(u128 v, u128 axis) { return Sub(v, MulX(axis, Dot(v, axis))); }
-    static Vec PartAcross(Vec v, Vec axis) { return Sub(v, MulX(axis, Dot(v, axis))); }
+    // The rest of v, at right angles to the axis.
+    static u128 PartAcross(u128 v, u128 axis) { return Sub(v, PartAlong(v, axis)); }
+    static Vec PartAcross(Vec v, Vec axis) { return Sub(v, PartAlong(v, axis)); }
 
     // The distance between two points.
     template <class T> static f32 Distance(const T& a, const T& b)
