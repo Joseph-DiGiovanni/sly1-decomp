@@ -203,15 +203,15 @@ s32 ChooseRaleighBossState(RaleighBoss* self)
     if (self->bouncesLeft <= 0) {
         self->tauntTime = F32_MAX;
     }
-    s32 state = self->state;
-    if (state == AGENT_STATE_TAUNT) {
+    s32 next = self->state;
+    if (self->state == AGENT_STATE_TAUNT) {
         if (!self->statePlayer) {
-            state = AGENT_STATE_LOSE_TARGET;
+            next = AGENT_STATE_LOSE_TARGET;
         }
     } else {
-        state = ChooseAgentState(self);
+        next = ChooseAgentState(self);
     }
-    return state;
+    return next;
 }
 
 // He goes for Sly while he has bounces left; out of them he deflates (AGENT_STATE_LOSE_TARGET).
