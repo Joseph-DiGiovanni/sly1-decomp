@@ -14,6 +14,6 @@ u64 AdvanceBits(BitReader* self, s32 bitCount);
 u32 ReadBits(BitReader* self, s32 bitCount);
 s32 ReadBit(BitReader* self);
 void SkipBytes(BitReader* self, s32 bytes);
-u8* GetPositionAhead(BitReader* self, s32 bitPosition);
+u8* GetBitAddress(BitReader* self, s32 bitPosition);
 
 #endif

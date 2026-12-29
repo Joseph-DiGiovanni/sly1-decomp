@@ -138,8 +138,8 @@ s32 DemultiplexPacks(MpegHandle* handle, u8* data, s32 count, u8* ringStart, s32
                 MpegStreamEntry* entry = &table[i];
                 if (entry->id == (headers->packet.id & entry->mask)) {
                     packet.kind = MPEG_STREAM_PACKET;
-                    packet.packet = GetPositionAhead(reader, headers->packet.position);
-                    packet.payload = GetPositionAhead(reader, headers->packet.payloadPosition);
+                    packet.packet = GetBitAddress(reader, headers->packet.position);
+                    packet.payload = GetBitAddress(reader, headers->packet.payloadPosition);
                     packet.pts = headers->packet.pts;
                     packet.payloadSize = headers->packet.payloadSize;
                     packet.dts = headers->packet.dts;
@@ -149,8 +149,8 @@ s32 DemultiplexPacks(MpegHandle* handle, u8* data, s32 count, u8* ringStart, s32
             }
             if (i == decoder->streamCount && catchAll) {
                 packet.kind = MPEG_STREAM_PACKET;
-                packet.packet = GetPositionAhead(reader, headers->packet.position);
-                packet.payload = GetPositionAhead(reader, headers->packet.payloadPosition);
+                packet.packet = GetBitAddress(reader, headers->packet.position);
+                packet.payload = GetBitAddress(reader, headers->packet.payloadPosition);
                 packet.pts = headers->packet.pts;
                 packet.payloadSize = headers->packet.payloadSize;
                 packet.dts = headers->packet.dts;

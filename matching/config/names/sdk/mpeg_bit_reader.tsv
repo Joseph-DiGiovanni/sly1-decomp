@@ -5,4 +5,4 @@ func_00211618	AdvanceBits	consumes bits, refilling the 64-bit window a byte at a
 func_002116B0	ReadBits	returns the next n bits and consumes them
 func_00211700	ReadBit	returns the next bit and consumes it
 func_00211748	SkipBytes	consumes a number of whole bytes
-func_002117A0	GetPositionAhead	returns the buffer position a number of bits ahead of the reader
+func_002117A0	GetBitAddress	returns the address in the ring buffer of the byte at a position counted in bits from the reader's start (DemultiplexPacks gives it the positions ParsePacketHeader kept)

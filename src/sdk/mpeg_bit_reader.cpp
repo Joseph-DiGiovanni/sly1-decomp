@@ -71,8 +71,8 @@ void SkipBytes(BitReader* self, s32 bytes)
     AdvanceBits(self, 0);
 }
 
-// Returns the address of the byte a number of bits after where the reader started.
-u8* GetPositionAhead(BitReader* self, s32 bitPosition)
+// Returns the address of the byte at a position counted in bits from where the reader started.
+u8* GetBitAddress(BitReader* self, s32 bitPosition)
 {
     u8* position = self->origin + (bitPosition >> 3);
     if (position >= self->bufEnd) {

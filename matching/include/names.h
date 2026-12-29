@@ -6783,7 +6783,7 @@
 #define ReadBits                                    func_002116B0
 #define ReadBit                                     func_00211700
 #define SkipBytes                                   func_00211748
-#define GetPositionAhead                            func_002117A0
+#define GetBitAddress                               func_002117A0
 #define StartIpuOutputTransfer                      func_002117D0
 #define StartIpuInputTransfer                       func_00211838
 #define SaveIpuDmaChannels                          func_002118A0
