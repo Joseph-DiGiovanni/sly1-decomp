@@ -365,8 +365,9 @@ static inline void BlastCollider(Explosive* self, Collider* collider, Collider* 
         Vec4 newVelocity;
         Vec4 spinKick;
         Vec4 newSpin;
-        Vu0::Q(dir) = Vu0::Sub(Vu0::Q(collider->worldPos), Vu0::Q(self->hitPos));
-        Vec4 offset = dir;
+        Vec4 offset;
+        Vu0::Q(offset) = Vu0::Sub(Vu0::Q(collider->worldPos), Vu0::Q(self->hitPos));
+        dir = offset;
         dir.z += EXPLOSIVE_PUSH_LIFT;
         Vu0::Q(dir) = Vu0::NormalizeOr(Vu0::Q(dir), Vu0::Q(g_unitZVector));
         f32 impulse = ComputeBlastImpulse(self, collider, dir, offset);
