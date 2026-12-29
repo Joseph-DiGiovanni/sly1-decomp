@@ -1142,11 +1142,7 @@ void CopyPictureThroughScratchpad(MpegDecoder* self, MpegPicture* picture)
     s32 passes;
     u32 source = picture->address & EE_PHYSICAL_MASK;
     u32 destination = self->outputBuffer & EE_PHYSICAL_MASK;
-    s32 sourceStride;
-    s32 destinationStride;
-    s32 qwc;
-    s32 column;
-    u32 to;
+    s32 sourceStride, destinationStride, qwc;
 
     if (self->pictureStructure == MPEG_STRUCTURE_FRAME || self->outputHeight == 0) {
         sourceStride = picture->mbHeight * MPEG_MACROBLOCK_BYTES;
@@ -1158,14 +1154,14 @@ void CopyPictureThroughScratchpad(MpegDecoder* self, MpegPicture* picture)
         }
         passes = 1;
     } else {
-        destinationStride = (self->outputHeight >> 4) * (MPEG_MACROBLOCK_BYTES / 2);
         sourceStride = (picture->mbHeight >> 1) * MPEG_MACROBLOCK_BYTES;
-        passes = 2;
         qwc = sourceStride >> 4;
+        destinationStride = (self->outputHeight >> 4) * (MPEG_MACROBLOCK_BYTES / 2);
+        passes = 2;
     }
     for (s32 pass = 0; pass < passes; pass++) {
-        to = destination;
-        for (column = 0; column < picture->mbWidth; column++) {
+        u32 to = destination;
+        for (s32 column = 0; column < picture->mbWidth; column++) {
             DisableInterrupts();
             EE_REGISTER(DMA_TO_SPR_SADR) = 0;
             EE_REGISTER(DMA_TO_SPR_MADR) = source;
