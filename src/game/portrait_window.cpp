@@ -48,8 +48,9 @@
 #include "libm.h"
 #include "level_data_ids.h"
 
-// The window: its round edge's radius and rim, and its box while it shows (PORTRAIT_BOX_WIDTH by twice the
-// radius, PORTRAIT_RAISE above its place) and in a cutscene caption (the picture between the letterbox's bars).
+// The radius of the window's round edge and the width of its rim, then the size of its box. In a cutscene caption the
+// box is the picture between the letterbox's bars; otherwise it is as tall as the round edge and stands PORTRAIT_RAISE
+// above the bottom of the screen.
 #ifdef VERSION_EU
 #define PORTRAIT_RADIUS 63.152542f
 #define PORTRAIT_RIM_WIDTH 2.7457628f
@@ -64,7 +65,7 @@
 #define CUTSCENE_PORTRAIT_BOX_HEIGHT 360.0f
 // The scan line a sweep of 0 to 1 is at: just under their count, so that a sweep of 1 is the last line.
 #define PORTRAIT_SWEEP_LINES (PORTRAIT_SCAN_LINE_COUNT - 0.001f)
-// How fast it opens, closes and dims its rim: in 0.2 seconds.
+// The window opens and closes, and its rim turns bright or dark, in 0.2 seconds.
 #define PORTRAIT_OPEN_RATE 5.0f
 
 // The scan lines' colors, both translucent.
@@ -427,7 +428,7 @@ void SetPortraitWindowMode(PortraitWindow* self, s32 mode)
         }
     }
     if (mode == SCREEN_ELEMENT_MODE_SHOWN && g_binocucomScreen.state != BINOCUCOM_STATE_CUTSCENE_CAPTION) {
-        // So that the change to closed takes
+        // Forget the phase it had, so that it is set to closed even if it already was
         self->phase = PORTRAIT_PHASE_NONE;
         SetPortraitPhase(self, PORTRAIT_PHASE_CLOSED);
     }
