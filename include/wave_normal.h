@@ -5,9 +5,9 @@
 
 #include "common.h"
 #include "collider.h"
-#include "constant_vectors.h"
 #include "oscillator.h"
 #include "vu0.h"
+#include "functions/global_tables.h"
 #include "functions/oscillator.h"
 #include "functions/vector_math.h"
 

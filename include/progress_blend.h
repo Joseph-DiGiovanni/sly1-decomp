@@ -7,7 +7,7 @@
 #define PROGRESS_BLEND_H
 
 #include "common.h"
-#include "shapes.h"
+#include "quadratic_curve.h"
 #include "value_range.h"
 
 struct ProgressBlend {

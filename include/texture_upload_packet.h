@@ -4,7 +4,6 @@
 #define TEXTURE_UPLOAD_PACKET_H
 
 #include "common.h"
-#include "packet_writer.h"
 
 // The GS register TEX0: the texture's base block, width, format and size, how it is applied, then its palette's base,
 // format and load mode.

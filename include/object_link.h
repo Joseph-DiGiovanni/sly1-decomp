@@ -6,7 +6,6 @@
 #define OBJECT_LINK_H
 
 #include "common.h"
-#include "game_progress.h"
 
 struct ObjectLink {
     u32 flags;              // ObjectLinkFlag bits

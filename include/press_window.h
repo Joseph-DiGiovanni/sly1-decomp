@@ -4,7 +4,6 @@
 #define PRESS_WINDOW_H
 
 #include "common.h"
-#include "animation.h"
 #include "level_data_ids.h"
 #include "object_message.h"
 #include "state_walker.h"

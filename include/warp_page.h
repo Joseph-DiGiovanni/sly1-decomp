@@ -12,7 +12,6 @@
 
 struct PlayingSound;    // playing_sound.h
 struct AnimationPlayer;
-struct Camera;
 
 // The page's entries: 0 to 8 are the episode's levels by level index (0 its intro, 1 its hub, 8 its
 // boss level, the others its key levels; g_levelDefinitions), then two special ones.

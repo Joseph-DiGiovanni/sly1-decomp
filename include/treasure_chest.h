@@ -7,7 +7,7 @@
 
 #include "collider.h"
 #include "effect_spawner.h"
-#include "shapes.h"
+#include "quadratic_curve.h"
 
 struct ChestHuntManager; // chest_hunt_manager.h
 struct Crab;             // crab.h

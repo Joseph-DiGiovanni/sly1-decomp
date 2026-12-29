@@ -8,7 +8,6 @@
 #include "collider.h"
 #include "switch.h"
 
-struct BufferedStream;
 struct CarmelitaAttackPattern; // carmelita_attack_pattern.h
 
 // Each of a trigger volume's lists: the ids it watches, their objects, and those inside.

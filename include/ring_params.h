@@ -10,12 +10,9 @@
 #include "functions/heap.h"
 #include "functions/object_finder.h"
 #include "shapes.h"
-#include "point2.h"
 
 struct Material;
 struct PlacedObject;
-struct DeferredRequest;
-struct Vec4;
 
 // An object the ring goes around.
 struct RingAnchor {

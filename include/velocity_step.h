@@ -7,7 +7,6 @@
 #define VELOCITY_STEP_H
 
 #include "common.h"
-#include "shapes.h"
 #include "placed_object.h"
 
 // Whose axes a swirl's axis is given in.
