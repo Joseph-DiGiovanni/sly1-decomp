@@ -1825,28 +1825,26 @@ void UpdatePlayerBounds(Player* self)
 // roll as a dive.
 Collider* FindFirstAttachedAttackVolume(Player* self, s32* slot)
 {
-    Collider* volume = self->attackVolumes[ATTACK_VOLUME_CANE];
-    if (volume && IsObjectAttached(volume)) {
+    if (self->attackVolumes[ATTACK_VOLUME_CANE] && IsObjectAttached(self->attackVolumes[ATTACK_VOLUME_CANE])) {
         *slot = ATTACK_EVENT_SLOT_CANE;
         return self->attackVolumes[ATTACK_VOLUME_CANE];
     }
-    volume = self->attackVolumes[ATTACK_VOLUME_DIVE];
-    if (volume && IsObjectAttached(volume)) {
+    if (self->attackVolumes[ATTACK_VOLUME_DIVE] && IsObjectAttached(self->attackVolumes[ATTACK_VOLUME_DIVE])) {
         *slot = ATTACK_EVENT_SLOT_DIVE;
         return self->attackVolumes[ATTACK_VOLUME_DIVE];
     }
-    volume = self->attackVolumes[ATTACK_VOLUME_JUMP_ATTACK];
-    if (volume && IsObjectAttached(volume)) {
+    if (self->attackVolumes[ATTACK_VOLUME_JUMP_ATTACK]
+        && IsObjectAttached(self->attackVolumes[ATTACK_VOLUME_JUMP_ATTACK])) {
         *slot = ATTACK_EVENT_SLOT_JUMP_ATTACK;
         return self->attackVolumes[ATTACK_VOLUME_JUMP_ATTACK];
     }
-    volume = self->attackVolumes[ATTACK_VOLUME_DIVE_COLLECTION];
-    if (volume && IsObjectAttached(volume)) {
+    if (self->attackVolumes[ATTACK_VOLUME_DIVE_COLLECTION]
+        && IsObjectAttached(self->attackVolumes[ATTACK_VOLUME_DIVE_COLLECTION])) {
         *slot = ATTACK_EVENT_SLOT_JUMP_ATTACK;
         return self->attackVolumes[ATTACK_VOLUME_DIVE_COLLECTION];
     }
-    volume = self->attackVolumes[ATTACK_VOLUME_ELECTRIC_ROLL];
-    if (volume && IsObjectAttached(volume)) {
+    if (self->attackVolumes[ATTACK_VOLUME_ELECTRIC_ROLL]
+        && IsObjectAttached(self->attackVolumes[ATTACK_VOLUME_ELECTRIC_ROLL])) {
         *slot = ATTACK_EVENT_SLOT_DIVE;
         return self->attackVolumes[ATTACK_VOLUME_ELECTRIC_ROLL];
     }
