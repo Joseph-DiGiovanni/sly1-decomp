@@ -10,7 +10,7 @@ struct LayerSumPoseSource;
 struct Mat3;
 struct Vec4;
 
-void SumLayerPositions(LayerSumPoseSource* self, f32 t, Vec4* pos, Vec4* vel);
-void SumLayerRotations(LayerSumPoseSource* self, f32 t, Mat3* outRot, Vec4* outSpin);
+void SumLayerPositions(LayerSumPoseSource* self, f32 lead, Vec4* pos, Vec4* vel);
+void SumLayerRotations(LayerSumPoseSource* self, f32 lead, Mat3* outRot, Vec4* outSpin);
 
 #endif

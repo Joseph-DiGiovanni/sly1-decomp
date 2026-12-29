@@ -14,9 +14,9 @@
 // Whether a pose source in this mode has a pose to add.
 #define POSE_MODE_GIVES_POSE(mode) ((mode) != POSE_SOURCE_MODE_UNSET && (mode) != POSE_SOURCE_MODE_END_OF_CHAIN)
 
-// The position of the owner t seconds from now: its initial one plus the offsets of the next count pose sources that
+// The position of the owner lead seconds from now: its initial one plus the offsets of the next count pose sources that
 // have a position, and the sum of their velocities.
-void SumLayerPositions(LayerSumPoseSource* self, f32 t, Vec4* pos, Vec4* vel)
+void SumLayerPositions(LayerSumPoseSource* self, f32 lead, Vec4* pos, Vec4* vel)
 {
     SimpleListWalk<PoseSource> walk;
     Vec4 sourcePos;
@@ -35,7 +35,7 @@ void SumLayerPositions(LayerSumPoseSource* self, f32 t, Vec4* pos, Vec4* vel)
         // The owner's own pose counts, but adds nothing.
         if (POSE_MODE_GIVES_POSE(source->positionMode)) {
             if (source->vt != &g_restPoseSourceMethods) {
-                source->vt->getPosition(source, t, &sourcePos, &sourceVel);
+                source->vt->getPosition(source, lead, &sourcePos, &sourceVel);
                 Vu0::Q(offset) = Vu0::Sub(Vu0::Q(sourcePos), Vu0::Q(owner->initialPos));
                 Vu0::Q(*pos) = Vu0::Add(Vu0::Q(*pos), Vu0::Q(offset));
                 Vu0::Q(*vel) = Vu0::Add(Vu0::Q(*vel), Vu0::Q(sourceVel));
@@ -46,7 +46,7 @@ void SumLayerPositions(LayerSumPoseSource* self, f32 t, Vec4* pos, Vec4* vel)
 }
 
 // The same for the rotation: the owner's initial one turned by each source's own turn, and the spin.
-void SumLayerRotations(LayerSumPoseSource* self, f32 t, Mat3* outRot, Vec4* outSpin)
+void SumLayerRotations(LayerSumPoseSource* self, f32 lead, Mat3* outRot, Vec4* outSpin)
 {
     SimpleListWalk<PoseSource> walk;
     Mat3 ownerRot;
@@ -67,7 +67,7 @@ void SumLayerRotations(LayerSumPoseSource* self, f32 t, Mat3* outRot, Vec4* outS
         }
         if (POSE_MODE_GIVES_POSE(source->rotationMode)) {
             if (source->vt != &g_restPoseSourceMethods) {
-                source->vt->getRotation(source, t, &sourceRot, &sourceSpin);
+                source->vt->getRotation(source, lead, &sourceRot, &sourceSpin);
                 ComputeTurnBetweenRotations(&ownerRot, &sourceRot, &turn);
                 *outRot = MulRotation(turn, *outRot);
                 Vu0::Q(*outSpin) = Vu0::Rotate(turn, Vu0::Q(*outSpin));

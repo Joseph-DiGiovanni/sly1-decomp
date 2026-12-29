@@ -81,10 +81,10 @@ void SwitchAimByTargetDistance(TargetAimPoseSource* self, f32 dt)
     }
 }
 
-// Finds the rotation that aims the owner at where the target will be dt seconds from now, each angle through its
+// Finds the rotation that aims the owner at where the target will be lead seconds from now, each angle through its
 // curve and limits. A held aim keeps the owner's rotation; a target out of range turns it back to
 // its initial one. The spin it gives is always zero.
-void GetAimRotation(TargetAimPoseSource* self, f32 dt, Mat3* rot, Vec4* spin)
+void GetAimRotation(TargetAimPoseSource* self, f32 lead, Mat3* rot, Vec4* spin)
 {
     Vec4 pos;
     Vec4 toTarget;
@@ -98,7 +98,7 @@ void GetAimRotation(TargetAimPoseSource* self, f32 dt, Mat3* rot, Vec4* spin)
         return;
     }
     // The aimed point, in the owner's parent's frame.
-    ComputeObjectFrameAhead(ResolveAimTarget(self), NULL, dt, &pos, &targetRot, NULL, NULL);
+    ComputeObjectFrameAhead(ResolveAimTarget(self), NULL, lead, &pos, &targetRot, NULL, NULL);
     Vu0::Q(pos) = Vu0::Add(Vu0::Rotate(targetRot, Vu0::Q(self->point)), Vu0::Q(pos));
     TransformPointBetweenFrames(NULL, self->owner->parent, &pos, &pos);
     Vu0::Set(toTarget, Vu0::Sub(Vu0::Vec::Of(pos), Vu0::Vec::Of(self->owner->pos)));
