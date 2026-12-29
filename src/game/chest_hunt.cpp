@@ -304,8 +304,8 @@ void ResolveChestHuntManagerLinks(ChestHuntManager* self)
     }
 }
 
-// Starts the manager of the level's current variant (another leaves the level): blends its two
-// tunings by the level's assist level and waits for the submarine.
+// Starts the manager of the level's current variant, and takes those of the other variants out of the level. Blends the
+// two tunings by the level's assist level and waits for the submarine.
 void StartChestHuntManager(ChestHuntManager* self)
 {
     StartPlacedObject(self);
@@ -431,7 +431,7 @@ void SetChestHuntState(ChestHuntManager* self, s32 state)
     case CHEST_HUNT_STATE_WAIT_SUBMARINE:
         break;
     case CHEST_HUNT_STATE_INTRO:
-        // The intro, whose played flag is the first of the level's, plays only once.
+        // The intro plays only once. Its played flag is the level's first.
         switch (self->variant) {
         case CHEST_HUNT_VARIANT_FIRST_VISIT:
         case CHEST_HUNT_VARIANT_KEY_TAKEN:
@@ -535,8 +535,8 @@ static inline void ReserveCrab(ChestHuntManager* self, Crab* crab)
     AppendToList(&self->spareCrabs, crab);
 }
 
-// Takes a chest that is gone off chestsOut. If as many were out as the limit allows, no other could drop, so the wait
-// for the next one starts now.
+// Counts one chest less in chestsOut. If as many were out as the limit allows, no other could drop, so the wait for the
+// next one starts now.
 static inline void CountChestGone(ChestHuntManager* self)
 {
     if (self->chestsOut == self->chestLimit) {
@@ -699,7 +699,7 @@ void UpdateChestHuntTuning(ChestHuntManager* self, f32 progress)
     self->crabLimit = crabLimit;
 }
 
-// Counts an opened chest and takes it back; the crab that was after it goes for the next one.
+// Counts an opened chest and puts it back in reserve. The crab that was after it goes for the next one.
 void RemoveOpenedTreasureChest(ChestHuntManager* self, TreasureChest* chest)
 {
     self->chestsOpened++;
@@ -737,7 +737,7 @@ static inline void PlayHitSound(s32 sound, Vec4* position)
     StartSoundEffect(sound, NULL, NULL, position, HIT_SOUND_FAR_RANGE, HIT_SOUND_NEAR_RANGE, 1.0f, 0.0f, 0.0f, NULL, NULL);
 }
 
-// Has the crab take hold of its chest, which moves with it from then on.
+// Makes the crab grab its chest, which moves with it from then on.
 void GrabChestWithCrab(ChestHuntManager* self, Crab* crab)
 {
     crab->chest->desc->reparent(crab->chest, crab);
@@ -747,7 +747,7 @@ void GrabChestWithCrab(ChestHuntManager* self, Crab* crab)
     PlaySoundEffect(SOUND_EFFECT_CRAB_GRAB);
 }
 
-// Has the crab let go of the chest it carries, which sinks to the ground.
+// Makes the crab let go of the chest it carries, which sinks to the ground.
 void DropChestFromCrab(ChestHuntManager* self, Crab* crab)
 {
     TreasureChest* chest = crab->chest;
@@ -762,8 +762,7 @@ void ActivateCrabTube(ChestHuntManager* self, Crab* crab)
     SetSpawnPointState(crab->tube, SPAWN_POINT_STATE_ACTIVE);
 }
 
-// Counts the delivery of a crab that is in its tube with its chest, which loses the hunt, and takes both
-// back.
+// Counts a chest that a crab has carried into its tube, which loses the hunt, and puts both back in reserve.
 void DeliverChestWithCrab(ChestHuntManager* self, Crab* crab)
 {
     self->chestsDelivered++;
@@ -783,7 +782,7 @@ void DeliverChestWithCrab(ChestHuntManager* self, Crab* crab)
     PlaySoundEffect(SOUND_EFFECT_FAILURE);
 }
 
-// Takes a shot crab back; the chest it carried or was after goes to the nearest free crab.
+// Puts a crab that was shot back in reserve. The nearest free crab goes for the chest it carried or was after.
 void RemoveHitCrab(ChestHuntManager* self, Crab* crab)
 {
     ReserveCrab(self, crab);
@@ -989,8 +988,8 @@ void UpdateCrab(Crab* self, f32 dt)
     }
 }
 
-// When the way crosses the obstacle in the middle of the arena, moves its end to the side it passes on, 1.5 times the
-// obstacle's radius from the middle.
+// If the obstacle in the middle of the arena is between the two points, moves the second to a spot beside it, on the
+// side where the way passes and 1.5 times its radius from the middle.
 static inline void AvoidArenaObstacle(Crab* self, Vec4* from, Vec4* to)
 {
     if (self->chestHunt->innerRadius > 0.0001f) {
