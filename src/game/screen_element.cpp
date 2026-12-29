@@ -1628,13 +1628,13 @@ void SetElementWideTextToLevel(ScreenElement* self, s32 episode, s32 level)
 
 // The episodes' titles; PAL's are the ids of their first movies' titles.
 #ifdef VERSION_EU
-const char* g_episodeTitles[] = {
-    (const char*)-1,
-    (const char*)(PAL_TEXT_MOVIE_TITLES + MOVIE_TIDE_OF_TERROR),
-    (const char*)(PAL_TEXT_MOVIE_TITLES + MOVIE_SUNSET_SNAKE_EYES),
-    (const char*)(PAL_TEXT_MOVIE_TITLES + MOVIE_VICIOUS_VOODOO),
-    (const char*)(PAL_TEXT_MOVIE_TITLES + MOVIE_FIRE_IN_THE_SKY),
-    (const char*)(PAL_TEXT_MOVIE_TITLES + MOVIE_COLD_HEART_OF_HATE)
+s32 g_episodeTitles[] = {
+    -1,     // no text
+    PAL_TEXT_MOVIE_TITLES + MOVIE_TIDE_OF_TERROR,
+    PAL_TEXT_MOVIE_TITLES + MOVIE_SUNSET_SNAKE_EYES,
+    PAL_TEXT_MOVIE_TITLES + MOVIE_VICIOUS_VOODOO,
+    PAL_TEXT_MOVIE_TITLES + MOVIE_FIRE_IN_THE_SKY,
+    PAL_TEXT_MOVIE_TITLES + MOVIE_COLD_HEART_OF_HATE
 };
 #else
 const char* g_episodeTitles[] = {
@@ -1691,7 +1691,7 @@ void SetEpisodeSummaryWideText(ScreenElement* self, s32 episode)
         FormatToString(end, "%s&1%d^10" TEXT_GOLD "/%d~.^.h&.", (keys || vaults) ? " " : "",
                        record->sprintsBeaten, sprints);
     }
-    CopyWideString(text, GetTextTableEntry((s32)g_episodeTitles[episode]));
+    CopyWideString(text, GetTextTableEntry(g_episodeTitles[episode]));
     AppendStringToWide(text, counts);
     self->vt->setText(self, text);
 }
@@ -1965,11 +1965,7 @@ f32 g_titlePromptFontScaleX = 0.7f;
 f32 g_titlePromptFontScaleY = 0.6f;
 // The prompt's lines; PAL's are text ids.
 #ifdef VERSION_EU
-const char* g_titlePromptLines[] = {
-    (const char*)PAL_TEXT_PROMPT_NEW_GAME,
-    (const char*)PAL_TEXT_PROMPT_RESUME_GAME,
-    (const char*)PAL_TEXT_PROMPT_MENU
-};
+s32 g_titlePromptLines[] = { PAL_TEXT_PROMPT_NEW_GAME, PAL_TEXT_PROMPT_RESUME_GAME, PAL_TEXT_PROMPT_MENU };
 const char* g_noControllerText = NULL;     // PAL shows PAL_TEXT_NO_CONTROLLER instead
 #else
 const char* g_titlePromptLines[] = {
@@ -2058,11 +2054,11 @@ void RebuildTitlePromptWideText(TitlePromptElement* self)
     u16 text[256];
     if (self->controllerConnected) {
         self->color = GsColor(0x6F, 0x6F, 0x6F, 0xFF);
-        CopyWideString(text,
-                       GetTextTableEntry((s32)g_titlePromptLines[self->offersResume
-                                         ? TITLE_PROMPT_LINE_RESUME_GAME : TITLE_PROMPT_LINE_NEW_GAME]));
+        s32 startLine = g_titlePromptLines[self->offersResume ? TITLE_PROMPT_LINE_RESUME_GAME
+                                                              : TITLE_PROMPT_LINE_NEW_GAME];
+        CopyWideString(text, GetTextTableEntry(startLine));
         AppendStringToWide(text, "\n");
-        AppendWideString(text, GetTextTableEntry((s32)g_titlePromptLines[TITLE_PROMPT_LINE_MENU]));
+        AppendWideString(text, GetTextTableEntry(g_titlePromptLines[TITLE_PROMPT_LINE_MENU]));
         if (g_languageCount >= 2) {
             AppendStringToWide(text, "\n");
             AppendWideString(text, GetTextTableEntry(PAL_TEXT_PROMPT_LANGUAGE));

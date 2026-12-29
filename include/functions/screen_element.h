@@ -126,13 +126,21 @@ extern RampProfile g_bossGaugeFillRamp;
 extern BuiltFrameStyle g_framedCaptionStyle;
 extern BuiltFrameStyle g_slidingCaptionStyle;
 extern BuiltFrameStyle g_locationCaptionStyle;
+#ifdef VERSION_EU
+extern s32 g_episodeTitles[];
+#else
 extern const char* g_episodeTitles[];
+#endif
 extern f32 g_titleFontScaleX;
 extern f32 g_titleFontScaleY;
 extern BuiltFrameStyle g_titleStyle;
 extern f32 g_titlePromptFontScaleX;
 extern f32 g_titlePromptFontScaleY;
+#ifdef VERSION_EU
+extern s32 g_titlePromptLines[];
+#else
 extern const char* g_titlePromptLines[];
+#endif
 extern const char* g_noControllerText;
 extern BuiltFrameStyle g_titlePromptStyle;
 extern f32 g_beatGlyphSettleTime;
