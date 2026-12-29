@@ -92,7 +92,7 @@ void CollideAgentWithObject(Agent* self, Collider* other, s32 faceCount, FaceTre
 void LaunchObjectHitByAgent(Agent* self, PlacedObject* other);
 void DeliverAgentAttackHits(Agent* self);
 void SetAgentPatrolClip(Agent* self, Animation* clip);
-s32 PrepareAgentHit(Agent* self, Collider* part, HitRequest* request);
+s32 PrepareAgentHit(Agent* self, BodyContact* contact, HitRequest* request);
 s32 CanAgentSeeTarget(Agent* self);
 s32 IsPlayerHiddenFromAgent(Agent* self);
 s32 IsAgentFacingBlocked(Agent* self);

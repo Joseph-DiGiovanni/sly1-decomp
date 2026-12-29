@@ -2135,8 +2135,8 @@ void SetAgentPatrolClip(Agent* self, Animation* clip)
     }
 }
 
-// What touches an agent is hurt.
-s32 PrepareAgentHit(Agent* self, Collider* part, HitRequest* request)
+// Lets the hit on what touched the agent go ahead as its sender filled it in.
+s32 PrepareAgentHit(Agent* self, BodyContact* contact, HitRequest* request)
 {
     return 1;
 }
