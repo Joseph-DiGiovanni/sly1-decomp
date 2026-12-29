@@ -118,7 +118,7 @@ f32 g_jumpAttackLandDelay = 0.35f;
 f32 g_diveLandingDelay = 0.35f;
 f32 g_leapMaxVelocityChange = 10000.0f;
 QuadraticCurve g_leapLaunchRiseCurve = { { 682.0f, 0.5f, 0.0f } };
-f32 g_leapLaunchRiseRange[] = { -F32_MAX, 682.0f, 0.0f, 0.0f }; // only the first two are used
+ValueRange g_leapLaunchRiseRange[] = { { -F32_MAX, 682.0f }, { 0.0f, 0.0f } }; // only the first is used
 QuadraticCurve g_doubleJumpRiseCurve = { { 682.0f, 1.0f, 0.0f } };
 ValueRange g_doubleJumpRiseRange = { -F32_MAX, 682.0f };
 
@@ -1175,7 +1175,7 @@ void ComputePlayerJumpVelocity(Player* self, Vec4* velocity)
 void ComputeLeapLaunchVelocity(PlacedObject* self, Vec4* velocity)
 {
     *velocity = self->velocity;
-    velocity->z = ClampBetween(g_leapLaunchRiseCurve.Eval(velocity->z), g_leapLaunchRiseRange[0], g_leapLaunchRiseRange[1]);
+    velocity->z = g_leapLaunchRiseRange[0].Limit(g_leapLaunchRiseCurve.Eval(velocity->z));
     velocity->z = MaxF(velocity->z, self->velocity.z);
 }
 

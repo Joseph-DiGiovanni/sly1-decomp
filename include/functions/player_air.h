@@ -65,7 +65,7 @@ extern f32 g_jumpAttackLandDelay;
 extern f32 g_diveLandingDelay;
 extern f32 g_leapMaxVelocityChange;
 extern QuadraticCurve g_leapLaunchRiseCurve;
-extern f32 g_leapLaunchRiseRange[];
+extern ValueRange g_leapLaunchRiseRange[];
 extern QuadraticCurve g_doubleJumpRiseCurve;
 extern ValueRange g_doubleJumpRiseRange;
 
