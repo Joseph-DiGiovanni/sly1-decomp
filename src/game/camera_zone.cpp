@@ -196,14 +196,14 @@ void LoadCameraZone(CameraZone* self, BufferedStream* stream)
     ReadPropertyRecords(self, stream);
 }
 
-// Starts the zone as the placed object it is.
+// Starts the zone like any placed object.
 void StartCameraZone(CameraZone* self)
 {
     StartPlacedObject(self);
 }
 
-// Switches the zone: on, it pushes the follow camera with its own settings; off, it takes it back. Either way the
-// zone's script is told.
+// Switches the zone on or off: pushes the follow camera with the zone's settings, or takes it off again, and tells the
+// zone's script.
 void SetCameraZoneState(CameraZone* self, s32 state)
 {
     if (self->state == state) {
@@ -271,7 +271,7 @@ void UpdateCameraZone(CameraZone* self, f32 dt)
     }
 }
 
-// Draws the zone as the placed object it is.
+// Draws the zone like any placed object.
 void DrawCameraZone(CameraZone* self, Camera* camera, FadedTransform* transform)
 {
     DrawPlacedObject(self, camera, transform);
@@ -500,8 +500,8 @@ static inline void SnapFollowCameraMode(FollowCameraController* self, const Came
     }
 }
 
-// Computes the lead, which the camera swings and drifts with: the direction to the zone's lookAtObject, its length
-// by the zone's curve of the distance, or without such an object the target's motion.
+// Computes the lead, the vector the camera swings and drifts with: the target's velocity or, with a lookAtObject in the
+// zone, the direction to that object, as long as the zone's lead curve makes it for the distance.
 static inline void ComputeFollowCameraLead(CameraZone* zone, CameraTargetPose* targetPose, Vec4* lead)
 {
     if (zone && zone->lookAtObject) {
@@ -563,7 +563,7 @@ static inline f32 GetFollowCameraSpringVelocity(const FollowCameraSettings* sett
          + (goal - value) * settings->springStiffness * g_cameraAimSpringStiffness * dt;
 }
 
-// Has the look offset spring to the look point that the player's state chooses, when it chooses one.
+// Springs the look offset toward the look point that the player's state chooses, when it chooses one.
 static inline void SpringLookPointOffset(const Collider* target, const Vec4* blended, f32 dt)
 {
     if (target == g_player && g_player->cameraSpringMode == CAMERA_SPRING_LOOK_POINT) {
@@ -587,7 +587,7 @@ static inline void ApplyCylindricalFrame(FollowCameraController* self, CameraZon
     }
 }
 
-// Starts turning the camera, at a push of the stick's button, to where the target faces.
+// Starts turning the camera round behind the target, for a push of the stick's button.
 static inline void StartRecentering(FollowCameraController* self, PadRecord* pad, const CameraTargetPose* targetPose)
 {
     ClearPadPressedBits(pad, PAD_BUTTON_R3);
@@ -622,8 +622,8 @@ static inline void GetFollowCameraTurnAxis(const CameraZone* zone, const CameraT
     }
 }
 
-// Returns the angle that a drift toward goal at a share of the full speed brings the camera to, or the one the swing
-// alone brings it to when that is nearer.
+// Returns the camera's angle after a drift toward goal at a share of the full speed (speed), or freeAngle, the angle
+// after the swing alone, when that is nearer to goal.
 static inline f32 DriftFollowCamera(f32 angle, f32 goal, f32 freeAngle, f32 speed, f32 dt)
 {
     RampProfileHead driftRamp;
@@ -657,7 +657,8 @@ static inline void PlaceEyeBehindNearPlane(const Camera* cam, const Vec4& lookPo
     Vu0::Q(*eye) = Vu0::Add(Vu0::Q(lookPoint), Vu0::MulX(Vu0::Q(offset), Vu0::Scalar((length + cam->nearDistance) / length)));
 }
 
-// Returns the share of its full speed at which the camera drifts, by how fast Sly moves for his gait; 0 without him.
+// Returns the share of its full speed at which the camera drifts: it grows with the lead, sooner while Sly sneaks. 0
+// without him.
 static inline f32 GetGaitDriftSpeed(const Vec4* lead)
 {
     if (g_player) {
@@ -711,8 +712,8 @@ static inline f32 ComputeSwingRate(const FollowCameraController* self, const Vec
 }
 
 // Per-frame update of the follow camera. It stays behind or ahead of the target along the zone's rail, or
-// swings round it with its motion. The right stick turns it by hand and the stick's button turns it to where
-// the target faces; left alone, it drifts back to the rail.
+// swings round it with its motion. The right stick turns it by hand and the stick's button turns it round behind
+// the target; left alone, it drifts back to the rail.
 void UpdateFollowCameraController(FollowCameraController* self, CameraTargetPose* targetPose, PadRecord* pad, f32 dt)
 {
     // The player turns the camera in real time, whatever the game's speed, or in game time while the map screen is open

@@ -2,8 +2,8 @@
 // CameraZone (descriptor g_cameraZoneClass): a volume that sets how the follow camera behaves
 // while Sly, or whoever the player drives, is inside it. It pushes the camera's follow controller with itself
 // as the argument, and the controller takes its settings and keeps to its rail: a curve along the level's
-// path, a circle, or a fixed frame. Scripts and the player's states can also force one on, wherever Sly is: for a
-// sneak that names no zone, his own (Player::ownCameraZone) with the way he sneaks, a curve or a circle, as the rail.
+// path, a circle, or a fixed frame. Scripts and the player's states can also force one on, wherever Sly is. A sneak
+// that names no zone uses his own (Player::ownCameraZone), with the curve or circle he sneaks along as its rail.
 #ifndef CAMERA_ZONE_H
 #define CAMERA_ZONE_H
 
