@@ -82,14 +82,6 @@ void InitAnimation(Animation* self)
     self->assistSpeed = 1.0f;
 }
 
-// Reads a curve's keys, for a kind of curve that has any.
-template <class T> static inline void ReadCurveKeys(T* curve, BufferedStream* stream)
-{
-    if (curve->vt->read) {
-        curve->vt->read(curve, stream);
-    }
-}
-
 // Reads a track: its target, then the curves its flags say it has, each its kind and then its keys. Returns the flags.
 static inline s32 ReadAnimationTrack(AnimationTrack* track, BufferedStream* stream)
 {

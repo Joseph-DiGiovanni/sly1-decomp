@@ -317,9 +317,7 @@ void ReadAxisCurves(ScalarCurve** curves, Vec4* base, BufferedStream* stream)
         axisMask >>= 1;
         if (present) {
             ScalarCurve* curve = CreateScalarCurve(ReadStreamU8(stream));
-            if (curve->vt->read) {
-                curve->vt->read(curve, stream);
-            }
+            ReadCurveKeys(curve, stream);
             curves[axis] = curve;
         }
     }

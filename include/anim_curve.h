@@ -286,6 +286,14 @@ struct KeyedScaleCurve : ScaleCurve {
     VectorKey* keys;
 };
 
+// Reads a curve's keys, for a kind of curve that has any.
+template <class T> static inline void ReadCurveKeys(T* curve, BufferedStream* stream)
+{
+    if (curve->vt->read) {
+        curve->vt->read(curve, stream);
+    }
+}
+
 typedef char check_HermiteScalarKey[sizeof(HermiteScalarKey) == 0x18 ? 1 : -1];
 typedef char check_BezierScalarKey[sizeof(BezierScalarKey) == 0x20 ? 1 : -1];
 typedef char check_LinearScalarKey[sizeof(LinearScalarKey) == 0x08 ? 1 : -1];
