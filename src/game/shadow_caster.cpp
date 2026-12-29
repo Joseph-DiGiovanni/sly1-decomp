@@ -55,9 +55,6 @@ void BuildShadowPackets(ShadowCaster* self, TextureProjector* projector)
     ImageRecord* image = projector->image->textureSets->images[0];
     GifWriter gifWriter;
     VifWriter vifWriter;
-    Vec4U projectionScale;
-    Vec4U projectionOffset;
-    Quad4 gifTag;
     PushBackMemoryMark();
     // Clear the texture to black; its outermost pixels stay so.
     AllocateBackPacketBuffer(&gifWriter, SHADOW_BEGIN_PACKET_ROOM);
@@ -74,16 +71,19 @@ void BuildShadowPackets(ShadowCaster* self, TextureProjector* projector)
     EndGifPacket(&gifWriter);
     WriteVifDirectFromWriter(&vifWriter, &gifWriter);
     // The projection constants of the VU1 programs, for the texture instead of the screen.
+    Vec4U projectionScale;
     projectionScale.x = (image->width - 1) * HALF_TEXEL_GS_UNITS * PROJECTION_BIAS_UNIT;
     projectionScale.y = (image->height - 1) * HALF_TEXEL_GS_UNITS * PROJECTION_BIAS_UNIT;
-    projectionScale.z = 0;
+    projectionScale.z = 0.0f;
+    Vec4U projectionOffset;
     projectionOffset.x = image->width * HALF_TEXEL_GS_UNITS * PROJECTION_BIAS_UNIT + PROJECTION_BIAS;
     projectionOffset.y = image->height * HALF_TEXEL_GS_UNITS * PROJECTION_BIAS_UNIT + PROJECTION_BIAS;
-    projectionOffset.z = 0;
+    projectionOffset.z = 0.0f;
     WriteVifBaseOffset(&vifWriter, 0, 0);
     WriteVifUnpack(&vifWriter, VIF_UNPACK_V3_32, 1, &projectionScale, VU1_PROJECTION_SCALE);
     WriteVifUnpack(&vifWriter, VIF_UNPACK_V3_32, 1, &projectionOffset, VU1_PROJECTION_OFFSET);
     ClearPacketBuffer(&gifWriter);
+    Quad4 gifTag;
     UsePacketBufferMemory(&gifWriter, 1, &gifTag);
     ReserveGifPackedData(&gifWriter, GS_PRIM_TRIANGLE_FAN | GS_PRIM_GOURAUD | GS_PRIM_BLEND | GS_PRIM_CONTEXT2, 0, 3,
                          GIF_REGS3(GIF_REG_ST, GIF_REG_RGBAQ, GIF_REG_XYZF2), NULL);
