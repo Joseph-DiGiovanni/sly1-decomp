@@ -425,7 +425,7 @@ void UpdateVehicleBoneMatrices(Vehicle* self, FadedTransform* transform)
     UpdateModelBoneMatrices(self, transform);
     for (u32 i = 0; i < VEHICLE_WHEEL_COUNT; i++) {
         VehicleWheel* wheel = &self->wheels[i];
-        Mat3 world;
+        Mat3 rotation;
         Mat3 tilt;
         Mat3 turn;
         wheel->turnAngle += wheel->turnRate * g_gameClock.dt;
@@ -443,14 +443,15 @@ void UpdateVehicleBoneMatrices(Vehicle* self, FadedTransform* transform)
             tilt = g_identityMatrix;
         }
         BuildAxisAngleMatrix(&g_unitYVector, wheel->turnAngle, &turn);
-        world = MulRotation(tilt, turn);
+        rotation = MulRotation(tilt, turn);
         if (wheel->suspensionBone) {
-            Vec4 moved;
-            TransformPointBetweenFrames(wheel->part->parent, wheel->suspensionBone->parent, &wheel->placedPos, &moved);
-            wheel->suspensionBone->descriptor()->setPosition(wheel->suspensionBone, &moved);
+            Vec4 bonePos;
+            TransformPointBetweenFrames(wheel->part->parent, wheel->suspensionBone->parent, &wheel->placedPos,
+                                        &bonePos);
+            wheel->suspensionBone->descriptor()->setPosition(wheel->suspensionBone, &bonePos);
         }
         wheel->part->descriptor()->setPosition(wheel->part, &wheel->placedPos);
-        wheel->part->descriptor()->setRotation(wheel->part, &world);
+        wheel->part->descriptor()->setRotation(wheel->part, &rotation);
     }
 }
 
@@ -484,11 +485,13 @@ void DrawVehicle(Vehicle* self, Camera* camera, FadedTransform* transform)
             TransformPointBetweenFrames(self, NULL, &self->wheels[i].placedPos, &wheelPoints[i]);
         }
         if (self->frontAxle) {
-            DrawBeamBetweenPoints(self->frontAxle, camera, &wheelPoints[0], &wheelPoints[1], 1.0f,
+            DrawBeamBetweenPoints(self->frontAxle, camera, &wheelPoints[VEHICLE_WHEEL_FRONT_RIGHT],
+                                  &wheelPoints[VEHICLE_WHEEL_FRONT_LEFT], 1.0f,
                                   transform ? transform->outerFade : 1.0f);
         }
         if (self->rearAxle) {
-            DrawBeamBetweenPoints(self->rearAxle, camera, &wheelPoints[2], &wheelPoints[3], 1.0f,
+            DrawBeamBetweenPoints(self->rearAxle, camera, &wheelPoints[VEHICLE_WHEEL_REAR_RIGHT],
+                                  &wheelPoints[VEHICLE_WHEEL_REAR_LEFT], 1.0f,
                                   transform ? transform->outerFade : 1.0f);
         }
     }
