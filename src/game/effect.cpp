@@ -104,7 +104,7 @@ PaddedQuadratic g_wideTrailSizeCurve = { { 1.0f, 2.0f, -3.0f } };
 f32 g_collectFlightLife = 0.5f;
 
 // A dashed outline: how fast its dashes run around it, how far outside it they lie, and its alpha. Each has a curve
-// for the fade in and one for the fade out, whose first value is the one between the two.
+// for the fade in and one for the fade out; the second starts at the steady value.
 PaddedQuadratic g_dashedOutlineFadeInSpeedCurve = { { 0.0f, 0.0f, 1.0f } };
 PaddedQuadratic g_dashedOutlineSpeedCurve = { { 1.0f, -0.7f, 0.0f } };
 PaddedQuadratic g_dashedOutlineFadeInHeightCurve = { { 135.0f, 0.0f, -85.0f } };
@@ -893,7 +893,7 @@ void DrawDroppingEffect(Effect* self, Camera* camera)
     }
 }
 
-// Ends a dropping effect inside its target.
+// Ends a dropping effect that is inside its target.
 void EndDroppingEffectInTarget(Effect* self, s32 inside)
 {
     if (inside != 0) {
@@ -1918,8 +1918,8 @@ static inline bool StrikeObject(Effect* self, PlacedObject* other, Vec4* point)
     return DeliverObjectEvent(&ev, 0, NULL) != NULL;
 }
 
-// Strikes what a shard hits, if the shard strikes, and ends the shard when the object takes the hit. Otherwise a shard
-// that bounces is thrown back with some random spread, and any other ends.
+// A shard that strikes attacks what it hits, and ends if the object takes the hit. Otherwise it bounces off with some
+// random spread, or ends if it does not bounce.
 s32 HandleShardEffectContact(Effect* self, PlacedObject* other, Vec4* point, Vec4* normal)
 {
     if ((self->strikes == 0 || !StrikeObject(self, other, point)) && self->bounces != 0) {
@@ -2115,7 +2115,7 @@ void DrawKeyFlightEffect(Effect* self, Camera* camera)
     DrawEffect(self, camera);
 }
 
-// Sets up a trail emitter, a piece that triggers another effect along its way: finds that effect.
+// Sets up a trail emitter, a piece that triggers another effect along its way: finds that effect and takes its rate.
 void ApplyTrailEmitterEffectSettings(Effect* self, SpawnSettings* settings)
 {
     self->trailEffect =
