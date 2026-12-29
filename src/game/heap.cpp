@@ -186,11 +186,11 @@ void CopyQuadwords(void* dst, const void* src, s32 count)
         u128 q1 = from[1];
         u128 q2 = from[2];
         u128 q3 = from[3];
-        from += 4;
         to[0] = q0;
         to[1] = q1;
         to[2] = q2;
         to[3] = q3;
+        from += 4;
         to += 4;
     }
 }
