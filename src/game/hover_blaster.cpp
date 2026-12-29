@@ -356,8 +356,8 @@ static inline void KnockPlayerOffHoverBlaster(HoverBlaster* self)
     self->partMode = PART_MODE_DROP;
 }
 
-// A knockback runs its own reaction, then pushes the blaster on the way that left it moving and sways its rider. A
-// lucky charm takes the hit; without one Sly is thrown off, unless he is not in the level.
+// A knockback first runs its own reaction, then pushes the blaster along its resulting direction of motion and sways
+// its rider. A lucky charm takes the hit; without one Sly is thrown off, unless he is not in the level.
 s32 ApplyHitToHoverBlaster(HoverBlaster* self, HitRequest* request)
 {
     if (self->descriptor()->isImmuneToHit(self, request->kind)) {
