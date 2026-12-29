@@ -32,7 +32,7 @@ void WriteOutlinePrologueMscal(s32 batchIndex, VifWriter* writer);
 void BuildOutlinePacket(PlacedObjectModel* self, s32 batchIndex, ModelOutline* outline, s32 vertexCount, Vec3* positions, s32 edgeCount, OutlineEdge* edges, MorphTargetIndices* morphTargets, Vec3* morphPositions, f32* weights, VifWriter* writer);
 void BuildStripMeshPacket(PlacedObjectModel* self, ModelPart* part, s32 batchIndex, ModelStrip* strip, Material* material, Vec3* positions, Vec3* normals, u8 (*tints)[4], MeshUv* uvs, s32 vertexCount, VertexRefs* refs, MorphTargetIndices* morphTargets, Vec3* morphPositions, Vec3* morphNormals, f32* weights, VifWriter* writer, StripOutputs* outputs);
 void BuildLitStripMeshPacket(PlacedObjectModel* self, ModelPart* part, s32 unused, s32 batchIndex, ModelStrip* strip, Material* material, Vec3* positions, Vec3* normals, u8 (*tints)[4], MeshUv* uvs, s32 vertexCount, VertexRefs* refs, MorphTargetIndices* morphTargets, Vec3* morphPositions, Vec3* morphNormals, f32* weights, VifWriter* packets, StripOutputs* outputs);
-void BuildStripLightingPackets(ModelPart* part, ModelStrip* strip, StripDrawCache* packets);
+void BuildStripLightingPackets(ModelPart* part, ModelStrip* strip, StripDrawCache* stripCache);
 void StartPlacedObjectModel(PlacedObjectModel* self, PlacedObject* object);
 void BindModelBones(PlacedObjectModel* self, PlacedObject* object);
 void CopyPlacedObjectModel(PlacedObjectModel* self, PlacedObject* owner, PlacedObjectModel* src);

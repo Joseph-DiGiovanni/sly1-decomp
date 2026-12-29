@@ -460,7 +460,7 @@ void ReadPlacedObjectModel(PlacedObjectModel* self, BufferedStream* stream, Plac
                     }
                 }
                 strip->unpack = MovedPointer(strip->unpack, starts.packets[STRIP_PACKET_POSITIONS],
-                                                strip->packets[STRIP_PACKET_POSITIONS]);
+                                             strip->packets[STRIP_PACKET_POSITIONS]);
                 BuildStripLightingPackets(part, strip, stripCache);
                 PopBackMemoryMark();
             }
@@ -1139,7 +1139,7 @@ void BuildLitStripMeshPacket(PlacedObjectModel* self, ModelPart* part, s32 unuse
 
 // Builds the two packets that give a lit strip of a part that is not skinned the lighting kept in its
 // cache (CaptureStaticLighting fills in the colors): the base colors, and the lights' layers.
-void BuildStripLightingPackets(ModelPart* part, ModelStrip* strip, StripDrawCache* packets)
+void BuildStripLightingPackets(ModelPart* part, ModelStrip* strip, StripDrawCache* stripCache)
 {
     if (strip->material->kind != MATERIAL_KIND_LIT || part->skinned) {
         return;
@@ -1150,19 +1150,19 @@ void BuildStripLightingPackets(ModelPart* part, ModelStrip* strip, StripDrawCach
     AllocateFrontPacketBuffer(&writer, (vertexCount + 4 + 3) / 4, PACKET_MEMORY_LIGHT_CACHE);
     WriteVifStcycl(&writer, 1, VERTEX_PACKET_LIT_STRIDE);
     ReserveVifUnpack(&writer, VIF_UNPACK_V4_8, vertexCount, strip->unpack->arrayOffset + LIT_VERTEX_COLOR, NULL,
-                     &packets->baseColors);
+                     &stripCache->baseColors);
     WriteVifStcycl(&writer, 1, 1);
     WriteVifMscal(&writer, g_litBatchFinishProgram);
-    DetachPacketBuffer(&writer, &packets->baseColorQwc, &packets->baseColorPacket);
+    DetachPacketBuffer(&writer, &stripCache->baseColorQwc, &stripCache->baseColorPacket);
     // Two colors a vertex, its light and its accumulated light, and five VIF codes, rounded up to quadwords
     AllocateFrontPacketBuffer(&writer, (2 * vertexCount + 5 + 3) / 4, PACKET_MEMORY_LIGHT_CACHE);
     WriteVifStcycl(&writer, 1, VERTEX_PACKET_LIT_STRIDE);
     ReserveVifUnpack(&writer, VIF_UNPACK_V4_8, vertexCount, strip->unpack->arrayOffset + LIT_VERTEX_LIGHT, NULL,
-                     &packets->lightColors);
+                     &stripCache->lightColors);
     WriteVifStcycl(&writer, 1, 1);
     ReserveVifUnpack(&writer, VIF_UNPACK_V4_8, vertexCount, strip->unpack->arraysEnd, NULL, NULL);
     WriteVifMscal(&writer, g_litBatchLightLayersProgram);
-    DetachPacketBuffer(&writer, &packets->lightColorQwc, &packets->lightColorPacket);
+    DetachPacketBuffer(&writer, &stripCache->lightColorQwc, &stripCache->lightColorPacket);
 }
 
 // Starts the model when its object starts: binds the animators, builds the prebuilt chains and puts the
@@ -1730,8 +1730,8 @@ void DrawModelPart(ModelPartRequest* self)
         && !(model->outlineFlags & (MODEL_OUTLINE_HIDDEN | MODEL_OUTLINE_OWN_COLOR))) {
         if (useCachedProjectors) {
             for (i = 0; i < part->stripCount; i++) {
-                StripDrawCache* earlier = &state->strips[i];
-                if (earlier->projectorCount != 0 && earlier->projectorTime == g_gameClock.time) {
+                StripDrawCache* stripCache = &state->strips[i];
+                if (stripCache->projectorCount != 0 && stripCache->projectorTime == g_gameClock.time) {
                     goto drawStrips;
                 }
             }
