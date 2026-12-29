@@ -573,7 +573,7 @@ void ApplyColliderInverseInertia(Collider* self, Vec4* in, Vec4* out)
 
 // Adds a force that pulls the collider's position toward target (when positionGains is given) and
 // one that pulls its velocity toward targetVelocity (when velocityGains is given). Over a gap of length
-// d, gains g pull with g[0] + g[1] d + g[2] d^2; the velocity pull never more than closes the gap in a
+// d, gains g pull with g[0] + g[1] d + g[2] d^2; the velocity pull is limited to what closes the gap in one
 // step of dt.
 void SteerColliderTowardPosition(Collider* self, const Vec4* target, f32* positionGains, const Vec4* targetVelocity,
                                  f32* velocityGains, f32 dt)
@@ -770,11 +770,11 @@ void SetColliderRotation(Collider* self, const Mat3* rotation)
     self->desc->sendNotification(self, OBJECT_NOTIFY_ROTATED, self);
 }
 
-// The positions PlaceColliderClearOfContacts tries.
+// How many positions PlaceColliderClearOfContacts tries.
 #define MAX_PLACEMENT_TRIES 10
 
-// Puts the collider at start or, while one of its contacts there is too deep, step further
-// on, up to ten tries.
+// Puts the collider at start. While one of its contacts is too deep, moves it on by step, until it has tried
+// MAX_PLACEMENT_TRIES positions.
 void PlaceColliderClearOfContacts(Collider* self, const Vec4* start, const Vec4* step)
 {
     Vec4 pos = *start;
@@ -794,7 +794,7 @@ void PlaceColliderClearOfContacts(Collider* self, const Vec4* start, const Vec4*
     }
 }
 
-// Collider's set-velocity method. A change of 2 or more in some axis was to have the body's contacts
+// Collider's set-velocity method. A change of 2 or more along some axis is meant to have the body's contacts
 // looked at again.
 // Bug: takes the change after the velocity is set, so it is always 0.
 void SetColliderVelocity(Collider* self, const Vec4* velocity)
@@ -807,7 +807,7 @@ void SetColliderVelocity(Collider* self, const Vec4* velocity)
     }
 }
 
-// Collider's set-spin method. A change of 0.02 or more in some axis was to have the body's contacts
+// Collider's set-spin method. A change of 0.02 or more about some axis is meant to have the body's contacts
 // looked at again.
 // Bug: takes the change after the spin is set, so it is always 0.
 void SetColliderSpin(Collider* self, const Vec4* spin)
@@ -1105,7 +1105,7 @@ void ConstrainColliderVector(Collider* self, VectorConstraint* anchor, Vec4* in,
     ConstrainVectorByAnchor(anchor, in, out, removed);
 }
 
-// Attaches the collider by the node, which wakes its body.
+// Adds a node to the collider's attachments and wakes its body.
 void AddColliderAttachment(Collider* self, ColliderAttachment* node)
 {
     node->next = self->attached;
@@ -1113,7 +1113,7 @@ void AddColliderAttachment(Collider* self, ColliderAttachment* node)
     ResetRootRestFrames(self);
 }
 
-// Detaches the node from the collider, if it is on its list, and wakes the body.
+// Takes a node off the collider's attachments, if it is one of them, and wakes the body.
 void RemoveColliderAttachment(Collider* self, ColliderAttachment* node)
 {
     for (ColliderAttachment** link = &self->attached; *link; link = &(*link)->next) {
@@ -1162,8 +1162,8 @@ void ApplyColliderLiquidContact(Collider* self, LiquidVolume* liquid, f32 dt)
         Vec4 spinAcross;
         Vec4 spinAlongTarget;
         Vec4 spinAcrossTarget;
-        // Drag, along and across the surface's normal apart: the velocity toward the flow's, the spin
-        // toward none.
+        // The drag pulls the velocity toward the flow's and the spin toward 0, their parts along the
+        // surface's normal and across it with gains of their own
         GetLiquidFlowAtPoint(liquid, &self->worldPos, &flowVelocity, &flowSpin);
         Vu0::Q(force) = Vu0::Sub(Vu0::Q(flowVelocity), Vu0::Q(self->velocity));
         f32 upward = SplitVectorAlongAxis(&force, &normal, &along, &across);
@@ -1194,7 +1194,7 @@ void ApplyColliderLiquidContact(Collider* self, LiquidVolume* liquid, f32 dt)
         Vu0::Q(spinAcrossTarget) = Vu0::Add(Vu0::Q(self->spin), Vu0::Q(spinAcross));
         SteerColliderTowardRotation(self, NULL, NULL, &spinAcrossTarget, gains, dt);
     }
-    // Turn the collider's initial pose, stood up on the surface's normal, into the pose it leans toward.
+    // Add a torque that tilts the collider until its up axis is the one of its initial pose, stood on the surface.
     if (buoyancy != 0.0f) {
         Mat3 upright = self->initialRot;
         Mat3 tilt;
@@ -1777,7 +1777,7 @@ void ComputeColliderJumpVelocity(Collider* self, Vec4* target, Vec4* velocity, f
     velocity->y = (target->y - self->worldPos.y) / flightTime;
 }
 
-// Collider's object-event method: takes any event with flags for it, and a knock moves it.
+// Collider's object-event method: a knock moves the collider. Returns whether the event has any flags for it.
 s32 HandleColliderObjectEvent(Collider* self, ObjectEvent* event)
 {
     if (event->eventFlags & OBJECT_EVENT_FLAG_KNOCK) {
@@ -1813,8 +1813,8 @@ void CopyColliderMeshesInFrame(Collider* self, Collider* src, s32 extraVerts)
     InitColliderMeshMotion(self);
 }
 
-// Goes through a body's contacts as the parts it touches ask (ColliderPartMode of the part or its nearest
-// ancestor with one): those to hand out go to *out, those to drop are freed.
+// Does with each of a body's contacts what the part it touches asks for: partMode of the part or of its nearest
+// ancestor that has one. The contacts to hand out go to *out, those to drop are freed.
 void ExtractContactsByPartMode(Collider* self, BodyContact** out)
 {
     BodyContact* dropped = NULL;
@@ -2016,8 +2016,9 @@ static inline u128 GetContactSpeedAlongNormal(BodyContact* contact)
     return Vu0::Dot(Vu0::Q(contact->relativeVelocity), Vu0::Q(contact->normal));
 }
 
-// A solve leaves out its depth or velocity pass while every contact is within these: how far a two-sided contact is
-// off (a one-sided one: MAX_CONTACT_PENETRATION), and how fast a contact closes, or a two-sided one also parts.
+// A solve needs no depth pass while no two-sided contact is off by more than MAX_TWO_SIDED_DEPTH and no other one
+// pressed in by more than MAX_CONTACT_PENETRATION. It needs no velocity pass while no contact closes, and no
+// two-sided one parts, faster than MAX_CONTACT_SPEED.
 #define MAX_TWO_SIDED_DEPTH 0.1f
 #define MAX_CONTACT_SPEED 5.0f
 
@@ -2406,6 +2407,7 @@ void SolveColliderGroups(World* self, s32 flags, f32 dt)
     s32 groupCount = 0;
     Collider** fixed = (Collider**)AllocateBackMemory(self->bodyCount * sizeof(Collider*));
     s32 fixedCount = 0;
+    // The solver works in cached memory alone and has no need of this
     SyncCache(CACHE_WRITE_BACK_DATA);
     if (flags & SOLVE_HALF_STEP) {
         // The roots no group moves: those that are not colliders, and the fixed bodies
