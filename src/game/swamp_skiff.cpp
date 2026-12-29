@@ -197,9 +197,9 @@ void StartSwampSkiff(SwampSkiff* self)
     AddStateWalkerListener(self->stageWalker, self);
 }
 
-// Turns the skiff toward its heading, tilted onto the ground, and drives it that way, the less the
-// further it still has to turn. The drag grows with the square of the speed, so that a full push
-// tops out at topSpeed. Both fade once it is off the ground.
+// Turns the skiff toward its heading, tilted to the slope of the ground, and drives it that way, more weakly the
+// further it still has to turn. The drag grows with the square of the speed, so that a full push tops out at
+// topSpeed. Both fade once it is off the ground.
 void StepSwampSkiff(SwampSkiff* self, f32 dt)
 {
     Mat3 goal;
@@ -343,7 +343,7 @@ TikiTorch* FindUnlitTorchAhead(SwampSkiff* self)
     return best;
 }
 
-// Out of time: raises the assist level, the more the more torches were left.
+// Raises the assist level after the time ran out, by more the more torches are still unlit.
 void RaiseAssistForSwampSkiffFailure(SwampSkiff* self)
 {
     f32 litShare = ClampBetween((f32)self->litTorchCount / (f32)self->torchCount, 0.0f, 1.0f);
@@ -407,8 +407,8 @@ static inline void LightTargetTorch(SwampSkiff* self)
     self->targetTorch = NULL;
 }
 
-// While the flamethrower fires, turns it and the skiff to a torch ahead, if there is one; else points it straight
-// ahead.
+// While the flamethrower fires, looks for a torch ahead and turns it and the skiff to the first one found. Once it
+// stops firing, points it straight ahead again.
 static inline void AimFlamethrower(SwampSkiff* self)
 {
     if (IsObjectAttached(self->flameSpawner)) {
@@ -478,7 +478,7 @@ void ShowSwampSkiffDisplays(SwampSkiff* self)
     }
 }
 
-// Has the first piranha that is not out leap from a random free spawn point, once its time has come.
+// Sends the next piranha that is not out leaping from a random free spawn point, once the time for it has come.
 void SpawnPiranhaAtRandomPoint(SwampSkiff* self)
 {
     if (g_gameClock.time < self->nextPiranhaSpawnTime) {
@@ -530,9 +530,9 @@ void ComputeSwampSkiffContactMaterial(SwampSkiff* self, BodyContact* contact)
     contact->friction = g_swampSkiffContactFriction;
 }
 
-// Floats the skiff on the water: pushes it up by how deep it lies, draws its velocity toward the
-// water's flow, more so along the surface's normal, and damps its spin. All grow with the depth, but the damping of
-// its spin across the normal. Partly in the water, it also throws up a wake by its speed against the flow.
+// Floats the skiff on the water: pushes it up, draws its velocity toward the water's flow, more strongly along the
+// surface's normal than across it, and damps its spin. All of this grows with the depth it lies at, except the damping
+// of its spin across the normal. While it breaks the surface it also throws up a wake by its speed against the flow.
 // Bug: without drag flowVelocity is never set, and the wake's strength is computed from it. Nor is point when the skiff
 // is out of the water (depth 0), though the waves then turn the normal by it.
 void ApplySwampSkiffLiquidContact(SwampSkiff* self, LiquidVolume* liquid, f32 dt)
@@ -644,8 +644,8 @@ void StartPiranha(Piranha* self)
     StartAgent(self);
 }
 
-// Steps a piranha: in the water, once its leap is over, it swims the way it faces at its clip's speed, speeding up
-// the faster the less it has to turn; until then it moves as an agent does.
+// Steps a piranha. In the water, once its leap is over, it swims the way it faces at its clip's speed, and gains speed
+// more quickly the less it has to turn. Until then it moves as an agent does.
 void StepPiranha(Piranha* self, f32 dt)
 {
     if (self->liquid && self->leapLandTime <= g_gameClock.time) {
@@ -692,8 +692,8 @@ s32 ChoosePiranhaState(Piranha* self)
     return next;
 }
 
-// Sets where a piranha swims: straight away from the skiff where an agent would chase it, else from one random
-// point of the lake to another.
+// Sets where a piranha swims: straight away from the skiff in the states in which an agent would go after it, else from
+// one random point of the lake to another. One that leaps in heads for the nearest point of the lake's graph.
 void UpdatePiranhaGoal(Piranha* self, s32 onEntry)
 {
     switch (self->state) {
