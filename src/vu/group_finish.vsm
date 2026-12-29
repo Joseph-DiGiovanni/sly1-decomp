@@ -700,9 +700,9 @@ B_CullBackface:
         sub.xy vf3, vf3, vf2            | nop
 B_cbLoop:
         nop                             | lq.xy vf14, 2(vi11)
-        sub.xy vf14, vf14, vf2            | iaddiu vi11, vi11, 3
-        madday.x acc, vf14, vf3          | nop
-        msubay.x acc, vf3, vf14          | ibne vi11, vi7, B_cbLoop
+        sub.xy vf14, vf14, vf2          | iaddiu vi11, vi11, 3
+        madday.x acc, vf14, vf3         | nop
+        msubay.x acc, vf3, vf14         | ibne vi11, vi7, B_cbLoop
         nop                             | move.xy vf3, vf14
         nop                             | iaddiu vi2, vi0, 2
         nop                             | iand vi2, vi5, vi2
@@ -1033,11 +1033,11 @@ B_ClipPlane:
         nop                             | lq.xyzw vf4, 2(vi6)
         nop                             | lq.xyzw vf3, 1(vi6)
         nop                             | lq.xyzw vf2, 0(vi6)
-        mul.xyzw vf14, vf15, vf4         | iaddiu vi1, vi0, 1
+        mul.xyzw vf14, vf15, vf4        | iaddiu vi1, vi0, 1
         mulw.xyzw vf6, vf3, vf4         | mfir.w vf12, vi1
-        adday.x acc, vf14, vf14           | iadd vi12, vi0, vi6         ; read cursor
-        maddaz.x acc, vf1, vf14          | iadd vi2, vi0, vi6          ; write cursor
-        maddw.x vf14, vf1, vf14           | sq.xyzw vf2, 0(vi7)
+        adday.x acc, vf14, vf14         | iadd vi12, vi0, vi6           ; read cursor
+        maddaz.x acc, vf1, vf14         | iadd vi2, vi0, vi6           ; write cursor
+        maddw.x vf14, vf1, vf14         | sq.xyzw vf2, 0(vi7)
         nop                             | sq.xyzw vf3, 1(vi7)
         nop                             | sq.xyzw vf4, 2(vi7)
         nop                             | nop
@@ -1045,7 +1045,7 @@ B_ClipPlane:
         nop                             | fsand vi11, 0x2             ; outside
 B_cpEdge:
         addx.xyzw vf9, vf4, vf0         | mr32.z vf21, vf4
-        addx.xyzw vf10, vf14, vf0        | lq.xyzw vf4, 5(vi12)
+        addx.xyzw vf10, vf14, vf0       | lq.xyzw vf4, 5(vi12)
         addx.xyzw vf11, vf6, vf0        | move.xyzw vf7, vf2
         nop                             | move.w vf21, vf4
         subw.zw vf21, vf21, vf0         | move.xyzw vf8, vf3
@@ -1054,11 +1054,11 @@ B_cpEdge:
         nop                             | iaddiu vi10, vi0, 0x30
         nop                             | nop
         nop                             | fmand vi10, vi10            ; w below 1: 0x20 first, 0x10 second end
-        mul.xyzw vf14, vf15, vf4         | iadd vi1, vi0, vi11
+        mul.xyzw vf14, vf15, vf4        | iadd vi1, vi0, vi11
         mulw.xyzw vf6, vf3, vf4         | nop
-        adday.x acc, vf14, vf14           | nop
-        maddaz.x acc, vf1, vf14          | nop
-        maddw.x vf14, vf1, vf14           | nop
+        adday.x acc, vf14, vf14         | nop
+        maddaz.x acc, vf1, vf14         | nop
+        maddw.x vf14, vf1, vf14         | nop
         nop                             | nop
         nop                             | nop
         nop                             | nop
@@ -1073,7 +1073,7 @@ B_cpEdge:
         nop                             | waitq
         subq.w vf22, vf0, q             | nop
         mulaq.xyzw acc, vf9, q          | ibltz vi1, B_cpCutColor
-        maddw.xyzw vf5, vf4, vf22      | nop
+        maddw.xyzw vf5, vf4, vf22       | nop
         nop                             | move.xyzw vf13, vf3
 B_cpCutColor:
         mulaq.xyz acc, vf7, q           | nop

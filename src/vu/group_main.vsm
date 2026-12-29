@@ -187,12 +187,12 @@ A_skinNext:
         mulax.xyz acc, vf8, vf2         | sq.xyz vf25, 0(vi10)
 A_skinFirst:
         madday.xyz acc, vf9, vf2        | lqi.xyzw vf3, (vi8++)
-        maddaz.xyz acc, vf10, vf2        | iadd vi10, vi5, vi0
-        maddw.xyz vf20, vf11, vf0        | iadd vi5, vi5, vi9
+        maddaz.xyz acc, vf10, vf2       | iadd vi10, vi5, vi0
+        maddw.xyz vf20, vf11, vf0       | iadd vi5, vi5, vi9
         mulax.xyz acc, vf4, vf2         | nop
         madday.xyz acc, vf5, vf2        | nop
-        maddaz.xyz acc, vf6, vf2       | nop
-        maddw.xyz vf21, vf7, vf0       | nop
+        maddaz.xyz acc, vf6, vf2        | nop
+        maddw.xyz vf21, vf7, vf0        | nop
         mulax.xyz acc, vf12, vf2        | nop
         madday.xyz acc, vf13, vf2       | isub vi1, vi6, vi5
         maddaz.xyz acc, vf14, vf2       | nop
