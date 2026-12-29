@@ -312,8 +312,8 @@ void PredictTransformObjectInGridFrame(AimBlendGrid* self, TransformObject* targ
 // A point closer than this to a node's plane counts as on it.
 #define AIM_PLANE_EPSILON 0.0001f
 
-// Finds the cell that holds a point, or null outside the grid, down the plane tree from node (the
-// root if null). A point on a node's plane tries the front, then the back.
+// Finds the cell that holds a point, or null when it is outside the grid. Goes down the plane tree from node, or from
+// the root for null. For a point on a node's plane it tries the front side first, then the back.
 AimGridCell* FindAimGridCellAtPoint(AimBlendGrid* self, AimPlaneNode* node, Vec4* point)
 {
     if (!node) {
@@ -352,10 +352,9 @@ AimGridCell* FindAimGridCellAtPoint(AimBlendGrid* self, AimPlaneNode* node, Vec4
 
 #define AIM_GRID_BISECTIONS 10
 
-// Limits an aim point to the grid. A point outside is drawn back toward the grid's origin point, to
-// the farthest point still inside (AIM_GRID_BISECTIONS halvings), or replaced by the rest point when none is.
-// Returns the point, its cell and its distance from target, each optional. The cell is null when the rest point is
-// outside too.
+// Limits an aim point to the grid. A point outside is drawn back toward the grid's origin point until it is just inside
+// (AIM_GRID_BISECTIONS halvings), or replaced by the rest point when none on the way is. Gives the point, its cell and
+// its distance from target, each optional. The cell is null when the rest point is outside too.
 void LimitPointToAimGrid(AimBlendGrid* self, Vec4* target, Vec4* out, AimGridCell** cellOut, f32* distOut)
 {
     Vec4 point;
@@ -403,8 +402,8 @@ void LimitPointToAimGrid(AimBlendGrid* self, Vec4* target, Vec4* out, AimGridCel
     }
 }
 
-// Poses the reach at an aim spot, at the place it will have when the cane move ends (at least one
-// frame ahead).
+// Has the cane point at an aim spot: at the place where it will be when the cane's move ends, or in the next frame if
+// that is later.
 void PoseAimGridAtSpot(Player* self, AimBlendGrid* grid, AimSpot* target)
 {
     Vec4 targetPoint;
@@ -423,8 +422,8 @@ void PoseAimGridAtSpot(Player* self, AimBlendGrid* grid, AimSpot* target)
     BlendAimGridCell(grid, cell, &aimPoint);
 }
 
-// Poses the reach at the point of a climbable's curve nearest the player. The search starts at the
-// length *curvePos along the curve, which is then set to the point found.
+// Has the cane point at the place on a climbable's curve nearest the player. The search starts at *curvePos, a length
+// along the curve, which then takes the place found.
 void PoseAimGridAtClimbable(Player* self, AimBlendGrid* grid, PathCurveObject* path, f32* curvePos)
 {
     Vec4 local;
