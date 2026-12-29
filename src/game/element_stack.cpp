@@ -198,7 +198,7 @@ void UpdateElementStack(ElementStack* self)
 }
 
 // Pushes a screen element onto the stack and tells the old top and the new one. The first element
-// pushed over the game pauses the voice line that is playing.
+// pushed over the game pauses the bonus commentary, if it is playing (StartLockedStreamVoice).
 void PushStackElement(ElementStack* self, ScreenElement* element)
 {
     if (IsStreamVoiceLocked() && self->count == 1) {
@@ -219,8 +219,8 @@ void PushStackElement(ElementStack* self, ScreenElement* element)
     }
 }
 
-// Pops the top screen element off the stack and tells it and the element below. The voice line
-// resumes once the stack is back to the game.
+// Pops the top screen element off the stack and tells it and the element below. The bonus
+// commentary resumes once the stack is back to the game.
 void PopStackElement(ElementStack* self)
 {
     ScreenElement* popped = self->items[--self->count];
