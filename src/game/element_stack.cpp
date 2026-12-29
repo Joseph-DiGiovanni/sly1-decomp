@@ -268,9 +268,10 @@ void ResetElementStack(ElementStack* self)
     ResetScreenElements();
 }
 
-// Switches the stack's state (play stands for the resume state when one is set). Leaving the title
-// screen hides its logo and prompt. Each state does its own setup as it is entered and, but for the pausing, unpausing
-// and fade states, sets the game clock's scale: stopped while paused or in the warp menu, else normal.
+// Switches the stack's state and does the new state's set-up. Play gives way to the resume state when one is set.
+// Leaving the title screen hides its logo and prompt. The game stands still while paused or in the warp menu and runs
+// at its normal speed in the other states, but for the pausing, unpausing and fade states, which leave the speed as
+// it is.
 void SetElementStackState(ElementStack* self, s32 state)
 {
     if (state == ELEMENT_STACK_PLAY && self->resumeState != ELEMENT_STACK_NONE) {
@@ -362,7 +363,7 @@ s32 AreMenusAndFadeClear(void)
     return 1;
 }
 
-// The test the Binocucom's screen is drawn by (DrawBinocucomScreen).
+// Whether the Binocucom's screen may be drawn (DrawBinocucomScreen): no fade is on and the menus are closed.
 s32 AreMenusClosed(void)
 {
     return IsFadeIdleAndMenusClosed();
