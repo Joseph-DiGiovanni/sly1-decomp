@@ -452,7 +452,7 @@ void SetHideoutChoice(Hideout* self, s32 choice, s32 keyIndex)
                 line = GetEnteredEpisodeLine();
                 g_saveData->flags |= GAME_FLAG_CHOICE_LINE_PLAYED;
             }
-        } else if (g_hideoutEpisodeLineGap <= g_gameClock.time - g_hideoutCaptionText.lastLineTime) {
+        } else if (g_gameClock.time - g_hideoutCaptionText.lastLineTime >= g_hideoutEpisodeLineGap) {
             line = GetEpisodeLine(choice);
             g_hideoutCaptionText.lastLineTime = g_gameClock.time;
         }
@@ -553,7 +553,7 @@ void HandleHideoutCaptionInput(HideoutCaption* self, PadRecord* pad)
     ShowHideoutCaptions(hideout);
     f32 arriveTimeout = HIDEOUT_ARRIVE_TIMEOUT;
     if (hideout->keyIndex == CHOICE_KEY_CONFIRMED
-        && (walker->currentState == walker->targetState || arriveTimeout <= g_gameClock.time - hideout->choiceTime)) {
+        && (walker->currentState == walker->targetState || g_gameClock.time - hideout->choiceTime >= arriveTimeout)) {
         OpenConfirmedChoice(hideout);
         return;
     }

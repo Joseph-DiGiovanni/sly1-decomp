@@ -61,7 +61,7 @@ void UpdateScreenFade(ScreenFade* self, PadRecord* pad)
         if (self->style != SCREEN_FADE_STYLE_MAP) {
             f32 duration = self->style == SCREEN_FADE_STYLE_SLOW ? SLOW_FADE_OUT_TIME : FADE_OUT_TIME;
             // The music fades with the picture unless the same level is reloaded.
-            if (duration < elapsed) {
+            if (elapsed > duration) {
                 mode = SCREEN_FADE_MODE_LOADING;
                 SetWorldFadeVolume((self->active.flags & WORLD_LOAD_FLAG_SAME_LEVEL) == 0, 0.0f);
             } else {
@@ -73,7 +73,7 @@ void UpdateScreenFade(ScreenFade* self, PadRecord* pad)
     case SCREEN_FADE_MODE_FADING_IN:
         if (self->style != SCREEN_FADE_STYLE_MAP) {
             f32 duration = self->style == SCREEN_FADE_STYLE_SLOW ? SLOW_FADE_IN_TIME : FADE_IN_TIME;
-            if (duration < elapsed) {
+            if (elapsed > duration) {
                 if (self->style == SCREEN_FADE_STYLE_CUT) {     // fade in once more, quickly
                     self->style = SCREEN_FADE_STYLE_QUICK;
                     self->modeStartTime = g_gameClock.elapsed;
