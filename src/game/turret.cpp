@@ -197,9 +197,11 @@ static inline BaseObject* FindTurretHighlight(Turret* self, BaseObject* object)
 {
     BaseObject* part;
     for (part = object; part; part = part->parent) {
-        s32 i = 0;
-        while (i < self->highlightCount && self->highlightObjects[i] != part) {
-            i++;
+        s32 i;
+        for (i = 0; i < self->highlightCount; i++) {
+            if (self->highlightObjects[i] == part) {
+                break;
+            }
         }
         if (i < self->highlightCount) {
             break;

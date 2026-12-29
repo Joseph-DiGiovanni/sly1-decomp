@@ -205,9 +205,11 @@ s32 ChooseGuardSquadState(GuardSquad* self)
     switch (state) {
     case GUARD_SQUAD_STATE_CALM:
         if (self->targetSeen != 0) {
-            s32 i = 0;
-            while (i < self->members.count && IsObjectOfKind(self->members.found[i], CLASS_FLASHLIGHT_GUARD)) {
-                i++;
+            s32 i;
+            for (i = 0; i < self->members.count; i++) {
+                if (!IsObjectOfKind(self->members.found[i], CLASS_FLASHLIGHT_GUARD)) {
+                    break;
+                }
             }
             if (i >= self->members.count) { // all are flashlight guards
                 PlaySoundEffect(SOUND_EFFECT_GUARD_WHISTLE);
