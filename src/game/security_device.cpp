@@ -212,7 +212,7 @@ static inline void ArmSecurityDevice(SecurityDevice* self, s32 alarmMode)
                                                                                : SECURITY_DEVICE_STATE_ALARM_ARMED);
 }
 
-// Has a device that is not off yet go out.
+// Starts to turn the device off, unless it is off already.
 static inline void PutOutSecurityDevice(SecurityDevice* self)
 {
     if (self->state != SECURITY_DEVICE_STATE_OFF) {
@@ -260,7 +260,7 @@ void LoadLaser(Laser* self, BufferedStream* stream)
     ResolveObjectLinks(self, ARRAY_COUNT(g_laserLinks), g_laserLinks);
 }
 
-// Makes a polyline path curve a beam, and grows the laser's bounds to hold it.
+// Adds a beam along a path curve, if that is a polyline, and grows the laser's bounds to hold it.
 static inline void AddLaserBeam(Laser* self, PathCurveObject* curveObject)
 {
     Vec4 point;
@@ -304,8 +304,8 @@ static inline void GrowParentBounds(PlacedObject* object)
     }
 }
 
-// Makes each polyline path curve under the laser a beam and each effect spawner a cut effect of the first
-// beam. The beams reach further than the laser's own model, so its bounds and its parents' grow with them.
+// Turns the polyline path curves under the laser into its beams, and the effect spawners into the first beam's cut
+// effects. The beams reach further than the laser's own model, so its bounds and its parents' grow with them.
 void PostLoadLaser(Laser* self)
 {
     ListFrame frame;
@@ -550,9 +550,9 @@ s32 CanColliderCutLaser(SecurityDevice* self, Collider* collider)
     return (collider->flags & PLACED_FLAG_HIDDEN) == 0;
 }
 
-// Looks for the nearest object that cuts each beam, every LASER_TRACE_INTERVAL. A laser that only Sly trips skips
-// what the camera does not see of a beam, and with testsPlayerAlone it looks at him alone unless he is invisible.
-// A cut beam ends at the object; one Sly cuts in alarm mode burns him.
+// Looks for the nearest object that cuts each beam, every LASER_TRACE_INTERVAL. A laser that only Sly trips skips the
+// segments that are out of the camera's view, and with testsPlayerAlone it tests nothing but Sly, unless he is
+// invisible. A cut beam ends at the object. If Sly cuts one in alarm mode, it burns him.
 void TraceLaserBeams(Laser* self, s32* state)
 {
     ColliderSpan span;
@@ -807,8 +807,8 @@ void StartSearchlight(Searchlight* self)
     self->descriptor()->enterState(self, self->initialState);
 }
 
-// Updates the searchlight. Tripped in alarm mode, the light shrinks, Sly is burned as a beam to him starts, whose
-// end at the light then runs up to him, and the light grows back.
+// Updates the searchlight. When Sly trips it in alarm mode it zaps him: the light shrinks, a beam burns him and is
+// drawn in toward him, and the light grows back.
 void UpdateSearchlight(Searchlight* self, f32 dt)
 {
     UpdateSecurityDevice(self, dt);
@@ -902,7 +902,7 @@ static inline f32 ClampSearchlightWidth(f32 width)
     return width;
 }
 
-// Draws the zap's beam to Sly. Its end at the light runs up to him.
+// Draws the zap's beam from the light to Sly. The end at the light moves up to him as the step goes on.
 static inline void DrawSearchlightZapBeam(Searchlight* self, Camera* camera, FadedTransform* transform)
 {
     if (g_player && self->zapBeamObject) {
@@ -1084,7 +1084,7 @@ static inline void KeepOffIfAlarmDisabled(SecurityDevice* self)
     }
 }
 
-// Has the searchlight go out, for good when that is because the alarm was just disabled.
+// Turns the searchlight off, and keeps it off if that is because its alarm was just disabled.
 void ShutDownSearchlight(Searchlight* self)
 {
     PutOutSecurityDevice(self);
@@ -1329,8 +1329,8 @@ void SwitchFloorSensorToAlarm(FloorSensor* self)
 }
 
 // Changes the sensor's state. A trip only marks it as tripped and ends its sound: it stays armed, and its time
-// goes on. But when the trip sets the alarm sounding and SwitchFloorSensorToAlarm has the sensor go out, the mark is
-// cleared and it does not go back to being armed.
+// goes on. But if the trip sounds the alarm and SwitchFloorSensorToAlarm turns the sensor off, the mark is cleared and
+// the sensor does not go back to being armed.
 void EnterFloorSensorState(FloorSensor* self, s32 state)
 {
     if (self->state == state) {
