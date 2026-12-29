@@ -259,14 +259,14 @@ void InitIopCommandChannels(s32 flags)
     do {
         REQUIRE_RPC_BIND(BindRemoteService(&g_iopCommandRpc, IOP_COMMAND_SERVICE_ID, REMOTE_CALL_WAIT) >= 0,
                          COMMAND_BIND_LINE);
-        for (spin = RPC_BIND_RETRY_SPINS; --spin != -1;) {
+        for (spin = RPC_BIND_RETRY_SPINS; spin-- != 0;) {
         }
     } while (g_iopCommandRpc.server == 0);
     ResetSoundBankLoad();
     do {
         REQUIRE_RPC_BIND(BindRemoteService(&g_iopBankLoadRpc, IOP_BANK_LOAD_SERVICE_ID, REMOTE_CALL_WAIT) >= 0,
                          BANK_LOAD_BIND_LINE);
-        for (spin = RPC_BIND_RETRY_SPINS; --spin != -1;) {
+        for (spin = RPC_BIND_RETRY_SPINS; spin-- != 0;) {
         }
     } while (g_iopBankLoadRpc.server == 0);
     ClearCommandBuffers();
@@ -284,14 +284,14 @@ void InitIopCommandChannels(void)
     do {
         REQUIRE_RPC_BIND(BindRemoteService(&g_iopCommandRpc, IOP_COMMAND_SERVICE_ID, REMOTE_CALL_WAIT) >= 0,
                          COMMAND_BIND_LINE);
-        for (spin = RPC_BIND_RETRY_SPINS; --spin != -1;) {
+        for (spin = RPC_BIND_RETRY_SPINS; spin-- != 0;) {
         }
     } while (g_iopCommandRpc.server == 0);
     ResetSoundBankLoad();
     do {
         REQUIRE_RPC_BIND(BindRemoteService(&g_iopBankLoadRpc, IOP_BANK_LOAD_SERVICE_ID, REMOTE_CALL_WAIT) >= 0,
                          BANK_LOAD_BIND_LINE);
-        for (spin = RPC_BIND_RETRY_SPINS; --spin != -1;) {
+        for (spin = RPC_BIND_RETRY_SPINS; spin-- != 0;) {
         }
     } while (g_iopBankLoadRpc.server == 0);
     ClearCommandBuffers();
