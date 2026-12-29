@@ -73,31 +73,45 @@ static inline void UpdatePlayerOutlinePulse(Player* self)
     SetObjectTreeOutlineColor(self, outline.word);
 }
 
-// Queues the ring of a shocked, burned or electrically rolling Sly, drawn with the translucent
-// objects, and pulses his outline red while a Lucky Charm protects him.
+// Queues the ring of a shocked, burned or electrically rolling Sly, drawn with the translucent objects.
+static inline void QueuePlayerRing(Player* self, Camera* camera)
+{
+    switch (self->subState) {
+    case PLAYER_SUBSTATE_HURT_SHOCKED:
+    case PLAYER_SUBSTATE_HURT_BURNED:
+        break;
+    case PLAYER_SUBSTATE_ROLL:
+        if (!(GetUsableVaultRewards() & VAULT_REWARD_ELECTRIC_ROLL)) {
+            return;
+        }
+        break;
+    default:
+        return;
+    }
+    DeferredRequest draw;
+    FillMemory(&draw, 0, sizeof(draw));
+    draw.depth = Vu0::ToFloat(Vu0::Dot(Vu0::Sub(Vu0::Q(self->worldPos), Vu0::Q(camera->position)),
+                                       Vu0::Q(camera->forward)));
+    draw.group = DRAW_GROUP_TRANSLUCENT;
+    draw.player = self;
+    switch (self->subState) {
+    case PLAYER_SUBSTATE_ROLL:
+        draw.callback = DrawPlayerElectricRollRing;
+        break;
+    case PLAYER_SUBSTATE_HURT_SHOCKED:
+        draw.callback = DrawPlayerShockRing;
+        break;
+    case PLAYER_SUBSTATE_HURT_BURNED:
+        draw.callback = DrawPlayerBurnRing;
+        break;
+    }
+    QueueDeferredRequest(&draw);
+}
+
+// Queues Sly's ring, if he has one, and pulses his outline red while a Lucky Charm protects him.
 void QueuePlayerEffectRingDraw(Player* self, Camera* camera, FadedTransform* transform)
 {
-    if (self->subState >= PLAYER_SUBSTATE_HURT_SHOCKED
-        && (self->subState <= PLAYER_SUBSTATE_HURT_BURNED
-            || (self->subState == PLAYER_SUBSTATE_ROLL && (GetUsableVaultRewards() & VAULT_REWARD_ELECTRIC_ROLL)))) {
-        DeferredRequest draw;
-        FillMemory(&draw, 0, sizeof(draw));
-        draw.depth = Vu0::ToFloat(Vu0::Dot(Vu0::Sub(Vu0::Q(self->worldPos), Vu0::Q(camera->position)), Vu0::Q(camera->forward)));
-        draw.group = DRAW_GROUP_TRANSLUCENT;
-        draw.player = self;
-        switch (self->subState) {
-        case PLAYER_SUBSTATE_ROLL:
-            draw.callback = DrawPlayerElectricRollRing;
-            break;
-        case PLAYER_SUBSTATE_HURT_SHOCKED:
-            draw.callback = DrawPlayerShockRing;
-            break;
-        case PLAYER_SUBSTATE_HURT_BURNED:
-            draw.callback = DrawPlayerBurnRing;
-            break;
-        }
-        QueueDeferredRequest(&draw);
-    }
+    QueuePlayerRing(self, camera);
     UpdatePlayerOutlinePulse(self);
 }
 
