@@ -7,6 +7,7 @@
 
 #include "base_object.h"
 #include "anim_curve.h"
+#include "credits_line_text.h"
 #include "quadratic_curve.h"
 #include "value_range.h"
 #include "functions/buffered_stream.h"
@@ -176,7 +177,7 @@ struct AnimEvent {
         s32 i;
         f32 f;
         FadeRequest* fade;
-        char* caption;              // the line; in the European version i, the id of its text
+        CreditsLineText caption;    // a line of the opening credits
         struct {
             s16 lo;
             s16 hi;

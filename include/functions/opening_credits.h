@@ -5,6 +5,7 @@
 #define FUNCTIONS_OPENING_CREDITS_H
 
 #include "common.h"
+#include <credits_line_text.h>
 
 struct OpeningCredits;
 
@@ -15,6 +16,6 @@ void UpdateOpeningCredits(OpeningCredits* self);
 void DrawOpeningCredits(OpeningCredits* self);
 void ShowOpeningCredits(OpeningCredits* self, s32 lineCount, f32 x, f32 y);
 void HideOpeningCredits(OpeningCredits* self);
-void PostOpeningCreditsLine(OpeningCredits* self, s32 index, char* text, f32 showTime);
+void PostOpeningCreditsLine(OpeningCredits* self, s32 index, CreditsLineText text, f32 showTime);
 
 #endif

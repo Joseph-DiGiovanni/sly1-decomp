@@ -124,14 +124,14 @@ void HideOpeningCredits(OpeningCredits* self)
     self->vt->setMode(self, SCREEN_ELEMENT_MODE_HIDDEN);
 }
 
-// Sets the text of a line (in US its underscores stand for spaces; in PAL it is a text id) and, with
+// Sets the text of a line (in US its underscores stand for spaces) and, with
 // a time to show it for, shows it: the time counts the slides in and out, and with none the line
 // only holds its width. The credits are as wide as their widest line.
-void PostOpeningCreditsLine(OpeningCredits* self, s32 index, char* text, f32 showTime)
+void PostOpeningCreditsLine(OpeningCredits* self, s32 index, CreditsLineText text, f32 showTime)
 {
     FramedCaption* line = &self->lineCaptions[index];
 #ifdef VERSION_EU
-    line->vt->setText(line, GetTextTableEntry((s32)text));
+    line->vt->setText(line, GetTextTableEntry(text));
 #else
     for (char* cursor = text; *cursor != 0; cursor++) {
         if (*cursor == '_') {

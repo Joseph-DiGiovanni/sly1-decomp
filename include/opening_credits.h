@@ -3,6 +3,7 @@
 #ifndef OPENING_CREDITS_H
 #define OPENING_CREDITS_H
 
+#include "credits_line_text.h"
 #include "screen_element.h"
 
 // The lines of credits on screen at most (OpeningCredits::lineCaptions).
