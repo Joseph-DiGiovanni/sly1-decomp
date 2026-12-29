@@ -213,10 +213,9 @@ void RegisterPlacedObject(PlacedObject* self)
                 AppendToList(&world->updatedObjects, self);
             }
             // A cluster of its own at first, then merged with those of its activation groups' members
-            s32 i = self->activationGroupCount;
             self->clusterOwner = self;
             self->cluster.head = self->cluster.tail = self;
-            while (--i >= 0) {
+            for (s32 i = self->activationGroupCount; --i >= 0;) {
                 MergeActivationGroup(world, self->activationGroups[i]);
             }
         }
@@ -368,10 +367,10 @@ void ReparentPlacedObject(PlacedObject* self, BaseObject* parent)
             if (self->areaCullMode != PLACED_AREA_CULL_PER_PART) {
                 self->areaCullMode = PLACED_AREA_CULL_NONE;
             }
-            if (self->fadeCullMode != PLACED_FADE_CULL_PER_PART) {
-                if (self->fadeCullMode != PLACED_FADE_CULL_WHOLE || self->outerFadeDistance == DEFAULT_OUTER_FADE_DISTANCE) {
-                    self->fadeCullMode = PLACED_FADE_CULL_NONE;
-                }
+            if (self->fadeCullMode != PLACED_FADE_CULL_PER_PART
+                && (self->fadeCullMode != PLACED_FADE_CULL_WHOLE
+                    || self->outerFadeDistance == DEFAULT_OUTER_FADE_DISTANCE)) {
+                self->fadeCullMode = PLACED_FADE_CULL_NONE;
             }
         }
     }
@@ -1411,10 +1410,8 @@ void CopyPlacedObject(PlacedObject* self, PlacedObject* src)
 // Starts the object's sound when it is attached during play; at load StartPlacedObject does.
 void HandlePlacedObjectNotification(PlacedObject* self, s32 kind, void* arg)
 {
-    if (kind == OBJECT_NOTIFY_ATTACHED) {
-        if (self->soundParams && g_gameClock.time != 0.0f && !self->soundParams->sound) {
-            StartOwnSound(self);
-        }
+    if (kind == OBJECT_NOTIFY_ATTACHED && self->soundParams && g_gameClock.time != 0.0f && !self->soundParams->sound) {
+        StartOwnSound(self);
     }
 }
 
