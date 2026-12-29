@@ -177,6 +177,15 @@ void ShutDownRemoteCalls(void)
     g_remoteCallsReady = 0;
 }
 
+// A new id for a request.
+static inline s32 NextPacketId(RemoteCallState* state)
+{
+    if (++state->lastId == 1) {
+        return state->lastId++;
+    }
+    return state->lastId;
+}
+
 // Takes a free packet of the request pool and gives it a new id; NULL when none is free.
 RemoteCallPacket* TakeRequestPacket(RemoteCallState* state)
 {
@@ -186,9 +195,8 @@ RemoteCallPacket* TakeRequestPacket(RemoteCallState* state)
     for (s32 index = 0; index < count; index++, packet++) {
         if ((packet->flags & REMOTE_PACKET_IN_USE) == 0) {
             packet->flags = (index << REMOTE_PACKET_INDEX_SHIFT) | REMOTE_PACKET_REQUEST | REMOTE_PACKET_IN_USE;
-            s32 id = ++state->lastId == 1 ? state->lastId++ : state->lastId;
+            packet->id = NextPacketId(state);
             packet->request = packet;
-            packet->id = id;
             EnableInterrupts();
             return packet;
         }
