@@ -233,7 +233,7 @@ Measured on this compiler; add to this list when you learn something.
   `DrawPlayerShockRing` and its kin (func_001D5FA8, func_001D60B0, func_001D61C8, whose
   three guards end player_hurt.cpp's `.data`, and func_0018A510, whose guard sits before
   muggshot_boss.cpp's later globals, so those are defined after the function) are the known
-  cases: each is a brace initializer that runs once (include/ring_params.h; a record cleared
+  cases: each is a brace initializer that runs once (include/effects/ring_params.h; a record cleared
   by the compiler's memset call and filled with constants in one block is that form,
   matching/docs/toolchain/large-functions.md, "A brace initializer's union member is a CLOBBER").
 - **A real source file.** Every file of `src/` is one of the original files, as retail shows
@@ -303,7 +303,7 @@ Measured on this compiler; add to this list when you learn something.
     ReadPlacedObjectModel's FLT_MAX at 0x24A710 (placed_object_model.cpp).
   - Functions GCC emits after the static initializer and before `_GLOBAL_$I$` (the setters at
     0x137248 to 0x137268) look like inline functions it emitted out of line at the end of the file.
-  - The color objects (`Clr_180E38`, four bytes set in the constructor; `WordColor` (include/shapes.h), one word)
+  - The color objects (`Clr_180E38`, four bytes set in the constructor; `WordColor` (include/math/shapes.h), one word)
     and the 0x1C-byte style object (zeroed, then 0x2D, 0xFF7D4B00, two sizes given as integers,
     0.3 twice) recur in many files' static initializers.
   - The compiler has one read-only section. A test unit with a `const` table of function

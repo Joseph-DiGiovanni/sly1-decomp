@@ -3,7 +3,7 @@
 #include "common.h"
 #include "u128.h"
 #include "unaligned_word.h"
-#include "memory_compare.h"
+#include "sdk/memory_compare.h"
 
 // What C cannot do with 128-bit values.
 

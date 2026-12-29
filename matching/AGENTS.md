@@ -217,7 +217,7 @@ A volatile cast on an otherwise ordinary local is not allowed.
 
 **`do { } while (0)`.** It is also a barrier, with these exceptions:
 
-- The math library's bit-access macros in include/float_bits.h: `FLOAT_TO_BITS`, `BITS_TO_FLOAT`
+- The math library's bit-access macros in include/libm/float_bits.h: `FLOAT_TO_BITS`, `BITS_TO_FLOAT`
   for a float's bits, and `DOUBLE_TO_WORDS`, `WORDS_TO_DOUBLE`, `DOUBLE_HIGH`, `SET_DOUBLE_HIGH`
   for a double's words. Retail's math library was written with macros of this shape, as its
   8-byte-aligned labels show (matching/docs/toolchain/still-to-qualify.md). src/libm uses them.
@@ -246,7 +246,7 @@ A volatile cast on an otherwise ordinary local is not allowed.
 An unused local is allowed only as a type the original plausibly declared. GCC 2.95 gives an
 unused struct local a stack slot, so retail's frames show where the original had one. When a function
 that walks a list has an unused 16-byte gap in its frame, walk the list with a `SimpleListWalk<T>`
-(include/list_walk.h), which is a ListFrame: `for (T* item = walk.First(&list); item; item =
+(include/system/list_walk.h), which is a ListFrame: `for (T* item = walk.First(&list); item; item =
 walk.Next(item->link.next))`. Declare it just before the loop, or among the other locals where their
 order in the frame asks for it; one object serves all the loops of the function. An inline helper
 that walks has its own. A walk without the gap stays a plain loop. Not allowed: a bare

@@ -922,7 +922,7 @@ argument register no call seems to read is an argument the declaration is missin
   mark_reg_pointer). A member function's `this` is read-only, so for `args[1].Method()` the
   argument `args + 8` is such a copy; for `args[0].Method()` it is `args` itself, flagged.
 - **The form.** An inline accessor on ScriptValue, `Vec4* Vector() const { return (Vec4*)v; }`
-  (include/script_value.h), called as `*args[0].Vector()` and `*args[1].Vector()` in both
+  (include/script/script_value.h), called as `*args[0].Vector()` and `*args[1].Vector()` in both
   statements. The first argument's pointer is loaded once (known base), the second's twice,
   through one `this` register: retail's code, the prologue's order included. The original's
   value class plausibly had such an accessor; the asymmetry comes from the inliner, not from
@@ -1875,7 +1875,7 @@ TurnColliderTowardRotation (2026-11-09):
 initializers (`static SpawnMotion block = { { 750.0f, 750.0f, 1.0f }, ..., 200, ..., { 1.0f, 0.0f,
 -1.0f } };`), each built in a temporary and copied because a vector member is copied from a
 global. What made f70 and f78 wait is the CLOBBER of the union member at 0x70 (the block's last
-vector is a Quadratic16, include/shapes.h): matching/docs/toolchain/large-functions.md, "A brace
+vector is a Quadratic16, include/math/shapes.h): matching/docs/toolchain/large-functions.md, "A brace
 initializer's union member is a CLOBBER". The 200 is a plain element of the initializer; no
 variable set before the guards is needed. The notes below are kept as they were written.
 
@@ -2439,7 +2439,7 @@ match retail except the spill slot of its count pointer (retail 0x24, ours 0x20)
     So the frame shows only that such an object exists, not where or what it is.
 
 - **Approved as ScopeMarker (2026-11-10).** The maintainer approved one shared type for this
-  object, `ScopeMarker` (include/scope_marker.h): an empty class whose destructor emits no
+  object, `ScopeMarker` (include/system/scope_marker.h): an empty class whose destructor emits no
   code. Its limit: it is declared only where a retail frame shows an unread slot of 1 to 4 bytes
   of this kind after the aggregate locals, and it is the only such type, never a padding array,
   a byte array or an invented type of one function. GatherCollidersInSphere declares it with
@@ -2867,7 +2867,7 @@ global-alloc takes it, and its copy to $f13 is a preference: `lwc1 $f13` for the
 copy gone, the tail one instruction short.
 
 - **The read through an inline's `this` is a different address until after GCSE.** With the
-  pair a ValueRange and the call its inline method (`self->spinRange.Random()`, include/value_range.h),
+  pair a ValueRange and the call its inline method (`self->spinRange.Random()`, include/math/value_range.h),
   the body reads `hi` as `(mem (plus this' 4))`, `this'` the integrated copy of the parameter:
   the .gcse dump still has it, so neither CSE nor GCSE replaces the load with the test's value.
   The test's pseudo then dies at the compare: local-alloc gives it the lowest free FPR ($f1,
@@ -3044,7 +3044,7 @@ Read from the `-dS -fsched-verbose-6` dumps of CallRemoteService (Sony's 2.9-ee-
 
 ### The header's types: fillers, and what sched2's trace says the stores need (func_001F8290)
 
-Measured 2026-11-12 (w38-f6) with the client's words typed as include/remote_call_client.h has
+Measured 2026-11-12 (w38-f6) with the client's words typed as include/sdk/remote_call_client.h has
 them (a `RemoteCallPacket*` and a function pointer) and each store's class chosen by a cast at
 the store, 10,368 forms compiled, and the `-dR -fsched-verbose-6` trace of the near miss:
 

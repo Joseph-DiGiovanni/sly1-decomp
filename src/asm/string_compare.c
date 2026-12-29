@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: CC0-1.0
 // The C library's string comparison.
 #include "common.h"
-#include "dword_bytes.h"
-#include "string_compare.h"
+#include "sdk/dword_bytes.h"
+#include "sdk/string_compare.h"
 
 // Compares the strings a and b as unsigned bytes. Returns a's byte minus b's (-255 to 255) at the first
 // place where they differ or where a ends, so 0 when they are equal.

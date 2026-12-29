@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The natural logarithm of a float, without the report of errors. */
 #include "common.h"
-#include "float_bits.h"
-#include "logarithm_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/logarithm_kernel.h"
 
 #define LOG_SQRT2_CARRY 0x4AFB20        /* added to a mantissa, carries into the exponent from sqrt(2) on */
 #define LOG_SPLIT_LOWER_BITS 0x30A3D0   /* the mantissa of about 1.38 */

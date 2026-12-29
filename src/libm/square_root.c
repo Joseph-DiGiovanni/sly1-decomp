@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The square root of a float (sqrtf). */
-#include "math_error.h"
-#include "error_mode.h"
-#include "is_not_a_number.h"
-#include "square_root.h"
-#include "square_root_kernel.h"
+#include "libm/math_error.h"
+#include "libm/error_mode.h"
+#include "libm/is_not_a_number.h"
+#include "libm/square_root.h"
+#include "libm/square_root_kernel.h"
 
 /* A domain error below zero. */
 f32 SquareRoot(f32 x)

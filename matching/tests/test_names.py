@@ -99,7 +99,7 @@ class OwnFunctionsTest(unittest.TestCase):
 
     def test_the_committed_pal_only_functions_have_tables(self):
         own = names.own_tables(names.proved_files())
-        self.assertEqual(own.get("func_eu_0015DF58"), "matching/config/names/game/font.tsv")
+        self.assertEqual(own.get("func_eu_0015DF58"), "matching/config/names/game/ui/font.tsv")
         self.assertTrue(all(t.startswith("matching/config/names/") and t != "matching/config/names/other.tsv" for t in own.values()))
 
 

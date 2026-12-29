@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The natural logarithm of a float (logf). */
-#include "math_error.h"
-#include "math_constants.h"
-#include "errno.h"
-#include "error_hook.h"
-#include "error_mode.h"
-#include "infinity.h"
-#include "is_not_a_number.h"
-#include "logarithm.h"
-#include "logarithm_kernel.h"
+#include "libm/math_error.h"
+#include "math/math_constants.h"
+#include "sdk/errno.h"
+#include "libm/error_hook.h"
+#include "libm/error_mode.h"
+#include "libm/infinity.h"
+#include "libm/is_not_a_number.h"
+#include "libm/logarithm.h"
+#include "libm/logarithm_kernel.h"
 
 /* A singularity at zero, and a domain error below. */
 f32 Logarithm(f32 x)

@@ -2,9 +2,9 @@
 /* The software floating point, single precision: only the conversions, as the processor does the
  * arithmetic. It works as the double precision does (soft_float.c). */
 #include "common.h"
-#include "float_class.h"
-#include "soft_float.h"
-#include "soft_float_single.h"
+#include "sdk/float_class.h"
+#include "sdk/soft_float.h"
+#include "sdk/soft_float_single.h"
 
 #define FLOAT_EXP_BIAS 0x7F       /* the exponent field's bias */
 #define FLOAT_EXP_ALL_ONES 0xFF   /* the exponent field of infinity and NaN */

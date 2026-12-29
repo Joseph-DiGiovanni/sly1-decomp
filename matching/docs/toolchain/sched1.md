@@ -838,7 +838,7 @@ Read from haifa-sched.c, flow.c, reload1.c and toplev.c of GCC 2.95.3 and the `-
 
 ### A store in each arm leaves the join block to sched2 (func_0013BE18, matched 2026-11-13: the theory was wrong, see the end of the next section)
 
-func_0013BE18 (src/game/explosive.cpp) has func_0014F168's tail (2026-11-09): d
+func_0013BE18 (src/game/objects/explosive.cpp) has func_0014F168's tail (2026-11-09): d
 normalized through NormalizeOr into `*p`, then `r = d * w1 + Z * w2` (MulXSum of two LoadScalar
 weights) passed to ConstrainColliderWorldVector and the method at 0x90. With Vu0::LoadScalar for
 the weights every register is retail's; what is left is the section above's: `addiu s0,sp,16`
@@ -1945,7 +1945,7 @@ one multiply a cycle and a store beside it.
 
 **Matched (w37-f3, 2026-11-12).** The two quadratics are brace initializers of a type whose
 first float is a union's member (`Quadratic16 a = { 125.0f, -25.0f, 0.0f }; Quadratic16 b =
-{ 20.0f, 20.0f, 0.0f };`, include/shapes.h). store_constructor clears each local (`sq`), then
+{ 20.0f, 20.0f, 0.0f };`, include/math/shapes.h). store_constructor clears each local (`sq`), then
 emits `(clobber (mem/s:BLK slot))` for the union before the first coefficient's store; a
 BLKmode reference conflicts with every frame store, so b's CLOBBER depends on a's clear, a's
 CLOBBER and both of a's stores, and b's stores depend on it. In the `.sched` table that is
@@ -2167,7 +2167,7 @@ an OffsetList* (the load no longer waits for the stores: not retail), the bounds
 after the frame push, and declaration orders (the frame slots follow declaration order).
 
 Solved on 2026-11-12 (w40-fb): the bounds are brace-initialized union-first vectors
-(`Quadratic16 lo = { { FLT_MAX }, FLT_MAX, FLT_MAX, 0 };`, include/shapes.h). store_constructor
+(`Quadratic16 lo = { { FLT_MAX }, FLT_MAX, FLT_MAX, 0 };`, include/math/shapes.h). store_constructor
 puts a CLOBBER before the union member's store (matching/docs/toolchain/large-functions.md, "A brace
 initializer's union member is a CLOBBER"), each bound's stores hang on it, and the second
 `%hi` no longer shares the first's priority: both prologues are retail's, with the clears' zero
@@ -2251,7 +2251,7 @@ compute_block_backward_dependences) and checked in the `-dS` dump (w25, 2026-11-
   at 0 for each single-block region (a loop's region carries it from block to block), and every
   call resets it (a call is itself a flush). The same happens in sched2 on the reloaded insns,
   where spill loads and stores count as well.
-- **Where it acts.** WriteMemoryCardSaveHeader (func_0018CA10, matched, src/game/memory_card.cpp)
+- **Where it acts.** WriteMemoryCardSaveHeader (func_0018CA10, matched, src/game/system/memory_card.cpp)
   fills a 0x3C4-byte frame record after FillMemory: two loads and 34 stores in one block. Insn
   209 (`header.lightColors[2].x = 0.33f`, the 34th reference after the call) carries anti links to all 33
   references before it, and every store after it (215, 221, ...) has exactly one memory link,
@@ -2318,7 +2318,7 @@ func_0017ECE8), as if retail had insns that left no code. Read from GCC 2.95.3's
 
 ### Which of two sums issues first: a structure store ends a chain that a u128 store extends (func_0019ED58)
 
-HandleEffectContact (src/game/effect.cpp) adds an impulse to the effect's velocity and its spin
+HandleEffectContact (src/game/effects/effect.cpp) adds an impulse to the effect's velocity and its spin
 after MeasurePointToSegment, then tests the velocity's z against a floor. Read from the `-dS
 -dR -fsched-verbose-6` dumps and alias.c (w40-fc, 2026-11-12):
 
@@ -2395,7 +2395,7 @@ sets and uses: it reproduces every block of the function):
 
 ### A weight written again in the next statement, and the rows read before a later store (func_00144540, matched)
 
-UpdateCameraMatrices (src/game/camera.cpp) had two walls that earlier passes read as one alias
+UpdateCameraMatrices (src/game/camera/camera.cpp) had two walls that earlier passes read as one alias
 fact: the product's rows `0x10(s0)`, `0x20(s0)` loaded before corner's store, and the weight in
 vf5. Read from the `-da -fsched-verbose-6` dumps and the replay (w46-c, 2026-11-13):
 
@@ -2426,4 +2426,4 @@ vf5. Read from the `-da -fsched-verbose-6` dumps and the replay (w46-c, 2026-11-
 - A grid over the four uses (named or in place) and the place of corner's declaration: EXACT
   with all four in place and corner, tilt and proj declared together after the product (and
   with corner declared before the product, or pos on a named weight). PAL's projection uses
-  256 where US has 224 (UpdateCameraMatrices in src/game/camera.cpp, GS_FIELD_HEIGHT).
+  256 where US has 224 (UpdateCameraMatrices in src/game/camera/camera.cpp, GS_FIELD_HEIGHT).

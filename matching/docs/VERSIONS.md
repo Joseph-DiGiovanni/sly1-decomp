@@ -53,7 +53,7 @@ the difference:
    `PalMovieAudioHeader`), are named so.
 2. **A constant.** A value that differs gets one name, defined per version: at the top of the file
    (`PORTRAIT_RADIUS` in portrait_window.cpp), or in the header that owns the quantity
-   (PAL's screen, 468.6 units and 256 lines a field, in include/screen_to_gs.h: `SCREEN_HEIGHT`,
+   (PAL's screen, 468.6 units and 256 lines a field, in include/render/screen_to_gs.h: `SCREEN_HEIGHT`,
    `SCREEN_CENTER_Y`, `GS_FIELD_TOP`, `GS_LINES_PER_UNIT`, `GS_FIELD_HEIGHT`,
    `SCREEN_TO_PROJECTION_Y`). A constant moves into a header only where every function that reads it
    in PAL's units already builds PAL's value (it is a PAL definition, or the use is under
@@ -75,7 +75,7 @@ the difference:
    a cast that the folded types make a cast to the expression's own type
    (`((PauseMenu*)&g_pauseMenuElement)->page`, `(LocationCaption*)&g_locationCaption`) is
    dropped as the text moves. A function PAL defines for itself is declared in its file's header
-   (include/<file>.h; `tools/headers.py` checks it): one only PAL has under `#ifdef VERSION_EU`,
+   (include/<area>/<file>.h; `tools/headers.py` checks it): one only PAL has under `#ifdef VERSION_EU`,
    and one both have whose PAL definition takes other types with PAL's prototype under
    `#ifdef VERSION_EU` and US's under `#else`, so a PAL unit sees PAL's signature alone. PAL's
    callers include that header, as US's do, and pass what the definition takes (a cast at the call
@@ -128,8 +128,8 @@ it, inside `#ifdef VERSION_EU` (`LINKER_REMNANT(func_eu_00138840);` after PAL's 
 ReadStreamWideString in buffered_stream.cpp). The sections PAL starts further on than their
 object asks are in `matching/config/eu/link_align.tsv`.
 
-    python3 matching/tools/check.py src/game/binocucom.cpp DrawBinocucomScreen --version eu   # in PAL's unit
-    python3 matching/tools/check.py src/game/game_clock.cpp AdvanceGameClock --version eu    # one text, its constants per version
+    python3 matching/tools/check.py src/game/ui/binocucom.cpp DrawBinocucomScreen --version eu   # in PAL's unit
+    python3 matching/tools/check.py src/game/system/game_clock.cpp AdvanceGameClock --version eu    # one text, its constants per version
     python3 matching/tools/version_check.py      # c_status.tsv notes PAL's own text `version-specific`
 
 `check.py` builds any file it is given in PAL's unit of the file that holds the function (a
@@ -149,8 +149,8 @@ What makes PAL differ, from the first `differs` rows read one by one:
 - **Unsigned bytes.** PAL's string and character functions read `u8` where US reads `s8`.
   Where that changes a function's type, not only its body, the shared file declares the type
   for both: `#ifdef VERSION_EU` / `typedef u8 GlyphChar;` / `#else` / `typedef s8 ...` / `#endif`
-  (src/game/screen_element.cpp, func_001AEA08). A struct whose layout differs is declared the same way:
-  `MovieAudioStream` (src/game/movie_player.cpp) is a word longer in PAL, which the static initializer
+  (src/game/ui/screen_element.cpp, func_001AEA08). A struct whose layout differs is declared the same way:
+  `MovieAudioStream` (src/game/ui/movie_player.cpp) is a word longer in PAL, which the static initializer
   GCC generates for that file needs.
 - **Other calls and arguments.** A call to a function only PAL has, or one more argument.
 
@@ -172,7 +172,7 @@ data: all 464,563 bytes of PAL's data.
 
 ### PAL's own data
 
-The class descriptors (`D_00217380`, one row for the whole of src/game/class_descriptors.cpp) match
+The class descriptors (`D_00217380`, one row for the whole of src/game/world/class_descriptors.cpp) match
 through two tables written per version under `VERSION_EU`: `g_framedCaptionMethods`, whose
 slot 8 holds PAL's `SetScreenElementWideText` (func_eu_001AB2B0; US's `SetFramedCaptionText` is
 absent from PAL, as is `SetScreenElementText`, which the pairing already sends to the same
@@ -209,8 +209,8 @@ after `g_pauseMenuPages`, `g_fontEscapeWideKeys` after `g_fontEscapeKeys`, the t
 count after `g_levelImageData` in world.cpp), or before a file's first global (`g_textTableEntries` in world.cpp).
 
 Where PAL lays a type out differently, the shared header says so under `#ifdef VERSION_EU`, its
-`#else` branch being US's text unchanged (`include/screen_element.h`: PAL's elements keep 16-bit
-text and a line record, 0x310 bytes more; `include/level_definition.h`, `include/level_bonus.h`:
+`#else` branch being US's text unchanged (`include/ui/screen_element.h`: PAL's elements keep 16-bit
+text and a line record, 0x310 bytes more; `include/world/level_definition.h`, `include/world/level_bonus.h`:
 PAL's five keys per level, one per language, and its records without a key). A shared definition then builds PAL's size in PAL's unit
 by itself, and `matching/tools/data_check.py` records the size PAL's C builds: a whole file's section counts
 at PAL's size when every byte of it matches (`screen_element.cpp`'s `.data`, 66,548 bytes against
@@ -292,7 +292,7 @@ bytes are one of US's original-assembly functions (func_001F7738, US func_002017
 a second time) is classified as that by matching/tools/classify_asm.py, as US's is.
 
     python3 matching/tools/version_src.py todo      # the functions only PAL has, not yet defined: size, tags, file
-    python3 matching/tools/check.py src/game/binocucom.cpp func_eu_001374D0 --version eu
+    python3 matching/tools/check.py src/game/ui/binocucom.cpp func_eu_001374D0 --version eu
 
 A definition counts only when it is EXACT in PAL, and the shared C stays EXACT in US.
 

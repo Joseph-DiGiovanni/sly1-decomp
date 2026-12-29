@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The absolute value of a float (fabsf). */
 #include "common.h"
-#include "float_bits.h"
-#include "absolute_value.h"
+#include "libm/float_bits.h"
+#include "libm/absolute_value.h"
 
 f32 AbsoluteValue(f32 x)
 {

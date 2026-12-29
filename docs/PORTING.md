@@ -43,11 +43,11 @@ of plain C++; the body of each is one `__asm__` statement of VU0 instructions.
 | --- | --- |
 | VU microprograms (VU0 and VU1 microcode) | `src/vu/`, our own ([VU_MICROCODE.md](VU_MICROCODE.md) maps what each program reads, writes and draws); a port reimplements their work |
 | Functions retail wrote in assembly | defined in `src/asm/` ([BUILDING.md](BUILDING.md)), in C where C can say it, and declared for their callers in their headers in include/ and in include/kernel_calls.h |
-| Graphics: GS and VIF packet building, DMA chains | game code writes the packets with the packet writer (`g_vifPacketWriter`, include/render_frame.h; `AddDmaEndTag`, `SubmitPacketBuffer` in src/game) and the DMA helpers of src/sdk (`dma.c`, `graph.c`); the packets' contents are the PS2's GIF, VIF and DMA formats |
+| Graphics: GS and VIF packet building, DMA chains | game code writes the packets with the packet writer (`g_vifPacketWriter`, include/render/render_frame.h; `AddDmaEndTag`, `SubmitPacketBuffer` in src/game) and the DMA helpers of src/sdk (`dma.c`, `graph.c`); the packets' contents are the PS2's GIF, VIF and DMA formats |
 | Sony libraries (kernel calls, IOP clients, memory card, pad, CD, IPU and MPEG, the C and C++ runtime) | `src/sdk/` (`system_calls.cpp`, `iop_*`, `memory_card_client.cpp`, `cdvd.c`, `pad.c`, `ipu_*`, `mpeg_*`, `exception.cpp`, `unwind.c`...), built with Sony's compiler; the IOP side's modules are on the disc and are not here |
 | The math library | `src/libm/`, the toolchain's own C library functions; a port uses its platform's |
 | Hardware registers and scratchpad | `volatile` accesses at fixed addresses (`*(volatile u32*)0x10002010`), DMA channel blocks, the scratchpad transfers (`StartToSprChain`, `StartFromSprChain`) |
-| Inline-assembly helpers other than vu0.h | include/system.h (system and MMI instructions), include/mul_wide.h (`MUL_WIDE`, the runtime's multiply with hi and lo), include/fpu.h, include/dword_bytes.h (the multimedia instruction of `memset`, `strcmp` and `strncpy`) |
+| Inline-assembly helpers other than vu0.h | include/system.h (system and MMI instructions), include/mul_wide.h (`MUL_WIDE`, the runtime's multiply with hi and lo), include/fpu.h, include/sdk/dword_bytes.h (the multimedia instruction of `memset`, `strcmp` and `strncpy`) |
 | A stand-in statement | AllocatePictureBuffers (src/sdk/mpeg_decoder.cpp): a test that is never true and produces no instruction, there only because retail's code needs what it leaves behind in the compiler; it is not the original's statement |
 
 ## What the original leaves undefined
@@ -56,13 +56,13 @@ The source keeps the original's mistakes, because a correction would change reta
 do no harm on the PS2, or little, but a modern compiler may turn them into something else, or
 another platform stop at them. Most are marked `// Bug:` where they are.
 
-- **Results never set.** `StartMovieAudio` (src/game/movie_player.cpp) and, but for its error
+- **Results never set.** `StartMovieAudio` (src/game/ui/movie_player.cpp) and, but for its error
   path, `CreateMpegDecoder` (src/sdk/mpeg_decoder.cpp) return an `s32` and reach their end without
   a `return`. In C++ a compiler may take that end for unreachable and drop the code that leads to
   it. No caller uses the results: a port makes both `void`, or returns 0. Clang's `-Wreturn-type`
   finds these two and no other.
 - **Values read unset**, which a port initializes:
-  - src/game/collider.cpp: `radiusSquared` in `UpdateColliderBounds`, compared before it is set
+  - src/game/physics/collider.cpp: `radiusSquared` in `UpdateColliderBounds`, compared before it is set
     when the first part it measures has no reach (a port sets it to 0), and `flowVelocity` in
     `ApplyColliderLiquidContact`;
   - `// Bug:` notes of the same kind in collider_span.cpp, camera_zone.cpp, chicken_hunt.cpp,
@@ -82,7 +82,7 @@ another platform stop at them. Most are marked `// Bug:` where they are.
   and fails where they share their places, as in Windows' x64 convention. WebAssembly checks the
   type of each indirect call. A port gives such a table functions of its own type.
 - **Aliasing.** The original compiler ran without `-fstrict-aliasing`, and the source reads and
-  writes objects through pointers to other types (`CopyWords` of include/word_copy.h moves floats
+  writes objects through pointers to other types (`CopyWords` of include/system/word_copy.h moves floats
   as `s32`). GCC and Clang assume at `-O2` that it does not: a port builds with
   `-fno-strict-aliasing`.
 
@@ -93,8 +93,8 @@ another platform stop at them. Most are marked `// Bug:` where they are.
   address in an integer, because a pointer type would change retail's code, the integer is
   `sptr` or `uptr` (include/common.h): `s32` and `u32` here, `intptr_t` and `uintptr_t` in a port
   on 64-bit pointers, which changes only those two lines. They hold the property descriptors'
-  getters and setters (include/property_descriptor.h), the stream readers' buffer addresses
-  (include/stream_reader.h), the plane trees' children (`PlaneNode`, include/plane_node.h) and
+  getters and setters (include/script/property_descriptor.h), the stream readers' buffer addresses
+  (include/system/stream_reader.h), the plane trees' children (`PlaneNode`, include/math/plane_node.h) and
   the node a point falls in (FindFaceTreeNodeForPoint), and the address arithmetic that aligns a buffer or indexes an array
   of pointers (`i * sizeof(void*) + (uptr)arr`).
   What still carries an address in 32 bits (built for a 64-bit target, Clang reports each cast from
@@ -102,18 +102,18 @@ another platform stop at them. Most are marked `// Bug:` where they are.
   - **script values.** The script machine's integer (`ScriptValue::i`, tag 0x14) holds object
     and sound-level handles (PushWorldSoundLevel, ReadPropertyValue's property references):
     a port makes the value's word pointer-sized or hands scripts a handle table;
-  - **queued calls.** `QueuedCall::thirdArg` (include/queued_call.h) is an `s32` in one word with the
-    pointer `eventArgs`, and `TriggerScriptEvent` (src/game/base_object.cpp) passes a script event's
+  - **queued calls.** `QueuedCall::thirdArg` (include/objects/queued_call.h) is an `s32` in one word with the
+    pointer `eventArgs`, and `TriggerScriptEvent` (src/game/objects/base_object.cpp) passes a script event's
     argument list through it: a port makes it `sptr`, with `AppendQueuedCall` and `QueuedCallFn`;
-  - **a playing sound's callback argument.** src/game/sound_system.cpp packs the `PlayingSound*` in
+  - **a playing sound's callback argument.** src/game/audio/sound_system.cpp packs the `PlayingSound*` in
     the low 32 bits of an `s64`, under its serial, for the voice's callback
     (`MarkPlayingSoundFinished`): a port passes a handle or a pointer to both;
   - **PAL's text table keys.** `GetTextTableEntry` takes an `s32`, and the shared code casts to it the
     entries of tables PAL fills with numbers and US with strings;
-  - **the heap.** `InitHeap` and `CopyMemory` (src/game/heap.cpp) align and test addresses as 32-bit
+  - **the heap.** `InitHeap` and `CopyMemory` (src/game/system/heap.cpp) align and test addresses as 32-bit
     integers;
   - **the hardware's words**: DMA tags and channel addresses (`g_vif0Channel` and the other
-    channels in src/game/packet_writer.cpp, `dma.c`), the uncached `0x20000000` segment, the
+    channels in src/game/render/packet_writer.cpp, `dma.c`), the uncached `0x20000000` segment, the
     IOP request words and the VU microcode addresses, all of which a port replaces with its own
     graphics, sound and file layers.
 - **128-bit values** are `u128` (`unsigned int` with `mode(TI)`, include/u128.h): four 32-bit
@@ -136,7 +136,7 @@ is not decompiled. The game's side: it loads a bank by its start sector, starts 
 handle and record number with a volume and pitch word, and adjusts and stops the voice the driver
 returns ([DISC.md](DISC.md), "Sound banks", lists the calls and the banks' layout). A port answers
 those calls with its own sound engine, which reads the banks and decodes their SPU ADPCM samples
-itself, and it must answer every call the game waits on: src/game/iop_commands.cpp loops until a
+itself, and it must answer every call the game waits on: src/game/audio/iop_commands.cpp loops until a
 call is no longer pending or its reply word is no longer -1, and hangs on a call no one answers.
 
 ## A modern compiler
@@ -148,15 +148,15 @@ change:
 
 - **g++ 2.95's named return values**, `T F(args) return r { ... }`: eight matrix functions
   (`Vu0::Transpose` in include/vu0.h, `MulRotation`, `MulRotationDirect` and `MulRotationByRow` in
-  include/mul_rotation.h, `ScaleMatrix3x3` in include/scale_matrix.h, and `ComputeRotationInFrame`,
-  `ScaleMatrix` and `MultiplyMatrices` in src/game/matrix.cpp) need them to keep retail's code. A
+  include/math/mul_rotation.h, `ScaleMatrix3x3` in include/math/scale_matrix.h, and `ComputeRotationInFrame`,
+  `ScaleMatrix` and `MultiplyMatrices` in src/game/math/matrix.cpp) need them to keep retail's code. A
   port declares the named value at the top of the body and returns it.
 - **g++'s minimum and maximum operators**, `a <? b` and `a >? b`: the code calls `MinF`, `MaxF`,
-  `Lesser`, `Greater` and `MaxInt` (include/scalar_math.h), which a port defines as
+  `Lesser`, `Greater` and `MaxInt` (include/math/scalar_math.h), which a port defines as
   `a < b ? a : b` and the like; two uses remain in portrait_window.cpp.
 - **Functions defined `inline` in one file and called from others**: the text layout's
   setters (`TextBoxLayout::Pos` to `SetVerticalAlign`, and PAL's `SetLines`), written out by
-  src/game/binocucom.cpp under `#pragma implementation`. g++ 2.95 writes them out after the file's static
+  src/game/ui/binocucom.cpp under `#pragma implementation`. g++ 2.95 writes them out after the file's static
   initializer, where retail has them, and the other files call that copy. Standard C++ requires an
   inline function's definition in every file that uses it, so a modern compiler may inline every
   call in the defining file, emit no copy, and leave the other files' calls unresolved. A port

@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The base-10 logarithm of a float, without the report of errors. */
 #include "common.h"
-#include "float_bits.h"
-#include "logarithm_base10_kernel.h"
-#include "logarithm_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/logarithm_base10_kernel.h"
+#include "libm/logarithm_kernel.h"
 
 static const f32 g_scaleUp = 3.3554432000e+07f;     /* 2^25, for a denormal */
 static const f32 g_invLn10 = 4.3429449201e-01f;

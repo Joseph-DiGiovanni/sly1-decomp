@@ -37,7 +37,7 @@ SCREEN_SCALE_Y = 18.1
 .include "particle_outline.vsm"
 .endmicro
 
-; The VU1 entries the EE starts with MSCAL or MSCALF (include/vu_programs.h). VU0's are fixed by the
+; The VU1 entries the EE starts with MSCAL or MSCALF (include/render/vu_programs.h). VU0's are fixed by the
 ; `vcallms` immediates in the C and need no names here.
 .global g_batchTransformProgram, g_batchHeaderCopyProgram, g_texCoordOffsetProgram
 .global g_skinWeightProgram, g_litSkinWeightProgram

@@ -28,7 +28,7 @@ when its role turns up, and take its row out.
 
 | File | What it is |
 | --- | --- |
-| `matching/config/names/` | the tables: one row per named symbol, with its address name, its readable name, and the evidence for the name. A function's row is in the table of the source file that holds it (`matching/config/names/game/script_value.tsv` for `src/game/script_value.cpp`), a global's in `matching/config/names/data.tsv` |
+| `matching/config/names/` | the tables: one row per named symbol, with its address name, its readable name, and the evidence for the name. A function's row is in the table of the source file that holds it (`matching/config/names/game/script/script_value.tsv` for `src/game/script/script_value.cpp`), a global's in `matching/config/names/data.tsv` |
 | `matching/include/names.h` | generated from the tables by `python3 matching/tools/names.py header`: one `#define` from each readable name to its address name, force-included by the matching build so that it compiles against the original's addresses |
 | `matching/tools/names.py` | `header` writes `names.h`, moves each row to its table and sorts each table; `check` checks the rules, each row's table, and that `names.h` agrees with the tables; `apply` writes the readable names in declarations and definitions |
 
@@ -58,9 +58,9 @@ changes nothing.
 ## Types, fields and locals
 
 Types, fields, parameters and locals are already ours, so they are renamed in place. The
-header that holds a type is named after it in `snake_case` (`include/button_code.h` for
+header that holds a type is named after it in `snake_case` (`include/system/button_code.h` for
 `ButtonCode`). A field line has no offset comment: the compiler lays the type out. Only a block of
-the hardware's registers keeps its offsets (`include/dma_channel.h`), which the hardware fixes.
+the hardware's registers keeps its offsets (`include/sdk/dma_channel.h`), which the hardware fixes.
 
 ## How a name is written
 
@@ -75,8 +75,8 @@ the hardware's registers keeps its offsets (`include/dma_channel.h`), which the 
 
 A number with a meaning shown by the code (a menu page, a flag bit, an object's state) is written
 as a named constant where the meaning is known: an `enum` named for what the values are, in the
-header of the type or family they belong to (`include/pause_menu_page.h`,
-`include/button_code.h`), each enumerator with a comment where its name does not say enough. The compiler gives
+header of the type or family they belong to (`include/ui/pause_menu_page.h`,
+`include/system/button_code.h`), each enumerator with a comment where its name does not say enough. The compiler gives
 the same code for the enumerator as for the number. A value whose meaning is not known stays a
 number.
 

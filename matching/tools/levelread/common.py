@@ -2,16 +2,16 @@
 """The loaders most classes share, and the readers other loaders reuse (docs/DISC.md, "Objects",
 "Geometry", "Collision"):
 
-    LoadObjectProperties  src/game/base_object.cpp         load_object_properties
-    LoadPlacedObject      src/game/placed_object.cpp       load_placed_object
-    LoadLinkRecord        src/game/placed_object.cpp       read_follow_record
-    ReadPlacedObjectModel src/game/placed_object_model.cpp read_placed_object_model
-    ReadAnimator          src/game/material_animator.cpp read_animator
-    LoadCollider          src/game/collider.cpp            load_collider
-    ReadCollisionMesh    src/game/buffered_stream.cpp     read_mesh
-    ReadFaceTree          src/game/buffered_stream.cpp     read_face_tree
-    ReadPlaneTree         src/game/buffered_stream.cpp     read_plane_tree
-    ReadVolumeTree        src/game/volume_tree.cpp         read_mesh_tables
+    LoadObjectProperties  src/game/objects/base_object.cpp         load_object_properties
+    LoadPlacedObject      src/game/objects/placed_object.cpp       load_placed_object
+    LoadLinkRecord        src/game/objects/placed_object.cpp       read_follow_record
+    ReadPlacedObjectModel src/game/render/placed_object_model.cpp read_placed_object_model
+    ReadAnimator          src/game/render/material_animator.cpp read_animator
+    LoadCollider          src/game/physics/collider.cpp            load_collider
+    ReadCollisionMesh    src/game/system/buffered_stream.cpp     read_mesh
+    ReadFaceTree          src/game/system/buffered_stream.cpp     read_face_tree
+    ReadPlaneTree         src/game/system/buffered_stream.cpp     read_plane_tree
+    ReadVolumeTree        src/game/physics/volume_tree.cpp         read_mesh_tables
 
 None of these reads depends on state set before the loader runs (the init methods,
 InitPlacedObject and InitCollider, set nothing a read tests). The one dependency inside them:
@@ -37,7 +37,7 @@ F32_MAX = struct.unpack("<f", struct.pack("<I", 0x7F7FFFFF))[0]  # FADE_DISTANCE
 DEFAULT_FADE_FAR = struct.unpack("<f", struct.pack("<f", 1.0e10))[0]
 DEFAULT_FADE_NEAR = 2000.0
 
-# LinkRecord flags (include/pose_source.h)
+# LinkRecord flags (include/animation/pose_source.h)
 LINK_INNER_ROTATION = 0x1
 LINK_OUTER_ROTATION = 0x2
 LINK_FOLLOWS_FRAME = 0xC
@@ -46,7 +46,7 @@ LINK_TWO_SEGMENT_CHAIN = 0x20
 LINK_EYE = 0x40
 LINK_OWN_DRAW_QUADS = 0x80
 
-# A model part's flags (include/model_part.h)
+# A model part's flags (include/render/model_part.h)
 MODEL_PART_COPIES_PART = 0x001
 MODEL_PART_HAS_AREA_MASK = 0x002
 MODEL_PART_HAS_SORT_DEPTH = 0x004
@@ -58,9 +58,9 @@ MODEL_PART_HAS_ANGLE_FADE = 0x080
 MODEL_PART_IS_OSCILLATED = 0x100
 MODEL_PART_HAS_RADIUS_SCALE = 0x200
 
-OSC_WEIGHT_MODE_NONE = -1       # include/oscillator.h
+OSC_WEIGHT_MODE_NONE = -1       # include/animation/oscillator.h
 
-# ReadAnimator (include/material.h, src/game/material_animator.cpp)
+# ReadAnimator (include/render/material.h, src/game/render/material_animator.cpp)
 ANIMATOR_NONE = 0
 ANIMATOR_LAST = 8                # ANIMATOR_EYE: GetAnimatorMethods knows types 1-8
 ANIMATOR_PARAMS_STREAM_SIZE = 0x1C

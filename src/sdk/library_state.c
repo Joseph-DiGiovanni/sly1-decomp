@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The C library's state. */
-#include "library_state.h"
+#include "sdk/library_state.h"
 
 LibraryState g_libraryStateStorage = {
     0,      /* error */

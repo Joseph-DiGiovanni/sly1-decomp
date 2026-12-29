@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The C library's sort.
 #include "common.h"
-#include "sort_compare_fn.h"
+#include "system/sort_compare_fn.h"
 
 // How elements are swapped, by their size and alignment.
 enum SortSwapKind {

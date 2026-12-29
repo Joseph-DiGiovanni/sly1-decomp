@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The reduction of a large angle by multiples of pi/2. */
 #include "common.h"
-#include "reduce_large_by_half_pi.h"
-#include "round_down.h"
-#include "scale_by_power_of_two.h"
+#include "libm/reduce_large_by_half_pi.h"
+#include "libm/round_down.h"
+#include "libm/scale_by_power_of_two.h"
 
 /* How many digits of 2/pi past the first the product needs, by the precision. */
 static const s32 g_termsForPrecision[] = { 4, 7, 9 };

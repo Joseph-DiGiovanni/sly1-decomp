@@ -2,10 +2,10 @@
 // The IPU library's transfers: starting and stopping the two DMA channels of the IPU, saving and
 // restoring their state, and waiting for the IPU.
 #include "common.h"
-#include "mpeg_decoder.h"
+#include "sdk/mpeg_decoder.h"
 #include "ee_registers.h"
 #include "kernel_calls.h"
-#include "iop_reset.h"
+#include "sdk/iop_reset.h"
 
 // Sets the control register of the DMA channel out of the IPU, with all DMA suspended while it is
 // written.

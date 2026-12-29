@@ -3,10 +3,10 @@
 // ones are from interrupt handlers that wake the thread that was running (WakeThreadOrQueueWake).
 #include "common.h"
 #include "system.h"
-#include "semaphore_params.h"
-#include "thread_params.h"
-#include "formatted_output.h"
-#include "request_thread.h"
+#include "sdk/semaphore_params.h"
+#include "system/thread_params.h"
+#include "sdk/formatted_output.h"
+#include "sdk/request_thread.h"
 #include "kernel_calls.h"
 #include "link_symbols.h"
 

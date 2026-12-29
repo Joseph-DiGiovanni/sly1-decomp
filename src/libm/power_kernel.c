@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The power x ** y of floats, without the report of errors. */
 #include "common.h"
-#include "float_bits.h"
-#include "absolute_value.h"
-#include "power_kernel.h"
-#include "scale_by_power_of_two.h"
-#include "square_root_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/absolute_value.h"
+#include "libm/power_kernel.h"
+#include "libm/scale_by_power_of_two.h"
+#include "libm/square_root_kernel.h"
 
 /* Floats, as bits. */
 #define POW_BELOW_EVEN_INTEGERS_BITS 0x4B7FFFFF /* every larger float is an even integer */

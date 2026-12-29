@@ -5,9 +5,9 @@
 #define KERNEL_CALLS_H
 
 #include "common.h"
-#include "iop_dma_transfer.h"
-#include "semaphore_params.h"
-#include "system_config.h"
+#include "sdk/iop_dma_transfer.h"
+#include "sdk/semaphore_params.h"
+#include "sdk/system_config.h"
 
 // Where the version's four digits are in g_kernelLibraryId (src/sdk/system_calls.cpp).
 #define KERNEL_LIBRARY_VERSION_OFFSET 12

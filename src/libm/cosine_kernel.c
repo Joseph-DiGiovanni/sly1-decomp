@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The cosine of an angle near zero. */
 #include "common.h"
-#include "float_bits.h"
-#include "cosine_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/cosine_kernel.h"
 
 /* The angles, as bits, that choose the form. */
 #define COSINE_TINY_BITS 0x32000000             /* 2^-27: below it cos x is 1 */

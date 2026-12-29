@@ -3,9 +3,9 @@
  * fraction, worked on, and packed again with rounding to the nearest, ties to even. The functions
  * take and give a double as its 64 bits. */
 #include "common.h"
-#include "float_class.h"
-#include "soft_float.h"
-#include "soft_float_single.h"
+#include "sdk/float_class.h"
+#include "sdk/soft_float.h"
+#include "sdk/soft_float_single.h"
 
 #define DOUBLE_EXP_BIAS 0x3FF       /* the exponent field's bias */
 #define DOUBLE_EXP_ALL_ONES 0x7FF   /* the exponent field of infinity and NaN */

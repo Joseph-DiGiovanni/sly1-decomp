@@ -3,7 +3,7 @@
 # that make one of these calls with interrupts off (DisableInterruptCause and the like) are in
 # src/sdk/system_calls.cpp.
 
-	.include "syscall_stub.inc"
+	.include "sdk/syscall_stub.inc"
 
 	.set noreorder
 	.text

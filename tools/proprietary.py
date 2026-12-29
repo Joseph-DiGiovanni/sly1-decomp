@@ -84,7 +84,7 @@ RUN_BYTES = 128
 # Files with longer runs, and the bytes of their longest: a longer one is still refused.
 KNOWN_DATA = {
     # Public constants: the table of CRC-32, and the bits of 2/pi and the multiples of pi/2.
-    "src/game/global_tables.cpp": 1024,
+    "src/game/world/global_tables.cpp": 1024,
     "src/libm/reduce_by_half_pi.c": 198,
 }
 

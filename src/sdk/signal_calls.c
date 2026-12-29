@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The system calls of the C library's signals. */
 #include "common.h"
-#include "library_state.h"
-#include "command_channel.h"
-#include "signal_calls.h"
+#include "sdk/library_state.h"
+#include "sdk/command_channel.h"
+#include "sdk/signal_calls.h"
 
 s32 g_systemCallError;
 

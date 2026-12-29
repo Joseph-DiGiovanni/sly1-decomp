@@ -112,7 +112,7 @@ Sony's manuals, which are confidential.
 | mpeg_motion_compensation.c | the 16 prediction routines, AddAndClampMacroblock, ClampMacroblock | C on 128-bit values with one-instruction helpers for the EE's multimedia instructions, as fast as retail's or faster. Written one pixel at a time in C, the movies ran several times too slowly to keep up with their sound |
 | command_channel.cpp | WriteBackDataCacheRange | C around a one-instruction `cache` helper, eight lines a pass, with a `sync` between any two operations |
 | global_constructors.cpp | ResumeFromSavedContext, RunConstructorList | an exception return: a saved context in our own layout (a C struct), restored by a file-scope asm block generated from a register list, with its handler entry kept at +0x40 (where the kernel patch installs it); the constructor walk in C |
-| system_calls.s, iop_reset.s, tlb.s, and the end of alarm_patch.s and tlb_patch.s | the kernel call stubs | assembly, a line each by the macro of `include/syscall_stub.inc` |
+| system_calls.s, iop_reset.s, tlb.s, and the end of alarm_patch.s and tlb_patch.s | the kernel call stubs | assembly, a line each by the macro of `include/sdk/syscall_stub.inc` |
 | launch_patch.cpp | InstallLaunchPatch, in place of the whole of src/sdk/launch_patch.cpp | does nothing. Retail patches the kernel of the oldest consoles (those that do not keep a field of their settings, as BIOS 1.00) to end the running program's threads and handlers before it starts another. The game starts no other program, and on its way out the kernel ends them itself: in PCSX2 with BIOS 1.00 the game comes back to the console's menu without the patch too |
 | alarm_patch.s | the patch src/sdk/alarm_patch.cpp copies into the kernel's memory (`g_alarmPatchCode`): the handlers of the four system calls on alarms, of timer 3's interrupt and of the call that ends an alarm's function, and the one that finds them; and the code that runs an alarm's function in user mode (`g_alarmHandlerCallerCode`) | assembly, for COP0's registers, `ei` and `eret`: a slot for each alarm's number and a list of the numbers in the order they are due, where retail moves whole records. It shares no run of four instructions with retail's, nops aside |
 | tlb_patch.s | the patch src/sdk/tlb_patch.cpp copies into the kernel's memory (`g_tlbPatchCode`): the handlers of the five system calls on the TLB, and the one that finds them | assembly, for the TLB's instructions and COP0's registers: a table of handlers indexed by the call's number, and handlers that use no stack and call nothing. The longest runs it shares with retail's are two of nine instructions, in the two calls that write an entry: the moves of the arguments to COP0, the write between its two `sync.p` and what follows it |
@@ -134,7 +134,7 @@ sentry retail does not have.)
 
 Retail's globals are not always each its own memory. The game's largest buffers are one block
 that loading a level, drawing the game and playing a movie take in turn (`g_sharedBuffers`,
-`include/shared_buffers.h`), and the source defines it as one union of the three layouts, so the
+`include/render/shared_buffers.h`), and the source defines it as one union of the three layouts, so the
 game's build lays it out as retail does.
 
 The compiler's choice between two equally good registers can depend on how a name is spelled.

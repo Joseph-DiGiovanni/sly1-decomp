@@ -3,9 +3,9 @@
 // kind: ordering them, matching a thrown type with a handler's, and dynamic_cast.
 #include "common.h"
 #include "new.h"
-#include "typeinfo.h"
-#include "string_compare.h"
-#include "type_info_kinds.h"
+#include "sdk/typeinfo.h"
+#include "sdk/string_compare.h"
+#include "sdk/type_info_kinds.h"
 
 class __pointer_type_info : public type_info {
 public:

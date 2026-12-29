@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
 # The kernel call stub of src/sdk/tlb.cpp: its own copy of call 0x56, which writes one TLB entry.
 
-	.include "syscall_stub.inc"
+	.include "sdk/syscall_stub.inc"
 
 	.set noreorder
 	.text

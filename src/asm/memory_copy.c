@@ -3,7 +3,7 @@
 #include "common.h"
 #include "u128.h"
 #include "unaligned_word.h"
-#include "memory_copy.h"
+#include "sdk/memory_copy.h"
 
 // Copies n bytes from src to dst and returns dst. The result is that of a copy byte by byte from the
 // first to the last, also when the ranges overlap.

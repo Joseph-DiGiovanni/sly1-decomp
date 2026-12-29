@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: CC0-1.0
+// The teleport volume (teleport_volume.h).
+#include "common.h"
+#include "objects/class_id.h"
+#include "vu0.h"
+#include "system/list_walk.h"
+#include "objects/object_finder.h"
+#include "objects/base_object.h"
+#include "physics/collider.h"
+#include "physics/world_contacts.h"
+#include "world/teleport_volume.h"
+#include "world/global_tables.h"
+#include "objects/placed_object.h"
+#include "objects/object_class.h"
+
+// Sets a teleport volume up: locked in place, and with no destination object yet.
+void InitTeleportVolume(TeleportVolume* self)
+{
+    InitCollider(self);
+    SetColliderAnchors(self, ANCHOR_LOCKED, NULL, ANCHOR_LOCKED, NULL);
+    self->destinationId = OBJECT_ID_NONE;
+}
+
+// Copies a teleport volume. A copy that is a body of its own then has the bodies it can touch worked out again.
+void CopyTeleportVolume(TeleportVolume* self, TeleportVolume* src)
+{
+    CopyCollider(self, src);
+    if (!self->parent) {
+        InitContactPairFlags(self->world, self);
+    }
+}
+
+// Finds the place a teleport volume sends things to: the point object destinationId names or, without
+// an id, its only child, which must be a point object and is taken out of the tree.
+void StartTeleportVolume(TeleportVolume* self)
+{
+    StartPlacedObject(self);
+    if (self->destinationId != OBJECT_ID_NONE) {
+        self->destinationPoint = (PointObject*)FindNearestObjectById(self->world, self->destinationId, self);
+        self->mode = TELEPORT_TO_POINT_OBJECT;
+        return;
+    }
+    ListWalk walk(&self->children);
+    PointObject* child = NextInList<PointObject>(&walk);
+    if (!child || !IsObjectOfKind(child, CLASS_POINT_OBJECT)) {
+        return;
+    }
+    if (NextInList<BaseObject>(&walk)) {
+        return; // more than one child
+    }
+    TransformPointBetweenFrames(self, NULL, &child->pos, &self->destinationPos);
+    self->mode = TELEPORT_TO_POSITION;
+    child->desc->removeFromParent(child);
+}
+
+// Puts the object that touched the volume at its place, at rest.
+void UpdateTeleportVolume(TeleportVolume* self, f32 dt)
+{
+    UpdateCollider(self, dt);
+    if (self->pendingTarget) {
+        self->pendingTarget->descriptor()->setVelocity(self->pendingTarget, &g_zeroVector);
+        self->pendingTarget->descriptor()->setSpin(self->pendingTarget, &g_zeroVector);
+        switch (self->mode) {
+        case TELEPORT_TO_POSITION:
+            self->pendingTarget->descriptor()->setPosition(self->pendingTarget, &self->destinationPos);
+            break;
+        case TELEPORT_TO_POINT_OBJECT: {
+            Vec4 location;
+            TransformPointBetweenFrames(self->destinationPoint->parent, NULL, &self->destinationPoint->pos, &location);
+            self->pendingTarget->descriptor()->setPosition(self->pendingTarget, &location);
+            break;
+        }
+        }
+        self->placedTarget = self->pendingTarget;
+        self->pendingTarget = NULL;
+    }
+}
+
+// Whether the volume's object list names a collider.
+static inline s32 IsObjectListedByVolume(TeleportVolume* self, Collider* other)
+{
+    s32 i;
+    for (i = 0; i < self->objectIds.count; i++) {
+        if (MatchesObjectId(other, self->objectIds.items[i])) {
+            break;
+        }
+    }
+    return i < self->objectIds.count;
+}
+
+// Whether a collider is of a class on the volume's class list.
+static inline s32 IsClassListedByVolume(TeleportVolume* self, Collider* other)
+{
+    s32 i;
+    for (i = 0; i < self->classIds.count; i++) {
+        if (IsObjectOfKind(other, self->classIds.items[i])) {
+            break;
+        }
+    }
+    return i < self->classIds.count;
+}
+
+// Whether the volume leaves a collider alone: with ignoresListed one that its lists name, by object id or by class, and
+// without it one that they do not.
+s32 TestTeleportVolumeIgnoresContact(TeleportVolume* self, Collider* other)
+{
+    if (TestCollidersIgnoreContact(self, other)) {
+        return 1;
+    }
+    s32 listed;
+    if (IsObjectListedByVolume(self, other)) {
+        listed = 1;
+    } else {
+        listed = IsClassListedByVolume(self, other);
+    }
+    if (self->ignoresListed) {
+        return listed;
+    }
+    return !listed;
+}
+
+// Whether the last object moved is still within twice its radius of the place.
+static inline s32 IsPlacedTargetNearby(TeleportVolume* self)
+{
+    Vec4 place;
+    switch (self->mode) {
+    case TELEPORT_TO_POSITION:
+        place = self->destinationPos;
+        break;
+    case TELEPORT_TO_POINT_OBJECT:
+        TransformPointBetweenFrames(self->destinationPoint->parent, NULL, &self->destinationPoint->pos, &place);
+        break;
+    }
+    f32 distance = Vu0::ToFpuFloat(Vu0::Length(Vu0::Sub(Vu0::Q(self->placedTarget->worldPos), Vu0::Q(place))));
+    return distance <= self->placedTarget->outerRadius * 2.0f;
+}
+
+// Something touches the volume; end is the volume's own end of the contact. Tells the script, and has the next update
+// move the object, unless the last one moved is still near the place.
+void HandleTeleportVolumeContact(TeleportVolume* self, BodyContact* contact, s32 end)
+{
+    TriggerScriptEvent(self, SCRIPT_EVENT_ACTIVATED, 0, NULL);
+    void* arg = &contact->end[1 - end].part;
+    TriggerScriptEvent(self, SCRIPT_EVENT_PAIR_CONTACT, 1, &arg);
+    if (self->mode != TELEPORT_INACTIVE && !self->pendingTarget) {
+        if (!self->placedTarget || !IsPlacedTargetNearby(self)) {
+            self->pendingTarget = contact->end[1 - end].body;
+        }
+    }
+}
+
+// Adds an object id to the volume's list.
+// Bug: nothing stops an id past OBJECT_ID_LIST_CAPACITY from being written after the list; the class ids are the same.
+void AddTeleportVolumeObjectId(TeleportVolume* self, s32 id)
+{
+    self->objectIds.items[self->objectIds.count++] = id;
+}
+
+// Adds a class id to the volume's list.
+void AddTeleportVolumeClassId(TeleportVolume* self, s32 classId)
+{
+    self->classIds.items[self->classIds.count++] = classId;
+}

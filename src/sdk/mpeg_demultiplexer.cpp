@@ -2,9 +2,9 @@
 // The MPEG library's demultiplexer: walks the packs of an MPEG-2 program stream and hands each packet
 // to the handler registered for its stream.
 #include "common.h"
-#include "mpeg_bit_reader.h"
-#include "mpeg_decoder.h"
-#include "mpeg_demultiplexer.h"
+#include "sdk/mpeg_bit_reader.h"
+#include "sdk/mpeg_decoder.h"
+#include "sdk/mpeg_demultiplexer.h"
 
 // Start codes of an MPEG program stream (ISO/IEC 13818-1): the 24-bit prefix, then a code byte.
 #define MPEG_START_CODE_PREFIX 0x000001

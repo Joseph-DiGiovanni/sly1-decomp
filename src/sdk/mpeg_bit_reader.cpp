@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The MPEG library's bit reader over a ring buffer (mpeg_bit_reader.h).
 #include "common.h"
-#include "mpeg_bit_reader.h"
+#include "sdk/mpeg_bit_reader.h"
 
 // Sets the bit reader up to read from data on, in a ring buffer of ringSize bytes from ringStart.
 void InitBitReader(BitReader* self, u8* data, u8* ringStart, u32 ringSize)

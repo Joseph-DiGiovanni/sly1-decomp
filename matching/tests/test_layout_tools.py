@@ -63,7 +63,7 @@ class VersionUnitTest(unittest.TestCase):
     def test_a_file_that_never_names_the_version_is_still_built_as_its_unit(self):
         """PAL's build compiles every file it links with VERSION_EU defined: a type or a constant of
         a header may differ though the file's own text never names PAL."""
-        src = versions.ROOT / "src" / "game" / "agent.cpp"
+        src = versions.ROOT / "src" / "game" / "enemies" / "agent.cpp"
         self.assertNotIn("VERSION_", src.read_text())
         flow = c_layout.VersionFlow("eu")
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c_layout.cc, "compile_file") as cc:
@@ -250,8 +250,8 @@ class WholeFileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "files.tsv"
             path.write_text(
-                "file\ttext\tend\trodata\tdata\tbss\nsrc/game/script_value.cpp\t0011AE78\t0011C128\t002492F0\t0025C250\t-\n")
-            row = layout_tables.read_whole_files(path)["src/game/script_value.cpp"]
+                "file\ttext\tend\trodata\tdata\tbss\nsrc/game/script/script_value.cpp\t0011AE78\t0011C128\t002492F0\t0025C250\t-\n")
+            row = layout_tables.read_whole_files(path)["src/game/script/script_value.cpp"]
         self.assertEqual((row["text"], row["end"], row["rodata"]), (0x11AE78, 0x11C128, 0x2492F0))
         self.assertIsNone(row["bss"])
 

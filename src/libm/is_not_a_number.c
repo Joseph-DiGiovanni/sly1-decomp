@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* Whether a float is a NaN (isnanf). */
 #include "common.h"
-#include "float_bits.h"
-#include "is_not_a_number.h"
+#include "libm/float_bits.h"
+#include "libm/is_not_a_number.h"
 
 s32 IsNotANumber(f32 x)
 {

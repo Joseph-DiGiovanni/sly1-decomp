@@ -3,15 +3,15 @@
 // header and its extensions, the picture buffers and their output, and the color conversion.
 #include "common.h"
 #include "ee_registers.h"
-#include "mpeg_decoder.h"
-#include "scalar_math.h"
+#include "sdk/mpeg_decoder.h"
+#include "math/scalar_math.h"
 #include "system.h"
-#include "mpeg_macroblock.h"
-#include "system_calls.h"
-#include "text_format.h"
-#include "mpeg_ipu_decode.h"
+#include "sdk/mpeg_macroblock.h"
+#include "sdk/system_calls.h"
+#include "system/text_format.h"
+#include "sdk/mpeg_ipu_decode.h"
 #include "kernel_calls.h"
-#include "iop_reset.h"
+#include "sdk/iop_reset.h"
 
 // The start codes.
 enum MpegStartCode {

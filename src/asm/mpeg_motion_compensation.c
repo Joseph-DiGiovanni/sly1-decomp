@@ -27,9 +27,9 @@
 //   16 bits of `rest` are not zero.
 // - 16-byte loads and stores ignore an address's low four bits.
 #include "common.h"
-#include "mpeg_block_part.h"
+#include "sdk/mpeg_block_part.h"
 #include "u128.h"
-#include "mpeg_motion_compensation.h"
+#include "sdk/mpeg_motion_compensation.h"
 
 // A reference macroblock's bytes of luma, and of each of its two chroma blocks.
 #define LUMA_BYTES 256

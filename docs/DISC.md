@@ -250,7 +250,7 @@ entries, each either an instance of an earlier entry or a set of meshes:
 | meshes | u16 count; each a bounding sphere, five u8 counts (positions, normals, colors, UVs, vertex records), then at a multiple of 4 the positions (3 f32), normals (3 f32), RGBA colors, UVs (2 f32) and four-byte vertex records; u16 material; u8 a 0–255 value the lit conversion scales to 0x7FA6 in its VIF header; u8 count of bone indices and their weights (f32 per position and bone); with channels, morph target positions and normals and per vertex u16 indices into them |
 | line meshes | u16 count; each positions (3 f32), four-byte records of position indices, bones and weights, and morph targets |
 
-An entry's flags (`ModelPartReadFlag`, include/model_part.h) select, in order: 0x2 a u32 mask of the
+An entry's flags (`ModelPartReadFlag`, include/render/model_part.h) select, in order: 0x2 a u32 mask of the
 camera areas the entry is drawn in; 0x4 an f32 sort depth, stored
 squared with its sign (the largest float: the camera distance); 0x8 an f32 fog value; 0x10
 and 0x20 the far and near fade distances, used in per-part fade mode; 0x40 a texture
@@ -335,7 +335,7 @@ streamed sound and 0x33 a video, both named by a disc record; the others start, 
 and adjust animations, objects and the world. [OBJECTS.md](OBJECTS.md) lists every kind's
 payload and what it does, and every object class.
 
-Class 0x65, the step sequence (include/step_sequence.h: the game's conversations, captions and
+Class 0x65, the step sequence (include/animation/step_sequence.h: the game's conversations, captions and
 in-engine cutscenes; mostly created inline by 0x53) ends with a list of steps (ReadSequenceSteps): an s8
 count of steps, each an s8 kind (0–7, `SequenceStepType`) and its
 payload; kind 0 plays a streamed sound and kind 7 queues a video from a disc record, kinds 1 and
@@ -356,7 +356,7 @@ vector, a quadratic), 0x17 sixteen (a matrix), 0x19 and 0x1A two and three, 0x1B
 0x1C a u32 name key, 0x1D a u32 index into `g_scriptBuiltins`, 0x1E a nested chain (a list),
 0x20 a u32 object pointer; 0x00 is the empty list and 0x1F and 0x21 read nothing.
 Tags 1–19 read nothing and mean something only at the head of a list, where they are special
-forms (`ScriptFormKind` in include/script_value.h): set, define, assert, if, or, and, cond, else,
+forms (`ScriptFormKind` in include/script/script_value.h): set, define, assert, if, or, and, cond, else,
 case, let, while, lambda, sequence, import, quote, and 0x13 marks a rest parameter. Any other
 list is a call: its head a built-in, a function, or an object's method.
 
@@ -367,7 +367,7 @@ object's script entry gives it that entry's scope, shared by every object with t
 (a copy gets a copy of the scope). A name (0x1C) is looked up through a scope and its parents,
 which import (16) adds. A script event N on an object runs the function its scope binds to
 name N (TriggerScriptEvent), queued and run at the world's next RunQueuedCalls, with the
-object as the first argument. include/base_object.h lists the events: 0 started, 1 each
+object as the first argument. include/objects/base_object.h lists the events: 0 started, 1 each
 frame's update, 2 and 3 the class's own activated and deactivated, 4 and 5 registered and
 unregistered, 6 and 7 a touch beginning and ending, 9 to 0xB an animation's players.
 

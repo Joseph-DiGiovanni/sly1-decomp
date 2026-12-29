@@ -4,7 +4,7 @@
 #include "common.h"
 #include "system.h"
 #include "kernel_calls.h"
-#include "iop_reset.h"
+#include "sdk/iop_reset.h"
 
 // Makes a system call with interrupts off, and turns them on again if they were.
 template <s32 (*SystemCall)(s32)>

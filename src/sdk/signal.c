@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The C library's signals. */
 #include "common.h"
-#include "library_state.h"
-#include "heap.h"
-#include "signal.h"
-#include "signal_calls.h"
+#include "sdk/library_state.h"
+#include "system/heap.h"
+#include "sdk/signal.h"
+#include "sdk/signal_calls.h"
 
 #define SIGNAL_COUNT 32
 

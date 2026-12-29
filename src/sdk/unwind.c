@@ -5,8 +5,8 @@
  * DWARF debugging format). */
 #include "common.h"
 #include "unaligned_word.h"
-#include "frame_table.h"
-#include "unwind_state.h"
+#include "sdk/frame_table.h"
+#include "sdk/unwind_state.h"
 
 /* What frame descriptions share, as the table holds it up to its augmentation string. */
 typedef struct CommonRecord {
@@ -94,12 +94,12 @@ static s32 g_frameTableLock = 0;
 static inline s32 LockFrameTables(s32* lock) { return 0; }
 static inline s32 UnlockFrameTables(s32* lock) { return 0; }
 
-#include "string_helpers.h"
-#include "abort.h"
-#include "heap.h"
-#include "memory_set.h"
-#include "string_compare.h"
-#include "unwind.h"
+#include "system/string_helpers.h"
+#include "sdk/abort.h"
+#include "system/heap.h"
+#include "sdk/memory_set.h"
+#include "sdk/string_compare.h"
+#include "sdk/unwind.h"
 
 /* Reads an unsigned LEB128 number. Returns the position after it. */
 u8* ReadUnsignedLeb128(u8* input, u32* output)

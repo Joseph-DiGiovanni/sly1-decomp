@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC0-1.0
-"""The world's load (LoadWorld, src/game/world.cpp): everything a level's stream holds before and
+"""The world's load (LoadWorld, src/game/world/world.cpp): everything a level's stream holds before and
 after its objects, and the object lists (LoadChildObjects) every loader with children uses.
 
 read_level(data, level) reads one unpacked level (US, or one PAL language's copy) front to back and

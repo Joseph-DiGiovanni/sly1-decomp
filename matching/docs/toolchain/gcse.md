@@ -1104,7 +1104,7 @@ its life. Read from the `-dG`, `-dl` and `-dg` dumps and matching/tools/globalal
 
 ### A test written in each arm: PRE shares nothing behind a call, and cross-jumping hides the copies (func_00187F40, near miss)
 
-CollideColliderParts (src/game/collider_contact.cpp) reloads `p->colliderFlags` and
+CollideColliderParts (src/game/physics/collider_contact.cpp) reloads `p->colliderFlags` and
 `other->colliderFlags` at every read after the top of its loop body, where our form kept them in
 registers through PRE, and ranks its bit-53 constant above three argument copies. Both follow
 from one source fact (w40-fc, 2026-11-12, `-dG -dl -dg` dumps and jump.c):

@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: CC0-1.0
+// The functions and globals of player_swing.cpp.
+#ifndef PLAYER_SWING_H
+#define PLAYER_SWING_H
+
+#include "common.h"
+#include "math/quadratic_curve.h"
+#include "math/ramp_profile.h"
+
+struct BaseObject;
+struct BlendAnimation;
+struct BlendItemSlot;
+struct Collider;
+struct ImpulseRow;
+struct Mat3;
+struct PadRecord;
+struct PlacedObject;
+struct Player;
+struct Vec4;
+
+void CreateSwingBlend(Collider* owner, BlendItemSlot* clips, BlendAnimation** out);
+void SolveHookSwingImpulse(PlacedObject* playerBody, PlacedObject* anchorBody, Vec4* point, const Vec4* target,
+                           ImpulseRow* out);
+void ComputePlayerSwingAcceleration(Player* self);
+void StepPlayerOnHook(Player* self);
+void ApplySwingToHookBody(Player* self);
+void ControlPlayerOnHook(Player* self, PadRecord* pad);
+void ForgetReleasedGrabTargets(Player* self);
+void SetContactForcedWithOwner(Collider* self, BaseObject* node, s32 hold);
+void AddPlayerObjectContacts(Player* self, s32 flags, BaseObject* node, Vec4* origin, Vec4* axis, Vec4* point);
+void GetHookHeading(Player* self, f32* heading);
+void ComputeHookArmPose(Player* self, Vec4* armPos, Mat3* armRot, Mat3* caneRot);
+void UpdateHookArmPose(Player* self);
+void GetPlayerRotationAt(Player* self, f32 time, Mat3* rot, Vec4* angularVel);
+
+extern f32 g_swingDrag;
+extern f32 g_swingSidewaysDragPushing;
+extern f32 g_swingSidewaysDrag;
+extern f32 g_swingPushDuration;
+extern f32 g_swingPushAcceleration[];
+extern QuadraticCurve g_swingPushByPeakHeightCurve;
+extern RampProfile g_swingLengthRamp;
+extern f32 g_swingLengthMin;
+extern f32 g_swingLengthMax;
+extern RampProfileHead g_swingTurnRamp;
+extern f32 g_swingTowardPushMaxTime;
+extern f32 g_swingAwayPushMaxTime;
+extern f32 g_swingPushReleaseDelay;
+extern f32 g_swingStillAngle;
+extern f32 g_swingResumeAngle;
+extern f32 g_swingStillSpeed;
+extern f32 g_swingResumeSpeed;
+extern RampProfile g_swingPushWeightRamp;
+extern RampProfileHead g_swingTowardWeightRamp;
+extern f32 g_swingClipAngleRange;
+extern f32 g_swingClipSpeedLimit;
+extern f32 g_swingArmRoll;
+extern f32 g_swingCaneRoll;
+extern RampProfileHead g_swingArmOffsetRamp;
+extern RampProfileHead g_swingArmRotationRamp;
+
+#endif

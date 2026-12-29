@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
 """A version's own C: the functions whose bytes differ there from the shared C.
 
-    python3 matching/tools/version_src.py unit src/game/binocucom.cpp
+    python3 matching/tools/version_src.py unit src/game/ui/binocucom.cpp
     python3 matching/tools/version_src.py list [--version eu]
 
 How a version's units are built is matching/tools/version_units.py's: each shared file of src/ with the

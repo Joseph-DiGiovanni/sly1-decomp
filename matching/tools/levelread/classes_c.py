@@ -10,10 +10,10 @@ from . import common, props, world
 from .model import Obj
 from .registry import loader
 
-# Property index of SpawnSettings::shape.kind, PROPERTY_EFFECT_SOURCE_SHAPE_KIND (include/object_property.h).
+# Property index of SpawnSettings::shape.kind, PROPERTY_EFFECT_SOURCE_SHAPE_KIND (include/script/object_property.h).
 PROP_SPAWN_RECORD_KIND = 421
 SPAWN_SHAPE_MESH = 4
-AIM_GRID_SLOT_COUNT = 24      # include/aim_blend_grid.h
+AIM_GRID_SLOT_COUNT = 24      # include/player/aim_blend_grid.h
 
 
 def _pos(v):
@@ -27,7 +27,7 @@ def read_transform(s, obj):
 
 
 def read_path_curve(s, kind):
-    """CreatePathCurve (src/game/path_curve.cpp) and its read method: ReadPolyline for kind 0,
+    """CreatePathCurve (src/game/objects/path_curve.cpp) and its read method: ReadPolyline for kind 0,
     ReadSpline for kind 1. Any other kind gives retail a null curve it then calls through,
     so it cannot occur in a level that loads. Returns the point count."""
     if kind not in (0, 1):
@@ -80,7 +80,7 @@ def _find_descendant(root, obj_id):
 
 @loader("LoadObjectGroup")
 def load_object_group(s, obj, ctx):
-    """LoadObjectGroup (src/game/object_group.cpp)."""
+    """LoadObjectGroup (src/game/objects/object_group.cpp)."""
     read_transform(s, obj)
     member_count = s.u8()
     members = []
@@ -144,32 +144,32 @@ def world_load(s, obj, ctx):
 
 @loader("LoadPickup")
 def load_pickup(s, obj, ctx):
-    """LoadPickup (src/game/pickup.cpp); SetAimSpotEnabled and ResolveObjectLinks read nothing."""
+    """LoadPickup (src/game/objects/pickup.cpp); SetAimSpotEnabled and ResolveObjectLinks read nothing."""
     common.load_placed_object(s, obj, ctx)
 
 
 @loader("LoadPadlock")
 def load_padlock(s, obj, ctx):
-    """LoadPadlock (src/game/collectible.cpp)."""
+    """LoadPadlock (src/game/objects/collectible.cpp)."""
     common.load_placed_object(s, obj, ctx)
 
 
 @loader("LoadKeyLock")
 def load_key_lock(s, obj, ctx):
-    """LoadKeyLock (src/game/collectible.cpp)."""
+    """LoadKeyLock (src/game/objects/collectible.cpp)."""
     common.load_placed_object(s, obj, ctx)
 
 
 @loader("LoadFlashlightBeam")
 def load_flashlight_beam(s, obj, ctx):
-    """LoadFlashlightBeam (src/game/flashlight_beam.cpp)."""
+    """LoadFlashlightBeam (src/game/enemies/flashlight_beam.cpp)."""
     common.load_placed_object(s, obj, ctx)
     common.read_mesh_tables(s)
 
 
 @loader("LoadCameraZone")
 def load_camera_zone(s, obj, ctx):
-    """LoadCameraZone (src/game/camera_zone.cpp)."""
+    """LoadCameraZone (src/game/camera/camera_zone.cpp)."""
     read_transform(s, obj)
     common.read_mesh_tables(s)
     curve = s.s8()
@@ -184,13 +184,13 @@ def load_camera_zone(s, obj, ctx):
 
 @loader("LoadCarmelitaAttackPattern")
 def load_entry_table(s, obj, ctx):
-    """LoadCarmelitaAttackPattern (src/game/carmelita.cpp); GatherObjectsOfClass reads nothing."""
+    """LoadCarmelitaAttackPattern (src/game/enemies/carmelita.cpp); GatherObjectsOfClass reads nothing."""
     common.load_placed_object(s, obj, ctx)
 
 
 @loader("LoadPathCurveObject")
 def load_path_curve_object(s, obj, ctx):
-    """LoadPathCurveObject (src/game/path_curve_object.cpp)."""
+    """LoadPathCurveObject (src/game/objects/path_curve_object.cpp)."""
     kind = s.u8()
     obj.fields["curveKind"] = kind
     obj.fields["curvePoints"] = read_path_curve(s, kind)
@@ -199,14 +199,14 @@ def load_path_curve_object(s, obj, ctx):
 
 @loader("ReadTransformObject")
 def read_transform_object(s, obj, ctx):
-    """ReadTransformObject (src/game/transform_object.cpp)."""
+    """ReadTransformObject (src/game/world/transform_object.cpp)."""
     read_transform(s, obj)
     props.read_property_records(s, obj, ctx)
 
 
 @loader("LoadArrivalPoint")
 def load_arrival_point(s, obj, ctx):
-    """LoadArrivalPoint (src/game/arrival_point.cpp)."""
+    """LoadArrivalPoint (src/game/world/arrival_point.cpp)."""
     read_transform(s, obj)
     props.read_property_records(s, obj, ctx)
     count = s.s16()
@@ -218,13 +218,13 @@ def load_arrival_point(s, obj, ctx):
 
 @loader("LoadHookSpot")
 def load_hook_spot(s, obj, ctx):
-    """LoadHookSpot (src/game/hook_spot.cpp)."""
+    """LoadHookSpot (src/game/player/hook_spot.cpp)."""
     read_transform_object(s, obj, ctx)
 
 
 @loader("LoadTriggeredEffectGroup")
 def load_group_members(s, obj, ctx):
-    """LoadTriggeredEffectGroup (src/game/triggered_effect.cpp); which members join the group reads nothing."""
+    """LoadTriggeredEffectGroup (src/game/effects/triggered_effect.cpp); which members join the group reads nothing."""
     read_transform_object(s, obj, ctx)
     total = s.s16()
     for _ in range(total):
@@ -233,7 +233,7 @@ def load_group_members(s, obj, ctx):
 
 @loader("LoadEffectSource")
 def load_record_member(s, obj, ctx):
-    """LoadEffectSource (src/game/triggered_effect.cpp). InitSpawnSettings zeroes the fresh record, so
+    """LoadEffectSource (src/game/effects/triggered_effect.cpp). InitSpawnSettings zeroes the fresh record, so
     its shape kind is 0 unless a property record of ReadTransformObject sets it."""
     read_transform_object(s, obj, ctx)
     curve = s.s8()
@@ -250,7 +250,7 @@ def load_record_member(s, obj, ctx):
 
 
 def read_spawn_mesh(s):
-    """ReadSpawnMesh (src/game/effect_spawner.cpp)."""
+    """ReadSpawnMesh (src/game/effects/effect_spawner.cpp)."""
     for _ in range(s.u16()):
         s.vec3()
     for _ in range(s.u16()):
@@ -262,7 +262,7 @@ def read_spawn_mesh(s):
 
 
 def read_spawn_record_colors(s, count):
-    """ReadParticleColors (src/game/effect_spawner.cpp)."""
+    """ReadParticleColors (src/game/effects/effect_spawner.cpp)."""
     s.u8()
     for _ in range(count):
         s.u32()
@@ -270,7 +270,7 @@ def read_spawn_record_colors(s, count):
 
 @loader("LoadZoneShape")
 def read_object_transform_and_tables(s, obj, ctx):
-    """LoadZoneShape (src/game/signal_repeater.cpp)."""
+    """LoadZoneShape (src/game/objects/signal_repeater.cpp)."""
     read_transform(s, obj)
     common.read_mesh_tables(s)
     props.read_property_records(s, obj, ctx)
@@ -278,7 +278,7 @@ def read_object_transform_and_tables(s, obj, ctx):
 
 @loader("LoadLevelExit")
 def load_level_exit(s, obj, ctx):
-    """LoadLevelExit (src/game/level_exit.cpp)."""
+    """LoadLevelExit (src/game/world/level_exit.cpp)."""
     obj.fields["destinationKey"] = s.key_record()
     obj.fields["flaggedFadeText"] = s.key_record()
     read_transform(s, obj)
@@ -291,7 +291,7 @@ def load_level_exit(s, obj, ctx):
 
 @loader("LoadPointObject")
 def load_point_object(s, obj, ctx):
-    """LoadPointObject (src/game/point_object.cpp)."""
+    """LoadPointObject (src/game/objects/point_object.cpp)."""
     obj.fields["pos"] = _pos(s.vec3())
     props.read_property_records(s, obj, ctx)
 
@@ -305,7 +305,7 @@ def load_binocucom_label(s, obj, ctx):
 
 @loader("LoadVisibilityAreaTree")
 def load_visibility_area_tree(s, obj, ctx):
-    """LoadVisibilityAreaTree (src/game/visibility_area_tree.cpp)."""
+    """LoadVisibilityAreaTree (src/game/world/visibility_area_tree.cpp)."""
     common.read_plane_tree(s)
     n = s.u16()
     for _ in range(n):
@@ -316,7 +316,7 @@ def load_visibility_area_tree(s, obj, ctx):
 
 @loader("LoadPointGraph")
 def load_point_graph(s, obj, ctx):
-    """LoadPointGraph (src/game/point_graph.cpp)."""
+    """LoadPointGraph (src/game/objects/point_graph.cpp)."""
     common.load_object_properties(s, obj, ctx)
     point_count = s.u16()
     outer = s.u16()
@@ -342,7 +342,7 @@ def load_point_graph(s, obj, ctx):
 
 @loader("LoadAimBlendGrid")
 def load_aim_blend_grid(s, obj, ctx):
-    """LoadAimBlendGrid (src/game/aim_blend_grid.cpp); AIM_GRID_SLOT_COUNT slot ids first."""
+    """LoadAimBlendGrid (src/game/player/aim_blend_grid.cpp); AIM_GRID_SLOT_COUNT slot ids first."""
     obj.fields["slots"] = [s.s16() for _ in range(AIM_GRID_SLOT_COUNT)]
     obj.fields["resolution"] = s.s16()
     mesh = common.read_mesh(s)
@@ -358,7 +358,7 @@ def load_aim_blend_grid(s, obj, ctx):
 
 @loader("LoadRaccoonLogo")
 def load_colored_triangles(s, obj, ctx):
-    """LoadRaccoonLogo (src/game/raccoon_logo.cpp)."""
+    """LoadRaccoonLogo (src/game/ui/raccoon_logo.cpp)."""
     props.read_property_records(s, obj, ctx)
     n = s.u16()
     for _ in range(n):

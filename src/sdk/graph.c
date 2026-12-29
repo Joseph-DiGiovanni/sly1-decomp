@@ -4,12 +4,12 @@
 #include "common.h"
 #include "system.h"
 #include "ee_registers.h"
-#include "gs_registers.h"
-#include "gs_double_buffer.h"
+#include "render/gs_registers.h"
+#include "render/gs_double_buffer.h"
 #include "u128.h"
-#include "graph.h"
-#include "text_format.h"
-#include "system_calls.h"
+#include "sdk/graph.h"
+#include "system/text_format.h"
+#include "sdk/system_calls.h"
 #include "kernel_calls.h"
 
 /* The video mode, as ResetGs set it. */

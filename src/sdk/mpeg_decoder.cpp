@@ -2,15 +2,15 @@
 // The MPEG library's front end: setting up a decoder and its callbacks, the loop that decodes the next
 // picture, and the sequence header with its extensions.
 #include "common.h"
-#include "mpeg_decoder.h"
+#include "sdk/mpeg_decoder.h"
 #include "ee_registers.h"
-#include "ipu_reset.h"
-#include "ipu_transfer.h"
-#include "mpeg_ipu_decode.h"
-#include "text_format.h"
-#include "memory_set.h"
+#include "sdk/ipu_reset.h"
+#include "sdk/ipu_transfer.h"
+#include "sdk/mpeg_ipu_decode.h"
+#include "system/text_format.h"
+#include "sdk/memory_set.h"
 #include "kernel_calls.h"
-#include "iop_reset.h"
+#include "sdk/iop_reset.h"
 
 // The scratchpad holds two macroblock buffers, each a work area and an output area, and after them the
 // macroblock being predicted.

@@ -5,10 +5,10 @@
 #include "common.h"
 #include "system.h"
 #include "ee_registers.h"
-#include "remote_call_client.h"
-#include "semaphore_params.h"
-#include "read_head_tail.h"
-#include "request_thread.h"
+#include "sdk/remote_call_client.h"
+#include "sdk/semaphore_params.h"
+#include "sdk/read_head_tail.h"
+#include "sdk/request_thread.h"
 
 // The memory card server's service id on the IOP (mcserv.irx).
 #define CARD_SERVICE_ID 0x80000400
@@ -106,11 +106,11 @@ union CardTransfer {
     u8 bytes[4288];
 };
 
-#include "remote_call.h"
-#include "text_format.h"
-#include "command_channel.h"
-#include "memory_card_client.h"
-#include "strncpy.h"
+#include "sdk/remote_call.h"
+#include "system/text_format.h"
+#include "sdk/command_channel.h"
+#include "sdk/memory_card_client.h"
+#include "sdk/strncpy.h"
 #include "kernel_calls.h"
 
 // The library's name and version, 16 characters without a terminator.

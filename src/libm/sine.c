@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The sine of a float (sinf). */
 #include "common.h"
-#include "float_bits.h"
-#include "cosine_kernel.h"
-#include "reduce_by_half_pi.h"
-#include "sine.h"
-#include "sine_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/cosine_kernel.h"
+#include "libm/reduce_by_half_pi.h"
+#include "libm/sine.h"
+#include "libm/sine_kernel.h"
 
 /* The angle is in radians; NaN for an infinite one. */
 f32 Sine(f32 x)

@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The tangent of a float (tanf). */
 #include "common.h"
-#include "float_bits.h"
-#include "reduce_by_half_pi.h"
-#include "tangent.h"
-#include "tangent_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/reduce_by_half_pi.h"
+#include "libm/tangent.h"
+#include "libm/tangent_kernel.h"
 
 #define TANGENT_UNREDUCED_LIMIT_BITS 0x3F490FDA     /* just under pi/4 */
 

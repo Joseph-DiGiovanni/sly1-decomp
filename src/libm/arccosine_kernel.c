@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The arccosine of a float, without the report of errors. */
 #include "common.h"
-#include "float_bits.h"
-#include "arccosine_kernel.h"
-#include "square_root_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/arccosine_kernel.h"
+#include "libm/square_root_kernel.h"
 
 static const f32 g_one = 1.0f;
 static const f32 g_pi = 3.1415925026e+00f;

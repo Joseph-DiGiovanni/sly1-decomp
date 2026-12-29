@@ -2,12 +2,12 @@
 // The C++ runtime's exceptions: what throw expressions, catch clauses and exception specifications
 // call, and the handlers for exceptions nothing takes. The search for a handler is in throw.c.
 #include "common.h"
-#include "throw.h"
+#include "sdk/throw.h"
 #pragma implementation "exception.h"
-#include "exception.h"
-#include "typeinfo.h"
-#include "exception_record.h"
-#include "handler_span_table.h"
+#include "sdk/exception.h"
+#include "sdk/typeinfo.h"
+#include "sdk/exception_record.h"
+#include "sdk/handler_span_table.h"
 
 typedef void (*TerminateHandler)(void) __attribute__((noreturn));
 typedef void (*UnexpectedHandler)(void) __attribute__((noreturn));
@@ -40,8 +40,8 @@ typedef const type_info* (*HandlerTypeFn)();
 extern TerminateHandler g_terminateHandler;
 extern UnexpectedHandler g_unexpectedHandler;
 
-#include "heap.h"
-#include "type_info_kinds.h"
+#include "system/heap.h"
+#include "sdk/type_info_kinds.h"
 void InvokeTerminateHandler(void) __attribute__((noreturn));
 void DefaultUnexpectedHandler(void) __attribute__((noreturn));
 void InvokeUnexpectedHandler(void) __attribute__((noreturn));

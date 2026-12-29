@@ -3,17 +3,17 @@
 // and sleeps on a semaphore until the reply comes back as a command of the command channel, or
 // returns at once for a file opened with FILE_OPEN_NO_WAIT.
 #include "common.h"
-#include "remote_call_client.h"
-#include "semaphore_params.h"
+#include "sdk/remote_call_client.h"
+#include "sdk/semaphore_params.h"
 #include "system.h"
 #include "unaligned_word.h"
-#include "read_head_tail.h"
-#include "file_control.h"
-#include "command_channel.h"
+#include "sdk/read_head_tail.h"
+#include "system/file_control.h"
+#include "sdk/command_channel.h"
 #include "ee_registers.h"
-#include "scalar_math.h"
+#include "math/scalar_math.h"
 #include "varargs.h"
-#include "iop_reset.h"
+#include "sdk/iop_reset.h"
 
 // The IOP's file service, the command its replies come with, and the command that runs the client's
 // callback.
@@ -160,12 +160,12 @@ struct FileCallback {
     void* arg;
 };
 
-#include "remote_call.h"
-#include "iop_file_client.h"
-#include "memory_compare.h"
-#include "memory_copy.h"
-#include "memory_set.h"
-#include "system_calls.h"
+#include "sdk/remote_call.h"
+#include "sdk/iop_file_client.h"
+#include "sdk/memory_compare.h"
+#include "sdk/memory_copy.h"
+#include "sdk/memory_set.h"
+#include "sdk/system_calls.h"
 #include "kernel_calls.h"
 
 // A semaphore for one request's reply: it starts taken, and the reply posts it.

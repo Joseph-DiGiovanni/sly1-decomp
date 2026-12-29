@@ -2,7 +2,7 @@
 // The kernel library's patch that adds system calls to the kernel: those that write and read the TLB, and
 // the one ResumeFromSavedContext ends with.
 #include "common.h"
-#include "syscall_patch_slot.h"
+#include "sdk/syscall_patch_slot.h"
 #include "kernel_calls.h"
 
 // Where the patch goes in the kernel's memory, and the bytes copied there.

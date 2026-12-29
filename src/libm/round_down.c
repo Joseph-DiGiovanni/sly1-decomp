@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* A float rounded down to an integer (floorf). */
 #include "common.h"
-#include "float_bits.h"
-#include "round_down.h"
+#include "libm/float_bits.h"
+#include "libm/round_down.h"
 
 static const f32 g_tenTo30 = 1.0e30f;
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The C library's classes of characters (isalpha and its kind). */
 #include "common.h"
-#include "char_class.h"
+#include "system/char_class.h"
 
 /* The table's entries. */
 #define C CHAR_CLASS_CONTROL

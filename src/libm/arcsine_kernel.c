@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The arcsine of a float, without the report of errors. */
 #include "common.h"
-#include "float_bits.h"
-#include "absolute_value.h"
-#include "arcsine_kernel.h"
-#include "square_root_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/absolute_value.h"
+#include "libm/arcsine_kernel.h"
+#include "libm/square_root_kernel.h"
 
 #define FLOAT_TINY_BITS 0x32000000       /* 2^-27: below it x^3 is lost against x */
 #define FLOAT_NEAR_ONE_BITS 0x3F79999A   /* 0.975: from here the root needs no split */

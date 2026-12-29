@@ -2,7 +2,7 @@
 // The kernel library's patch of the kernel's start of a program, for the consoles that need it
 // (IsLaunchPatchNeeded).
 #include "common.h"
-#include "syscall_patch_slot.h"
+#include "sdk/syscall_patch_slot.h"
 #include "kernel_calls.h"
 
 // Where the patch goes in the kernel's memory, and the bytes copied there.

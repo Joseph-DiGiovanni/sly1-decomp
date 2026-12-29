@@ -16,10 +16,10 @@
 //   _stack_size  the stack's size, an absolute symbol
 //   _end         the end of the stack and the start of the heap
 #include "common.h"
-#include "command_channel.h"
-#include "iop_reset.h"
-#include "main_loop.h"
-#include "entry.h"
+#include "sdk/command_channel.h"
+#include "sdk/iop_reset.h"
+#include "system/main_loop.h"
+#include "sdk/entry.h"
 #include "kernel_calls.h"
 #include "link_symbols.h"
 
@@ -53,7 +53,7 @@ extern "C" void KernelSetUpHeap(u8* start, s32 size);
 // Ends the calling thread. It does not return.
 extern "C" void KernelEndThread(void) __attribute__((noreturn));
 
-// The stub of a kernel call, as include/syscall_stub.inc makes them. $3 is $v1, and $31 $ra.
+// The stub of a kernel call, as include/sdk/syscall_stub.inc makes them. $3 is $v1, and $31 $ra.
 #define KERNEL_CALL(name, number) \
     "\t.align 3\n" \
     #name ":\n" \

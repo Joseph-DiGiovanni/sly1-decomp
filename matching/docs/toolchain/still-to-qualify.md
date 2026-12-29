@@ -103,7 +103,7 @@
    default), and a `do { } while (0)` is a loop to it: reading the float's
    bits inside one gives both forms. func_00204F68, func_00205210 and
    func_00209210 are EXACT that way and with nothing else. Retail's library
-   was written with such macros, so include/float_bits.h defines a pair,
+   was written with such macros, so include/libm/float_bits.h defines a pair,
    `FLOAT_TO_BITS` and `BITS_TO_FLOAT` (our names), which src/libm uses for
    a float's bits, and the same for a double's words (`DOUBLE_TO_WORDS`,
    `WORDS_TO_DOUBLE`, `DOUBLE_HIGH`, `SET_DOUBLE_HIGH`), which func_00209010
@@ -187,7 +187,7 @@ objects are proved too, each C++ built by the Linux cc1plus with exceptions on: 
 (0x1FD8A8), exception.cpp (0x1FE8F0), new_handler.cpp (0x1FFFD0), type_info.cpp (0x200080) and
 type_info_kinds.cpp (0x200750). Their classes take the names their type-name strings spell
 (docs/NAMING.md); `#pragma implementation` writes the inline members, vtables and
-type-information functions of include/exception.h, new.h and typeinfo.h where retail has them,
+type-information functions of include/sdk/exception.h, new.h and typeinfo.h where retail has them,
 matching/layout/us/generated.tsv gives those functions retail's names, the common type-information
 objects take their addresses from matching/layout/us/libcalls.tsv, and two of the files place their
 `.gcc_except_table` (matching/layout/us/files.tsv's `except` column). cc1plus of 2.9-ee-991111 refuses

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* A double rounded to an integer (rint). */
 #include "common.h"
-#include "float_bits.h"
-#include "round_to_integer.h"
+#include "libm/float_bits.h"
+#include "libm/round_to_integer.h"
 
 /* 2^52, and for a negative number -2^52. */
 static const double g_twoTo52[] = { 4503599627370496.0, -4503599627370496.0 };

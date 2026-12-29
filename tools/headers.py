@@ -48,7 +48,7 @@ UNDECLARED = {
 }
 # Functions a source declares itself though a header does (matching/docs/VERSIONS.md, rule 4).
 OWN_DECLARATIONS = {
-    ("src/game/script_builtins.cpp", "CopyBytes"),
+    ("src/game/script/script_builtins.cpp", "CopyBytes"),
 }
 # {function or global: (its source, why no header declares it)}, as expected finds them.
 LEFT = {}

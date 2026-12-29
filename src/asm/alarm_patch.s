@@ -23,7 +23,7 @@
 # Every loop has at least seven instructions, with nops where it needs fewer: the EE may leave a shorter
 # one too early.
 
-	.include "syscall_stub.inc"
+	.include "sdk/syscall_stub.inc"
 
 	.set noreorder
 	.set noat

@@ -65,7 +65,7 @@ func_00146518, func_001CC818, func_0019ED58, func_00134B48):
 - **A rotation product writing straight into the caller's rows**, through an
   inline with shared vector locals and no matrix local, gives retail's frame in
   the rotation family (func_00172078, func_001A3730): a candidate for
-  include/mul_rotation.h.
+  include/math/mul_rotation.h.
 
 - **A store at the local's own address.** Vu0::Q and Vu0::Set both take the
   local by reference; after inlining, its address can sit in a pseudo that CSE
@@ -449,7 +449,7 @@ constants' `%hi`s issue in one cycle" or "one object's stores come out interleav
 another's" is this one when the objects are constant-initialized vectors.)
 
 func_001D5FA8, func_001D60B0, func_001D61C8, func_0018A510 and func_001EC190 (w37-f3) match
-as `static RingParams params = { ... };` (include/ring_params.h): the records are brace
+as `static RingParams params = { ... };` (include/effects/ring_params.h): the records are brace
 initializers, and the dependence between their stores is a union member's CLOBBER. What was
 established, in the order it was found (haifa-sched.c, alias.c, expr.c, cp/typeck2.c,
 cp/semantics.c and cp/decl.c read; `-dr -dN -dS -dR -fsched-verbose-6` dumps):
@@ -495,7 +495,7 @@ cp/semantics.c and cp/decl.c read; `-dr -dN -dS -dR -fsched-verbose-6` dumps):
   f44, which retail stores first; compiled, 32 lines differ).
 - **The color only has to be a call.** Compiled: a POD color with a constant initializer makes
   the whole initializer constant and the record static data (no guard, no init block); a color
-  with a constructor (WordColor, include/shapes.h, the form landed: the reader copies the
+  with a constructor (WordColor, include/math/shapes.h, the form landed: the reader copies the
   color as four unaligned bytes and the initializer stores it as one word) and a POD color
   returned by an inline function are both EXACT, since either makes the initializer run at run
   time and stores its zero. The union may likewise have other members than the one written; only
@@ -533,7 +533,7 @@ cp/semantics.c and cp/decl.c read; `-dr -dN -dS -dR -fsched-verbose-6` dumps):
   stack is cleared with one `sq` and gets the same `(clobber (mem/s:BLK slot))` before its first
   float's store; two such locals in a row order their frame stores as retail's emitter has them
   (matching/docs/toolchain/sched1.md, "Two equal clears that retail issues apart"). The type is shared: a
-  quadratic's coefficients (include/shapes.h's Quadratic16), which the ring's rows and the spawn
+  quadratic's coefficients (include/math/shapes.h's Quadratic16), which the ring's rows and the spawn
   block's first and last vectors are too.
 - **A CLOBBER raises the stores before it to the constants' priority (func_00156288, matched
   2026-11-12, w40-fa).** The splash's burst block is the same SpawnMotion as a local, with the
@@ -552,7 +552,7 @@ cp/semantics.c and cp/decl.c read; `-dr -dN -dS -dR -fsched-verbose-6` dumps):
   1.047 and 5.0 loads. The registers do not change. Read it backwards: two stores that tie
   on priority and weight but come out in ready order, ahead of constant loads that outrank
   them, have a CLOBBER between them and the next group. Which of the two angles is the union's
-  member cannot be told (both are EXACT; include/effect_spawner.h keeps 0x44: the ring span
+  member cannot be told (both are EXACT; include/effects/effect_spawner.h keeps 0x44: the ring span
   SpawnMotion::ringSpan is a ValueRange, whose first float is a union's member. All the game's
   ranges are of that one type: with the union in it both builds match, and without it InitSpawnSettings,
   SpawnLiquidSplashes and ConstructControllableDefaults differ); a union

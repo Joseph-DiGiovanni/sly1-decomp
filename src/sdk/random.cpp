@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The C library's pseudo-random numbers: a linear congruential generator.
 #include "common.h"
-#include "library_state.h"
+#include "sdk/library_state.h"
 
 #define RANDOM_MULTIPLIER 1103515245
 #define RANDOM_INCREMENT 12345

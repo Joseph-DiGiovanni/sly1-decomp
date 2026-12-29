@@ -80,7 +80,7 @@ registers vi2..vi15 as scratch; nothing in VU0's data memory is written.
 ### Data memory
 
 VU1's data memory (1,024 quadwords) is split by the EE as follows. Addresses are quadwords. The
-programs' names for them are in `src/vu/constants.vsm`, the C's in include/vu_programs.h.
+programs' names for them are in `src/vu/constants.vsm`, the C's in include/render/vu_programs.h.
 
 | Address | Written by | Contents |
 |---|---|---|

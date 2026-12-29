@@ -2133,7 +2133,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_host_functions.cpp"
+    "source_path": "src/game/script/object_host_functions.cpp"
    }
   },
   {
@@ -3523,7 +3523,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/script_builtins.cpp"
+    "source_path": "src/game/script/script_builtins.cpp"
    }
   },
   {
@@ -3993,7 +3993,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/script_machine.cpp"
+    "source_path": "src/game/script/script_machine.cpp"
    }
   },
   {
@@ -4439,7 +4439,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/script_value.cpp"
+    "source_path": "src/game/script/script_value.cpp"
    }
   },
   {
@@ -4826,7 +4826,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/script_memory.cpp"
+    "source_path": "src/game/script/script_memory.cpp"
    }
   },
   {
@@ -5538,7 +5538,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/iop_commands.cpp"
+    "source_path": "src/game/audio/iop_commands.cpp"
    }
   },
   {
@@ -5638,7 +5638,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_loading.cpp"
+    "source_path": "src/game/script/object_loading.cpp"
    }
   },
   {
@@ -6198,7 +6198,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/anim_curve.cpp"
+    "source_path": "src/game/animation/anim_curve.cpp"
    }
   },
   {
@@ -6698,7 +6698,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/pose_source.cpp"
+    "source_path": "src/game/animation/pose_source.cpp"
    }
   },
   {
@@ -6908,7 +6908,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/alarm.cpp"
+    "source_path": "src/game/objects/alarm.cpp"
    }
   },
   {
@@ -9026,7 +9026,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/placed_object.cpp"
+    "source_path": "src/game/objects/placed_object.cpp"
    }
   },
   {
@@ -9076,7 +9076,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/code_checksum.cpp"
+    "source_path": "src/game/system/code_checksum.cpp"
    }
   },
   {
@@ -9605,7 +9605,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/animation.cpp"
+    "source_path": "src/game/animation/animation.cpp"
    }
   },
   {
@@ -9715,7 +9715,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/teleport_volume.cpp"
+    "source_path": "src/game/world/teleport_volume.cpp"
    }
   },
   {
@@ -9864,7 +9864,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/stream_reader.cpp"
+    "source_path": "src/game/system/stream_reader.cpp"
    }
   },
   {
@@ -9924,7 +9924,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_class.cpp"
+    "source_path": "src/game/objects/object_class.cpp"
    }
   },
   {
@@ -10024,7 +10024,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/curve_segment.cpp"
+    "source_path": "src/game/math/curve_segment.cpp"
    }
   },
   {
@@ -10491,7 +10491,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/binocucom.cpp"
+    "source_path": "src/game/ui/binocucom.cpp"
    }
   },
   {
@@ -10848,7 +10848,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/buffered_stream.cpp"
+    "source_path": "src/game/system/buffered_stream.cpp"
    }
   },
   {
@@ -10998,7 +10998,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/world_contacts.cpp"
+    "source_path": "src/game/physics/world_contacts.cpp"
    }
   },
   {
@@ -11107,7 +11107,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/blend_animation.cpp"
+    "source_path": "src/game/animation/blend_animation.cpp"
    }
   },
   {
@@ -11327,7 +11327,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/particle_system.cpp"
+    "source_path": "src/game/effects/particle_system.cpp"
    }
   },
   {
@@ -11507,7 +11507,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/explosive.cpp"
+    "source_path": "src/game/objects/explosive.cpp"
    }
   },
   {
@@ -11626,7 +11626,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/ring_buffer.cpp"
+    "source_path": "src/game/system/ring_buffer.cpp"
    }
   },
   {
@@ -11966,7 +11966,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/breakable.cpp"
+    "source_path": "src/game/objects/breakable.cpp"
    }
   },
   {
@@ -12045,7 +12045,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/face_tree.cpp"
+    "source_path": "src/game/physics/face_tree.cpp"
    }
   },
   {
@@ -12565,7 +12565,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/switch.cpp"
+    "source_path": "src/game/objects/switch.cpp"
    }
   },
   {
@@ -12714,7 +12714,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/disc_access.cpp"
+    "source_path": "src/game/system/disc_access.cpp"
    }
   },
   {
@@ -12954,7 +12954,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/signal_repeater.cpp"
+    "source_path": "src/game/objects/signal_repeater.cpp"
    }
   },
   {
@@ -13122,7 +13122,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/collider_span.cpp"
+    "source_path": "src/game/physics/collider_span.cpp"
    }
   },
   {
@@ -13222,7 +13222,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/game_clock.cpp"
+    "source_path": "src/game/system/game_clock.cpp"
    }
   },
   {
@@ -13991,7 +13991,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/camera.cpp"
+    "source_path": "src/game/camera/camera.cpp"
    }
   },
   {
@@ -14081,7 +14081,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/conveyor_belt.cpp"
+    "source_path": "src/game/objects/conveyor_belt.cpp"
    }
   },
   {
@@ -14531,7 +14531,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/pickup.cpp"
+    "source_path": "src/game/objects/pickup.cpp"
    }
   },
   {
@@ -14761,7 +14761,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/camera_controller.cpp"
+    "source_path": "src/game/camera/camera_controller.cpp"
    }
   },
   {
@@ -14871,7 +14871,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/opening_credits.cpp"
+    "source_path": "src/game/ui/opening_credits.cpp"
    }
   },
   {
@@ -14921,7 +14921,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/lu_solve.cpp"
+    "source_path": "src/game/math/lu_solve.cpp"
    }
   },
   {
@@ -15011,7 +15011,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/chicken_hunt_agent.cpp"
+    "source_path": "src/game/minigames/chicken_hunt_agent.cpp"
    }
   },
   {
@@ -15261,7 +15261,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/chicken_hunt.cpp"
+    "source_path": "src/game/minigames/chicken_hunt.cpp"
    }
   },
   {
@@ -15729,7 +15729,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/path_curve.cpp"
+    "source_path": "src/game/objects/path_curve.cpp"
    }
   },
   {
@@ -16039,7 +16039,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/dart.cpp"
+    "source_path": "src/game/objects/dart.cpp"
    }
   },
   {
@@ -16259,7 +16259,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/step_sequence.cpp"
+    "source_path": "src/game/animation/step_sequence.cpp"
    }
   },
   {
@@ -16389,7 +16389,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/assist_controller.cpp"
+    "source_path": "src/game/world/assist_controller.cpp"
    }
   },
   {
@@ -16548,7 +16548,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_list.cpp"
+    "source_path": "src/game/system/object_list.cpp"
    }
   },
   {
@@ -16786,7 +16786,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/packet_writer.cpp"
+    "source_path": "src/game/render/packet_writer.cpp"
    }
   },
   {
@@ -16856,7 +16856,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/shadow_caster.cpp"
+    "source_path": "src/game/render/shadow_caster.cpp"
    }
   },
   {
@@ -16976,7 +16976,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/active_set_solver.cpp"
+    "source_path": "src/game/physics/active_set_solver.cpp"
    }
   },
   {
@@ -17505,7 +17505,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/effect_spawner.cpp"
+    "source_path": "src/game/effects/effect_spawner.cpp"
    }
   },
   {
@@ -17784,7 +17784,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/triggered_effect.cpp"
+    "source_path": "src/game/effects/triggered_effect.cpp"
    }
   },
   {
@@ -17874,7 +17874,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/crossfade_animator.cpp"
+    "source_path": "src/game/render/crossfade_animator.cpp"
    }
   },
   {
@@ -17934,7 +17934,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_fade.cpp"
+    "source_path": "src/game/objects/object_fade.cpp"
    }
   },
   {
@@ -17994,7 +17994,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/screen_flash.cpp"
+    "source_path": "src/game/ui/screen_flash.cpp"
    }
   },
   {
@@ -18133,7 +18133,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_finder.cpp"
+    "source_path": "src/game/objects/object_finder.cpp"
    }
   },
   {
@@ -18213,7 +18213,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/flashlight_beam.cpp"
+    "source_path": "src/game/enemies/flashlight_beam.cpp"
    }
   },
   {
@@ -18403,7 +18403,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/bee.cpp"
+    "source_path": "src/game/enemies/bee.cpp"
    }
   },
   {
@@ -18851,7 +18851,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/font.cpp"
+    "source_path": "src/game/ui/font.cpp"
    }
   },
   {
@@ -19041,7 +19041,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/render_frame.cpp"
+    "source_path": "src/game/render/render_frame.cpp"
    }
   },
   {
@@ -19231,7 +19231,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/activation_group.cpp"
+    "source_path": "src/game/world/activation_group.cpp"
    }
   },
   {
@@ -19647,7 +19647,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/game_progress.cpp"
+    "source_path": "src/game/world/game_progress.cpp"
    }
   },
   {
@@ -19707,7 +19707,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/collision_mesh.cpp"
+    "source_path": "src/game/physics/collision_mesh.cpp"
    }
   },
   {
@@ -19944,7 +19944,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/gif_writer.cpp"
+    "source_path": "src/game/render/gif_writer.cpp"
    }
   },
   {
@@ -20113,7 +20113,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/vertex_batch.cpp"
+    "source_path": "src/game/render/vertex_batch.cpp"
    }
   },
   {
@@ -20343,7 +20343,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/placed_object_model.cpp"
+    "source_path": "src/game/render/placed_object_model.cpp"
    }
   },
   {
@@ -20413,7 +20413,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/cone_guard.cpp"
+    "source_path": "src/game/enemies/cone_guard.cpp"
    }
   },
   {
@@ -20573,7 +20573,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/display.cpp"
+    "source_path": "src/game/render/display.cpp"
    }
   },
   {
@@ -20803,7 +20803,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/texture_upload.cpp"
+    "source_path": "src/game/render/texture_upload.cpp"
    }
   },
   {
@@ -21103,7 +21103,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/sneak_targets.cpp"
+    "source_path": "src/game/player/sneak_targets.cpp"
    }
   },
   {
@@ -21342,7 +21342,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/selection_menus.cpp"
+    "source_path": "src/game/ui/selection_menus.cpp"
    }
   },
   {
@@ -21421,7 +21421,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/hook_spot.cpp"
+    "source_path": "src/game/player/hook_spot.cpp"
    }
   },
   {
@@ -21461,7 +21461,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/two_bone_chain.cpp"
+    "source_path": "src/game/animation/two_bone_chain.cpp"
    }
   },
   {
@@ -21731,7 +21731,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/carmelita.cpp"
+    "source_path": "src/game/enemies/carmelita.cpp"
    }
   },
   {
@@ -22018,7 +22018,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/pad_input.cpp"
+    "source_path": "src/game/system/pad_input.cpp"
    }
   },
   {
@@ -22627,7 +22627,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player.cpp"
+    "source_path": "src/game/player/player.cpp"
    }
   },
   {
@@ -22727,7 +22727,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_leap.cpp"
+    "source_path": "src/game/player/player_leap.cpp"
    }
   },
   {
@@ -23067,7 +23067,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/clockwerk_boss.cpp"
+    "source_path": "src/game/enemies/clockwerk_boss.cpp"
    }
   },
   {
@@ -23357,7 +23357,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_command_queue.cpp"
+    "source_path": "src/game/player/player_command_queue.cpp"
    }
   },
   {
@@ -23527,7 +23527,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_air.cpp"
+    "source_path": "src/game/player/player_air.cpp"
    }
   },
   {
@@ -23617,7 +23617,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/leap_target_point.cpp"
+    "source_path": "src/game/player/leap_target_point.cpp"
    }
   },
   {
@@ -23707,7 +23707,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/raccoon_logo.cpp"
+    "source_path": "src/game/ui/raccoon_logo.cpp"
    }
   },
   {
@@ -23767,7 +23767,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/perch_curve.cpp"
+    "source_path": "src/game/objects/perch_curve.cpp"
    }
   },
   {
@@ -23957,7 +23957,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/turret_van.cpp"
+    "source_path": "src/game/minigames/turret_van.cpp"
    }
   },
   {
@@ -24007,7 +24007,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/aim_reticle.cpp"
+    "source_path": "src/game/ui/aim_reticle.cpp"
    }
   },
   {
@@ -24087,7 +24087,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/robo_falcon.cpp"
+    "source_path": "src/game/enemies/robo_falcon.cpp"
    }
   },
   {
@@ -24526,7 +24526,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/base_object.cpp"
+    "source_path": "src/game/objects/base_object.cpp"
    }
   },
   {
@@ -24876,7 +24876,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/light.cpp"
+    "source_path": "src/game/render/light.cpp"
    }
   },
   {
@@ -24936,7 +24936,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/light_groups.cpp"
+    "source_path": "src/game/render/light_groups.cpp"
    }
   },
   {
@@ -25016,7 +25016,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/target_aim_pose_source.cpp"
+    "source_path": "src/game/animation/target_aim_pose_source.cpp"
    }
   },
   {
@@ -25096,7 +25096,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/main_loop.cpp"
+    "source_path": "src/game/system/main_loop.cpp"
    }
   },
   {
@@ -25346,7 +25346,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/collider_contact.cpp"
+    "source_path": "src/game/physics/collider_contact.cpp"
    }
   },
   {
@@ -25781,7 +25781,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/matrix.cpp"
+    "source_path": "src/game/math/matrix.cpp"
    }
   },
   {
@@ -26011,7 +26011,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/muggshot_boss.cpp"
+    "source_path": "src/game/enemies/muggshot_boss.cpp"
    }
   },
   {
@@ -26488,7 +26488,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/memory_card.cpp"
+    "source_path": "src/game/system/memory_card.cpp"
    }
   },
   {
@@ -26717,7 +26717,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/heap.cpp"
+    "source_path": "src/game/system/heap.cpp"
    }
   },
   {
@@ -26887,7 +26887,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/explosive_shot.cpp"
+    "source_path": "src/game/objects/explosive_shot.cpp"
    }
   },
   {
@@ -27286,7 +27286,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/movie_player.cpp"
+    "source_path": "src/game/ui/movie_player.cpp"
    }
   },
   {
@@ -27336,7 +27336,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/model_part_collider.cpp"
+    "source_path": "src/game/physics/model_part_collider.cpp"
    }
   },
   {
@@ -27536,7 +27536,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/murray.cpp"
+    "source_path": "src/game/enemies/murray.cpp"
    }
   },
   {
@@ -27756,7 +27756,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/point_graph.cpp"
+    "source_path": "src/game/objects/point_graph.cpp"
    }
   },
   {
@@ -27806,7 +27806,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/screen_owner.cpp"
+    "source_path": "src/game/ui/screen_owner.cpp"
    }
   },
   {
@@ -27906,7 +27906,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/climbable.cpp"
+    "source_path": "src/game/player/climbable.cpp"
    }
   },
   {
@@ -27996,7 +27996,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/point_object.cpp"
+    "source_path": "src/game/objects/point_object.cpp"
    }
   },
   {
@@ -28365,7 +28365,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/controllable.cpp"
+    "source_path": "src/game/player/controllable.cpp"
    }
   },
   {
@@ -28445,7 +28445,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/load_progress.cpp"
+    "source_path": "src/game/ui/load_progress.cpp"
    }
   },
   {
@@ -28684,7 +28684,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/pause_menu.cpp"
+    "source_path": "src/game/ui/pause_menu.cpp"
    }
   },
   {
@@ -28754,7 +28754,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_group.cpp"
+    "source_path": "src/game/objects/object_group.cpp"
    }
   },
   {
@@ -29074,7 +29074,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/swamp_skiff.cpp"
+    "source_path": "src/game/minigames/swamp_skiff.cpp"
    }
   },
   {
@@ -29514,7 +29514,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/collectible.cpp"
+    "source_path": "src/game/objects/collectible.cpp"
    }
   },
   {
@@ -29624,7 +29624,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/vault.cpp"
+    "source_path": "src/game/objects/vault.cpp"
    }
   },
   {
@@ -29704,7 +29704,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/rail.cpp"
+    "source_path": "src/game/player/rail.cpp"
    }
   },
   {
@@ -29904,7 +29904,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/rat.cpp"
+    "source_path": "src/game/enemies/rat.cpp"
    }
   },
   {
@@ -30074,7 +30074,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/aim_blend_grid.cpp"
+    "source_path": "src/game/player/aim_blend_grid.cpp"
    }
   },
   {
@@ -30264,7 +30264,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/draw_requests.cpp"
+    "source_path": "src/game/render/draw_requests.cpp"
    }
   },
   {
@@ -31262,7 +31262,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/effect.cpp"
+    "source_path": "src/game/effects/effect.cpp"
    }
   },
   {
@@ -31452,7 +31452,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/submarine.cpp"
+    "source_path": "src/game/minigames/submarine.cpp"
    }
   },
   {
@@ -32102,7 +32102,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/chest_hunt.cpp"
+    "source_path": "src/game/minigames/chest_hunt.cpp"
    }
   },
   {
@@ -32232,7 +32232,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/pad_pattern.cpp"
+    "source_path": "src/game/system/pad_pattern.cpp"
    }
   },
   {
@@ -32522,7 +32522,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_pool.cpp"
+    "source_path": "src/game/objects/object_pool.cpp"
    }
   },
   {
@@ -32642,7 +32642,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/panda_king_boss.cpp"
+    "source_path": "src/game/enemies/panda_king_boss.cpp"
    }
   },
   {
@@ -32752,7 +32752,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/screen_element_set.cpp"
+    "source_path": "src/game/ui/screen_element_set.cpp"
    }
   },
   {
@@ -33640,7 +33640,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/screen_element.cpp"
+    "source_path": "src/game/ui/screen_element.cpp"
    }
   },
   {
@@ -34170,7 +34170,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/security_device.cpp"
+    "source_path": "src/game/objects/security_device.cpp"
    }
   },
   {
@@ -34410,7 +34410,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/texture_projector.cpp"
+    "source_path": "src/game/render/texture_projector.cpp"
    }
   },
   {
@@ -34460,7 +34460,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/path_curve_object.cpp"
+    "source_path": "src/game/objects/path_curve_object.cpp"
    }
   },
   {
@@ -34718,7 +34718,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/material.cpp"
+    "source_path": "src/game/render/material.cpp"
    }
   },
   {
@@ -35097,7 +35097,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/material_animator.cpp"
+    "source_path": "src/game/render/material_animator.cpp"
    }
   },
   {
@@ -35147,7 +35147,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/shift_jis.cpp"
+    "source_path": "src/game/system/shift_jis.cpp"
    }
   },
   {
@@ -35197,7 +35197,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/sky_dome.cpp"
+    "source_path": "src/game/render/sky_dome.cpp"
    }
   },
   {
@@ -35315,7 +35315,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/slot_pool.cpp"
+    "source_path": "src/game/system/slot_pool.cpp"
    }
   },
   {
@@ -35565,7 +35565,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/state_walker.cpp"
+    "source_path": "src/game/animation/state_walker.cpp"
    }
   },
   {
@@ -35735,7 +35735,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/flashlight_guard.cpp"
+    "source_path": "src/game/enemies/flashlight_guard.cpp"
    }
   },
   {
@@ -36760,7 +36760,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/collider.cpp"
+    "source_path": "src/game/physics/collider.cpp"
    }
   },
   {
@@ -36810,7 +36810,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/heap_sort.cpp"
+    "source_path": "src/game/system/heap_sort.cpp"
    }
   },
   {
@@ -37618,7 +37618,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/sound_system.cpp"
+    "source_path": "src/game/audio/sound_system.cpp"
    }
   },
   {
@@ -37678,7 +37678,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/caption_speaker.cpp"
+    "source_path": "src/game/ui/caption_speaker.cpp"
    }
   },
   {
@@ -37748,7 +37748,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/spire_point.cpp"
+    "source_path": "src/game/player/spire_point.cpp"
    }
   },
   {
@@ -37808,7 +37808,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/script_entries.cpp"
+    "source_path": "src/game/script/script_entries.cpp"
    }
   },
   {
@@ -37968,7 +37968,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/object_properties.cpp"
+    "source_path": "src/game/script/object_properties.cpp"
    }
   },
   {
@@ -38047,7 +38047,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/spr_transfer.cpp"
+    "source_path": "src/game/system/spr_transfer.cpp"
    }
   },
   {
@@ -38117,7 +38117,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/trail_ribbon.cpp"
+    "source_path": "src/game/effects/trail_ribbon.cpp"
    }
   },
   {
@@ -38317,7 +38317,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/hacking_avatar.cpp"
+    "source_path": "src/game/minigames/hacking_avatar.cpp"
    }
   },
   {
@@ -38677,7 +38677,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/character.cpp"
+    "source_path": "src/game/enemies/character.cpp"
    }
   },
   {
@@ -38727,7 +38727,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/layer_sum_pose_source.cpp"
+    "source_path": "src/game/animation/layer_sum_pose_source.cpp"
    }
   },
   {
@@ -38827,7 +38827,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_aim.cpp"
+    "source_path": "src/game/player/player_aim.cpp"
    }
   },
   {
@@ -39587,7 +39587,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/agent.cpp"
+    "source_path": "src/game/enemies/agent.cpp"
    }
   },
   {
@@ -39806,7 +39806,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/guard_squad.cpp"
+    "source_path": "src/game/enemies/guard_squad.cpp"
    }
   },
   {
@@ -39966,7 +39966,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_swing.cpp"
+    "source_path": "src/game/player/player_swing.cpp"
    }
   },
   {
@@ -40196,7 +40196,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_target.cpp"
+    "source_path": "src/game/player/player_target.cpp"
    }
   },
   {
@@ -40296,7 +40296,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_climb.cpp"
+    "source_path": "src/game/player/player_climb.cpp"
    }
   },
   {
@@ -40446,7 +40446,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/power_up.cpp"
+    "source_path": "src/game/player/power_up.cpp"
    }
   },
   {
@@ -40576,7 +40576,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_blend.cpp"
+    "source_path": "src/game/player/player_blend.cpp"
    }
   },
   {
@@ -40776,7 +40776,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_hurt.cpp"
+    "source_path": "src/game/player/player_hurt.cpp"
    }
   },
   {
@@ -40866,7 +40866,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/player_contact.cpp"
+    "source_path": "src/game/player/player_contact.cpp"
    }
   },
   {
@@ -40965,7 +40965,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/explosive_hat.cpp"
+    "source_path": "src/game/player/explosive_hat.cpp"
    }
   },
   {
@@ -41045,7 +41045,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/output_buffer.cpp"
+    "source_path": "src/game/system/output_buffer.cpp"
    }
   },
   {
@@ -41175,7 +41175,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/vehicle.cpp"
+    "source_path": "src/game/minigames/vehicle.cpp"
    }
   },
   {
@@ -41255,7 +41255,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/vehicle_effects.cpp"
+    "source_path": "src/game/minigames/vehicle_effects.cpp"
    }
   },
   {
@@ -41524,7 +41524,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/vehicle_update.cpp"
+    "source_path": "src/game/minigames/vehicle_update.cpp"
    }
   },
   {
@@ -41924,7 +41924,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/world.cpp"
+    "source_path": "src/game/world/world.cpp"
    }
   },
   {
@@ -42343,7 +42343,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/world_builtins.cpp"
+    "source_path": "src/game/script/world_builtins.cpp"
    }
   },
   {
@@ -42413,7 +42413,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/chain_link.cpp"
+    "source_path": "src/game/physics/chain_link.cpp"
    }
   },
   {
@@ -42613,7 +42613,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/hover_blaster.cpp"
+    "source_path": "src/game/minigames/hover_blaster.cpp"
    }
   },
   {
@@ -42703,7 +42703,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/aim_spot.cpp"
+    "source_path": "src/game/player/aim_spot.cpp"
    }
   },
   {
@@ -42831,7 +42831,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/sprint_commentary.cpp"
+    "source_path": "src/game/ui/sprint_commentary.cpp"
    }
   },
   {
@@ -43069,7 +43069,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/text_format.cpp"
+    "source_path": "src/game/system/text_format.cpp"
    }
   },
   {
@@ -43158,7 +43158,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/string_helpers.cpp"
+    "source_path": "src/game/system/string_helpers.cpp"
    }
   },
   {
@@ -43256,7 +43256,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/threads.cpp"
+    "source_path": "src/game/system/threads.cpp"
    }
   },
   {
@@ -43526,7 +43526,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/camera_zone.cpp"
+    "source_path": "src/game/camera/camera_zone.cpp"
    }
   },
   {
@@ -43576,7 +43576,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/volume_tree.cpp"
+    "source_path": "src/game/physics/volume_tree.cpp"
    }
   },
   {
@@ -43666,7 +43666,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/world_load.cpp"
+    "source_path": "src/game/world/world_load.cpp"
    }
   },
   {
@@ -43836,7 +43836,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/turret.cpp"
+    "source_path": "src/game/objects/turret.cpp"
    }
   },
   {
@@ -44066,7 +44066,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/portrait_window.cpp"
+    "source_path": "src/game/ui/portrait_window.cpp"
    }
   },
   {
@@ -44226,7 +44226,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/raleigh_boss.cpp"
+    "source_path": "src/game/enemies/raleigh_boss.cpp"
    }
   },
   {
@@ -44406,7 +44406,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/element_stack.cpp"
+    "source_path": "src/game/ui/element_stack.cpp"
    }
   },
   {
@@ -44496,7 +44496,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/world_update.cpp"
+    "source_path": "src/game/world/world_update.cpp"
    }
   },
   {
@@ -44794,7 +44794,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/math_helpers.cpp"
+    "source_path": "src/game/math/math_helpers.cpp"
    }
   },
   {
@@ -45343,7 +45343,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/mz_ruby_boss.cpp"
+    "source_path": "src/game/enemies/mz_ruby_boss.cpp"
    }
   },
   {
@@ -45522,7 +45522,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/vector_math.cpp"
+    "source_path": "src/game/math/vector_math.cpp"
    }
   },
   {
@@ -45741,7 +45741,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/vif_writer.cpp"
+    "source_path": "src/game/render/vif_writer.cpp"
    }
   },
   {
@@ -45831,7 +45831,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/visibility_area_tree.cpp"
+    "source_path": "src/game/world/visibility_area_tree.cpp"
    }
   },
   {
@@ -45991,7 +45991,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/liquid_volume.cpp"
+    "source_path": "src/game/objects/liquid_volume.cpp"
    }
   },
   {
@@ -46140,7 +46140,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/patrol_stop.cpp"
+    "source_path": "src/game/enemies/patrol_stop.cpp"
    }
   },
   {
@@ -46259,7 +46259,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/screen_fade.cpp"
+    "source_path": "src/game/ui/screen_fade.cpp"
    }
   },
   {
@@ -46538,7 +46538,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/warp_menu.cpp"
+    "source_path": "src/game/ui/warp_menu.cpp"
    }
   },
   {
@@ -46768,7 +46768,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/oscillator.cpp"
+    "source_path": "src/game/animation/oscillator.cpp"
    }
   },
   {
@@ -46868,7 +46868,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/transform_object.cpp"
+    "source_path": "src/game/world/transform_object.cpp"
    }
   },
   {
@@ -46978,7 +46978,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/arrival_point.cpp"
+    "source_path": "src/game/world/arrival_point.cpp"
    }
   },
   {
@@ -47088,7 +47088,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/level_exit.cpp"
+    "source_path": "src/game/world/level_exit.cpp"
    }
   },
   {
@@ -47158,7 +47158,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/camera_shot.cpp"
+    "source_path": "src/game/camera/camera_shot.cpp"
    }
   },
   {
@@ -47358,7 +47358,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/contact_hazard.cpp"
+    "source_path": "src/game/objects/contact_hazard.cpp"
    }
   },
   {

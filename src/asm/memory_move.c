@@ -3,8 +3,8 @@
 #include "common.h"
 #include "u128.h"
 #include "unaligned_word.h"
-#include "memory_copy.h"
-#include "memory_move.h"
+#include "sdk/memory_copy.h"
+#include "sdk/memory_move.h"
 
 // Copies n bytes from src to dst, right even when the ranges overlap, and returns dst.
 //

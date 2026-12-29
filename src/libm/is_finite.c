@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* Whether a float is finite (finitef). */
 #include "common.h"
-#include "float_bits.h"
-#include "is_finite.h"
+#include "libm/float_bits.h"
+#include "libm/is_finite.h"
 
 s32 IsFinite(f32 x)
 {

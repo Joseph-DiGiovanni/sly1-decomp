@@ -5,14 +5,14 @@
 // the client's callback. The other direction is here too: the IOP may read the EE's memory and look
 // up and call services of the EE.
 #include "common.h"
-#include "remote_call_client.h"
-#include "semaphore_params.h"
-#include "command_channel.h"
-#include "iop_reset.h"
-#include "request_thread.h"
-#include "remote_call.h"
+#include "sdk/remote_call_client.h"
+#include "sdk/semaphore_params.h"
+#include "sdk/command_channel.h"
+#include "sdk/iop_reset.h"
+#include "sdk/request_thread.h"
+#include "sdk/remote_call.h"
 #include "ee_registers.h"
-#include "scalar_math.h"
+#include "math/scalar_math.h"
 #include "kernel_calls.h"
 
 // The commands of the remote calls on the command channel.

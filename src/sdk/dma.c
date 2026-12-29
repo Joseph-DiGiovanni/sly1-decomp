@@ -3,7 +3,7 @@
  * channel's transfer and the wait for its end. */
 #include "common.h"
 #include "ee_registers.h"
-#include "dma_channel.h"
+#include "sdk/dma_channel.h"
 
 #define DMA_CTRL_ENABLE 0x1           /* D_CTRL's DMAE: the controller runs */
 #define DMA_STAT_STATUS_BITS 0xFF1F   /* D_STAT's interrupt status bits (write 1 to clear) */
@@ -39,8 +39,8 @@ typedef struct DmaSettings {
     u32 ringSize;
 } DmaSettings;
 
-#include "text_format.h"
-#include "dma.h"
+#include "system/text_format.h"
+#include "sdk/dma.h"
 
 DmaChannel* g_dmaChannels[DMA_CHANNEL_COUNT] = {
     (DmaChannel*)DMA_VIF0_CHCR, (DmaChannel*)DMA_VIF1_CHCR, (DmaChannel*)DMA_GIF_CHCR, (DmaChannel*)DMA_FROM_IPU_CHCR,

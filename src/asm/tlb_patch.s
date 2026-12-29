@@ -18,7 +18,7 @@
 # PageMask ($5) their size and EntryHi ($10) their address; Wired ($6) is how many entries, from
 # the first, tlbwr never replaces.
 
-	.include "syscall_stub.inc"
+	.include "sdk/syscall_stub.inc"
 
 	.set noreorder
 	.set noat

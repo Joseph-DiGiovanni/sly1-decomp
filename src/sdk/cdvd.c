@@ -5,15 +5,15 @@
  * name the two kinds of command: N-commands read the disc and end later, S-commands answer at
  * once. */
 #include "common.h"
-#include "remote_call_client.h"
-#include "semaphore_params.h"
-#include "read_head_tail.h"
-#include "disc_read_mode.h"
-#include "disc_sync.h"
-#include "command_channel.h"
+#include "sdk/remote_call_client.h"
+#include "sdk/semaphore_params.h"
+#include "sdk/read_head_tail.h"
+#include "system/disc_read_mode.h"
+#include "system/disc_sync.h"
+#include "sdk/command_channel.h"
 #include "system.h"
 #include "ee_registers.h"
-#include "iop_reset.h"
+#include "sdk/iop_reset.h"
 
 /* The IOP's disc services the clients bind to (the init, the S-commands, the N-commands and the
  * ready wait), and the IOP command whose handler runs the game's disc callback. */
@@ -95,9 +95,9 @@ typedef struct ReadRequest {
     u32* position;      /* where it keeps how far the read has got */
 } ReadRequest;
 
-#include "formatted_output.h"
-#include "remote_call.h"
-#include "cdvd.h"
+#include "sdk/formatted_output.h"
+#include "sdk/remote_call.h"
+#include "sdk/cdvd.h"
 #include "kernel_calls.h"
 
 /* The words the end callback writes in the interrupt (whether a command is busy, its status) are

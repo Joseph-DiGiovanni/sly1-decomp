@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The remainder of x / y for floats, without the report of errors. */
 #include "common.h"
-#include "float_bits.h"
-#include "float_remainder_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/float_remainder_kernel.h"
 
 static const f32 g_one = 1.0f;      /* not used */
 static const f32 g_signedZeros[] = { 0.0f, -0.0f };

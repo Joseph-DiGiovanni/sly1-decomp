@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The square root of a float, without the report of errors. */
 #include "common.h"
-#include "float_bits.h"
-#include "square_root_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/square_root_kernel.h"
 
 /* Neither is used. */
 static const f32 g_one = 1.0f;

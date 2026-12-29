@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The power x ** y of floats (powf). */
-#include "math_error.h"
-#include "math_constants.h"
-#include "errno.h"
-#include "error_hook.h"
-#include "error_mode.h"
-#include "infinity.h"
-#include "is_finite.h"
-#include "is_not_a_number.h"
-#include "power.h"
-#include "power_kernel.h"
-#include "round_to_integer.h"
+#include "libm/math_error.h"
+#include "math/math_constants.h"
+#include "sdk/errno.h"
+#include "libm/error_hook.h"
+#include "libm/error_mode.h"
+#include "libm/infinity.h"
+#include "libm/is_finite.h"
+#include "libm/is_not_a_number.h"
+#include "libm/power.h"
+#include "libm/power_kernel.h"
+#include "libm/round_to_integer.h"
 
 /* Fills in all but the result. */
 static __inline__ void StartError(MathError* error, s32 kind, f32 x, f32 y)

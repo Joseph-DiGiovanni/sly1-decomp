@@ -172,7 +172,7 @@ class VersionSourceTest(unittest.TestCase):
         path = version_units.VERSIONS / "eu" / version_units.ONLY / "sdk" / "system_configuration.c"
         self.assertEqual(version_units.only_of(path), "eu")
         self.assertIsNone(version_units.only_of(versions.ROOT / "src" / "sdk" / "pad.c"))
-        self.assertIsNone(version_units.only_of(version_units.VERSIONS / "eu" / "game" / "font.cpp"))
+        self.assertIsNone(version_units.only_of(version_units.VERSIONS / "eu" / "game" / "ui" / "font.cpp"))
 
     def test_each_section_of_a_file_only_the_version_links_is_named_by_its_start(self):
         files = {"src/eu/only/sdk/x.c": {"text": 0x20A730, "end": 0x20A8B8, "rodata": 0x251270,
@@ -387,7 +387,7 @@ class VersionInlineTest(unittest.TestCase):
         # names of the src/ file that writes the PAL-only function: a free function of Sony's
         # library code, and a constructor (matching/layout/us/generated.tsv).
         root = versions.ROOT
-        for rel, func in (("src/sdk/iop_file_client.cpp", "func_eu_001F9538"), ("src/game/font.cpp", "func_eu_0015DC58")):
+        for rel, func in (("src/sdk/iop_file_client.cpp", "func_eu_001F9538"), ("src/game/ui/font.cpp", "func_eu_0015DC58")):
             with tempfile.TemporaryDirectory() as tmp:
                 copy = Path(tmp) / Path(rel).name
                 copy.write_text((root / rel).read_text())
@@ -466,7 +466,7 @@ class VersionInlineTest(unittest.TestCase):
                          + text.replace("INCLUDE_ASM(func_00100040);\n", "\n"))
 
     def test_the_markers_go_back_into_the_primarys_unit_alone(self):
-        shared = versions.ROOT / "src" / "game" / "world_load.cpp"     # a file with a marker of PAL's
+        shared = versions.ROOT / "src" / "game" / "world" / "world_load.cpp"     # a file with a marker of PAL's
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(asm_func.paths, "BUILD", Path(tmp) / "build"):
             unit = Path(tmp) / "world_load.cpp"
             unit.write_text(version_units.unit_text(shared))
@@ -1173,10 +1173,10 @@ class RodataGlobalTest(unittest.TestCase):
 
 class WholeFileTest(unittest.TestCase):
     def test_an_address_in_a_whole_file_belongs_to_it(self):
-        rows = {"src/game/script_value.cpp": {"text": 0x11AE78, "end": 0x11C128, "rodata": 0x2492F0,
+        rows = {"src/game/script/script_value.cpp": {"text": 0x11AE78, "end": 0x11C128, "rodata": 0x2492F0,
                                        "data": 0x25C250, "bss": None, "except": None}}
         with mock.patch.object(layout_tables, "whole_files", return_value=rows):
-            self.assertEqual(todo.source_of(0x11C0A8), "src/game/script_value.cpp")
+            self.assertEqual(todo.source_of(0x11C0A8), "src/game/script/script_value.cpp")
 
 
 class MapFixesTest(unittest.TestCase):

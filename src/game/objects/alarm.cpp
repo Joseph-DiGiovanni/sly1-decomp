@@ -1,0 +1,315 @@
+// SPDX-License-Identifier: CC0-1.0
+// The alarms (alarm.h) and the boxes that disable them when broken.
+#include "common.h"
+#include "objects/class_id.h"
+#include "player/player_state.h"
+#include "system/list_walk.h"
+#include "objects/alarm.h"
+#include "objects/security_device.h"
+#include "objects/breakable.h"
+#include "animation/pose_source.h"
+#include "objects/object_finder.h"
+#include "animation/state_walker.h"
+#include "enemies/agent.h"
+#include "objects/base_object.h"
+#include "physics/collider.h"
+#include "objects/signal_repeater.h"
+#include "world/game_progress.h"
+#include "player/player.h"
+#include "audio/sound_system.h"
+#include "objects/switch.h"
+#include "objects/queued_call.h"
+#include "script/object_properties.h"
+#include "world/world.h"
+#include "system/game_clock.h"
+#include "objects/placed_object.h"
+#include "objects/object_class.h"
+#include "animation/state_graph.h"
+#include "world/level_data_ids.h"
+#include "audio/sound_level.h"
+#include "audio/sound_effect_id.h"
+
+// The distances from an alarm between which its siren fades out.
+#define ALARM_SIREN_FAR_RANGE 8000.0f
+#define ALARM_SIREN_NEAR_RANGE 5000.0f
+
+// The breakOpen method of an alarm box: unless it is already broken, tells its alarm that one more box is
+// broken, then breaks open like any breakable.
+void BreakAlarmBox(AlarmBox* object)
+{
+    if (!object->broken) {
+        CountBrokenAlarmBox(object->alarm);
+    }
+    BreakOpen(object);
+}
+
+// Sets the alarm an alarm box belongs to.
+void SetAlarmBoxAlarm(AlarmBox* object, Alarm* alarm)
+{
+    object->alarm = alarm;
+}
+
+// Sets an alarm up with no state yet and its own bit of the flag table, which remembers that
+// it was disabled.
+void InitAlarm(Alarm* self)
+{
+    InitCollider(self);
+    self->state = ALARM_STATE_NONE;
+    self->flagIndex = TakeFlagTableIndex(&g_flagTable);
+}
+
+// Starts an alarm: its objects are found once every object is started (ResolveAlarmObjects), and
+// its child state graph gets a walker, which shows the alarm's state.
+void StartAlarm(Alarm* self)
+{
+    AppendQueuedCall(self->world, (QueuedCallFn)ResolveAlarmObjects, self, 0, 0);
+    StartPlacedObject(self);
+    ListWalk walk(&self->children);
+    while (BaseObject* child = NextInList<BaseObject>(&walk)) {
+        if (IsObjectOfKind(child, CLASS_STATE_GRAPH) && !self->stateGraph) {
+            self->stateGraph = (StateGraph*)child;
+        }
+    }
+    if (self->stateGraph) {
+        self->walker = CreateStateWalker(self->stateGraph, self, STATE_WALKER_KEY_NONE, ANIMATION_PLAYER_FOLLOW_CURVES);
+        StartAndDetachObject(self->stateGraph);
+    }
+}
+
+// Copies an alarm, but each keeps its own bit of the flag table.
+void CopyAlarm(Alarm* self, Alarm* src)
+{
+    s32 flagIndex = self->flagIndex;
+    CopyCollider(self, src);
+    self->flagIndex = flagIndex;
+}
+
+// Updates an alarm each frame. A sounding alarm with a reset delay goes back to idle once it has
+// passed. Once every alarm box is broken the alarm is disabled for good. While it sounds and Sly is
+// in a key scene (collecting a treasure key or unlocking a key door), every alarm box breaks, which
+// disables it.
+void UpdateAlarm(Alarm* self, f32 dt)
+{
+    UpdateCollider(self, dt);
+    if (self->state == ALARM_STATE_SOUNDING && self->resetDelay != 0.0f
+        && self->resetDelay < g_gameClock.time - self->stateTime) {
+        SetAlarmState(self, ALARM_STATE_IDLE);
+        return;
+    }
+    if (self->alarmBoxIdCount > 0 && self->brokenBoxCount == self->alarmBoxIdCount) {
+        SetAlarmState(self, ALARM_STATE_DISABLED);
+        return;
+    }
+    if (self->state != ALARM_STATE_SOUNDING || g_player->state != PLAYER_STATE_KEY_SCENE) {
+        return;
+    }
+    for (s32 i = 0; i < self->alarmBoxIdCount; i++) {
+        BaseObject* found = FindNearestObjectEvenUnattached(self, self->alarmBoxIds[i]);
+        if (found && IsObjectOfKind(found, CLASS_ALARM_BOX)) {
+            AlarmBox* alarmBox = (AlarmBox*)found;
+            alarmBox->descriptor()->breakOpen(alarmBox);
+        }
+    }
+}
+
+// Finds the objects of the alarm's three id lists: its alarm boxes and security devices, each told
+// its alarm, and the guards whose squads set it off. An alarm that was disabled before starts
+// disabled.
+// Bug: the ids of boxes that are not found stay in the list while the count drops, so UpdateAlarm misses the last ones.
+void ResolveAlarmObjects(Alarm* self)
+{
+    s32 kept = 0;
+    s32 i;
+    for (i = 0; i < self->alarmBoxIdCount; i++) {
+        BaseObject* found = FindNearestObjectEvenUnattached(self, self->alarmBoxIds[i]);
+        if (found && IsObjectOfKind(found, CLASS_ALARM_BOX)) {
+            SetAlarmBoxAlarm((AlarmBox*)found, self);
+            kept++;
+        }
+    }
+    self->alarmBoxIdCount = kept;
+    for (i = 0; i < self->deviceIdCount; i++) {
+        BaseObject* found = FindNearestObjectEvenUnattached(self, self->deviceIds[i]);
+        if (found && IsObjectOfKind(found, CLASS_SECURITY_DEVICE)) {
+            SecurityDevice* device = (SecurityDevice*)found;
+            self->devices[self->deviceCount++] = device;
+            device->descriptor()->setAlarm(device, self);
+        }
+    }
+    for (i = 0; i < self->guardIdCount; i++) {
+        BaseObject* found = FindNearestObjectEvenUnattached(self, self->guardIds[i]);
+        if (found && IsObjectOfKind(found, CLASS_AGENT)) {
+            AddAgentAlarm((Agent*)found, self);
+        }
+    }
+    if (TestFlagTableBit(&g_flagTable, self->flagIndex)) {
+        SetAlarmState(self, ALARM_STATE_DISABLED);
+    } else {
+        SetAlarmState(self, ALARM_STATE_IDLE);
+    }
+}
+
+// Switches the alarm to a new state, and with it the state graph's walker, the security devices, the siren, the alert
+// music and the walker targets. An alarm that starts sounding also doubles the speed of a Master Thief Sprint's
+// countdown (g_sprintSpeedUpCounter). Only disabling the alarm while it sounds undoes that; when it goes idle, the
+// countdown stays fast.
+void SetAlarmState(Alarm* self, s32 state)
+{
+    if (self->state == state) {
+        return;
+    }
+    // Leaving the sounding state: stop the siren and the alert music, and send the walker targets to their off states.
+    switch (self->state) {
+    case ALARM_STATE_IDLE:
+    case ALARM_STATE_DISABLED:
+        break;
+    case ALARM_STATE_SOUNDING:
+        EndPlayingSound(self->siren, 0);
+        ReleaseSoundLevel(self->alertSoundLevel);
+        SendWalkersToTargets(self->world, self->walkerTargetCount, self->walkerTargets, self, 0);
+        if (state == ALARM_STATE_DISABLED) {
+            DecrementCounter(&g_sprintSpeedUpCounter);
+        }
+        break;
+    }
+    self->state = state;
+    self->stateTime = g_gameClock.time;
+    switch (state) {
+    case ALARM_STATE_IDLE:
+        if (self->walker) {
+            SetStateWalkerTarget(self->walker, ALARM_KEY_IDLE);
+        }
+        ResetAlarmDevices(self);
+        break;
+    case ALARM_STATE_DISABLED:
+        // The walker jumps to its node. The script is told whether the alarm had been disabled before: its flag stays
+        // set, and a checkpoint keeps it for the next try at the level.
+        if (self->walker) {
+            TeleportStateWalker(self->walker, ALARM_KEY_DISABLED);
+        }
+        ShutDownAlarmDevices(self);
+        if (TestFlagTableBit(&g_flagTable, self->flagIndex)) {
+            TriggerScriptEvent(self, SCRIPT_EVENT_RESTORED, 0, NULL);
+        } else {
+            TriggerScriptEvent(self, SCRIPT_EVENT_DEACTIVATED, 0, NULL);
+        }
+        SetFlagTableBit(&g_flagTable, self->flagIndex);
+        break;
+    case ALARM_STATE_SOUNDING:
+        if (self->walker) {
+            SetStateWalkerTarget(self->walker, ALARM_KEY_SOUNDING);
+        }
+        if (!self->silent) {
+            StartSoundEffect(SOUND_EFFECT_ALARM_SIREN, &self->siren, self, NULL, ALARM_SIREN_FAR_RANGE,
+                             ALARM_SIREN_NEAR_RANGE, 1.0f, 0.0f, 0.0f, NULL, NULL);
+        }
+        self->alertSoundLevel = PushSoundLevel(SOUND_LEVEL_MAX);
+        SwitchAlarmDevicesToAlarm(self);
+        SendWalkersToTargets(self->world, self->walkerTargetCount, self->walkerTargets, self, 1);
+        TriggerScriptEvent(self, SCRIPT_EVENT_ACTIVATED, 0, NULL);
+        IncrementCounter(&g_sprintSpeedUpCounter);
+        break;
+    }
+}
+
+// Sets the alarm's state from an AlarmMessage.
+void SetAlarmStateFromMessage(Alarm* self, s32 message)
+{
+    s32 state;
+    switch (message) {
+    case ALARM_MESSAGE_SOUND:
+        state = ALARM_STATE_SOUNDING;
+        break;
+    case ALARM_MESSAGE_SILENCE:
+        state = ALARM_STATE_IDLE;
+        break;
+    case ALARM_MESSAGE_DISABLE:
+        state = ALARM_STATE_DISABLED;
+        break;
+    default:
+        return;
+    }
+    SetAlarmState(self, state);
+}
+
+// Counts one more of the alarm's boxes broken.
+void CountBrokenAlarmBox(Alarm* self)
+{
+    self->brokenBoxCount++;
+}
+
+// Sets each device back to idle mode, except those with an initial state of their own.
+void ResetAlarmDevices(Alarm* self)
+{
+    for (s32 i = 0; i < self->deviceCount; i++) {
+        SecurityDevice* device = self->devices[i];
+        if (device->initialState == SECURITY_DEVICE_STATE_NONE && device->descriptor()->setAlarmMode) {
+            device->descriptor()->setAlarmMode(device, SECURITY_ALARM_MODE_IDLE);
+        }
+    }
+}
+
+// Shuts each device down.
+void ShutDownAlarmDevices(Alarm* self)
+{
+    for (s32 i = 0; i < self->deviceCount; i++) {
+        SecurityDevice* device = self->devices[i];
+        if (device->descriptor()->shutDown) {
+            device->descriptor()->shutDown(device);
+        }
+    }
+}
+
+// Switches each device to alarm mode.
+void SwitchAlarmDevicesToAlarm(Alarm* self)
+{
+    for (s32 i = 0; i < self->deviceCount; i++) {
+        SecurityDevice* device = self->devices[i];
+        if (device->descriptor()->switchToAlarm) {
+            device->descriptor()->switchToAlarm(device);
+        }
+    }
+}
+
+// Adds the id of an alarm box, while there is room.
+void AddAlarmBoxId(Alarm* self, s32 id)
+{
+    if (self->alarmBoxIdCount < ARRAY_COUNT(self->alarmBoxIds)) {
+        self->alarmBoxIds[self->alarmBoxIdCount++] = id;
+    }
+}
+
+// Adds the id of a security device, while there is room.
+void AddAlarmDeviceId(Alarm* self, s32 id)
+{
+    if (self->deviceIdCount < ARRAY_COUNT(self->deviceIds)) {
+        self->deviceIds[self->deviceIdCount++] = id;
+    }
+}
+
+// Adds the id of a guard whose squad sets the alarm's state, while there is room.
+void AddAlarmGuardId(Alarm* self, s32 id)
+{
+    if (self->guardIdCount < ARRAY_COUNT(self->guardIds)) {
+        self->guardIds[self->guardIdCount++] = id;
+    }
+}
+
+// Adds or updates a walker target: when the alarm starts sounding (isOn set) or stops (clear), the state walker of
+// the object with the id goes to state. graphId picks the walker by its state graph, OBJECT_ID_NONE for any.
+void AddAlarmWalkerTarget(Alarm* self, s32 isOn, s32 id, s32 graphId, s32 state)
+{
+    SetWalkerTargetState(self->walkerTargets, ALARM_WALKER_TARGET_CAPACITY, &self->walkerTargetCount, isOn, id, graphId,
+                         state);
+}
+
+// Lists the alarm's devices for a script. Returns 0 if the list does not take one.
+s32 ListAlarmDevices(Alarm* self, ScriptListBuilder* list)
+{
+    for (s32 i = 0; i < self->deviceCount; i++) {
+        if (!AppendValueToScriptList(list, &self->devices[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The kernel library's patch of the kernel's alarms: ScheduleAlarm and its kind.
 #include "common.h"
-#include "syscall_patch_slot.h"
+#include "sdk/syscall_patch_slot.h"
 #include "kernel_calls.h"
 #include "ee_registers.h"
 

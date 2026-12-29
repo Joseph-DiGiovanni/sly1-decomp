@@ -3,9 +3,9 @@
  * it, with the registers as the handler's function left them; and the other kind of throw, which
  * jumps to the top of a chain of handlers. */
 #include "common.h"
-#include "exception_record.h"
-#include "handler_span_table.h"
-#include "unwind_state.h"
+#include "sdk/exception_record.h"
+#include "sdk/handler_span_table.h"
+#include "sdk/unwind_state.h"
 
 /* The registers an unwind restores, and their sizes by number: 16 bytes for the general registers, 4
  * from the first word register to the last, 8 above. */
@@ -50,13 +50,13 @@ typedef struct EhThreadContext {
 /* What a code address points to. */
 typedef struct CodeAddress CodeAddress;
 
-#include "abort.h"
-#include "heap.h"
-#include "memory_copy.h"
-#include "memory_set.h"
-#include "string_compare.h"
-#include "unwind.h"
-#include "throw.h"
+#include "sdk/abort.h"
+#include "system/heap.h"
+#include "sdk/memory_copy.h"
+#include "sdk/memory_set.h"
+#include "sdk/string_compare.h"
+#include "sdk/unwind.h"
+#include "sdk/throw.h"
 
 void ThrowToTopHandler(void) __attribute__((noreturn));
 

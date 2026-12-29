@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The reduction of an angle by multiples of pi/2. */
 #include "common.h"
-#include "float_bits.h"
-#include "absolute_value.h"
-#include "reduce_by_half_pi.h"
-#include "reduce_large_by_half_pi.h"
+#include "libm/float_bits.h"
+#include "libm/absolute_value.h"
+#include "libm/reduce_by_half_pi.h"
+#include "libm/reduce_large_by_half_pi.h"
 
 #define THREE_QUARTER_PI_BITS 0x4016CBE3
 #define MEDIUM_LIMIT_BITS 0x43490F80                    /* 2^7 pi/2 */

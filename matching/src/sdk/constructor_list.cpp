@@ -6,7 +6,7 @@
 // a zero. g_destructorFunctions, the destructor list's first function, is a label inside
 // g_constructorList (tlb.cpp takes its address). Its name is ours, after that role.
 #include "common.h"
-#include "frame_info_registration.h"
+#include "sdk/frame_info_registration.h"
 
 extern u8 g_frameInfoObject0[], g_frameInfoObject1[], g_frameInfoObject2[], g_frameInfoObject3[], g_frameInfoObject4[], g_frameInfoObject5[];
 

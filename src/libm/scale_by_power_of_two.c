@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* A float times a power of two (scalbnf). */
 #include "common.h"
-#include "float_bits.h"
-#include "copy_sign.h"
-#include "scale_by_power_of_two.h"
+#include "libm/float_bits.h"
+#include "libm/copy_sign.h"
+#include "libm/scale_by_power_of_two.h"
 
 #define SCALE_DENORMAL_EXPONENT 25  /* how far a denormal is scaled up, to have an exponent */
 #define SCALE_HUGE_POWER 50000      /* any float overflows or underflows, even if the sum of exponents does not say so */

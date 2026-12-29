@@ -2,8 +2,8 @@
 // Registers the program's frame tables with the C++ runtime, which unwinds exceptions with them. The two
 // functions are the first global constructor to run and the last destructor.
 #include "common.h"
-#include "frame_table.h"
-#include "unwind.h"
+#include "sdk/frame_table.h"
+#include "sdk/unwind.h"
 
 // The frame tables of the program's objects.
 extern u8 g_frameInfoList[];

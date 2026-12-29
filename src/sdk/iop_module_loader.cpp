@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: CC0-1.0
 // The kernel library's loading of IOP modules: a client of the IOP's module loader service.
 #include "common.h"
-#include "remote_call_client.h"
+#include "sdk/remote_call_client.h"
 #include "unaligned_word.h"
 #include "kernel_calls.h"
-#include "memory_compare.h"
-#include "memory_copy.h"
-#include "memory_set.h"
-#include "remote_call.h"
-#include "strncpy.h"
-#include "system_calls.h"
+#include "sdk/memory_compare.h"
+#include "sdk/memory_copy.h"
+#include "sdk/memory_set.h"
+#include "sdk/remote_call.h"
+#include "sdk/strncpy.h"
+#include "sdk/system_calls.h"
 
 #define MODULE_LOADER_SERVICE_ID 0x80000006
 #define MODULE_LOADER_BIND_RETRY_SPINS 0x100000 // the spins between two tries at binding

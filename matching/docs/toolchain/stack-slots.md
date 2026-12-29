@@ -282,7 +282,7 @@ dumps of OpenPadPort (src/sdk/pad.c, 2.9-ee-991111, 2026-11-09):
 ### A stack record filled by an inline: only the constant-zero store loses the pointer (func_001A7800)
 
 Read from integrate.c (expand_inline_function, try_constants) and cse.c (find_best_addr), with
-the `-dr -ds` dumps of UpdateChestHuntKeyHolder (src/game/chest_hunt.cpp, 2026-11-09):
+the `-dr -ds` dumps of UpdateChestHuntKeyHolder (src/game/minigames/chest_hunt.cpp, 2026-11-09):
 
 - **Retail's mark.** A local profile filled with three constants and passed by address: retail
   stores the first two fields frame-relative (`swc1 $f1,16(sp)`, `sw zero,20(sp)`) and the third
@@ -304,7 +304,7 @@ the `-dr -ds` dumps of UpdateChestHuntKeyHolder (src/game/chest_hunt.cpp, 2026-1
   `(plus fp 20)`, so both substitutions stay. CSE then turns the first store's bare `(mem p)`
   into `16(sp)`, which gives retail's three addresses exactly.
 - **The form.** A setter on the record, `void RampProfile::Set(f32 max, f32 end, f32 time)`
-  (include/ramp_profile.h), called as `ramp.Set(3000.0f, 0.0f, 0.2f);`: the original filling
+  (include/math/ramp_profile.h), called as `ramp.Set(3000.0f, 0.0f, 0.2f);`: the original filling
   its profile with one call. A free inline taking the record by pointer or by reference matches
   too. Spot it: in a record filled with constants, a zero store frame-relative among stores
   through the record's address register means an inline call's arguments.
@@ -331,7 +331,7 @@ is declared, has the code of the assignments written out, under these rules:
 
 ### One layout helper for three layouts, and what each difference was (func_001366A0)
 
-DrawBinocucomScreen (src/game/binocucom.cpp, matched 2026-11-10) was a near miss 72 bytes too long,
+DrawBinocucomScreen (src/game/ui/binocucom.cpp, matched 2026-11-10) was a near miss 72 bytes too long,
 with its registers off in every block. Each difference had its own cause, found from the bytes
 and the `-dr -ds -dG -dl -dg` dumps:
 
@@ -376,7 +376,7 @@ and the `-dr -ds -dG -dl -dg` dumps:
 - **Constants the near miss had wrong.** The glyph's x in state 4 is 532.0 (`lui at,0x4405`), not
   533, and the cursor's string (D_00249D58) is `"&.~ffffff|"` with six f's: read both from the
   bytes (the `.word`s of a string are little-endian). The glyph's byte is a `char` (`lb` for the
-  test), BinocucomScreen::buttonGlyph in include/binocucom.h.
+  test), BinocucomScreen::buttonGlyph in include/ui/binocucom.h.
 
 ### Reading a frame's slots back to the declarations (func_0019B378)
 
@@ -681,7 +681,7 @@ on the stack at RTL generation. Why a constructor or a method alone does not do 
 not read from a dump: the constructor's call is built by cp_finish_decl before expand_decl
 gives the variable its pseudo, so that address marks the tree only, where a class with a
 destructor is put in memory when its cleanup is set up. The match declares such an object, `ScopeMarker
-scope;` (include/scope_marker.h, the class four other functions already use for the same kind
+scope;` (include/system/scope_marker.h, the class four other functions already use for the same kind
 of slot): a scope object whose body is compiled out, at the top of the collision's inner
 routine. US and PAL are EXACT.
 

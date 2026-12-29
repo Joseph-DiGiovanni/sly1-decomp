@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The cosine of a float (cosf). */
 #include "common.h"
-#include "float_bits.h"
-#include "cosine.h"
-#include "cosine_kernel.h"
-#include "reduce_by_half_pi.h"
-#include "sine_kernel.h"
+#include "libm/float_bits.h"
+#include "libm/cosine.h"
+#include "libm/cosine_kernel.h"
+#include "libm/reduce_by_half_pi.h"
+#include "libm/sine_kernel.h"
 
 static const f32 g_one = 1.0f;      /* not used */
 

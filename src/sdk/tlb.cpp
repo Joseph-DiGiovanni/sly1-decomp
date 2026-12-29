@@ -3,9 +3,9 @@
 // the scratchpad.
 #include "common.h"
 #include "system.h"
-#include "command_channel.h"
-#include "formatted_output.h"
-#include "tlb.h"
+#include "sdk/command_channel.h"
+#include "sdk/formatted_output.h"
+#include "sdk/tlb.h"
 #include "kernel_calls.h"
 
 // One TLB entry: its page size, and the even and the odd page of a pair.

@@ -56,7 +56,7 @@ func_00140258, func_001F2EF0, func_001F3408):
 
 ### A `for` over a call's count, and a zero named in the body (func_00149190)
 
-Measured with `-dL` dumps (2026-11-10, the armed notifier's push loop, src/game/pickup.cpp):
+Measured with `-dL` dumps (2026-11-10, the armed notifier's push loop, src/game/objects/pickup.cpp):
 
 - **The pretest on the call's result.** Retail's `blez v0` tests GatherObjectsOfClass's result
   before `move s2,v0`. A `do { } while (p++, --n != 0)` under `if (n > 0)` tests n's own
@@ -123,7 +123,7 @@ The two functions before it in the file (2026-11-10):
 ### jump.c's copy of a loop test has a life of 2: three constants, two moved (func_00192DD0)
 
 Measured with `-dL` dumps (2026-11-10, the controllable's segment walk,
-src/game/controllable.cpp). Retail's outer loop over the segments holds 1.0 (the walk's guard) and
+src/game/player/controllable.cpp). Retail's outer loop over the segments holds 1.0 (the walk's guard) and
 0.0001 (the length test) in f24 and f23, in that order in the preheader, and loads 5.0 in the
 else arm before the divide.
 
@@ -241,7 +241,7 @@ the givs strength_reduce reduced, all before the loop's start; so what the secon
 
 ### Solved: the samples' byte offsets formed before the switch (func_00118988)
 
-SampleScriptAnimation matched on 2026-11-10 (now in src/game/script_builtins.cpp), read from `-dL`
+SampleScriptAnimation matched on 2026-11-10 (now in src/game/script/script_builtins.cpp), read from `-dL`
 dumps:
 
 - **The threshold is 79 here, and the 48 is sixth.** Varying the loop's size with the 48 left
@@ -296,7 +296,7 @@ ChoosePlayerLeapTarget's curve loop, matching/nonmatching/func_001CF158.cpp):
 
 ### Solved: the weight and the limit named at the top of the loop (func_001CF158)
 
-ChoosePlayerLeapTarget matched on 2026-11-09 (src/game/player_target.cpp). The count was
+ChoosePlayerLeapTarget matched on 2026-11-09 (src/game/player/player_target.cpp). The count was
 never the lever; the lifetime was:
 
 - **A movable's lifetime is in luids, not insns.** `threshold * savings * lifetime` uses the
@@ -550,7 +550,7 @@ and not a match:
 
 ### An inline's constant parameter is a variable with a life: the strip loop's UNPACK words (func_00166690)
 
-Matched 2026-11-10 (DrawModelPart, src/game/placed_object_model.cpp; the form found by worker
+Matched 2026-11-10 (DrawModelPart, src/game/render/placed_object_model.cpp; the form found by worker
 w14-1536C8, the mechanism read from w15-166690's `-dL` dump). The part drawer's strip loop is
 333 insns in pass 1 and 304 in pass 2 and makes no call (threshold 160, less 3 a move). Retail's
 preheader holds `&D_002623E0` (s8), the constant 1 (t9, both `q.hi = 1` and `count == 1`) and
@@ -1152,7 +1152,7 @@ kinds of insn are in that count that the final code never shows:
 
 ### A count set in each arm: `li v0,4` at every use, and a bound both loops share (func_001B7280, matched 2026-11-12)
 
-CanFlashlightGuardSeeTarget (src/game/flashlight_guard.cpp) allocates `n << 4` bytes, walks n
+CanFlashlightGuardSeeTarget (src/game/enemies/flashlight_guard.cpp) allocates `n << 4` bytes, walks n
 corners and then tests n spans, and retail never folds the 4: `li v0,4; sll a0,v0,4`, `li v0,4;
 blez v0`, `li s1,4` for the first loop's counter, `slti s2,s1,4` in the second. Read from the
 `-dl -dg` dumps and local-alloc.c, global.c, reload1.c, jump.c and gcse.c of GCC 2.95.3:
@@ -1245,11 +1245,11 @@ vf31. Three near misses whose notes all read "a life-1 constant moved out of a l
   func_001CC120 and func_001DDE90 at 16 already (T = 80), fourteen more by 20, and every one
   of them by 30 (func_00138C00 only there). Those functions hold retail's decisions of a
   threshold of 79 to 93 the same way the three above hold 94.
-- **Both kinds sit in one file.** src/game/vehicle.cpp has func_001D66A8 (matches up to
+- **Both kinds sit in one file.** src/game/minigames/vehicle.cpp has func_001D66A8 (matches up to
   N = 28), func_001D7778 (up to 16 to 19) and func_001D9AC8 (up to 24 or 25) around
   func_001D9488 (30 or 31 only), all four methods of the vehicle's family;
-  src/game/placed_object.cpp has func_00127B20 (up to 20 or 21) and func_0012CD78 (up to 24 or
-  25) before func_00130C58, which is its last function. src/game/particle_system.cpp has
+  src/game/objects/placed_object.cpp has func_00127B20 (up to 20 or 21) and func_0012CD78 (up to 24 or
+  25) before func_00130C58, which is its last function. src/game/effects/particle_system.cpp has
   no function that changes for any N from 15 to 31, so its row in config/cflags.tsv now reads
   vf30 and func_0013AD80 is matched there; nothing else in the build moves.
 - **What can make the threshold differ, read from regclass.c.** `n_non_fixed_regs` is counted

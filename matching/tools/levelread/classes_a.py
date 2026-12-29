@@ -13,77 +13,77 @@ from .registry import loader
 
 @loader("LoadPlayer")
 def load_player(s, obj, ctx):
-    """LoadPlayer (src/game/player.cpp)."""
+    """LoadPlayer (src/game/player/player.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadAgent")
 def load_agent(s, obj, ctx):
-    """LoadAgent (src/game/agent.cpp)."""
+    """LoadAgent (src/game/enemies/agent.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadMuggshotBoss")
 def load_muggshot_boss(s, obj, ctx):
-    """LoadMuggshotBoss (src/game/muggshot_boss.cpp)."""
+    """LoadMuggshotBoss (src/game/enemies/muggshot_boss.cpp)."""
     load_agent(s, obj, ctx)
 
 
 @loader("LoadMzRubyBoss")
 def load_mz_ruby_boss(s, obj, ctx):
-    """LoadMzRubyBoss (src/game/mz_ruby_boss.cpp)."""
+    """LoadMzRubyBoss (src/game/enemies/mz_ruby_boss.cpp)."""
     load_agent(s, obj, ctx)
 
 
 @loader("LoadMzRubyDodgeCollider")
 def load_mz_ruby_dodge_collider(s, obj, ctx):
-    """LoadMzRubyDodgeCollider (src/game/mz_ruby_boss.cpp)."""
+    """LoadMzRubyDodgeCollider (src/game/enemies/mz_ruby_boss.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadSubmarine")
 def load_submarine(s, obj, ctx):
-    """LoadSubmarine (src/game/submarine.cpp)."""
+    """LoadSubmarine (src/game/minigames/submarine.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadSwampSkiff")
 def load_swamp_skiff(s, obj, ctx):
-    """LoadSwampSkiff (src/game/swamp_skiff.cpp)."""
+    """LoadSwampSkiff (src/game/minigames/swamp_skiff.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadBreakable")
 def load_masked_collider(s, obj, ctx):
-    """LoadBreakable (src/game/breakable.cpp); the receiver lookup reads nothing."""
+    """LoadBreakable (src/game/objects/breakable.cpp); the receiver lookup reads nothing."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadSwitch")
 def load_switch(s, obj, ctx):
-    """LoadSwitch (src/game/switch.cpp)."""
+    """LoadSwitch (src/game/objects/switch.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadTriggerVolume")
 def load_trigger_volume(s, obj, ctx):
-    """LoadTriggerVolume (src/game/switch.cpp)."""
+    """LoadTriggerVolume (src/game/objects/switch.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadCollectible")
 def load_collectible(s, obj, ctx):
-    """LoadCollectible (src/game/collectible.cpp)."""
+    """LoadCollectible (src/game/objects/collectible.cpp)."""
     common.load_collider(s, obj, ctx)
 
 
 @loader("LoadClueBottle")
 def load_clue_bottle(s, obj, ctx):
-    """LoadClueBottle (src/game/collectible.cpp); the keyframe lookup reads nothing."""
+    """LoadClueBottle (src/game/objects/collectible.cpp); the keyframe lookup reads nothing."""
     load_collectible(s, obj, ctx)
 
 
 @loader("LoadLaser")
 def load_laser(s, obj, ctx):
-    """LoadLaser (src/game/security_device.cpp)."""
+    """LoadLaser (src/game/objects/security_device.cpp)."""
     common.load_collider(s, obj, ctx)

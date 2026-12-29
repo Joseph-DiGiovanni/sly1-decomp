@@ -2,16 +2,16 @@
 /* The pad library: opens the slots of the two pad ports, reads what the IOP's pad module reports of
  * their controllers and sends the module requests. */
 #include "common.h"
-#include "remote_call_client.h"
+#include "sdk/remote_call_client.h"
 #include "system.h"
-#include "pad_library.h"
-#include "iop_dma_transfer.h"
-#include "iop_reset.h"
-#include "text_format.h"
-#include "memory_copy.h"
-#include "memory_set.h"
-#include "pad.h"
-#include "remote_call.h"
+#include "sdk/pad_library.h"
+#include "sdk/iop_dma_transfer.h"
+#include "sdk/iop_reset.h"
+#include "system/text_format.h"
+#include "sdk/memory_copy.h"
+#include "sdk/memory_set.h"
+#include "sdk/pad.h"
+#include "sdk/remote_call.h"
 #include "kernel_calls.h"
 
 /* A slot of a port. */

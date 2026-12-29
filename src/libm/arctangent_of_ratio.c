@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The arctangent of y / x for floats (atan2f). */
-#include "math_error.h"
-#include "arctangent_of_ratio.h"
-#include "arctangent_of_ratio_kernel.h"
-#include "error_mode.h"
-#include "is_not_a_number.h"
+#include "libm/math_error.h"
+#include "libm/arctangent_of_ratio.h"
+#include "libm/arctangent_of_ratio_kernel.h"
+#include "libm/error_mode.h"
+#include "libm/is_not_a_number.h"
 
 /* In radians, -pi to pi, by the quadrant of the point (x, y). A domain error for two zeros. */
 f32 ArctangentOfRatio(f32 y, f32 x)

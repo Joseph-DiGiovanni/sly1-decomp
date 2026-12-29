@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: CC0-1.0
 // The C library's memory fill.
 #include "common.h"
-#include "dword_bytes.h"
+#include "sdk/dword_bytes.h"
 #include "u128.h"
 #include "unaligned_word.h"
-#include "memory_set.h"
+#include "sdk/memory_set.h"
 
 // The doubleword in both halves of a quadword.
 static __inline__ u128 RepeatDword(u64 value)

@@ -4,9 +4,9 @@
 // assembly, made from the structure below: C has no form for eret, COP0's registers, the 128-bit general
 // registers or HI1, LO1 and SA.
 #include "common.h"
-#include "syscall_patch_slot.h"
+#include "sdk/syscall_patch_slot.h"
 #include "u128.h"
-#include "global_constructors.h"
+#include "sdk/global_constructors.h"
 
 extern void* g_constructorList[];
 

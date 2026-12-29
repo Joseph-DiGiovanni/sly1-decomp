@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
 # The kernel call stubs of src/sdk/iop_reset.cpp.
 
-	.include "syscall_stub.inc"
+	.include "sdk/syscall_stub.inc"
 
 	.set noreorder
 	.text

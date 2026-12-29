@@ -3,10 +3,10 @@
 // predictions and the residual together.
 #include "common.h"
 #include "ee_registers.h"
-#include "mpeg_decoder.h"
-#include "mpeg_ipu_decode.h"
-#include "mpeg_macroblock.h"
-#include "mpeg_motion_compensation.h"
+#include "sdk/mpeg_decoder.h"
+#include "sdk/mpeg_ipu_decode.h"
+#include "sdk/mpeg_macroblock.h"
+#include "sdk/mpeg_motion_compensation.h"
 
 // The routines that predict a block, by whether the vector has a vertical (1) and a horizontal (2) half
 // pixel and whether the block is averaged with the prediction before it (4).

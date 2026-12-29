@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The remainder of x / y for floats (fmodf). */
-#include "math_error.h"
-#include "error_mode.h"
-#include "float_remainder.h"
-#include "float_remainder_kernel.h"
-#include "is_not_a_number.h"
+#include "libm/math_error.h"
+#include "libm/error_mode.h"
+#include "libm/float_remainder.h"
+#include "libm/float_remainder_kernel.h"
+#include "libm/is_not_a_number.h"
 
 /* The remainder has the sign of x. A domain error when y is zero. */
 f32 FloatRemainder(f32 x, f32 y)

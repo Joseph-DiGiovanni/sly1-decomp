@@ -35,9 +35,9 @@ Paths are relative to the repository's root.
 | `link/sly1.ld`, `link/aliases.ld` | the linker script: the sections and the stack, heap and `_gp` symbols (`sly1.ld`), and the names the compiler's runtime goes by (`aliases.ld`) | by hand |
 | `config/cflags.tsv` | the compiler and the flags for each source file | by hand |
 | `config/modern_baseline.tsv` | the port errors each file may still have in the modern compiler's check | `tools/modern_check.py --baseline` |
-| `include/<file>.h` | a source file's header: its types and constants, then the prototype of every free function the file defines and an `extern` declaration of every global, each once and spelled as in the definition, then its inline functions. What only PAL has is declared under `#ifdef VERSION_EU`; what both have with another type in PAL, once per version. A file includes the header and declares nothing of another file's itself. What a header cannot declare (a type that is the source file's own) and the few exceptions, each with its reason, are in `tools/headers.py left` | by hand; `tools/headers.py check` compares them with the definitions |
-| `include/` | besides, headers for the types several files share | by hand |
-| `src/game/<name>.cpp` | the game's C++, one file per source file of the original game | you |
+| `include/<area>/<file>.h` | a source file's header: its types and constants, then the prototype of every free function the file defines and an `extern` declaration of every global, each once and spelled as in the definition, then its inline functions. What only PAL has is declared under `#ifdef VERSION_EU`; what both have with another type in PAL, once per version. A file includes the header and declares nothing of another file's itself. What a header cannot declare (a type that is the source file's own) and the few exceptions, each with its reason, are in `tools/headers.py left` | by hand; `tools/headers.py check` compares them with the definitions |
+| `include/` | besides, headers for the types several files share, in the folder of the area they belong to; at the top of `include/`, those every area uses (`common.h`, `vu0.h`, the hardware's registers) | by hand |
+| `src/game/<area>/<name>.cpp` | the game's C++, one file per source file of the original game, in the folder of its area: `system` (memory, threads, streams, the pads, the memory card), `math`, `audio`, `physics`, `animation`, `camera`, `render`, `effects`, `ui`, `script`, `world` (the level, its load and its tables), `objects`, `enemies`, `minigames` and `player` | you |
 | `src/sdk/<name>.{c,cpp}` | Sony's libraries and the compiler's runtime, with the compiler named per file in `config/cflags.tsv` (docs/TOOLCHAIN.md) | you |
 | `src/libm/<name>.c` | the math library, compiled with Sony's Linux 2.9-ee-991111-01 (docs/TOOLCHAIN.md) | you |
 | `src/game/`, `src/sdk/` under `VERSION_EU` | PAL's code, in the shared file at the smallest unit that differs: a few lines of a body, a whole definition (`#ifdef VERSION_EU`, PAL's, `#else`, US's, `#endif`), what only one version has (`#ifdef`/`#ifndef VERSION_EU` where that version has it); types and constants that differ are defined per version in their headers or at the file's top (matching/docs/VERSIONS.md, "PAL's own C") | you |
@@ -100,7 +100,7 @@ done: `master` is the authority.
   your contributor has exactly one comment in the issue, and add it if missing. Edit that comment
   in place. Never edit another person's comment.
 - **Your own reservations only.** Put the scope first: one or a few source files
-  (`src/game/agent.cpp`), then single functions where a file scope would be too large. Do not
+  (`src/game/enemies/agent.cpp`), then single functions where a file scope would be too large. Do not
   copy or summarize other people's reservations.
 - **A cap of 500 unfinished functions per contributor**, counting all branches, worktrees and
   agents. Functions already on `master` are not counted; local matches and open pull requests are.

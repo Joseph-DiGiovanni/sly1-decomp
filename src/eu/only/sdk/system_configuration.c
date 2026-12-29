@@ -2,8 +2,8 @@
 /* The console's language, for the game's first choice of one: from the console's settings, or fixed
  * for the consoles of developers, which the version of the ROM tells. */
 #include "common.h"
-#include "iop_file_client.h"
-#include "text_format.h"
+#include "sdk/iop_file_client.h"
+#include "system/text_format.h"
 #include "kernel_calls.h"
 
 #define FILE_OPEN_READ 1

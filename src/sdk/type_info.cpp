@@ -5,8 +5,8 @@
 #include "placement.h"
 #include "new.h"
 #pragma implementation "typeinfo.h"
-#include "typeinfo.h"
-#include "string_compare.h"
+#include "sdk/typeinfo.h"
+#include "sdk/string_compare.h"
 
 type_info::~type_info()
 {

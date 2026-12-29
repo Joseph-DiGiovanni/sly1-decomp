@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The C library's abort. */
-#include "entry.h"
-#include "signal.h"
+#include "sdk/entry.h"
+#include "sdk/signal.h"
 
 #define SIGNAL_ABORT 6
 #define ABORT_EXIT_STATUS 1

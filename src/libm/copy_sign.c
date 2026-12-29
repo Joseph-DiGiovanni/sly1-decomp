@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* A float with the sign of another (copysignf). */
 #include "common.h"
-#include "float_bits.h"
-#include "copy_sign.h"
+#include "libm/float_bits.h"
+#include "libm/copy_sign.h"
 
 /* The magnitude of x with the sign of y. */
 f32 CopySign(f32 x, f32 y)

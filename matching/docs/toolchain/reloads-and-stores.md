@@ -230,7 +230,7 @@ Read further with matching/tools/globalalloc.py, matching/tools/sched1.py, reloa
 
 ### A second spill register from a rematerialized constant (func_0014C858)
 
-ChickenHuntManager's agent placement (src/game/chicken_hunt.cpp), read from `-dL -dS -dl -dg` dumps
+ChickenHuntManager's agent placement (src/game/minigames/chicken_hunt.cpp), read from `-dL -dS -dl -dg` dumps
 (2026-11-10):
 
 - **The sign: four reloads in v1 where ours has v0.** Retail's posp output reload, the first
@@ -368,7 +368,7 @@ binocucom.cpp ends with four: `g_binocucomTopEdge`, `g_binocucomBottomEdge`, `g_
 and `g_binocucomCompassLabelWidth`, which retail has in that order, the last at 0x280 of the file's
 `.data`. The type of the first three is the file's own, so a header could declare the fourth alone.
 With that one `extern` written, the fourth comes first, at 0x1E8, and the file's `.data` is 4 bytes
-shorter. So include/binocucom.h leaves it out, and tools/headers.py names it in `UNDECLARED`.
+shorter. So include/ui/binocucom.h leaves it out, and tools/headers.py names it in `UNDECLARED`.
 
 ### A word store without the structure flag: `*(u32*)&color` (func_0016B4A0, 2026-12-24)
 
