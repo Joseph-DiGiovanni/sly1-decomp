@@ -131,12 +131,11 @@ void ComputeTargetArc(Player* self, TargetHit* target, f32 duration, Vec4* outLa
     // The target moves on during the leap
     endVelocity = g_zeroVector;
     TransformStateAhead(parent, NULL, duration, &endPos, NULL, &endVelocity, NULL);
-    u128 end = Vu0::Add(Vu0::Q(endPos), Vu0::Q(endOffset));
-    u128 launch = Vu0::MulAddX(Vu0::DivX(Vu0::Sub(end, Vu0::Q(self->worldPos)), Vu0::Scalar(duration)),
-                               Vu0::Q(self->gravity), Vu0::Scalar(duration * -0.5f));
-    Vu0::Q(endPos) = end;
-    Vu0::Q(launchVelocity) = launch;
-    Vu0::Q(endVelocity) = Vu0::MulAddX(launch, Vu0::Q(self->gravity), Vu0::Scalar(duration));
+    Vu0::Q(endPos) = Vu0::Add(Vu0::Q(endPos), Vu0::Q(endOffset));
+    Vu0::Q(launchVelocity) = Vu0::MulAddX(Vu0::DivX(Vu0::Sub(Vu0::Q(endPos), Vu0::Q(self->worldPos)),
+                                                    Vu0::Scalar(duration)),
+                                          Vu0::Q(self->gravity), Vu0::Scalar(duration * -0.5f));
+    Vu0::Q(endVelocity) = Vu0::MulAddX(Vu0::Q(launchVelocity), Vu0::Q(self->gravity), Vu0::Scalar(duration));
     if (outLaunchVelocity) {
         *outLaunchVelocity = launchVelocity;
     }
