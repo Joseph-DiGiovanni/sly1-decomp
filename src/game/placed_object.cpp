@@ -1043,7 +1043,7 @@ static inline void UpdateMorphWeights(PlacedObject* self)
     }
 }
 
-// Queues a part's request, its transform turned for it alone by the part's extra matrix and to face the camera.
+// Queues a part's request. The part's own matrix and the turn that faces it to the camera apply to this request alone.
 static inline void QueueModelPart(PlacedObject* self, Camera* camera, const ModelPart* part, ModelPartRequest* request)
 {
     if (part->matrix || part->cameraFacing) {
@@ -2359,8 +2359,8 @@ void EnsureTargetAimSource(PlacedObject* self)
 }
 
 // Chooses which of the object's pose sources gives each part of its pose: the first one whose mode for the
-// part is set. When the position or rotation source changes, the object is no longer at rest, and is to
-// reach the new source again.
+// part is set. When the position or rotation source changes, the object no longer counts as at rest, and a ramp
+// toward the new source starts over.
 void ChooseActivePoseSources(PlacedObject* self)
 {
     PoseSource* positionSource = NULL;
@@ -2453,6 +2453,7 @@ void InsertPoseSource(PlacedObject* self, PoseSource* source)
     self->descriptor()->chooseActivePoseSources(self);
 }
 
+// The room SortPoseSources has for an object's pose sources; nothing checks it.
 #define MAX_SORTED_POSE_SOURCES 16
 
 // Re-inserts the object's pose sources into its list so they are ordered by key, largest first
@@ -2478,8 +2479,8 @@ void SortPoseSources(PlacedObject* self)
     EndListWalk(&walk);
 }
 
-// The animation player on the game's clock started for the object: of the animation animationId, or any for
-// OBJECT_ID_NONE. Null when there is none.
+// Finds an animation player on the game's clock that was started for the object: one of the animation animationId,
+// or any for OBJECT_ID_NONE. Null when there is none.
 AnimationPlayer* FindObjectAnimationPlayer(PlacedObject* self, s32 animationId)
 {
     SimpleListWalk<AnimationPlayer> walk;
@@ -2492,7 +2493,7 @@ AnimationPlayer* FindObjectAnimationPlayer(PlacedObject* self, s32 animationId)
     return NULL;
 }
 
-// The state walker of the object: on the graph of graphId, or any for OBJECT_ID_NONE. Null when
+// Finds a state walker of the object: the one on the graph graphId, or any for OBJECT_ID_NONE. Null when
 // there is none.
 StateWalker* FindObjectStateWalker(PlacedObject* self, s32 graphId)
 {
@@ -2505,8 +2506,8 @@ StateWalker* FindObjectStateWalker(PlacedObject* self, s32 graphId)
     return NULL;
 }
 
-// The animation player that poses the object or the nearest object above it that one poses, or
-// null.
+// Finds the animation player that poses the object, or else the nearest object above it that has one. Null when
+// none has.
 AnimationPlayer* FindDrivingAnimationPlayer(PlacedObject* object)
 {
     for (; object; object = object->parent) {
@@ -2546,7 +2547,7 @@ s32 IsObjectTreeAtRest(PlacedObject* self)
     return 1;
 }
 
-// The object moved: its root is no longer at rest.
+// Starts the count of frames the object's root has been at rest again, as the object moved.
 void ResetRootRestFrames(PlacedObject* self)
 {
     if (self->root) {
@@ -2573,7 +2574,7 @@ static inline void StoreOwnRamp(RampProfile** ramp, RampProfile* defaultRamp, co
     **ramp = *profile;
 }
 
-// Makes out a ramp with its speeds and acceleration times scale.
+// Sets out to profile, with its speeds and acceleration times scale.
 static inline void ScaleRampSpeeds(RampProfile* out, const RampProfile& profile, f32 scale)
 {
     out->ramp.maxSpeed = profile.ramp.maxSpeed * scale;
@@ -2683,26 +2684,26 @@ void SetRotationRamp(PlacedObject* self, RampProfile* profile)
     StoreOwnRamp(&self->rotationRamp, &g_defaultRotationRamp, profile);
 }
 
-// Sets the mode a new position source of the object's is given.
+// Sets the mode the object gives to a new position source.
 void SetDefaultPositionMode(PlacedObject* self, s8 mode)
 {
     self->defaultPositionMode = mode;
 }
 
-// Sets the mode a new rotation source of the object's is given.
+// Sets the mode the object gives to a new rotation source.
 void SetDefaultRotationMode(PlacedObject* self, s8 mode)
 {
     self->defaultRotationMode = mode;
 }
 
-// Pulls the object back to its own place on its position spring, or not: the rest pose source's
+// Sets whether the position spring pulls the object back to its own place, through the rest pose source's
 // position mode.
 void SetRestPositionEnabled(PlacedObject* self, s32 enabled)
 {
     SetRestPositionMode(self, enabled ? POSE_SOURCE_MODE_SPRING : POSE_SOURCE_MODE_UNSET);
 }
 
-// Keeps the object's activation group running wherever the camera is, or not.
+// Sets whether the object's activation group runs wherever the camera is.
 void SetGroupAlwaysActive(PlacedObject* self, s32 enabled)
 {
     SetGroupActivityMode(self, enabled ? PLACED_GROUP_MODE_FORCE_ON : PLACED_GROUP_MODE_NEAR_CAMERA);
@@ -2729,7 +2730,7 @@ void SetRestPositionMode(PlacedObject* self, s32 mode)
     self->descriptor()->chooseActivePoseSources(self);
 }
 
-// Turns the object back to its own rotation on its rotation spring, or not: the rest pose source's
+// Sets whether the rotation spring turns the object back to its own rotation, through the rest pose source's
 // rotation mode.
 void SetRestRotationEnabled(PlacedObject* self, s32 enabled)
 {
@@ -2888,7 +2889,7 @@ void ClearAimHold(PlacedObject* self)
     self->targetAimSource->hold = 0;
 }
 
-// Has the object keep the rotation it has instead of following its aim.
+// Stops the aim from turning the object, which keeps the rotation it has.
 void SetAimHold(PlacedObject* self)
 {
     self->targetAimSource->hold = 1;
