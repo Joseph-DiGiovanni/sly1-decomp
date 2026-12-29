@@ -187,7 +187,8 @@ void SetAlarmState(Alarm* self, s32 state)
         ResetAlarmDevices(self);
         break;
     case ALARM_STATE_DISABLED:
-        // The walker jumps to its node. The script is told whether the alarm was disabled before a reload.
+        // The walker jumps to its node. The script is told whether the alarm had been disabled before: its flag stays
+        // set, and a checkpoint keeps it for the next try at the level.
         if (self->walker) {
             TeleportStateWalker(self->walker, ALARM_KEY_DISABLED);
         }
