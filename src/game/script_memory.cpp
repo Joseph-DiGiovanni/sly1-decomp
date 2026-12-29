@@ -300,20 +300,22 @@ void ReleaseTriplePayload(ScriptFloatTriple* payload)
     ReleasePayloadRef(&g_triplePayloadPool, g_triplePayloadRefCounts, payload);
 }
 
-// Sets up a pool of *capacity payloads and their reference counts, all zero.
-static inline void InitPayloadPool(FreeListPool* pool, s32 slotSize, s32* capacity, u8** refCounts)
+// Sets up a pool of `capacity` payloads and their reference counts, all zero.
+static inline void InitPayloadPool(FreeListPool* pool, s32 slotSize, const s32& capacity, u8** refCounts)
 {
-    InitSlotPool(pool, slotSize, *capacity);
-    *refCounts = (u8*)AllocateZeroedFrontMemory(*capacity);
+    InitSlotPool(pool, slotSize, capacity);
+    *refCounts = (u8*)AllocateZeroedFrontMemory(capacity);
 }
 
 void InitPayloadPools(void)
 {
-    InitPayloadPool(&g_vectorPayloadPool, sizeof(Vec4), &g_vectorPayloadCapacity, &g_vectorPayloadRefCounts);
-    InitPayloadPool(&g_matrixPayloadPool, sizeof(Mat4A), &g_matrixPayloadCapacity, &g_matrixPayloadRefCounts);
-    InitPayloadPool(&g_quadraticPayloadPool, sizeof(PaddedQuadratic), &g_quadraticPayloadCapacity, &g_quadraticPayloadRefCounts);
-    InitPayloadPool(&g_pairPayloadPool, sizeof(ScriptFloatPair), &g_pairPayloadCapacity, &g_pairPayloadRefCounts);
-    InitPayloadPool(&g_triplePayloadPool, sizeof(ScriptFloatTriple), g_triplePayloadCapacity, &g_triplePayloadRefCounts);
+    InitPayloadPool(&g_vectorPayloadPool, sizeof(Vec4), g_vectorPayloadCapacity, &g_vectorPayloadRefCounts);
+    InitPayloadPool(&g_matrixPayloadPool, sizeof(Mat4A), g_matrixPayloadCapacity, &g_matrixPayloadRefCounts);
+    InitPayloadPool(&g_quadraticPayloadPool, sizeof(PaddedQuadratic), g_quadraticPayloadCapacity,
+                    &g_quadraticPayloadRefCounts);
+    InitPayloadPool(&g_pairPayloadPool, sizeof(ScriptFloatPair), g_pairPayloadCapacity, &g_pairPayloadRefCounts);
+    InitPayloadPool(&g_triplePayloadPool, sizeof(ScriptFloatTriple), g_triplePayloadCapacity[0],
+                    &g_triplePayloadRefCounts);
 }
 
 // Nothing to do, as for the entry pools.
