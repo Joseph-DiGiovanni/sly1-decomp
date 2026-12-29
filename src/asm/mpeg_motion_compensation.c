@@ -157,32 +157,11 @@ static __inline__ u128 SubH(u128 a, u128 b)
     return r;
 }
 
-// Each halfword shifted right by 1, 2, 8 or 15: psrlh.
-static __inline__ u128 ShiftRightH1(u128 v)
+// Each halfword shifted right by a constant number of bits: psrlh.
+static __inline__ u128 ShiftRightH(u128 v, s32 bits)
 {
     u128 r;
-    __asm__("psrlh %0, %1, 1" : "=r"(r) : "r"(v));
-    return r;
-}
-
-static __inline__ u128 ShiftRightH2(u128 v)
-{
-    u128 r;
-    __asm__("psrlh %0, %1, 2" : "=r"(r) : "r"(v));
-    return r;
-}
-
-static __inline__ u128 ShiftRightH8(u128 v)
-{
-    u128 r;
-    __asm__("psrlh %0, %1, 8" : "=r"(r) : "r"(v));
-    return r;
-}
-
-static __inline__ u128 ShiftRightH15(u128 v)
-{
-    u128 r;
-    __asm__("psrlh %0, %1, 15" : "=r"(r) : "r"(v));
+    __asm__("psrlh %0, %1, %2" : "=r"(r) : "r"(v), "i"(bits));
     return r;
 }
 
@@ -255,13 +234,13 @@ static __inline__ u128 BytesLowOf(u64 v)
 // 1 in each halfword.
 static __inline__ u128 OnesH(void)
 {
-    return ShiftRightH15(AllBits());
+    return ShiftRightH(AllBits(), 15);
 }
 
 // (a + b + 1) >> 1 in each halfword, the sum wrapping at 16 bits.
 static __inline__ u128 AverageH(u128 a, u128 b, u128 ones)
 {
-    return ShiftRightH1(AddH(AddH(a, b), ones));
+    return ShiftRightH(AddH(AddH(a, b), ones), 1);
 }
 
 // The same, adding the 1 only where the 16-bit sum is positive as a signed halfword: subtracting
@@ -270,7 +249,7 @@ static __inline__ u128 AveragePositiveH(u128 a, u128 b)
 {
     u128 sum = AddH(a, b);
 
-    return ShiftRightH1(SubH(sum, PositiveH(sum)));
+    return ShiftRightH(SubH(sum, PositiveH(sum)), 1);
 }
 
 // A luma row's 16 source pixels: the 32 bytes of the two columns' rows from the offset (set by
@@ -561,8 +540,8 @@ void FetchLumaBlockHalfBoth(MpegBlockPart* part)
                 LumaRowPairs(src0, src1, shift, &lo, &hi, &rightLo, &rightHi);
                 lo = AddH(lo, rightLo);
                 hi = AddH(hi, rightHi);
-                QUAD(dst) = ShiftRightH2(AddH(AddH(aboveLo, lo), twos));
-                QUAD(dst + 16) = ShiftRightH2(AddH(AddH(aboveHi, hi), twos));
+                QUAD(dst) = ShiftRightH(AddH(AddH(aboveLo, lo), twos), 2);
+                QUAD(dst + 16) = ShiftRightH(AddH(AddH(aboveHi, hi), twos), 2);
                 aboveLo = lo;
                 aboveHi = hi;
                 dst += 2 * stride;
@@ -600,7 +579,7 @@ static __inline__ void FetchChromaComponentHalfBoth(MpegBlockPart* part, s32 com
                 src1 += stride;
                 ChromaRowPairs(src0, src1, sa, &pixels, &right);
                 sums = AddH(pixels, right);
-                QUAD(dst) = ShiftRightH2(AddH(AddH(above, sums), twos));
+                QUAD(dst) = ShiftRightH(AddH(AddH(above, sums), twos), 2);
                 above = sums;
                 dst += 2 * stride;
             } while (--rows > 0);
@@ -865,8 +844,8 @@ void BlendLumaBlockHalfBoth(MpegBlockPart* part)
                 LumaRowPairs(src0, src1, shift, &lo, &hi, &rightLo, &rightHi);
                 lo = AddH(lo, rightLo);
                 hi = AddH(hi, rightHi);
-                QUAD(dst) = AverageH(QUAD(dst), ShiftRightH2(AddH(AddH(aboveLo, lo), rounding)), ones);
-                QUAD(dst + 16) = AverageH(QUAD(dst + 16), ShiftRightH2(AddH(AddH(aboveHi, hi), rounding)), ones);
+                QUAD(dst) = AverageH(QUAD(dst), ShiftRightH(AddH(AddH(aboveLo, lo), rounding), 2), ones);
+                QUAD(dst + 16) = AverageH(QUAD(dst + 16), ShiftRightH(AddH(AddH(aboveHi, hi), rounding), 2), ones);
                 rounding = ones;
                 aboveLo = lo;
                 aboveHi = hi;
@@ -905,7 +884,7 @@ static __inline__ void BlendChromaComponentHalfBoth(MpegBlockPart* part, s32 com
                 src1 += stride;
                 ChromaRowPairs(src0, src1, sa, &pixels, &right);
                 sums = AddH(pixels, right);
-                QUAD(dst) = AveragePositiveH(QUAD(dst), ShiftRightH2(AddH(AddH(above, sums), twos)));
+                QUAD(dst) = AveragePositiveH(QUAD(dst), ShiftRightH(AddH(AddH(above, sums), twos), 2));
                 above = sums;
                 dst += 2 * stride;
             } while (--rows > 0);
@@ -940,7 +919,7 @@ static __inline__ u128 ClampRow(u128 lo, u128 hi, u128 max)
 // runs while others' loads complete.
 void AddAndClampMacroblock(u8* destination, const u8* prediction, const u8* residual)
 {
-    u128 max = ShiftRightH8(AllBits());     // 255 in each halfword
+    u128 max = ShiftRightH(AllBits(), 8);     // 255 in each halfword
     s32 i;
 
     for (i = 0; i < MACROBLOCK_ROWS; i += 4) {
@@ -968,7 +947,7 @@ void AddAndClampMacroblock(u8* destination, const u8* prediction, const u8* resi
 // before any is written.
 void ClampMacroblock(u8* destination, const u8* buffer)
 {
-    u128 max = ShiftRightH8(AllBits());     // 255 in each halfword
+    u128 max = ShiftRightH(AllBits(), 8);     // 255 in each halfword
     s32 i;
 
     for (i = 0; i < MACROBLOCK_ROWS; i += 4) {
