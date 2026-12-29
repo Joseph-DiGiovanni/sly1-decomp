@@ -386,18 +386,15 @@ void* FindHandlerAndRestoreRegisters(EhContext* context, void* startAddress, Unw
     s32 handler = 0;
     s32 resuming = context->resumeSpan != NULL;
     ExceptionRecordHeader* exception = context->active;
-    s32 isCleanup;
+    s32 isCleanup = 0;
     s32 cleanupHandler;
     CodeAddress* cleanupPc;
-    s32 onlyCleanups;
-    s32 cleanupFound;
+    s32 onlyCleanups = 0;
+    s32 cleanupFound = 0;
     s32 i;
 
     /* Look for a frame whose function has a handler that takes the exception, and keep the first with a
      * cleanup on the way. */
-    onlyCleanups = 0;
-    cleanupFound = 0;
-    isCleanup = 0;
     for (;;) {
         UnwindState* inner = frame;
         s32 isSpanTable;
