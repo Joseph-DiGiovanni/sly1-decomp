@@ -586,7 +586,7 @@ void DrawClueBottleTree(ClueBottle* self, Camera* camera, FadedTransform* transf
             self->cycleTime -= 2.0f * self->halfCycle;
         }
         // Forward through the keyframes in the first half of the cycle, back in the second.
-        s32 index = (s32)((f32)self->keyframeCount * self->cycleTime / self->halfCycle);
+        s32 index = (s32)(self->keyframeCount * self->cycleTime / self->halfCycle);
         if (index >= self->keyframeCount) {
             index = 2 * self->keyframeCount - 1 - index;
         }
