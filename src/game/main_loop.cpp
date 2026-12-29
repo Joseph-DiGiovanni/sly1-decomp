@@ -53,19 +53,17 @@
 #include "kernel_calls.h"
 #include "vu_programs.h"
 
-#define IOP_MODULE_COUNT 6
-#define STARTUP_INITIALIZER_COUNT 29
 #define STARTUP_UNSHOWN_COUNT 3     // the first initializers, before a loading bar could be drawn
 
 typedef void (*StartupFn)(void);
 
-const char* g_iopModuleNames[IOP_MODULE_COUNT] = {
+const char* g_iopModuleNames[] = {
     "sio2man.irx", "padman.irx", "mcman.irx",
     "mcserv.irx", "libsd.irx", "989snd.irx",
 };
 
 // What startup runs, in order. The last but one opens the title screen.
-StartupFn g_startupInitializers[STARTUP_INITIALIZER_COUNT] = {
+StartupFn g_startupInitializers[] = {
     InitAnimationModule, InitHeap, InitDmaChannels, CreateRenderThread, InitDisplay, LoadIopModules,
     InitDiscAccessModule, ResetDiscSectorCheck, InitPadSystem, RegisterButtonCodes, InitRenderFrames,
     ClearDefaultFont, InitObjectProperties, InitCameraModule, InitSoundSystem, InstallScreenElements,
@@ -158,7 +156,7 @@ void LoadIopModules()
     OpenGameDisc();
     WaitDiscReady(0);
     TestDiscReadDone(1);
-    for (u32 i = 0; i < IOP_MODULE_COUNT; i++) {
+    for (s32 i = 0; i < ARRAY_COUNT(g_iopModuleNames); i++) {
         FormatDiscPath(path, g_iopModuleNames[i], 1);
         while (LoadIopModuleFile(path, 0, NULL) < 0) {
         }
@@ -195,19 +193,19 @@ void RunStartupInitializers(void)
     // The bar would be blue; the rest gray, then yellow and then red while the count stalls.
     InitLoadProgress(&progress, GsColor(0x7F0000), GsColor(0x3F3F3F), GsColor(0x003F3F), GsColor(0x00003F));
 #ifdef VERSION_EU
-    s32 stepsLeft = STARTUP_INITIALIZER_COUNT;
+    s32 stepsLeft = ARRAY_COUNT(g_startupInitializers);
 #else
-    s32 stepsLeft = STARTUP_INITIALIZER_COUNT - STARTUP_UNSHOWN_COUNT;
+    s32 stepsLeft = ARRAY_COUNT(g_startupInitializers) - STARTUP_UNSHOWN_COUNT;
 #endif
     SetScreenOwner(SCREEN_OWNER_STARTUP);
     BeginLoadProgress(&progress);
-    for (u32 i = 0; i < STARTUP_INITIALIZER_COUNT; i++, stepsLeft--) {
+    for (s32 i = 0; i < ARRAY_COUNT(g_startupInitializers); i++, stepsLeft--) {
 #ifdef VERSION_EU
         if (g_gifChannel) {
             UpdateLoadProgress(&progress, stepsLeft);
         }
 #else
-        if ((s32)i >= STARTUP_UNSHOWN_COUNT) {
+        if (i >= STARTUP_UNSHOWN_COUNT) {
             UpdateLoadProgress(&progress, stepsLeft);
         }
 #endif
