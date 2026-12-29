@@ -87,8 +87,8 @@ static inline void DestroyAndClearStateWalker(StateWalker** walker)
     }
 }
 
-// Has the walker head for the state with a key as its object's own state changes, or puts it there at once when the
-// object had no state yet (previousState -1).
+// Sends the walker to the state with a key as its object's own state changes, or puts it there at once when the object
+// had no state yet (previousState -1).
 static inline void SendStateWalker(StateWalker* walker, s32 key, s32 previousState)
 {
     if (previousState == -1) {

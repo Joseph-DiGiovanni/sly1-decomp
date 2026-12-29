@@ -140,7 +140,7 @@ void StepPlayerHurt(Player* self)
     TurnColliderTowardRotation(self, g_gameClock.dt, &self->headingMatrix, &self->turnRamp);
 }
 
-// Has Sly leap to the target he was tossed at and take hold of it.
+// Makes Sly leap to the target he was tossed at and take hold of it.
 static inline void LeapToTossTarget(Player* self)
 {
     BaseObject* target = self->tossTarget.obj;

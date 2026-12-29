@@ -1031,7 +1031,7 @@ void SnapCameraWithoutAngle(Camera* self)
     SnapCamera(self, NULL);
 }
 
-// Has the aim ease from what the camera shows at (screenX, screenY) now to point, for a controller that takes over:
+// Makes the aim ease from what the camera shows at (screenX, screenY) now to point, for a controller that takes over:
 // sets the aim offset to the gap between the two.
 void SetCameraAimOffsetFromScreenPoint(Camera* self, Vec4* point, f32 screenX, f32 screenY)
 {

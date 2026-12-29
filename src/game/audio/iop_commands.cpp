@@ -522,8 +522,8 @@ void StartSoundBankLoad(s32 sector, s32 offset, IopCallbackFn callback, s64 call
     CallSoundBankLoad();
 }
 
-// Has the IOP connect the loaded music banks to their sequences, without which their music does not start. Sent after a
-// bank's load, and after a bank of sound effects is unloaded.
+// Makes the IOP connect the loaded music banks to their sequences, without which their music does not start. Sent after
+// a bank's load, and after a bank of sound effects is unloaded.
 void LinkIopSoundBanks(void)
 {
     QueueIopCommand(IOP_CMD_LINK_BANKS, 0, NULL, NULL, 0);
@@ -1092,8 +1092,8 @@ s32 GetIopRingPosition()
 }
 
 #ifdef VERSION_EU
-// Has the IOP copy the channel block just sent to it into the sound chip's memory, ringPlace bytes into the channels'
-// slots, and waits for it.
+// Makes the IOP copy the channel block just sent to it into the sound chip's memory, ringPlace bytes into the
+// channels' slots, and waits for it.
 void SendIopRingBlock(s32 blockSize, s32 ringPlace)
 {
     s32 args[2];

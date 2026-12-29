@@ -142,7 +142,7 @@ FollowCameraSettings g_playerCameraZoneSettings = {
 };
 RampProfileHead g_railSlideSpeedRamp = { 2500.0f, 0.0f, 1.0f };
 
-// Has the player reach for a hook with the cane.
+// Makes the player reach for a hook with the cane.
 static inline void ReachForHook(Player* self, HookSpot* hook)
 {
     self->swingHook = hook;
@@ -152,7 +152,7 @@ static inline void ReachForHook(Player* self, HookSpot* hook)
     UpdatePlayerAimTarget(self);
 }
 
-// Has the player reach for a climbable with the cane, at an arc length along it.
+// Makes the player reach for a climbable with the cane, at an arc length along it.
 static inline void ReachForClimbable(Player* self, Climbable* climbable, f32 grabLength)
 {
     self->climbable = climbable;

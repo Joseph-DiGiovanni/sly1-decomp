@@ -79,7 +79,7 @@ template <class T> static inline T* FillPayload(T* payload, const void* value)
     return payload;
 }
 
-// Has a property's getter fill a script value's payload and returns the payload.
+// Fills a script value's payload with a property's getter and returns the payload.
 template <class T> static inline T* FillPayloadFromGetter(PropertyGetterFn getter, void* target, T* payload)
 {
     getter(target, payload);

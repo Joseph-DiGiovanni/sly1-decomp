@@ -284,13 +284,13 @@ void RemoveWorldSoundLevel(World* self, SoundLevelEntry* entry)
     ReleaseSoundLevelGradually(entry);
 }
 
-// Has an object show its screen elements from now on, in place of the last one.
+// Sets the object that shows its screen elements from now on, in place of the last one.
 void SetWorldHudOwner(World* self, PlacedObject* owner)
 {
     self->hudOwner = owner;
 }
 
-// Has the object whose turn it is show its screen elements, each frame.
+// Shows the screen elements of the object whose turn it is, each frame.
 void UpdateWorldHud(World* self)
 {
     PlacedObject* owner = self->hudOwner;

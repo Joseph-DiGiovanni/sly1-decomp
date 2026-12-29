@@ -105,7 +105,7 @@ void GetNodeAnchorAndHeading(PlayerCommandQueue* self, BaseObject* node, Vec4* o
     }
 }
 
-// Has the camera look at a node. With a null target the camera goes back to the player, easing over from where it
+// Points the camera at a node. With a null target the camera goes back to the player, easing over from where it
 // looked (poseOffset).
 void SetCommandQueueLookTarget(PlayerCommandQueue* self, BaseObject* target)
 {
@@ -196,7 +196,7 @@ static inline void SetCommandJumpKind(Player* player)
     }
 }
 
-// Has the player make a move, a CommandMove.
+// Makes the player do a move, a CommandMove.
 static inline void MakeCommandMove(Player* player, s32 move)
 {
     switch (move) {
@@ -628,7 +628,7 @@ void ResetPlayerCommandQueue(PlayerCommandQueue* self)
     self->commandCount = 0;
 }
 
-// Has the queue drive the player, from its first command on.
+// Hands the player over to the queue, which starts at its first command.
 void BindPlayerCommandQueue(PlayerCommandQueue* self, Player* player)
 {
     player->commandQueue = self;

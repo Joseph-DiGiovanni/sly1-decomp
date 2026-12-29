@@ -533,7 +533,7 @@ void GetPlacedObjectRotationAhead(PlacedObject* self, f32 lead, Mat3* outRotatio
     }
 }
 
-// Has the owner ramp to the source again, after a change that may have put it off its pose.
+// Makes the owner ramp to the source again, after a change that may have put it off its pose.
 void UnsettlePoseSource(PoseSource* self)
 {
     if (self->positionMode == POSE_SOURCE_MODE_SETTLED) {

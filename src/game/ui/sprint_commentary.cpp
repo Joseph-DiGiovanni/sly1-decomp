@@ -155,7 +155,7 @@ void InitSprintCaption(SprintCaption* self)
     self->hourglass = NULL;
 }
 
-// Has the timer count down. Each alarm set off doubles its speed, until the alarm is disabled while it sounds
+// Makes the timer count down. Each alarm set off doubles its speed, until the alarm is disabled while it sounds
 // (SetAlarmState).
 static inline void UpdateSprintTimerRate()
 {

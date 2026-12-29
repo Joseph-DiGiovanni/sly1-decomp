@@ -30,7 +30,7 @@ void InitOscillator(Oscillator* self)
     self->currentEntry = -1;
 }
 
-// Has an oscillator move a model part: its strips' packets take the oscillator's frames from then on.
+// Attaches a model part to the oscillator that moves it: its strips' packets take the oscillator's frames from then on.
 void AttachPartToOscillator(Oscillator* self, PlacedObject* object, ModelPart* part)
 {
     OscillatedPart* link = part->oscillated;

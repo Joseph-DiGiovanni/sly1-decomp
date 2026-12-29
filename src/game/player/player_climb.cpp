@@ -355,7 +355,7 @@ void PinPlayerToClimbable(Player* self)
     *mirror = *head;
 }
 
-// Has a script drive the climb one way along the climbable, or gives it back to the stick (ClimbDrive). While a script
+// Lets a script drive the climb one way along the climbable, or gives it back to the stick (ClimbDrive). While a script
 // drives him, the pad is taken from the player and the picture is letterboxed.
 void SetPlayerClimbDrive(Player* self, s32 mode)
 {

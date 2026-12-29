@@ -398,8 +398,8 @@ void LimitPointToAimGrid(AimBlendGrid* self, Vec4* target, Vec4* out, AimGridCel
     }
 }
 
-// Has the cane point at an aim spot: at the place where it will be when the cane's move ends, or in the next frame if
-// that is later.
+// Points the cane at an aim spot: at the place where the spot will be when the cane's move ends, or in the next frame
+// if that is later.
 void PoseAimGridAtSpot(Player* self, AimBlendGrid* grid, AimSpot* target)
 {
     Vec4 targetPoint;
@@ -418,7 +418,7 @@ void PoseAimGridAtSpot(Player* self, AimBlendGrid* grid, AimSpot* target)
     BlendAimGridCell(grid, cell, &aimPoint);
 }
 
-// Has the cane point at the place on a climbable's curve nearest the player. The search starts at *curvePos, a length
+// Points the cane at the place on a climbable's curve nearest the player. The search starts at *curvePos, a length
 // along the curve, which then takes the place found.
 void PoseAimGridAtClimbable(Player* self, AimBlendGrid* grid, PathCurveObject* path, f32* curvePos)
 {

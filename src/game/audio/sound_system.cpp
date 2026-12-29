@@ -288,7 +288,7 @@ void ClearStreamVoicePending(s32 reply, s64 callbackArg)
 // Returns whether the stream voice is locked (StartLockedStreamVoice).
 s32 IsStreamVoiceLocked(void) { return g_streamVoiceLocked; }
 
-// Has the IOP stream a voice file at full volume. Returns the voice, 0 on failure. The flags are 0 or
+// Starts streaming a voice file at full volume. Returns the voice, 0 on failure. The flags are 0 or
 // STREAM_VOICE_CUED.
 static inline s32 StartStreamFromFile(const DiscFileRange& file, s32 flags)
 {
@@ -400,7 +400,7 @@ void ApplyPlayingSoundVolumePan(PlayingSound* self)
     SetVoiceVolumePan(self->voice, volume, panAngle);
 }
 
-// Has the stream voice heard from an object, within the given ranges (Carmelita's shouts). Without
+// Places the stream voice at an object, to be heard within the given ranges (Carmelita's shouts). Without
 // a handle for the caller the sound is left to play out by itself.
 void PlaceStreamVoiceAtObject(PlacedObject* object, PlayingSound** handle, f32 farRange, f32 nearRange)
 {

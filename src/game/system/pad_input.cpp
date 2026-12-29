@@ -240,7 +240,7 @@ void InitPadRecord(PadRecord* self, s32 port, s32 slot)
     self->patternsEnabled = 1;
 }
 
-// Has vibration byte i drive motor i, for the first count motors. Returns 1 when the request is on its way.
+// Assigns vibration byte i to motor i, for the first count motors. Returns 1 when the request is on its way.
 static inline s32 MapPadMotors(PadRecord* self, s32 count)
 {
     u8 actuators[PAD_ACTUATOR_BYTES];
@@ -483,7 +483,7 @@ static inline void ReadPadStick(PadRecord* self, PadStick* stick, u8 rawX, u8 ra
                     &stick->active, stick->ranges);
 }
 
-// Has the d-pad stand in for the left stick, which must be centered: pushes it all the way in the direction held.
+// Lets the d-pad stand in for the left stick, which must be centered: pushes it all the way in the direction held.
 static inline void PushStickByDpad(PadRecord* self)
 {
     if ((self->buttons & PAD_BUTTON_LEFT) != 0) {
@@ -808,7 +808,7 @@ void ShowPasswordMessage(s32)
     }
 }
 
-// Has the pad watch for all the game's button codes.
+// Registers all the game's button codes with the pad.
 void RegisterButtonCodes(void)
 {
     AddButtonCode(&g_reloadButtonCode);

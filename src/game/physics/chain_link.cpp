@@ -215,7 +215,7 @@ void SimulateChain(ChainLink* self)
     RecomputeObjectFrame(self->steps[first - 1].node);
 }
 
-// Has the chain start again from where its objects are when its head is moved.
+// Makes the chain start again from where its objects are when its head is moved.
 void CopyChainLinkFrame(ChainLink* self, PlacedObject* other)
 {
     if (self->head == self) {
