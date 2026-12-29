@@ -24,6 +24,7 @@
 #include "game_char.h"
 #include "common.h"
 #include "gs_color.h"
+#include "screen_to_gs.h"
 #include "shapes.h"
 #include "text_reader.h"       // TEXT_COLOR_NO_TINT, TEXT_GOLD
 #ifdef VERSION_EU
@@ -390,13 +391,9 @@ struct TitlePromptElement : ScreenElement {
 // The font the boxes around the captions and the menus are cut from.
 #define SCREEN_ELEMENT_FRAME_FONT FONT_ID_COUNTER
 
-// The height of each of the letterbox's bars, which the captions and the saving icon at the bottom of the screen
-// move by.
-#ifdef VERSION_EU
-#define LETTERBOX_HEIGHT 54.305084f
-#else
-#define LETTERBOX_HEIGHT 66.40001f
-#endif
+// The height of each of the letterbox's bars, which leave a 16:9 picture (640 by 360) between them. The captions and the
+// saving icon at the bottom of the screen move by it.
+#define LETTERBOX_HEIGHT ((SCREEN_HEIGHT - 360.0f) * 0.5f)
 
 // The cutscenes' black bars (g_letterboxElement).
 struct LetterboxElement : ScreenElement {
