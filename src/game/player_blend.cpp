@@ -333,34 +333,32 @@ void CreateStrafeBlend(Character* self, StrafeClip* clips, BlendAnimation** out)
     SetBlendItemWeights(*out, sizeof(StrafeClip), STRAFE_CLIP_COUNT, clips);
 }
 
-// Weighs the clips of one side by headingVelocity, at the clips' rate of play: each direction by the
-// part of that direction's motion it takes, at least 0 and at most 1 in all; standing still takes
-// the rest.
+// How much of a clip's motion, played at the given rate, headingVelocity asks for: 1 for all of it, 0 when it points
+// the other way.
+static inline f32 GetStrafeShare(Player* self, const StrafeClip* clip, f32 rate)
+{
+    f32 full = rate * Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(clip->velocity), Vu0::Q(clip->velocity)));
+    return MaxF(Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(self->headingVelocity), Vu0::Q(clip->velocity))) / full, 0.0f);
+}
+
+// Weighs the clips of one side by headingVelocity: each direction by its share (GetStrafeShare), scaled down when they
+// come to more than 1 together. Standing still takes what is left of 1.
 static inline void WeighStrafeClips(Player* self, StrafeClip* clips, s32 side, f32 rate)
 {
     StrafeClip* sideways = &clips[STRAFE_CLIP(STRAFE_SIDEWAYS, side)];
     StrafeClip* ahead = &clips[STRAFE_CLIP(STRAFE_AHEAD, side)];
     StrafeClip* back = &clips[STRAFE_CLIP(STRAFE_BACK, side)];
     StrafeClip* still = &clips[STRAFE_CLIP(STRAFE_STILL, side)];
-    u128 sidewaysVelocity = Vu0::Q(sideways->velocity);
-    f32 sidewaysScale = rate * Vu0::ToFpuFloat(Vu0::Dot(sidewaysVelocity, sidewaysVelocity));
-    u128 aheadVelocity = Vu0::Q(ahead->velocity);
-    f32 aheadScale = rate * Vu0::ToFpuFloat(Vu0::Dot(aheadVelocity, aheadVelocity));
-    u128 backVelocity = Vu0::Q(back->velocity);
-    f32 backScale = rate * Vu0::ToFpuFloat(Vu0::Dot(backVelocity, backVelocity));
-    f32 sidewaysWeight = MaxF(Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(self->headingVelocity), sidewaysVelocity)) / sidewaysScale, 0.0f);
-    sideways->weight = sidewaysWeight;
-    f32 aheadWeight = MaxF(Vu0::ToFloat(Vu0::Dot(Vu0::Q(self->headingVelocity), aheadVelocity)) / aheadScale, 0.0f);
-    ahead->weight = aheadWeight;
-    f32 backWeight = MaxF(Vu0::ToFloat(Vu0::Dot(Vu0::Q(self->headingVelocity), backVelocity)) / backScale, 0.0f);
-    back->weight = backWeight;
-    f32 sum = sidewaysWeight + aheadWeight + backWeight;
+    sideways->weight = GetStrafeShare(self, sideways, rate);
+    ahead->weight = GetStrafeShare(self, ahead, rate);
+    back->weight = GetStrafeShare(self, back, rate);
+    f32 sum = sideways->weight + ahead->weight + back->weight;
     if (sum < 1.0f) {
         still->weight = 1.0f - sum;
     } else {
-        sideways->weight = sidewaysWeight / sum;
-        ahead->weight = aheadWeight / sum;
-        back->weight = backWeight / sum;
+        sideways->weight /= sum;
+        ahead->weight /= sum;
+        back->weight /= sum;
         still->weight = 0.0f;
     }
 }
