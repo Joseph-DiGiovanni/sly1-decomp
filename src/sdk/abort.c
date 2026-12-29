@@ -6,7 +6,7 @@
 #define SIGNAL_ABORT 6
 #define ABORT_EXIT_STATUS 1
 
-/* Ends the program abnormally: raises the abort signal, and exits if a handler of it returns. */
+/* Ends the program abnormally: raises the abort signal, and exits if that returns. */
 void AbortProgram(void) __attribute__((noreturn));
 void AbortProgram(void)
 {

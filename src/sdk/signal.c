@@ -16,7 +16,8 @@
 
 #define ERROR_INVALID_ARGUMENT 0x16     /* EINVAL */
 
-/* Allocates the handlers of a state, all the default. Returns 0, or -1 when out of memory. */
+/* Allocates the handlers of a state, all the default. Returns 0, or -1 when out of memory, which is always:
+ * AllocateSignalTable has none to give. */
 s32 MakeSignalTable(LibraryState* state)
 {
     s32 i;
@@ -34,7 +35,8 @@ s32 MakeSignalTable(LibraryState* state)
 }
 
 /* Raises a signal. The default is to send it to this process, which ends it; a handler function runs
- * once, and the next signal of the kind gets the default. Returns 0, or another number for an error. */
+ * once, and the next signal of the kind gets the default. Returns 0, or another number for an error. In this
+ * program it only returns -1, because MakeSignalTable fails. */
 s32 RaiseSignalFor(LibraryState* state, s32 signal)
 {
     s32 result = 0;
