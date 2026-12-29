@@ -289,7 +289,7 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
         Vec4 bestLandPoint;
         Vec4 landVel;
         Vec4 bestLandVel;
-        SimpleListWalk<PlacedObject> walk;
+        SimpleListWalk<BaseObject> walk;
         Barrel* bestBarrel = NULL;
         LeapTargetPoint* bestPoint = NULL;
         f32 bestCost = LEAP_MAX_COST;
