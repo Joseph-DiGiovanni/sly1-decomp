@@ -273,9 +273,9 @@ void InitPersistentCollectible(PersistentCollectible* self)
 // Copies a persistent collectible; the copy keeps its own flag-table index.
 void CopyPersistentCollectible(PersistentCollectible* self, PersistentCollectible* src)
 {
-    s32 flagIndex = self->flagIndex;
+    s32 ownFlagIndex = self->flagIndex;
     CopyCollider(self, src);
-    self->flagIndex = flagIndex;
+    self->flagIndex = ownFlagIndex;
 }
 
 // The activation-state method: one already collected counts as detached.
@@ -408,9 +408,9 @@ void LoadClueBottle(ClueBottle* self, BufferedStream* stream)
 // Copies a clue bottle; the copy keeps its own number.
 void CopyClueBottle(ClueBottle* self, ClueBottle* src)
 {
-    s32 bottleNumber = self->bottleNumber;
+    s32 ownNumber = self->bottleNumber;
     CopyCollider(self, src);
-    self->bottleNumber = bottleNumber;
+    self->bottleNumber = ownNumber;
 }
 
 // Starts a clue bottle with a random spin and bob, out of the world when it was found before. Once
