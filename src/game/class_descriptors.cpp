@@ -510,23 +510,18 @@ extern const ScreenElementMethods g_bossGaugeMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+extern const ScreenElementMethods g_framedCaptionMethods = {
+    InitScreenElement, (ElementFn)InitFramedCaption, UpdateScreenElementSlide, NULL,
+    NULL, ResetScreenElement, NULL, NULL,
 #ifdef VERSION_EU
-extern const ScreenElementMethods g_framedCaptionMethods = {
-    InitScreenElement, (ElementFn)InitFramedCaption, UpdateScreenElementSlide, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SetScreenElementWideText, (ElementFn)DrawFramedCaption, NULL, GetScreenElementSlideInTime,
-    GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
+    SetScreenElementWideText,
 #else
-extern const ScreenElementMethods g_framedCaptionMethods = {
-    InitScreenElement, (ElementFn)InitFramedCaption, UpdateScreenElementSlide, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    (ElementTextFn)SetFramedCaptionText, (ElementFn)DrawFramedCaption, NULL, GetScreenElementSlideInTime,
+    (ElementTextFn)SetFramedCaptionText,
+#endif
+    (ElementFn)DrawFramedCaption, NULL, GetScreenElementSlideInTime,
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
-#endif
 extern const ScreenElementMethods g_slidingCaptionMethods = {
     InitScreenElement, (ElementFn)InitSlidingCaption, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
@@ -560,23 +555,18 @@ extern const ScreenElementMethods g_titleElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
+extern const ScreenElementMethods g_titlePromptElementMethods = {
+    InitScreenElement, (ElementFn)InitTitlePromptElement, (ElementFn)UpdateTitlePromptElement, NULL,
+    NULL, ResetScreenElement, NULL, NULL,
+    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawTitlePromptElement, NULL, GetScreenElementSlideInTime,
+    GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
 #ifdef VERSION_EU
-extern const ScreenElementMethods g_titlePromptElementMethods = {
-    InitScreenElement, (ElementFn)InitTitlePromptElement, (ElementFn)UpdateTitlePromptElement, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawTitlePromptElement, NULL, GetScreenElementSlideInTime,
-    GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
+    SetScreenElementMode,
 #else
-extern const ScreenElementMethods g_titlePromptElementMethods = {
-    InitScreenElement, (ElementFn)InitTitlePromptElement, (ElementFn)UpdateTitlePromptElement, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawTitlePromptElement, NULL, GetScreenElementSlideInTime,
-    GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    (ElementIntFn)SetTitlePromptElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
+    (ElementIntFn)SetTitlePromptElementMode,
 #endif
+    SetScreenElementClock, AreScreenElementsTogether, NULL,
+};
 extern const ScreenElementMethods g_timerElementMethods = {
     InitScreenElement, (ElementFn)InitTimerElement, (ElementFn)UpdateTimerElement, NULL,
     NULL, ResetScreenElement, NULL, NULL,
