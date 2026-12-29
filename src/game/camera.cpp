@@ -602,18 +602,20 @@ void BuildViewProjectionMatrix(const Vec4* position, const Mat3* rotation, const
     *out = MultiplyMatrices(*projection, view);
 }
 
+// Returns the unit vector that leans from axis toward side; slope is the tangent of the angle between them.
+static inline u128 TiltAxis(const Vec4& axis, const Vec4& side, f32 slope)
+{
+    return Vu0::Normalize(Vu0::MulAddX(Vu0::Q(axis), Vu0::Q(side), Vu0::Scalar(slope)));
+}
+
 // Computes the normals of the four side planes of a view along axes->r[0], from the tangents of half its
 // fields of view.
 void BuildFrustumSideNormals(Mat3* axes, Vec4* out, f32 halfWidth, f32 halfHeight)
 {
-    Vu0::Q(out[0]) = Vu0::Cross(Vu0::Q(axes->r[2]),
-                                Vu0::Normalize(Vu0::MulAddX(Vu0::Q(axes->r[0]), Vu0::Q(axes->r[1]), Vu0::Scalar(halfWidth))));
-    Vu0::Q(out[1]) = Vu0::Cross(Vu0::Normalize(Vu0::MulAddX(Vu0::Q(axes->r[0]), Vu0::Q(axes->r[1]), Vu0::Scalar(-halfWidth))),
-                                Vu0::Q(axes->r[2]));
-    Vu0::Q(out[2]) = Vu0::Cross(Vu0::Normalize(Vu0::MulAddX(Vu0::Q(axes->r[0]), Vu0::Q(axes->r[2]), Vu0::Scalar(halfHeight))),
-                                Vu0::Q(axes->r[1]));
-    Vu0::Q(out[3]) = Vu0::Cross(Vu0::Q(axes->r[1]),
-                                Vu0::Normalize(Vu0::MulAddX(Vu0::Q(axes->r[0]), Vu0::Q(axes->r[2]), Vu0::Scalar(-halfHeight))));
+    Vu0::Q(out[0]) = Vu0::Cross(Vu0::Q(axes->r[2]), TiltAxis(axes->r[0], axes->r[1], halfWidth));
+    Vu0::Q(out[1]) = Vu0::Cross(TiltAxis(axes->r[0], axes->r[1], -halfWidth), Vu0::Q(axes->r[2]));
+    Vu0::Q(out[2]) = Vu0::Cross(TiltAxis(axes->r[0], axes->r[2], halfHeight), Vu0::Q(axes->r[1]));
+    Vu0::Q(out[3]) = Vu0::Cross(Vu0::Q(axes->r[1]), TiltAxis(axes->r[0], axes->r[2], -halfHeight));
 }
 
 // Rebuilds the matrices and side planes of the view after the camera moved or turned. A shaking camera only
