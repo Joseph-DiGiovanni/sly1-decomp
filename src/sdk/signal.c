@@ -26,7 +26,7 @@ s32 MakeSignalTable(LibraryState* state)
         if (!state->signalHandlers) {
             return -1;
         }
-        for (i = SIGNAL_COUNT - 1; i >= 0; i--) {
+        for (i = 0; i < SIGNAL_COUNT; i++) {
             state->signalHandlers[i] = (SignalHandler)SIGNAL_HANDLER_DEFAULT;
         }
     }
@@ -44,10 +44,8 @@ s32 RaiseSignalFor(LibraryState* state, s32 signal)
         state->error = ERROR_INVALID_ARGUMENT;
         return -1;
     }
-    if (!state->signalHandlers) {
-        if (MakeSignalTable(state) != 0) {
-            return -1;
-        }
+    if (!state->signalHandlers && MakeSignalTable(state) != 0) {
+        return -1;
     }
     switch ((s32)state->signalHandlers[signal]) {
     case SIGNAL_HANDLER_DEFAULT:
