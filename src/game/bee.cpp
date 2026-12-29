@@ -209,7 +209,7 @@ void StepBee(Bee* self, f32 dt)
 static inline void EndBeeState(Bee* self)
 {
     s32 next = self->state;
-    switch (next) {
+    switch (self->state) {
     case BEE_STATE_FLY:
     case BEE_STATE_APPEAR:
         SetBeeState(self, BEE_STATE_NONE);
@@ -460,8 +460,8 @@ void SetBeeState(Bee* self, s32 state)
 // Now and then has the bee's effect spawner emit behind it.
 void EmitBeeEffect(Bee* self)
 {
-    ObjectMessage message;
     if (self->spawner && self->nextSpawnTime <= g_gameClock.time) {
+        ObjectMessage message;
         message.flags = SPAWN_MESSAGE_DIRECTION | SPAWN_MESSAGE_POINT;
         if (self->spawnPoint) {
             ConvertPositionToWorld(self->spawnPoint, &message.point);
