@@ -41,7 +41,8 @@ f32 ArccosineKernel(f32 x)
             return 0.0f;
         }
         return g_pi + 2.0f * g_halfPiTail;
-    } else if (magnitude > FLOAT_ONE_BITS) {
+    }
+    if (magnitude > FLOAT_ONE_BITS) {
         return (x - x) / (x - x);
     }
     /* |x| < 0.5: pi/2 - asin(x) */
@@ -54,7 +55,8 @@ f32 ArccosineKernel(f32 x)
         den = ASIN_DENOMINATOR(polyInput);
         ratio = num / den;
         return g_halfPiHead - (x - (g_halfPiTail - x * ratio));
-    } else if (bits < 0) {
+    }
+    if (bits < 0) {
         /* x <= -0.5: pi - 2 asin(sqrt((1 + x) / 2)) */
         polyInput = (g_one + x) * 0.5f;
         num = ASIN_NUMERATOR(polyInput);
@@ -62,16 +64,15 @@ f32 ArccosineKernel(f32 x)
         root = SquareRootKernel(polyInput);
         ratio = num / den;
         return g_pi - 2.0f * (root + (ratio * root - g_halfPiTail));
-    } else {
-        /* x >= 0.5: 2 asin(sqrt((1 - x) / 2)), the root in two parts for precision */
-        polyInput = (g_one - x) * 0.5f;
-        root = SquareRootKernel(polyInput);
-        head = root;
-        FLOAT_HEAD(head, head, headBits);
-        tail = (polyInput - head * head) / (root + head);
-        num = ASIN_NUMERATOR(polyInput);
-        den = ASIN_DENOMINATOR(polyInput);
-        ratio = num / den;
-        return 2.0f * (head + (ratio * root + tail));
     }
+    /* x >= 0.5: 2 asin(sqrt((1 - x) / 2)), the root in two parts for precision */
+    polyInput = (g_one - x) * 0.5f;
+    root = SquareRootKernel(polyInput);
+    head = root;
+    FLOAT_HEAD(head, head, headBits);
+    tail = (polyInput - head * head) / (root + head);
+    num = ASIN_NUMERATOR(polyInput);
+    den = ASIN_DENOMINATOR(polyInput);
+    ratio = num / den;
+    return 2.0f * (head + (ratio * root + tail));
 }
