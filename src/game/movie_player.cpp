@@ -1032,18 +1032,19 @@ void InitMoviePlayback(MoviePlayer* self, StreamReader* reader)
 // blaster does not fire (g_movieChecksumFailed).
 void AdvanceCodeChecksum(MoviePlayer* self)
 {
-    if (self->checksumRemaining > 0) {
-        const u32* table = g_sharedBuffers.movie.crcTable;
-        u8* bytes = self->checksumCursor;
-        self->checksum = Crc32AddByte(table, self->checksum, bytes[0]);
-        self->checksum = Crc32AddByte(table, self->checksum, bytes[1]);
-        self->checksumRemaining -= 4;
-        self->checksum = Crc32AddByte(table, self->checksum, bytes[2]);
-        self->checksum = Crc32AddByte(table, self->checksum, bytes[3]);
-        self->checksumCursor = bytes + 4;
-        if (self->checksumRemaining == 0 && self->checksum != 0) {
-            g_movieChecksumFailed = 1;
-        }
+    if (self->checksumRemaining <= 0) {
+        return;
+    }
+    const u32* table = g_sharedBuffers.movie.crcTable;
+    u8* bytes = self->checksumCursor;
+    self->checksum = Crc32AddByte(table, self->checksum, bytes[0]);
+    self->checksum = Crc32AddByte(table, self->checksum, bytes[1]);
+    self->checksumRemaining -= 4;
+    self->checksum = Crc32AddByte(table, self->checksum, bytes[2]);
+    self->checksum = Crc32AddByte(table, self->checksum, bytes[3]);
+    self->checksumCursor = bytes + 4;
+    if (self->checksumRemaining == 0 && self->checksum != 0) {
+        g_movieChecksumFailed = 1;
     }
 }
 
