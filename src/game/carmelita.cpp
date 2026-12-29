@@ -257,7 +257,6 @@ s32 ChooseCarmelitaMode(Carmelita* self)
         }
         break;
     case CARMELITA_MODE_FIRE:
-    default:
         break;
     }
     return mode;
@@ -320,8 +319,8 @@ void FireCarmelitaShot(Carmelita* self)
             // covers s T (f (1 + e) / 2 + e (1 - f)).
             // Bug: with an end ratio below 1 maxAcceleration comes out negative, which turns the
             // acceleration around: the shot speeds up instead of slowing down (StepStraightShot).
-            f32 speed = (2.0f * distance) / ((changeFraction - endRatio * changeFraction
-                                              + (2.0f * endRatio)) * pattern->flightTime);
+            f32 speed = 2.0f * distance
+                / ((changeFraction - endRatio * changeFraction + 2.0f * endRatio) * pattern->flightTime);
             shot->initialSpeed = speed;
             shot->glideSpeed = speed * endRatio;
             shot->maxAcceleration = (shot->glideSpeed - speed) / (changeFraction * pattern->flightTime);
