@@ -109,8 +109,8 @@ void ResolvePlayerRingAnchors(Player* self)
     CreateRingAnchors(self, PLAYER_RING_ANCHOR_COUNT, g_playerRingAnchors);
 }
 
-// The physics step of PLAYER_STATE_HURT. Shocked or burned, Sly hangs still in the air; in a pit he moves only as his
-// clip has him fall. He turns to his heading in every sub-state.
+// The physics step of PLAYER_STATE_HURT. Shocked or burned, Sly is held still where he is; in a pit he moves only as
+// his clip has him fall. He turns to his heading in every sub-state.
 void StepPlayerHurt(Player* self)
 {
     Vec4 force;
@@ -416,9 +416,10 @@ void RestorePlayerMotionAfterHold(Player* self)
 }
 
 // Whether Sly is immune to a hit of this kind now.
-// To water and pits: while he hangs on or leaps to something, makes a Circle move other than turning invisible or
-// reaching, or is already in the water or the pit or being tossed out of it. When none of this holds, he is not immune
-// while hurt or making one of those two moves, and otherwise only while a script moves him or a scene holds the pad.
+// To water and pits: while he hangs on something or leaps to something other than a barrel, makes a Circle move other
+// than turning invisible or reaching, or is already in the water or the pit or being tossed out of it. When none of
+// this holds, he is not immune while hurt or making one of those two moves, and otherwise only while a script moves him
+// or a scene holds the pad.
 // To any other hit: while he is hurt or protected, a script moves him or hits are off (AreHitsOff).
 s32 IsPlayerImmuneToHit(Player* self, s32 kind)
 {
