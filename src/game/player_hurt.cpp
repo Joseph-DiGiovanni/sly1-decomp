@@ -146,6 +146,14 @@ void StepPlayerHurt(Player* self)
     TurnColliderTowardRotation(self, g_gameClock.dt, &self->headingMatrix, &self->turnRamp);
 }
 
+// Has Sly leap to the target he was tossed at and take hold of it.
+static inline void LeapToTossTarget(Player* self)
+{
+    BaseObject* target = self->tossTarget.obj;
+    SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_FALL);
+    SetPlayerState(self, PLAYER_STATE_AIR, ChoosePlayerLeapTarget(self, target));
+}
+
 // Knocked back, Sly flies this long before the ground ends it.
 #define KNOCKBACK_MIN_FLIGHT 0.25f
 // Tossed to safety, he may take hold of his target this long before the toss ends.
@@ -178,9 +186,7 @@ void UpdatePlayerHurt(Player* self)
             if (self->hurtCallback) {
                 RunPlayerHurtCallback(self);
             } else {
-                BaseObject* target = self->tossTarget.obj;
-                SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_FALL);
-                SetPlayerState(self, PLAYER_STATE_AIR, ChoosePlayerLeapTarget(self, target));
+                LeapToTossTarget(self);
             }
         } else {
             // Keep the arc's end on the target as it moves.
@@ -362,9 +368,7 @@ void ContinueAfterPlayerKnockback(Player* self)
             // Bug: hitCounted stays set, so a fall in water or a pit after this costs a charm or a life even while he
             // is protected.
             FinishControllableHit(self);
-            BaseObject* target = self->tossTarget.obj;
-            SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_FALL);
-            SetPlayerState(self, PLAYER_STATE_AIR, ChoosePlayerLeapTarget(self, target));
+            LeapToTossTarget(self);
         } else {
             SetPlayerState(self, PLAYER_STATE_HURT, PLAYER_SUBSTATE_DEATH_KNOCKED);
         }
