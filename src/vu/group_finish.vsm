@@ -89,7 +89,7 @@ B_lightFramesEnd:
         nop                             | nop
 
 ; ---------------------------------------------------------------------------------------------
-; g_unlitBatchFinishProgram: an unlit batch's one frame, then its flagged triangles clipped.
+; g_unlitBatchFinishProgram: an unlit batch's one frame, then its marked triangles clipped.
 ; ---------------------------------------------------------------------------------------------
 g_unlitBatchFinishProgram:
         nop                             | xtop vi4
@@ -453,9 +453,10 @@ B_thirdColorsOne:
 
 ; ---------------------------------------------------------------------------------------------
 ; B_SwapDrawnFaces: has a four-pass strip's next frame draw the faces the last one left out, and
-; leave out the ones it drew. The tail has marked the triangles that face away by adding VERTEX_W_FACING_AWAY to
-; the position w of their last vertex, which sets its bit 15; so each vertex's w moves by as much, down
-; when bit 14 of w + 4096 is set, else up. A vertex that starts a strip keeps its bit 15 either way.
+; leave out the ones it drew. The tail has marked the triangles that face away by adding
+; VERTEX_W_FACING_AWAY to the position w of their last vertex, which sets its bit 15; so each vertex's w
+; moves by as much, down when bit 14 of w + 4096 is set, else up. A vertex that starts a strip keeps its
+; bit 15 either way.
 ; Uses vi10..vi13, vf4, vf5. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_SwapDrawnFaces:

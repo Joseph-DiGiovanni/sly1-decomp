@@ -391,8 +391,6 @@ A_Deltas:
         nop                             | nop
         nop                             | ibne vi1, vi0, A_DeltasDone
         nop                             | nop
-; The delta goes through vf4 and the sum through vf2, which keep the last ones when the loop
-; ends.
 A_DeltasNext:
         nop                             | lqi.xyzw vf4, (vi9++)
         nop                             | lq.xyz vf2, 0(vi6)
@@ -489,7 +487,7 @@ A_StreamDone:
 
 ; g_startLightingProgram: starts the light by the LightingMode (BATCH_LIGHTING.y): from the world's for
 ; COLLECTED (2) and RECOLLECTED (3), and from the light cached in the vertices for CACHED_AND_DYNAMIC
-; (1). For any other mode (UNLIT, -1, or GROUPED, 4, whose lights start it) it clears BATCH_STATE.w.
+; (1). Any other mode, such as GROUPED (4), whose lights start it themselves, clears BATCH_STATE.w.
 g_startLightingProgram:
         nop                             | xtop vi4
         nop                             | ilw.y vi2, BATCH_LIGHTING(vi4)
@@ -614,7 +612,7 @@ A_DirSecond:
         mulax.x acc, vf2, vf12          | iaddiu vi12, vi5, 8
         madday.x acc, vf3, vf12         | b A_DirFirst
         maddz.x vf13, vf4, vf12         | isub vi1, vi14, vi12
-; A pass finishes vertex i (its ramp from the previous pass) and starts vertex i + 1 (its d).
+; A pass finishes vertex i, whose d + d^3 the previous pass made, and starts vertex i + 1.
 A_DirNext:
         adda.xyz acc, vf0, vf5          | sq.xy vf16, -2(vi5)
         maddx.xyz vf15, vf6, vf13       | iaddiu vi12, vi5, 8
@@ -753,7 +751,7 @@ A_PointDone:
         nop                             | nop
 
 ; A_PointAsDirection (LIGHTING_MODE_GROUPED): the direction from the object to the light, and the
-; light's strength there folded into its two lines; then the light is applied as a direction.
+; light's strength there folded into its tones' lines; then the light is applied as a direction.
 A_PointAsDirection:
         nop                             | lq.xyz vf2, BATCH_CENTER(vi4)
         nop                             | lq.xyz vf3, POINT_POSITION(vi4)
@@ -911,7 +909,7 @@ A_SpotAsDirection:
 A_SpotAllOutside:
         nop                             | loi 23.0
         muli.xyz vf10, vf1, i           | nop
-        nop                             | sq.xyz vf10, LIGHT_SLOPES(vi4)
+        nop                             | sq.xyz vf10, LIGHT_SLOPES(vi4)  ; not read
         nop[e]                          | nop
         nop                             | nop
 
@@ -965,8 +963,7 @@ A_GroupsStart:
         nop                             | sq.xy vf4, -2(vi9)
         nop                             | ibne vi9, vi11, A_GroupsStart
         nop                             | sqi.xyz vf0, (vi10++)
-; A light after the first: the direction's y and z are left in vf3.x and vf4.x as
-; A_LightDirection leaves them (the first light's terms take those registers).
+; Every light goes on from here. vf3 and vf4 are not read.
 A_GroupsLit:
         addy.x vf3, vf0, vf2            | b A_GroupsSet
         addz.x vf4, vf0, vf2            | nop
@@ -1130,11 +1127,12 @@ A_ColorsAhead:
 ; its winding, so odd and even vertices take the edges in opposite order), and stores vertex
 ; k - 3. Four register sets take the vertices in turn; the blocks of vertices 0..2 fill the
 ; pipeline, and the loop ends two blocks past the last vertex, after its stores.
-; A triangle with a vertex outside the view leaves its block for the test (A_*Test*) and comes back. One
-; that starts a strip and lies wholly before the near plane comes back a little late: the edge into the
-; vertex before its last keeps what the register held, and the vertex before that gets VERTEX_W_FACING_AWAY
-; whatever its winding. The edges' registers are vf24, vf29, vf14 and vf19 for vertices 1, 2, 3 and 0 modulo
-; four, so near the start of a batch what the program before left in one of them counts.
+; A triangle with a vertex outside the view leaves its block for the test (A_*Test*) and comes back.
+; One that starts a strip and lies wholly before the near plane comes back a little late: the edge into
+; the vertex before its last keeps what the register held, and the vertex before that gets
+; VERTEX_W_FACING_AWAY whatever its winding. The edges' registers are vf24, vf29, vf14 and vf19 for
+; vertices 1, 2, 3 and 0 modulo four, so near the start of a batch what the program before left in one
+; of them counts.
 ; ------------------------------------------------------------------------------------------
 g_unlitBatchProjectProgram:
         nop                             | xtop vi4
@@ -1519,9 +1517,9 @@ A_LitDrop3:
 
 ; A_TailSetup: the tails' constants. In: vi4 TOP, vi13 the stride. Out: vf2..vf5 the combined
 ; transform, vf6 (projection scale, fog.y), vf7 the fog terms with x + VERTEX_W_NOT_DRAWN and y
-; VERTEX_W_FACING_AWAY, or 0 when faces turned away are not culled, the projection offset in each register set's
-; vf11, vf17, vf23, vf30 (loaded once and copied by MAX of a register with itself, which keeps its bits),
-; vi5 the first vertex, vi10 one vertex past the end, vi9 two past, vi12 1.
+; VERTEX_W_FACING_AWAY, or 0 when faces turned away are not culled, the projection offset in each
+; register set's vf11, vf17, vf23, vf30 (loaded once and copied by MAX of a register with itself, which
+; keeps its bits), vi5 the first vertex, vi10 one vertex past the end, vi9 two past, vi12 1.
 A_TailSetup:
         nop                             | ilw.x vi5, BATCH_ARRAYS(vi4)
         nop                             | lq.xyzw vf7, BATCH_FOG(vi4)
