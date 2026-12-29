@@ -43,8 +43,8 @@
 #include "object_message.h"
 #include "scalar_math.h"
 
-// The charm's pulse: its strength over its fade, times that of a wave of OUTLINE_PULSE_RATE radians a
-// second, blends his outline toward OUTLINE_PULSE_COLOR.
+// How strongly the charm's pulse colors his outline (OUTLINE_PULSE_COLOR): the product of a curve over the pulse's fade
+// and one over its wave.
 PaddedQuadratic g_charmPulseFadeCurve = { { 1.0f, 0.0f, -0.75f } };
 PaddedQuadratic g_charmPulseWaveCurve = { { 0.7f, 0.3f, 0.0f } };
 f32 g_hitRecoverHopSpeed = 650.0f;
@@ -54,8 +54,8 @@ f32 g_waterChestHeight = 50.0f;
 f32 g_swimDrag = -10.0f;
 RampProfile g_swimSurfaceRamp = { 250.0f, 0.0f, 1.0f, 4500.0f };
 
-// Colors Sly's outline: pulsing red while a Lucky Charm protects him, less and less once he is over the hit, else
-// the default.
+// Colors Sly's outline: it pulses red while a Lucky Charm protects him, fading once he is over the hit, and has the
+// default color otherwise.
 static inline void UpdatePlayerOutlinePulse(Player* self)
 {
     Rgba outline;
@@ -115,7 +115,7 @@ void QueuePlayerEffectRingDraw(Player* self, Camera* camera, FadedTransform* tra
     UpdatePlayerOutlinePulse(self);
 }
 
-// Sly counts as hurt also while a Lucky Charm protects him.
+// Returns how far a hit on Sly has gone (a HitPhase). While a Lucky Charm protects him he still counts as hurt.
 s32 GetPlayerHitPhase(Player* self)
 {
     if (self->state != PLAYER_STATE_HURT) {
@@ -173,8 +173,8 @@ static inline s32 IsPlayerInDrowningWater(Player* self)
     return 0;
 }
 
-// Sly in water that drowns him: once he falls or wades in up to his chest it hits him with HIT_KIND_WATER. While
-// he is in it that far, his splash emitters splash as they cross its surface.
+// Hits Sly with HIT_KIND_WATER once he has fallen or waded up to his chest into water that drowns him. While he is in
+// it that far, his splash emitters splash as they cross its surface.
 void UpdatePlayerWaterContact(Player* self)
 {
     s32 inWater = IsPlayerInDrowningWater(self);
@@ -270,9 +270,8 @@ s32 ProbeColliderSurfaceAtPlayer(Player* self, Collider* collider, Vec4* surface
     return 1;
 }
 
-// What a liquid does to Sly in it: surviving or drowning, he floats up to his chest and drifts with
-// the flow; otherwise he is buoyed like any collider, though launched or knocked back only once he
-// falls.
+// Applies a liquid's forces to Sly. While he drowns, or survives the water, he floats up to his chest in it and drifts
+// with the flow. Otherwise it buoys him like any collider, but when he is launched or knocked back only once he falls.
 void ApplyPlayerLiquidContact(Player* self, LiquidVolume* liquid, f32 dt)
 {
     switch (self->subState) {
@@ -298,7 +297,7 @@ void ApplyPlayerLiquidContact(Player* self, LiquidVolume* liquid, f32 dt)
         Vu0::Set(force, Vu0::MulX(Vu0::Sub(Vu0::Add(Vu0::Q(self->velocity), Vu0::Q(ownMotion)),
                                            Vu0::Q(flowVelocity)), Vu0::LoadScalar(g_swimDrag)));
         ApproachValueLimitingAcceleration(self->worldPos.z + g_waterChestHeight, self->velocity.z - flowVelocity.z,
-                                      surface.z, dt, &g_swimSurfaceRamp, &riseSpeed);
+                                          surface.z, dt, &g_swimSurfaceRamp, &riseSpeed);
         force.z = MaxF((riseSpeed - self->velocity.z) / dt - self->gravity.z, force.z);
         AddColliderForce(self, &force);
         return;
