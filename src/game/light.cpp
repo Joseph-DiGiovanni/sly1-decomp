@@ -61,7 +61,7 @@ void InitLight(Light* self)
     InitPlacedObject(self);
 }
 
-// A light's packet and the areas it reaches follow its world frame.
+// Computes the light's world frame, then its packet and the areas it reaches, which depend on it.
 void ComputeLightWorldFrame(Light* self)
 {
     ComputePlacedObjectWorldFrame(self);
@@ -83,14 +83,14 @@ void AddLightToWorldList(Light* self)
     RecomputeObjectFrame(self);
 }
 
-// The light entered the live tree.
+// Puts the light on the world's list when it enters the live tree.
 void RegisterLight(Light* self)
 {
     RegisterPlacedObject(self);
     AddLightToWorldList(self);
 }
 
-// The light left the live tree.
+// Takes the light off the world's list when it leaves the live tree.
 void UnregisterLight(Light* self)
 {
     UnregisterPlacedObject(self);
@@ -154,7 +154,7 @@ void FitLineThroughAngleSamples(f32 angle0, f32 level0, f32 angle1, f32 level1, 
     FitLineThroughPoints(sample0, level0 * LEVEL_255_TO_UNIT, sample1, level1 * LEVEL_255_TO_UNIT, intercept, slope);
 }
 
-// Has every part's cached lighting collected again when the light is static.
+// When the light is static, makes the parts collect their cached lighting again.
 void NoteStaticLightChange(Light* self)
 {
     if (self->dynamic == 0) {
@@ -177,7 +177,7 @@ struct SpotFalloffLines {
     SpotFalloffs slopes;
 };
 
-// Works the planes of a spot's volume out from its frame.
+// Computes the planes of a spot's volume from its frame.
 static inline void UpdateSpotPlanes(Light* self)
 {
     BuildFrustumSideNormals(&self->basis, self->planes, self->tangentX, self->tangentY);
@@ -192,7 +192,7 @@ static inline void UpdateSpotPlanes(Light* self)
     near.w = LIGHT_SPOT_NEAR_DISTANCE - Vu0::ToFloat(Vu0::Dot(Vu0::Vec::Of(self->worldPos), Vu0::Vec::Of(near)));
 }
 
-// Finds the brightest tone the light gives: one of some width and some level.
+// Finds the brightest tone the light gives, one whose width and level are not zero.
 static inline void UpdateBrightestTone(Light* self)
 {
     if (self->brightAngle > LIGHT_EPSILON && self->hsv.z > LIGHT_EPSILON) {
@@ -408,7 +408,7 @@ void SetLightUpVector(Light* self, Vec4* up)
     UpdateLightAreaMask(self);
 }
 
-// Works the spot's tangents and falloffs out from its two angles.
+// Computes the spot's tangents and falloffs from its two angles.
 // Bug: the round spot's falloff goes by the square of the distance from the axis, but fullAt gets the ratio's square
 // root, not its square, so the light is at full strength well past the inner angle.
 void UpdateLightConeTangents(Light* self)
