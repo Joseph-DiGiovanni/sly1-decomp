@@ -104,16 +104,13 @@ static inline s32 UnlockFrameTables(s32* lock) { return 0; }
 /* Reads an unsigned LEB128 number. Returns the position after it. */
 u8* ReadUnsignedLeb128(u8* input, u32* output)
 {
-    u8 byte = *input;
+    u8 byte = *input++;
     u32 shift = 0;
-    u32 value;
+    u32 value = byte & LEB128_VALUE_MASK;
 
-    input++;
-    value = byte & LEB128_VALUE_MASK;
     while (byte & LEB128_MORE) {
-        byte = *input;
+        byte = *input++;
         shift += 7;
-        input++;
         value |= (byte & LEB128_VALUE_MASK) << shift;
     }
     *output = value;
@@ -129,14 +126,14 @@ u8* ReadSignedLeb128(u8* input, s32* output)
 
     do {
         byte = *input++;
-        value |= (u32)(byte & LEB128_VALUE_MASK) << shift;
+        value |= (byte & LEB128_VALUE_MASK) << shift;
         shift += 7;
     } while (byte & LEB128_MORE);
 
     if (shift < 32 && (byte & LEB128_SIGN)) {
         value |= -1 << shift;
     }
-    *output = (s32)value;
+    *output = value;
     return input;
 }
 
@@ -151,8 +148,7 @@ void MergeFrameLists(FrameArray* frames, FrameArray* added)
 {
     s32 j = added->count;
     if (j != 0) {
-        s32 count = frames->count;
-        s32 i = count;
+        s32 i = frames->count;
         do {
             FrameDesc* desc = added->items[--j];
             while (i != 0 && CompareFrames(frames->items[i - 1], desc) > 0) {
@@ -161,7 +157,7 @@ void MergeFrameLists(FrameArray* frames, FrameArray* added)
             }
             frames->items[i + j] = desc;
         } while (j != 0);
-        frames->count = count + added->count;
+        frames->count += added->count;
     }
 }
 
@@ -176,7 +172,7 @@ static inline void SortFrames(FrameArray* frames)
     u32 i;
 
     while (root > 0) {
-        --root;
+        root--;
         for (i = root; 2 * i + 1 < count;) {
             if (2 * i + 2 < count && CompareFrames(items[2 * i + 2], items[2 * i + 1]) > 0
                 && CompareFrames(items[2 * i + 2], items[i]) > 0) {
@@ -191,7 +187,7 @@ static inline void SortFrames(FrameArray* frames)
         }
     }
     while (count > 1) {
-        --count;
+        count--;
         SWAP_FRAMES(items[0], items[count]);
         for (i = 0; 2 * i + 1 < count;) {
             if (2 * i + 2 < count && CompareFrames(items[2 * i + 2], items[2 * i + 1]) > 0
@@ -273,11 +269,9 @@ void SortFrameTable(FrameTable* table)
 
     /* The table is either a list of lists of records, ended by NULL, or one list. */
     if (table->sorted) {
-        list = table->sorted;
         count = 0;
-        while (*list) {
+        for (list = table->sorted; *list; list++) {
             count += CountFrameDescriptions(*list);
-            list++;
         }
     } else {
         count = CountFrameDescriptions(table->records);
@@ -491,18 +485,15 @@ FrameTable* DeregisterFrameInfo(void* lists)
     FrameTable** slot = &g_frameTableList;
     FrameTable* table;
 
-    if (g_frameTableList) {
-        do {
-            table = *slot;
-            if (table->records == lists) {
-                *slot = table->next;
-                if (table->codeStart != 0) {
-                    FreeRuntimeMemory(table->sorted);
-                }
-                return table;
+    for (; *slot; slot = &(*slot)->next) {
+        table = *slot;
+        if (table->records == lists) {
+            *slot = table->next;
+            if (table->codeStart != 0) {
+                FreeRuntimeMemory(table->sorted);
             }
-            slot = &table->next;
-        } while (table->next);
+            return table;
+        }
     }
     AbortProgram();
 }
