@@ -1118,10 +1118,10 @@ A_ColorsAhead:
 ;                     + (projection offset, vertex w)
 ; From the third vertex on, each vertex closes a triangle of the strip with the two before it:
 ; - when one of the three is outside the view, the vertex's w (an integer in the mantissa, see
-;   BATCH_FOG) becomes fog.x + 32768, not drawn, when the vertex starts a new strip or the triangle is
+;   BATCH_FOG) becomes fog.x + VERTEX_W_NOT_DRAWN when the vertex starts a new strip or the triangle is
 ;   wholly outside one plane. Else it becomes fog.w, to be clipped, and BATCH_STATE.z is set;
 ; - when faces turned away are culled (BATCH_LIGHTING.z) and the triangle's winding on the screen is
-;   negative, 16384 is added to its w, which then is not drawn either.
+;   negative, VERTEX_W_FACING_AWAY is added to its w, and it is not drawn either.
 ; g_unlitFourPassBatchProjectProgram drops a triangle inside a strip only when it is wholly before the
 ; near plane.
 ;
@@ -1132,8 +1132,8 @@ A_ColorsAhead:
 ; pipeline, and the loop ends two blocks past the last vertex, after its stores.
 ; A triangle with a vertex outside the view leaves its block for the test (A_*Test*) and comes back. One
 ; that starts a strip and lies wholly before the near plane comes back a little late: the edge into the
-; vertex before its last keeps what the register held, and the vertex before that gets the 16384 whatever
-; its winding. The edges' registers are vf24, vf29, vf14 and vf19 for vertices 1, 2, 3 and 0 modulo
+; vertex before its last keeps what the register held, and the vertex before that gets VERTEX_W_FACING_AWAY
+; whatever its winding. The edges' registers are vf24, vf29, vf14 and vf19 for vertices 1, 2, 3 and 0 modulo
 ; four, so near the start of a batch what the program before left in one of them counts.
 ; ------------------------------------------------------------------------------------------
 g_unlitBatchProjectProgram:
@@ -1518,8 +1518,8 @@ A_LitDrop3:
         nop                             | isw.z vi12, BATCH_STATE(vi4)
 
 ; A_TailSetup: the tails' constants. In: vi4 TOP, vi13 the stride. Out: vf2..vf5 the combined
-; transform, vf6 (projection scale, fog.y), vf7 the fog terms with x + 32768 and y what a triangle that
-; faces away adds (16384, or 0 when they are not culled), the projection offset in each register set's
+; transform, vf6 (projection scale, fog.y), vf7 the fog terms with x + VERTEX_W_NOT_DRAWN and y
+; VERTEX_W_FACING_AWAY, or 0 when faces turned away are not culled, the projection offset in each register set's
 ; vf11, vf17, vf23, vf30 (loaded once and copied by MAX of a register with itself, which keeps its bits),
 ; vi5 the first vertex, vi10 one vertex past the end, vi9 two past, vi12 1.
 A_TailSetup:
@@ -1538,10 +1538,10 @@ A_TailSetup:
         nop                             | iadd vi10, vi2, vi13
         nop                             | iadd vi9, vi10, vi13
         nop                             | ibeq vi1, vi0, A_TailFront
-        nop                             | loi 16384.0
+        nop                             | loi VERTEX_W_FACING_AWAY
         addi.y vf7, vf7, i              | nop
 A_TailFront:
-        nop                             | loi 32768.0
+        nop                             | loi VERTEX_W_NOT_DRAWN
         addi.x vf7, vf7, i              | jr vi15
         nop                             | iaddiu vi12, vi0, 1
 

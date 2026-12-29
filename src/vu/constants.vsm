@@ -41,6 +41,13 @@ ALL_FAR = 0xFFFFFF & ~(CLIP_FAR * IN_LAST_THREE)
 GIF_TAG_EOP = 0x8000
 VERTEX_NOT_DRAWN = 0x8000
 
+; What a tail adds to that w, an integer in a float's low bits, for a vertex that does not draw its
+; triangle and for one whose triangle faces away.
+VERTEX_W_NOT_DRAWN = 32768.0
+VERTEX_W_FACING_AWAY = 16384.0
+; A pixel in a projected position: 16 of the GS's steps, each 1024 of the float (PROJECTION_BIAS_UNIT).
+ONE_PIXEL = 16384.0
+
 ; ---------------------------------------------------------------------------------------------
 ; VU1's data memory, in quadwords. First what is at a fixed place.
 ; ---------------------------------------------------------------------------------------------

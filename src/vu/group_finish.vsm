@@ -453,15 +453,15 @@ B_thirdColorsOne:
 
 ; ---------------------------------------------------------------------------------------------
 ; B_SwapDrawnFaces: has a four-pass strip's next frame draw the faces the last one left out, and
-; leave out the ones it drew. The tail has marked the triangles that face away by adding 16384 to
-; the position w of their last vertex, which sets its bit 15; so each vertex's w moves by 16384, down
+; leave out the ones it drew. The tail has marked the triangles that face away by adding VERTEX_W_FACING_AWAY to
+; the position w of their last vertex, which sets its bit 15; so each vertex's w moves by as much, down
 ; when bit 14 of w + 4096 is set, else up. A vertex that starts a strip keeps its bit 15 either way.
 ; Uses vi10..vi13, vf4, vf5. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_SwapDrawnFaces:
         nop                             | ilw.x vi11, BATCH_ARRAYS(vi4)
         nop                             | ilw.y vi12, BATCH_ARRAYS(vi4)
-        nop                             | loi 16384.0
+        nop                             | loi VERTEX_W_FACING_AWAY
         nop                             | iaddiu vi13, vi0, 0x4000
         nop                             | iadd vi11, vi11, vi4
         nop                             | iadd vi12, vi12, vi4
@@ -714,7 +714,7 @@ B_cullDone:
 B_CollectOutline:
         nop                             | ilw.x vi13, FAN_END(vi4)
         nop                             | iadd vi11, vi0, vi6
-        nop                             | loi 16384.0
+        nop                             | loi ONE_PIXEL
 B_collectVertex:
         nop                             | iaddiu vi2, vi4, FAN_END
         nop                             | nop
