@@ -3400,10 +3400,11 @@ void GetPlacedObjectHidden(PlacedObject* self, s32* out)
     }
 }
 
-// Makes the object follow one object's position and another's rotation (the parent for none),
-// keeping its world pose.
+// Makes the object follow one object's position and another's rotation, keeping its world pose. A null target is
+// the world; for the parent itself, pass the parent.
 // Bug: both targets share one field, so they work only when equal or when one is the parent, and a target
 // that is the parent clears every flag but its own (& where & ~ was meant).
+// Bug: no link record is made for two null targets, so an object that has none is written through a null pointer.
 void SetFollowObjects(PlacedObject* self, PlacedObject* positionTarget, PlacedObject* rotationTarget)
 {
     if (positionTarget == self->parent || rotationTarget == self->parent || positionTarget == rotationTarget) {
