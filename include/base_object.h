@@ -30,8 +30,8 @@ struct ListLink {
     void* prev;
 };
 
-// Told of a notification (ObjectNotification): what registered it, the kind, and what the kind
-// says of its argument.
+// Called with a notification (ObjectNotification): ctx is the context it was registered with, kind the
+// notification's kind and arg the argument that comes with it.
 typedef void (*NotificationFn)(void* ctx, s32 kind, void* arg);
 
 // An entry of a callback list, an object's or an effect's, animation player's or state walker's. A
@@ -70,7 +70,7 @@ inline s32 IsClassHeadOfKind(const ClassHead* head, s32 classId)
     return 0;
 }
 
-// The types of the object slots, each taking the object as BaseObject.
+// The types of the method slots, each taking the object as BaseObject.
 typedef void (*ObjectFn)(BaseObject* self);
 typedef void (*ObjectPairFn)(BaseObject* self, BaseObject* other);
 typedef void (*ObjectLoadFn)(BaseObject* self, BufferedStream* stream);

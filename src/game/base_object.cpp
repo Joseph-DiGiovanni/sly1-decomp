@@ -46,8 +46,8 @@ static inline ObjectList* GetParentList(BaseObject* object)
     return object->parent ? &object->parent->children : &object->world->rootObjects;
 }
 
-// Puts the object into its parent's list, or the world's when it has no parent; it attaches there when
-// the parent is attached.
+// Puts the object into its parent's list, or the world's when it has no parent, and attaches it if the
+// parent is attached.
 void AddObjectToParentList(BaseObject* self)
 {
     ObjectList* list = GetParentList(self);
@@ -72,7 +72,7 @@ void RegisterObject(BaseObject* self)
 {
 }
 
-// Takes the object out of its parent's list, or the world's; it detaches when it was attached.
+// Takes the object out of its parent's list, or the world's, and detaches it if it was attached.
 void RemoveObjectFromParentList(BaseObject* self)
 {
     ObjectList* list = GetParentList(self);
@@ -86,8 +86,8 @@ void RemoveObjectFromParentList(BaseObject* self)
     }
 }
 
-// Has the object start and leave its parent's list when its owner starts (StartPlacedObject), so that a
-// script or its owner can put it back later. The owner is the object itself when it is a placed one,
+// Marks the object to be started and taken out of its parent's list when its owner starts (StartPlacedObject),
+// so that a script or its owner can put it back later. The owner is the object itself when it is a placed one,
 // else its parent.
 void QueueObjectRemovalAtStart(BaseObject* self)
 {
@@ -125,8 +125,8 @@ void UnregisterObject(BaseObject* self)
 {
 }
 
-// Takes an object into its caller's keeping, out of its parent's list. It runs the object's postLoad and
-// start first, which the world would otherwise no longer do.
+// Takes the object out of its parent's list for the caller to keep. It runs the object's postLoad and start
+// first, as the world only runs them for the objects in its tree.
 void StartAndDetachObject(BaseObject* self)
 {
     if (IsObjectAttached(self)) {
@@ -224,7 +224,7 @@ void CopyObjectData(BaseObject* self, BaseObject* src)
     self->groupRecord = src->groupRecord;
 }
 
-// Adds a callback to a list, the first to be called.
+// Adds a callback at the front of a list, so that it is called first.
 void AddCallbackNode(World* world, ObjectCallback** head, NotificationFn fn, void* ctx)
 {
     ObjectCallback* node = (ObjectCallback*)TakeCallRecord(world);
@@ -248,7 +248,7 @@ void RemoveCallbackNode(World* world, ObjectCallback** link, NotificationFn fn, 
     }
 }
 
-// Has a function called with the object's notifications.
+// Registers a function to be called with the object's notifications.
 void AddObjectCallback(BaseObject* self, NotificationFn fn, void* ctx)
 {
     AddCallbackNode(self->world, &self->callbacks, fn, ctx);
@@ -260,7 +260,7 @@ void RemoveObjectCallback(BaseObject* self, NotificationFn fn, void* ctx)
     RemoveCallbackNode(self->world, &self->callbacks, fn, ctx);
 }
 
-// Has another object told of this one's notifications.
+// Registers another object to be told of this one's notifications.
 void AddObjectListener(BaseObject* self, BaseObject* listener)
 {
     AddCallbackNode(self->world, &self->callbacks, (NotificationFn)listener->desc->handleNotification, listener);
@@ -356,9 +356,9 @@ void RunScriptEventHandler(BaseObject* self, s32 event, ScriptCell* args)
     result = EvalScriptBody(handler->body, scope);     // not used
 }
 
-// Whether to drop an event. An update is dropped while the object's timer between updates runs; entering or
-// leaving the world's lists, and the start or end of a touch, when the same is already queued; and
-// entering cancels a queued leaving, or the other way around.
+// Whether to drop an event. An update is dropped while the object's eventTimer runs. Entering or leaving the
+// world's lists, and the start or end of a touch, are dropped when the same event is already queued. Entering
+// and leaving cancel out: when one is queued and the other is raised, both are dropped.
 // Bug: a touch is compared with the first one queued only, so a repeat behind another object's touch is kept.
 s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args)
 {
@@ -423,8 +423,8 @@ s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args)
     return 0;
 }
 
-// Raises an event for the object's script: when it has a handler, queues it with the event's arguments, one
-// pointer for each.
+// Raises an event for the object's script: when the script has a handler for it, queues a call of the handler
+// with the event's arguments. args is an array of pointers to them.
 void TriggerScriptEvent(BaseObject* self, s32 event, s32 argCount, void* args)
 {
     ScriptValue handler;
