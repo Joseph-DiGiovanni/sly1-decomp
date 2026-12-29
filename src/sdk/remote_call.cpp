@@ -353,8 +353,8 @@ void QueueServiceCall(RemoteCallPacket* packet)
 // Calls a function of the client's service: sends sendSize bytes, and receives receiveSize bytes
 // back. The callback is for a call that does not wait (NULL for none, and then no reply is asked
 // for). Returns a RemoteCallResult.
-extern "C" s32 CallRemoteService(RemoteCallClient* client, s32 command, s32 mode, void* send, s32 sendSize, void* receive,
-                                 s32 receiveSize, RemoteCallEndFn callback, void* callbackArg)
+extern "C" s32 CallRemoteService(RemoteCallClient* client, s32 command, s32 mode, void* send, s32 sendSize,
+                                 void* receive, s32 receiveSize, RemoteCallEndFn callback, void* callbackArg)
 {
     RemoteCallPacket* packet = TakeRequestPacket(&g_remoteCallState);
     if (!packet) {
@@ -391,7 +391,8 @@ extern "C" s32 CallRemoteService(RemoteCallClient* client, s32 command, s32 mode
             packet->call.wantsReply = 1;
         }
         client->semaphore = -1;
-        if (SendCommand(REMOTE_COMMAND_CALL, packet, sizeof(RemoteCallPacket), send, client->callAddress, sendSize) != 0) {
+        if (SendCommand(REMOTE_COMMAND_CALL, packet, sizeof(RemoteCallPacket), send, client->callAddress,
+                        sendSize) != 0) {
             return REMOTE_CALL_OK;
         }
         FreeRequestPacket(packet);

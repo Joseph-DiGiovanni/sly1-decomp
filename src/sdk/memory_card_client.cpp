@@ -157,8 +157,8 @@ s32 InitMemoryCardClient(void)
         for (s32 spin = CARD_BIND_RETRY_SPINS; spin != 0; spin--) {
         }
     }
-    s32 result = CallRemoteService(&g_cardClient, CARD_OP_GET_VERSIONS, REMOTE_CALL_WAIT, &g_cardRequest, sizeof(CardRequest),
-                                   &g_cardReply, offsetof(CardReply, reserved), NULL, NULL);
+    s32 result = CallRemoteService(&g_cardClient, CARD_OP_GET_VERSIONS, REMOTE_CALL_WAIT, &g_cardRequest,
+                                   sizeof(CardRequest), &g_cardReply, offsetof(CardReply, reserved), NULL, NULL);
     PostSemaphore(g_cardSemaphore);
     if (result < 0) {
         g_cardClient.server = NULL;
@@ -196,8 +196,9 @@ static inline s32 TrackCardRequest(s32 operation, s32 result)
 // Sends a request whose results are all in the reply.
 static inline s32 SendCardRequest(s32 operation, void* request, s32 requestSize)
 {
-    return TrackCardRequest(operation, CallRemoteService(&g_cardClient, operation, REMOTE_CALL_NO_WAIT, request, requestSize,
-                                                         &g_cardReply, sizeof(g_cardReply.result), NULL, NULL));
+    return TrackCardRequest(operation,
+                            CallRemoteService(&g_cardClient, operation, REMOTE_CALL_NO_WAIT, request, requestSize,
+                                              &g_cardReply, sizeof(g_cardReply.result), NULL, NULL));
 }
 
 // Opens a file. The reply's result is its descriptor.

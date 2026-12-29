@@ -270,7 +270,8 @@ s32 SendCommand(u32 command, void* packet, s32 packetSize, void* data, s32 iopAd
 // Sends a command packet from an interrupt handler.
 s32 SendCommandFromInterrupt(u32 command, void* packet, s32 packetSize, void* data, s32 iopAddress, s32 dataSize)
 {
-    return SendCommandPacket(command, SEND_FROM_INTERRUPT, (CommandPacketHeader*)packet, packetSize, data, iopAddress, dataSize);
+    return SendCommandPacket(command, SEND_FROM_INTERRUPT, (CommandPacketHeader*)packet, packetSize, data, iopAddress,
+                             dataSize);
 }
 
 // The receiving DMA channel's interrupt handler: takes the packet out of the receive buffer, frees

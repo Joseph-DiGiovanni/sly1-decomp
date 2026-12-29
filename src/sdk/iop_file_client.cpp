@@ -386,8 +386,8 @@ s32 OpenFileClient(void)
     }
     PostSemaphore(g_fileHandleTableLock);
     g_fileReplyAddress = &g_fileReply;
-    if (CallRemoteService(&g_fileClient, FILE_REQUEST_INIT, REMOTE_CALL_WAIT, &g_fileReplyAddress, sizeof(g_fileReplyAddress),
-                          &g_fileCallResult, sizeof(g_fileCallResult), NULL, NULL) < 0) {
+    if (CallRemoteService(&g_fileClient, FILE_REQUEST_INIT, REMOTE_CALL_WAIT, &g_fileReplyAddress,
+                          sizeof(g_fileReplyAddress), &g_fileCallResult, sizeof(g_fileCallResult), NULL, NULL) < 0) {
         return FILE_ERROR_INIT_FAILED;
     }
     ReadUncachedWord(g_fileServiceVersion, &g_fileCallResult);
@@ -726,8 +726,8 @@ s32 ControlFile(s32 handle, s32 mode, u32* out)
     request->resultDest = &controlResult;
     request->resultSize = sizeof(controlResult);
     WriteBackDataCacheRange(&g_fileRequest, sizeof(FileControlRequest));
-    if (CallRemoteService(&g_fileClient, FILE_REQUEST_CONTROL, REMOTE_CALL_WAIT, &g_fileRequest, sizeof(FileControlRequest),
-                          &g_fileCallResult, sizeof(g_fileCallResult), NULL, NULL) < 0) {
+    if (CallRemoteService(&g_fileClient, FILE_REQUEST_CONTROL, REMOTE_CALL_WAIT, &g_fileRequest,
+                          sizeof(FileControlRequest), &g_fileCallResult, sizeof(g_fileCallResult), NULL, NULL) < 0) {
         FreeSemaphore(semaphore);
         UnlockFileRequests();
         return FILE_ERROR_CALL_FAILED;
