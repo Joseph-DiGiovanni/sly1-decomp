@@ -252,7 +252,7 @@ void ApplyPoseSourcePosition(PoseSource* self)
         Vec4 offset;
         Vec4 dir;
         Vec4 sideVelocity;
-        RampProfile profile;
+        RampProfileHead ramp;
         f32 speed;
         Vu0::Q(offset) = Vu0::Sub(Vu0::Q(sourcePos), Vu0::Q(owner->pos));
         dir = offset;
@@ -260,10 +260,10 @@ void ApplyPoseSourcePosition(PoseSource* self)
         Vu0::Set(dir, NormalizeOrWithLength(Vu0::V(dir), Vu0::V(g_unitXVector), dist));
         // The owner's ramp is relative to the source, which may be moving itself.
         f32 alongSpeed = SplitVectorAlongAxis(&sourceVelocity, &dir, NULL, &sideVelocity);
-        profile.ramp.maxSpeed = owner->positionRamp->ramp.maxSpeed + alongSpeed;
-        profile.ramp.endSpeed = owner->positionRamp->ramp.endSpeed + alongSpeed;
-        profile.ramp.rampTime = owner->positionRamp->ramp.rampTime;
-        f32 reach = ApproachValueWithRamp(0.0f, dist, dt, &profile.ramp, &speed);
+        ramp.maxSpeed = owner->positionRamp->ramp.maxSpeed + alongSpeed;
+        ramp.endSpeed = owner->positionRamp->ramp.endSpeed + alongSpeed;
+        ramp.rampTime = owner->positionRamp->ramp.rampTime;
+        f32 reach = ApproachValueWithRamp(0.0f, dist, dt, &ramp, &speed);
         if (self->positionMode == POSE_SOURCE_MODE_RAMP_BY_END) {
             // How far a steady approach goes in this step to arrive by the end time.
             f32 minReach = now < self->endTime ? dist * dt / (self->endTime - now + dt) : dist;
@@ -405,7 +405,7 @@ void ApplyPoseSourceRotation(PoseSource* self)
         Mat3 turn;
         Vec4 axis;
         Vec4 sideSpin;
-        RampProfile profile;
+        RampProfileHead ramp;
         f32 angle;
         f32 rate;
         s32 settled = 0;
@@ -413,10 +413,10 @@ void ApplyPoseSourceRotation(PoseSource* self)
         ConvertMatrixToAxisAngle(&turn, &angle, &axis);
         // The owner's ramp is relative to the source, which may be turning itself.
         f32 alongRate = SplitVectorAlongAxis(&sourceSpin, &axis, NULL, &sideSpin);
-        profile.ramp.maxSpeed = owner->rotationRamp->ramp.maxSpeed + alongRate;
-        profile.ramp.endSpeed = owner->rotationRamp->ramp.endSpeed + alongRate;
-        profile.ramp.rampTime = owner->rotationRamp->ramp.rampTime;
-        f32 reach = ApproachValueWithRamp(0.0f, angle, dt, &profile.ramp, &rate);
+        ramp.maxSpeed = owner->rotationRamp->ramp.maxSpeed + alongRate;
+        ramp.endSpeed = owner->rotationRamp->ramp.endSpeed + alongRate;
+        ramp.rampTime = owner->rotationRamp->ramp.rampTime;
+        f32 reach = ApproachValueWithRamp(0.0f, angle, dt, &ramp, &rate);
         if (self->rotationMode == POSE_SOURCE_MODE_RAMP_BY_END) {
             // How far a steady approach goes in this step to arrive by the end time.
             f32 minReach = now < self->endTime ? angle * dt / (self->endTime - now + dt) : angle;
