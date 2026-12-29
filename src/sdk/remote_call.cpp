@@ -177,10 +177,12 @@ void ShutDownRemoteCalls(void)
     g_remoteCallsReady = 0;
 }
 
-// A new id for a request.
+// The next id for a request. The first is 2; if the count ever wraps round to 1, that is given and 2 is
+// skipped.
 static inline s32 NextPacketId(RemoteCallState* state)
 {
-    if (++state->lastId == 1) {
+    state->lastId++;
+    if (state->lastId == 1) {
         return state->lastId++;
     }
     return state->lastId;
