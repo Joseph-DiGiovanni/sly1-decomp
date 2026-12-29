@@ -59,20 +59,13 @@
 // Added to a sprint's time: the timer drops the fraction, and so shows the full time for the first second.
 #define SPRINT_TIMER_EXTRA_TIME 0.99f
 
-// The caption's texts. For the best time, US writes its words and the time to g_bestTimeText; PAL writes the
-// time alone and puts it after the words of the text table.
+// The caption's texts.
 #ifdef VERSION_EU
 #define TEXT_COMMENTARY_PROMPT GetTextTableEntry(PAL_TEXT_COMMENTARY_PROMPT)
 #define TEXT_SPRINT_BEGINNING GetTextTableEntry(PAL_TEXT_SPRINT_BEGINNING)
-#define BEST_TIME_PREFIX " "
-#define BEST_TIME_BUFFER time
-#define BEST_TIME_TEXT text
 #else
 #define TEXT_COMMENTARY_PROMPT "Press &2L&. for Bonus Commentary"
 #define TEXT_SPRINT_BEGINNING "Beginning Master Thief Sprint!"
-#define BEST_TIME_PREFIX "Best time: "
-#define BEST_TIME_BUFFER g_bestTimeText
-#define BEST_TIME_TEXT g_bestTimeText
 #endif
 
 extern const char g_levelCreditsAStealthyApproach[] = "Nate Fox\nHokyo Lim";
@@ -298,22 +291,32 @@ void SetSprintCaptionState(SprintCaption* self, s32 newState)
 #ifdef VERSION_EU
             char time[32];
             u16 text[128];
-#endif
             f32 bestTimeLeft = g_currentLevel->sprintBestTimeLeft;
             if (bestTimeLeft < 1.0f) {
-                FormatToString(BEST_TIME_BUFFER, BEST_TIME_PREFIX "&10.%d", (s32)(bestTimeLeft * 10.0f));
+                FormatToString(time, " &10.%d", (s32)(bestTimeLeft * 10.0f));
             } else {
                 s32 wholeSeconds = (s32)bestTimeLeft;
                 s32 minutes = wholeSeconds / 60;
                 s32 seconds = wholeSeconds % 60;
-                FormatToString(BEST_TIME_BUFFER, BEST_TIME_PREFIX "&1%d:%02d", minutes, seconds);
+                FormatToString(time, " &1%d:%02d", minutes, seconds);
             }
-#ifdef VERSION_EU
             CopyWideString(text, GetTextTableEntry(PAL_TEXT_BEST_TIME));
             AppendStringToWide(text, time);
-#endif
             SetScreenElementHoldTime(self, 0.0f);
-            self->vt->setText(self, BEST_TIME_TEXT);
+            self->vt->setText(self, text);
+#else
+            f32 bestTimeLeft = g_currentLevel->sprintBestTimeLeft;
+            if (bestTimeLeft < 1.0f) {
+                FormatToString(g_bestTimeText, "Best time: &10.%d", (s32)(bestTimeLeft * 10.0f));
+            } else {
+                s32 wholeSeconds = (s32)bestTimeLeft;
+                s32 minutes = wholeSeconds / 60;
+                s32 seconds = wholeSeconds % 60;
+                FormatToString(g_bestTimeText, "Best time: &1%d:%02d", minutes, seconds);
+            }
+            SetScreenElementHoldTime(self, 0.0f);
+            self->vt->setText(self, g_bestTimeText);
+#endif
         } else {
             SetScreenElementHoldTime(self, SPRINT_BEGINNING_DURATION);
             self->vt->setText(self, TEXT_SPRINT_BEGINNING);
