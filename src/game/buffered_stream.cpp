@@ -178,7 +178,7 @@ static inline s32 GetSectorReadPosition(BufferedStream* self)
     return 0;
 }
 
-// Sees how far the read in flight has got. When it is done goes on to the next sector, or after an error reads the
+// Checks how far the read in flight has got. Once it is done, moves on to the next sector, or after an error reads the
 // rest again.
 static inline void PollSectorRead(BufferedStream* self, s32 chunkBytes)
 {
@@ -252,7 +252,8 @@ void RefillBufferedStreamFromSectors(BufferedStream* self)
     } while (self->nextCount == 0 && self->bytesLeft > 0);
 }
 
-// Reads the next piece of the file into the buffer.
+// Reads the next piece of the file into the buffer: as much as is left of the file, fits the buffer and a refill may
+// hand over.
 void RefillBufferedStreamFromFile(BufferedStream* self)
 {
     s32 blockSize = self->bufferSize;
@@ -317,7 +318,7 @@ void UnpackBufferedStream(BufferedStream* self)
         if (flags & UNPACK_FLAG_LITERAL) {
             window[pos++] = low;
         } else {
-            // The data is taken not to end in the middle of a copy.
+            // The data is assumed not to end in the middle of a copy.
             if (--inputLeft < 0) {
                 RefillBufferedStream(self);
                 input = self->next;
@@ -641,14 +642,14 @@ void ReadPlaneTree(BufferedStream* self, s32* count, PlaneNode** out)
     }
 }
 
-// Reads a string, stored behind its length, into front memory.
+// Reads a string, stored after its length, into front memory.
 void ReadStreamString(BufferedStream* self, char** out)
 {
-    s32 size = ReadStreamU16(self);
-    char* buffer = (char*)AllocateFrontMemory(size + 1);
-    ReadStreamBytes(self, size, buffer);
-    buffer[size] = 0;
-    *out = buffer;
+    s32 length = ReadStreamU16(self);
+    char* text = (char*)AllocateFrontMemory(length + 1);
+    ReadStreamBytes(self, length, text);
+    text[length] = 0;
+    *out = text;
 }
 
 // Skips a string.
@@ -659,7 +660,7 @@ void SkipStreamString(BufferedStream* self)
 }
 
 #ifdef VERSION_EU
-// Reads a string of 16-bit characters, stored behind its length, into front memory.
+// Reads a string of 16-bit characters, stored after its length, into front memory.
 void ReadStreamWideString(BufferedStream* self, u16** out)
 {
     s32 count = ReadStreamU16(self);
