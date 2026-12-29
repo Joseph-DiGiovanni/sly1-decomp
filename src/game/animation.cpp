@@ -566,8 +566,8 @@ AnimationPlayer* NewAnimationPlayerForObject(Animation* self, BaseObject* object
 // The animation's player that was started for object, or null.
 AnimationPlayer* FindAnimationPlayerForObject(Animation* self, BaseObject* object)
 {
-    ListFrame frame;
-    for (AnimationPlayer* player = (AnimationPlayer*)self->players.head; player; player = player->animNext) {
+    SimpleListWalk<AnimationPlayer> walk;
+    for (AnimationPlayer* player = walk.First(&self->players); player; player = walk.Next(player->animNext)) {
         if (player->object == object) {
             return player;
         }
@@ -938,8 +938,9 @@ void SeekAnimationEventCursor(AnimationPlayer* self)
 // The pose source in the player's list whose owner matches the id, or null.
 TrackPoseSource* FindAnimationPlayerPoseSource(AnimationPlayer* self, s32 ownerId)
 {
-    ListFrame frame;
-    for (TrackPoseSource* follower = (TrackPoseSource*)self->followers.head; follower; follower = follower->playerLink.next) {
+    SimpleListWalk<TrackPoseSource> walk;
+    for (TrackPoseSource* follower = walk.First(&self->followers); follower;
+         follower = walk.Next(follower->playerLink.next)) {
         if (MatchesObjectId(follower->owner, ownerId)) {
             return follower;
         }
@@ -1766,12 +1767,12 @@ static inline void TakeAnimationDelay(AnimationPlayer* self, f32* dt)
 // their tracks when they move.
 void UpdateAnimationPlayer(AnimationPlayer* self, f32 dt)
 {
-    ListFrame frame;
+    SimpleListWalk<TrackPoseSource> walk;
     Animation* anim = self->anim;
     TrackPoseSource* follower;
 
     if (!anim->world->beatBossLoaded) {
-        for (follower = (TrackPoseSource*)self->followers.head; follower; follower = follower->playerLink.next) {
+        for (follower = walk.First(&self->followers); follower; follower = walk.Next(follower->playerLink.next)) {
             if (follower->owner->flags & PLACED_FLAG_FROZEN) {
                 EndPlayingSound(self->sound, 0);
                 return;
@@ -1847,7 +1848,7 @@ void UpdateAnimationPlayer(AnimationPlayer* self, f32 dt)
         ResetRootRestFrames(self->roots.objects[i]);
     }
     if (looped) {
-        for (follower = (TrackPoseSource*)self->followers.head; follower; follower = follower->playerLink.next) {
+        for (follower = walk.First(&self->followers); follower; follower = walk.Next(follower->playerLink.next)) {
             AnimationTrack* track = &anim->tracks[follower->trackIndex];
             if (track->pos && !track->pos->closed && follower == follower->owner->positionSource) {
                 Vec4 pos;
@@ -1909,8 +1910,9 @@ void SeekAnimationPlayer(AnimationPlayer* self, s32 mode, f32 time, f32 speed)
 // Poses at once the objects that snap to the player's tracks, and with force set all of them.
 void ApplyAnimationPlayerPoseSources(AnimationPlayer* self, s32 force)
 {
-    ListFrame frame;
-    for (TrackPoseSource* follower = (TrackPoseSource*)self->followers.head; follower; follower = follower->playerLink.next) {
+    SimpleListWalk<TrackPoseSource> walk;
+    for (TrackPoseSource* follower = walk.First(&self->followers); follower;
+         follower = walk.Next(follower->playerLink.next)) {
         ApplyPoseSource(follower, force);
     }
 }
@@ -1918,8 +1920,9 @@ void ApplyAnimationPlayerPoseSources(AnimationPlayer* self, s32 force)
 // Has the objects of the player's tracks approach them again.
 void UnsettleAnimationPlayerPoseSources(AnimationPlayer* self)
 {
-    ListFrame frame;
-    for (TrackPoseSource* follower = (TrackPoseSource*)self->followers.head; follower; follower = follower->playerLink.next) {
+    SimpleListWalk<TrackPoseSource> walk;
+    for (TrackPoseSource* follower = walk.First(&self->followers); follower;
+         follower = walk.Next(follower->playerLink.next)) {
         UnsettlePoseSource(follower);
     }
 }
@@ -2052,8 +2055,9 @@ void SetAnimationPlayerSpeedScale(AnimationPlayer* self, f32 scale)
 // Bug: the player's own sortKey is not set, so a script always reads it as 0.
 void SetAnimationPlayerSortKey(AnimationPlayer* self, s32 sortKey)
 {
-    ListFrame frame;
-    for (TrackPoseSource* follower = (TrackPoseSource*)self->followers.head; follower; follower = follower->playerLink.next) {
+    SimpleListWalk<TrackPoseSource> walk;
+    for (TrackPoseSource* follower = walk.First(&self->followers); follower;
+         follower = walk.Next(follower->playerLink.next)) {
         follower->key = sortKey;
         SortPoseSources(follower->owner);
     }

@@ -2,7 +2,7 @@
 // The state graphs and their walkers (state_walker.h): reading a graph, finding the way to a target state,
 // and walking an object there edge by edge.
 #include "common.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "state_graph.h"
 #include "world.h"
 #include "pose_source.h"
@@ -130,8 +130,8 @@ StateWalker* CreateStateWalker(StateGraph* self, BaseObject* object, s32 startKe
 // Returns the graph's walker that drives object, or null.
 StateWalker* FindStateWalkerForObject(StateGraph* self, BaseObject* object)
 {
-    ListFrame frame;
-    for (StateWalker* node = (StateWalker*)self->walkers.head; node; node = node->next) {
+    SimpleListWalk<StateWalker> walk;
+    for (StateWalker* node = walk.First(&self->walkers); node; node = walk.Next(node->next)) {
         if (node->object == object) {
             return node;
         }

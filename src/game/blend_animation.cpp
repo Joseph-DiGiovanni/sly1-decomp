@@ -3,7 +3,7 @@
 // (the player's leans and attacks, Clockwerk's flight).
 #include "common.h"
 #include "object_finder.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "animation.h"
 #include "anim_curve.h"
 #include "pose_source.h"
@@ -325,9 +325,9 @@ s32 FindCyclicRangeIndex(f32 time, f32 period, s32 count, BlendKeyRange* ranges,
 void SetBlendItemWeights(BlendAnimation* self, s32 stride, s32 itemCount, void* items)
 {
     AnimationPlayer* player;
-    ListFrame frame;
 
-    for (player = (AnimationPlayer*)self->players.head; player; player = player->animNext) {
+    SimpleListWalk<AnimationPlayer> walk;
+    for (player = walk.First(&self->players); player; player = walk.Next(player->animNext)) {
         player->time /= self->length;
     }
     CopyMemory(self->items, items, itemCount * stride);
@@ -341,7 +341,7 @@ void SetBlendItemWeights(BlendAnimation* self, s32 stride, s32 itemCount, void* 
                                    &self->length);
         }
     }
-    for (player = (AnimationPlayer*)self->players.head; player; player = player->animNext) {
+    for (player = walk.First(&self->players); player; player = walk.Next(player->animNext)) {
         player->time *= self->length;
         UnsettleAnimationPlayerPoseSources(player);
     }

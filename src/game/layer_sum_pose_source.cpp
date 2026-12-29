@@ -3,7 +3,7 @@
 #include "common.h"
 #include "placed_object.h"
 #include "pose_source.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "vu0.h"
 #include "mul_rotation.h"
 #include "functions/matrix.h"
@@ -18,7 +18,7 @@
 // have a position, and the sum of their velocities.
 void SumLayerPositions(LayerSumPoseSource* self, f32 t, Vec4* pos, Vec4* vel)
 {
-    ListFrame frame;
+    SimpleListWalk<PoseSource> walk;
     Vec4 sourcePos;
     Vec4 sourceVel;
     Vec4 offset;
@@ -28,7 +28,7 @@ void SumLayerPositions(LayerSumPoseSource* self, f32 t, Vec4* pos, Vec4* vel)
     PoseSource* source = self;
     s32 left = self->count;
     while (left > 0) {
-        source = source->link.next;
+        source = walk.Next(source->link.next);
         if (!source) {
             break;
         }
@@ -48,7 +48,7 @@ void SumLayerPositions(LayerSumPoseSource* self, f32 t, Vec4* pos, Vec4* vel)
 // The same for the rotation: the owner's initial one turned by each source's own turn, and the spin.
 void SumLayerRotations(LayerSumPoseSource* self, f32 t, Mat3* outRot, Vec4* outSpin)
 {
-    ListFrame frame;
+    SimpleListWalk<PoseSource> walk;
     Mat3 ownerRot;
     Mat3 sourceRot;
     Mat3 turn;
@@ -61,7 +61,7 @@ void SumLayerRotations(LayerSumPoseSource* self, f32 t, Mat3* outRot, Vec4* outS
     PoseSource* source = self;
     s32 left = self->count;
     while (left > 0) {
-        source = source->link.next;
+        source = walk.Next(source->link.next);
         if (!source) {
             break;
         }
