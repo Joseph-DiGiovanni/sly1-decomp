@@ -553,7 +553,9 @@ s32 HasLuckyCharm()
 // Returns the played flag of a step sequence in a level's progress, or null when it keeps none for the id.
 s32* GetSequencePlayedSlot(LevelProgress* self, s32 id)
 {
-    if (id < PLAYED_FLAG_FIRST_ID || id >= PLAYED_FLAG_FIRST_ID + PLAYED_FLAG_COUNT) return NULL;
+    if (id < PLAYED_FLAG_FIRST_ID || id >= PLAYED_FLAG_FIRST_ID + PLAYED_FLAG_COUNT) {
+        return NULL;
+    }
     return &self->playedFlags[id - PLAYED_FLAG_FIRST_ID];
 }
 
@@ -596,7 +598,9 @@ void GetEpisodeBlueprintsReward(s32* out)
     case EPISODE_PROLOGUE:
     case EPISODE_COLD_HEART_OF_HATE: reward = 0; break;
     }
-    if (out) *out = reward;
+    if (out) {
+        *out = reward;
+    }
 }
 
 // The most lucky charms Sly can wear: a silver one, then a gold one over it.
