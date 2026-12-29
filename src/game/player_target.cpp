@@ -499,7 +499,7 @@ void ScorePlayerGrabLeap(Player* self, PlacedObject* frame, f32 time, Vec4* poin
     }
     // Out of reach, too high or too low.
     f32 heightGap = fabsf(toTarget.z);
-    if (g_caneReach < heightGap || time == 0.0f) {
+    if (heightGap > g_caneReach || time == 0.0f) {
         if (outCost) {
             *outCost = heightGap + LEAP_COST_UNREACHABLE;
         }
@@ -995,7 +995,7 @@ static inline s32 StopSneaking(Player* self, f32 sideSpeed)
     if (sideSpeed < -g_sneakMoveSpeed && (self->sneakCurve->openEnds & SNEAK_CURVE_OPEN_START)) {
         subState = self->contextMode == PLAYER_CONTEXT_MODE_SNEAK
             ? PLAYER_SUBSTATE_CONTEXT_END_RIGHT : PLAYER_SUBSTATE_CONTEXT_END_LEFT;
-    } else if (g_sneakMoveSpeed < sideSpeed && (self->sneakCurve->openEnds & SNEAK_CURVE_OPEN_END)) {
+    } else if (sideSpeed > g_sneakMoveSpeed && (self->sneakCurve->openEnds & SNEAK_CURVE_OPEN_END)) {
         subState = self->contextMode == PLAYER_CONTEXT_MODE_SNEAK
             ? PLAYER_SUBSTATE_CONTEXT_END_LEFT : PLAYER_SUBSTATE_CONTEXT_END_RIGHT;
     }
@@ -1090,7 +1090,7 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
         }
         u128 drive = GetSneakDrive(self, approach, sideDir, limitedSpeed);
         Vu0::V(self->headingVelocity) = Vu0::V(drive);
-        if (g_sneakMoveSpeed < Vu0::ToFloat(Vu0::Length(drive))) {
+        if (Vu0::ToFloat(Vu0::Length(drive)) > g_sneakMoveSpeed) {
             subState = PLAYER_SUBSTATE_CONTEXT_SNEAK;
             SetMovingSneakPhase(self, approach);
         } else {
