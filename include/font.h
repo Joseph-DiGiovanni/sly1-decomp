@@ -78,7 +78,7 @@ struct FontScale {
 // The scales a font can have pushed at once.
 #define FONT_SCALE_STACK_CAPACITY 4
 
-struct Vec4U;
+struct Rectangle;
 class GifWriter;
 struct FrameStyle;
 struct TextBoxLayout;
@@ -103,13 +103,13 @@ struct FontBase {
     // The width a character takes up in a line.
     virtual f32 Width(s32 c) = 0;
     // Begins a text: sets the clip rectangle, if there is one, and the state the glyphs are drawn with.
-    virtual void Begin(Vec4U* clip, GifWriter* writer);
+    virtual void Begin(Rectangle* clip, GifWriter* writer);
     // Goes on with a text that has changed to this font.
     virtual void Flush(GifWriter* writer) = 0;
     // Draws a character with its top left corner at (x, y) and returns its width.
     virtual f32 Draw(f32 x, f32 y, s32 c, u32 color, GifWriter* writer) = 0;
     // Ends a text: lifts the clip rectangle, if there was one.
-    virtual void End(Vec4U* clip, GifWriter* writer);
+    virtual void End(Rectangle* clip, GifWriter* writer);
     // Draws a character turned a quarter turn, as a text of its own.
     virtual void DrawTurned(f32 x, f32 y, s32 c, u32 color, GifWriter* writer) = 0;
     // Draws a frame around a layout's rectangle.
@@ -133,7 +133,7 @@ struct Font : FontBase {
     Font* Clone(f32 scaleX, f32 scaleY);
     s32 Has(s32 c);
     f32 Width(s32 c);
-    void Begin(Vec4U* clip, GifWriter* writer);
+    void Begin(Rectangle* clip, GifWriter* writer);
     void Flush(GifWriter* writer);
     f32 Draw(f32 x, f32 y, s32 c, u32 color, GifWriter* writer);
     void DrawTurned(f32 x, f32 y, s32 c, u32 color, GifWriter* writer);

@@ -157,19 +157,19 @@ void CopyFontMetrics(Font* src, Font* dst)
     dst->drawZ = src->drawZ;
 }
 
-void FontBase::Begin(Vec4U* clip, GifWriter* writer)
+void FontBase::Begin(Rectangle* clip, GifWriter* writer)
 {
     if (clip) {
         s32 left = (s32)clip->x;
-        s32 right = (s32)(clip->x + clip->z) - 1;
+        s32 right = (s32)(clip->x + clip->w) - 1;
         s32 top = (s32)(clip->y * GS_LINES_PER_UNIT);
-        s32 bottom = (s32)((clip->y + clip->w) * GS_LINES_PER_UNIT) - 1;
+        s32 bottom = (s32)((clip->y + clip->h) * GS_LINES_PER_UNIT) - 1;
         BeginGifTag(writer, 0, 1, GIF_REG_AD);
         AddGifRegisterWrite(writer, GS_SCISSOR_1, GS_SCISSOR(left, right, top, bottom));
     }
 }
 
-void FontBase::End(Vec4U* clip, GifWriter* writer)
+void FontBase::End(Rectangle* clip, GifWriter* writer)
 {
     if (clip) {
         BeginGifTag(writer, 0, 1, GIF_REG_AD);
@@ -253,7 +253,7 @@ static inline f32 GetEndOrCenteredLeft(TextBoxLayout* layout, f32 lineWidth)
 }
 
 // Draws a string in a layout's rectangle, a line for each newline in it, aligned as the layout says.
-void DrawFontString(Font* self, const char* text, TextBoxLayout* layout, Vec4U* clip, GifWriter* writer)
+void DrawFontString(Font* self, const char* text, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer)
 {
     f32 penX;
     f32 penY;
@@ -397,7 +397,7 @@ static inline void SetFontDrawState(Font* font, GifWriter* writer, u64 prim)
     AddGifRegisterWrite(writer, GS_PRIM, prim);
 }
 
-void Font::Begin(Vec4U* clip, GifWriter* writer)
+void Font::Begin(Rectangle* clip, GifWriter* writer)
 {
     FontBase::Begin(clip, writer);
     SetFontDrawState(this, writer, FONT_SPRITE_PRIM);
@@ -989,7 +989,7 @@ f32 SumTextWidth(GameTextReader* self)
 
 // Before a character is drawn: begins the text if started is null, or goes on in the new font if a code has changed
 // it. Returns the font the text was begun with.
-static inline Font* BeginOrFlushFont(GameTextReader* self, Font* started, Vec4U* clip, GifWriter* writer)
+static inline Font* BeginOrFlushFont(GameTextReader* self, Font* started, Rectangle* clip, GifWriter* writer)
 {
     if (!started) {
         self->font->Begin(clip, writer);
@@ -1102,7 +1102,7 @@ void BreakTextIntoLines(PalTextReader* self, PalTextLines* lines, f32 limit)
 
 // Draws a text in a layout's rectangle, in the layout's lines or, when it has none, on one line, aligned
 // as the layout says. The spaces a line begins with are skipped.
-void DrawWrappedAlignedText(PalTextReader* self, TextBoxLayout* layout, Vec4U* clip, GifWriter* writer)
+void DrawWrappedAlignedText(PalTextReader* self, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer)
 {
     PalTextLine single;
     PalTextLine* line;
@@ -1243,7 +1243,7 @@ void MeasureText(TextReader* self, f32 limit, f32* outWidth, f32* outHeight)
 
 // Draws a text in a layout's rectangle, a line for each newline in it, aligned as the layout says.
 // Bug: a text of more lines than TEXT_LINE_WIDTH_CAPACITY writes past the end of lineWidths.
-void DrawAlignedText(TextReader* self, TextBoxLayout* layout, Vec4U* clip, GifWriter* writer)
+void DrawAlignedText(TextReader* self, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer)
 {
     f32 lineWidths[TEXT_LINE_WIDTH_CAPACITY];
     s32 atLineStart = 1;

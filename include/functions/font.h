@@ -14,9 +14,9 @@ struct Font;
 struct FontGlyph;
 struct GifWriter;
 struct GsColor;
+struct Rectangle;
 struct TextBoxLayout;
 struct TextReader;
-struct Vec4U;
 
 #ifdef VERSION_EU
 struct PalTextLines;
@@ -31,7 +31,7 @@ void CopyFontMetrics(Font* src, Font* dst);
 f32 MeasureFontString(Font* self, const char* text);
 f32 MeasureFontStringHeight(Font* self, char* text, f32 width);
 s32 WrapFontString(Font* self, char* text, f32 limit);
-void DrawFontString(Font* self, const char* text, TextBoxLayout* layout, Vec4U* clip, GifWriter* writer);
+void DrawFontString(Font* self, const char* text, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer);
 void PushFontScale(Font* font, f32 scaleX, f32 scaleY);
 void PopFontScale(Font* font);
 void CopyFont(Font* src, Font* dst);
@@ -50,7 +50,7 @@ s32 WrapTextLines(TextReader* self, f32 limit);
 f32 MeasureTextHeight(TextReader* self, f32 limit);
 f32 MeasureTextWidth(TextReader* self);
 void MeasureText(TextReader* self, f32 limit, f32* outWidth, f32* outHeight);
-void DrawAlignedText(TextReader* self, TextBoxLayout* layout, Vec4U* clip, GifWriter* writer);
+void DrawAlignedText(TextReader* self, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer);
 void BuildAllFontUploadPackets(void);
 extern s8 g_fontEscapeKeys[];
 extern s32 g_glyphUOffset;
@@ -68,7 +68,7 @@ void StoreTextReaderChar(PalTextReader* self, u16 ch);
 void AdvanceTextReader(PalTextReader* self, s32 n);
 s32 ReadTextCharAnyWidth(PalTextReader* self);
 void BreakTextIntoLines(PalTextReader* self, PalTextLines* lines, f32 limit);
-void DrawWrappedAlignedText(PalTextReader* self, TextBoxLayout* layout, Vec4U* clip, GifWriter* writer);
+void DrawWrappedAlignedText(PalTextReader* self, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer);
 extern u16 g_fontEscapeWideKeys[];
 #endif
 

@@ -22,7 +22,7 @@ struct MenuLayout : LayoutBuilder {
 #endif
 };
 
-inline void DrawMenuText(GameTextReader* reader, TextBoxLayout* layout, Vec4U* clip, GifWriter* writer)
+inline void DrawMenuText(GameTextReader* reader, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer)
 {
 #ifdef VERSION_EU
     DrawWrappedAlignedText(reader, layout, clip, writer);

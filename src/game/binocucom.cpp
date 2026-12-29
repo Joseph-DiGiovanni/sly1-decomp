@@ -1652,7 +1652,7 @@ void DrawBinocucomScreen(BinocucomScreen* self)
         LayoutBuilder layout;
         layout.Set(shiftX + TEXT_BOX_LEFT, (shiftY + TEXT_BOX_TOP) - MaxF(0.0f, textHeight - height), width, textHeight,
                    color.word, &lines, TEXT_ALIGN_START, TEXT_ALIGN_START);
-        DrawWrappedAlignedText(&reader, &layout, (Vec4U*)&box, &g_gsPacketWriter);
+        DrawWrappedAlignedText(&reader, &layout, &box, &g_gsPacketWriter);
 #else
         if (cursor != 0) {
             AppendString(text, TEXT_CURSOR);
@@ -1661,7 +1661,7 @@ void DrawBinocucomScreen(BinocucomScreen* self)
         LayoutBuilder layout;
         layout.Set(shiftX + TEXT_BOX_LEFT, (shiftY + TEXT_BOX_TOP) - MaxF(0.0f, textHeight - height), width, textHeight,
                    color.word, TEXT_ALIGN_START, TEXT_ALIGN_START);
-        DrawAlignedText(&reader, &layout, (Vec4U*)&box, &g_gsPacketWriter);
+        DrawAlignedText(&reader, &layout, &box, &g_gsPacketWriter);
 #endif
     }
     PopFontScale(self->font);

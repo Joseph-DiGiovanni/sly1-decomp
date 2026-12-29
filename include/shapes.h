@@ -75,6 +75,14 @@ struct Vec3 {
     f32 z;
 };
 
+// A rectangle: its top left corner and its size.
+struct Rectangle {
+    f32 x;
+    f32 y;
+    f32 w;
+    f32 h;
+};
+
 // Four floats at 4-byte alignment: the shape of Vec4 where the data is not 16-aligned.
 struct Vec4U {
     f32 x;

@@ -101,12 +101,12 @@ src/game/spr_transfer.cpp	__static_initialization_and_destruction_0	func_001C27B
 src/game/spr_transfer.cpp	_GLOBAL_$I$*	func_001C29C8
 src/game/controllable.cpp	__static_initialization_and_destruction_0	func_001930B8
 src/game/controllable.cpp	_GLOBAL_$I$*	func_001931F0
-src/game/font.cpp	Begin__8FontBaseP5Vec4UP9GifWriter	func_0015C2E8
-src/game/font.cpp	End__8FontBaseP5Vec4UP9GifWriter	func_0015C3C0
+src/game/font.cpp	Begin__8FontBaseP9RectangleP9GifWriter	func_0015C2E8
+src/game/font.cpp	End__8FontBaseP9RectangleP9GifWriter	func_0015C3C0
 src/game/font.cpp	Clone__4Fontff	func_0015C930
 src/game/font.cpp	Has__4Fonti	func_0015CA38
 src/game/font.cpp	Width__4Fonti	func_0015CA60
-src/game/font.cpp	Begin__4FontP5Vec4UP9GifWriter	func_0015CB88
+src/game/font.cpp	Begin__4FontP9RectangleP9GifWriter	func_0015CB88
 src/game/font.cpp	Flush__4FontP9GifWriter	func_0015CC80
 src/game/font.cpp	Draw__4FontffiUiP9GifWriter	func_0015CD18
 src/game/font.cpp	DrawTurned__4FontffiUiP9GifWriter	func_0015CF70
