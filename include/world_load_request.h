@@ -22,7 +22,7 @@ typedef char check_WorldLoadRequest[sizeof(WorldLoadRequest) == 0x34 ? 1 : -1];
 // ReloadLevel's mode: how the current level is entered again.
 enum ReloadLevelMode {
     RELOAD_LEVEL_KEEP_LIVES = 0,        // with the lives and charms Sly has
-    RELOAD_LEVEL_FROM_CHECKPOINT = 1,   // from the last checkpoint, without loading it again
+    RELOAD_LEVEL_FROM_CHECKPOINT = 1,   // from the last checkpoint, as after a lost life
     RELOAD_LEVEL_RESET_LIVES = 2,       // with new lives and charms
     RELOAD_LEVEL_NEW_SESSION = 3,       // as if the game had just been started
 };
