@@ -202,7 +202,7 @@ s32 CanChickenSeeTarget(Chicken* self)
     toChicken.q = Vu0::Sub(Vu0::Q(self->worldPos), Vu0::Q(target->worldPos));
     f32 distance = Vu0::ToFloat(Vu0::Length(toChicken.q));
     if (self->targetNear != 0) {
-        if (g_chickenFarRadius < distance) {
+        if (distance > g_chickenFarRadius) {
             self->targetNear = 0;
         }
         return self->targetNear;
@@ -397,7 +397,7 @@ void ComputeChickenHuntRates(ChickenHuntManager* self)
     self->maxChickens = (s32)Lerp(g_unitRange.Limit(tuning->maxChickens.curve.Eval(progress)),
                                   tuning->maxChickens.from, tuning->maxChickens.to);
 
-    if (tuning->roosterTrigger < progress && self->roostersStarted == 0) {
+    if (progress > tuning->roosterTrigger && self->roostersStarted == 0) {
         self->roostersStarted = 1;
         self->nextRoosterTime = g_gameClock.time;
     }
@@ -519,7 +519,7 @@ void ReleaseBombRoosterPair(ChickenHuntManager* self)
                 if (released == 1) {
                     distance += Vu0::Distance(firstSpawnPos, pos);
                 }
-                if (bestDistance < distance) {
+                if (distance > bestDistance) {
                     bestDistance = distance;
                     best = i;
                 }

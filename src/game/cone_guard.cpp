@@ -96,7 +96,7 @@ static inline s32 HasConeGuardLostTarget(ConeGuard* self, PlacedObject* target)
     if (fabsf(target->worldPos.z - self->initialPos.z) > self->leashHeight) {
         return 1;
     }
-    return self->leashDistance < Vu0::DistanceXY(target->worldPos, self->initialPos);
+    return Vu0::DistanceXY(target->worldPos, self->initialPos) > self->leashDistance;
 }
 
 // Whether the guard sees its target. It never sees one beyond its leash or going down. Until it has seen the

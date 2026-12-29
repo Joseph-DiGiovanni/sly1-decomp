@@ -234,7 +234,7 @@ s32 CanFlashlightGuardSeeTarget(FlashlightGuard* self)
         f32 horizontalDistance = Vu0::ToFloat(Vu0::LengthXY(Vu0::Q(delta)));
         UpdateSneakMusic(self, &feet, horizontalDistance, delta);
         if (!IsPointInFlashlightBeam(self->beam, &feet)
-            && (self->reachRadius < horizontalDistance || self->reachHeight < fabsf(delta.z))) {
+            && (horizontalDistance > self->reachRadius || fabsf(delta.z) > self->reachHeight)) {
             return 0;
         }
         s32 squadState = GetAgentSquadState(self);
