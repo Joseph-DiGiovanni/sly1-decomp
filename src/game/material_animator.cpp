@@ -175,7 +175,7 @@ static inline void LoadFrameCycle(FrameCycleAnimator* self, const AnimatorParams
     self->framePosition = (f32)params->startFrame;
 }
 
-// Draws the next run at random: how long it takes to go over the frames so many times, and the wait before it.
+// Picks the next run at random: the wait before it, and how long its passes over the frames take together.
 static inline void ChooseFrameCycleRun(FrameCycleAnimator* self, s32 passes)
 {
     f32 duration = RandomFloatInRange(self->runTimeMin, self->runTimeMax);

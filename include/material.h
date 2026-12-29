@@ -220,7 +220,7 @@ struct MaterialAnimator {
     MaterialCursor cursor;
 };
 
-// Goes over the frames again and again: a run of a random length, then a random wait.
+// Plays the frames again and again: a random wait, then a run that takes a random time.
 struct FrameCycleAnimator : MaterialAnimator {
     f32 runTimeMin;
     f32 runTimeMax;
