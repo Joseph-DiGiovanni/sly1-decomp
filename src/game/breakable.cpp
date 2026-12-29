@@ -73,11 +73,10 @@ void LoadBreakable(Breakable* self, BufferedStream* stream)
         FindOrGroupTriggeredEffects(&self->breakEffect, self);
         return;
     }
-    BaseObject* effect = FindFirstObjectById(self->world, OBJECT_SEARCH_UNATTACHED | OBJECT_SEARCH_DESCENDANTS,
-                                             self->breakEffectId, self);
-    self->breakEffect = (TriggeredEffect*)effect;
-    if (effect) {
-        StartAndDetachObject(effect);
+    self->breakEffect = (TriggeredEffect*)FindFirstObjectById(
+        self->world, OBJECT_SEARCH_UNATTACHED | OBJECT_SEARCH_DESCENDANTS, self->breakEffectId, self);
+    if (self->breakEffect) {
+        StartAndDetachObject(self->breakEffect);
     }
 }
 

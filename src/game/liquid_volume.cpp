@@ -332,8 +332,7 @@ f32 MeasureLiquidImmersion(LiquidVolume* self, Collider* collider, Vec4* outPoin
         from.z += collider->boundsMin.z - collider->worldPos.z;
     }
     to.z += collider->boundsMax.z - collider->worldPos.z;
-    s32 count = CollectFaceTreeSpans(self->tree.nodes, &from, &to, NULL, ARRAY_COUNT(spans), spans);
-    if (count == 0) {
+    if (CollectFaceTreeSpans(self->tree.nodes, &from, &to, NULL, ARRAY_COUNT(spans), spans) == 0) {
         if (outNormal) {
             *outNormal = g_unitZVector;
         }
