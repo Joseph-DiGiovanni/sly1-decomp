@@ -545,8 +545,8 @@ static inline void StandOnContact(Character* self, BodyContact* contact, s32 sid
 void CollectCharacterContacts(Character* self)
 {
     BodyContact* freed = NULL;
-    // The ground is the highest of the contacts it can stand on, the one least far below the body. Each pass goes
-    // through the rows of the contact table and last, with no row, through the extra contacts
+    // The ground is the highest contact it can stand on, measured along the body's up axis. Each pass goes through the
+    // rows of the contact table and last, with no row, through the extra contacts
     BodyContact* ground = NULL;
     f32 leastHeight = F32_MAX;
     self->groundContact = 0;

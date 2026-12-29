@@ -49,7 +49,7 @@ void DrawFlashlightBeam(FlashlightBeam* self, Camera* camera, FadedTransform* tr
     DrawPlacedObject(self, camera, &scaled);
 }
 
-// Whether a point of the world is in the beam. Nothing is in one that has shrunk to nothing.
+// Whether a point of the world is in the beam. A beam shrunk to nothing contains no point.
 s32 IsPointInFlashlightBeam(FlashlightBeam* self, const Vec4* point)
 {
     Vec4 localPoint;
