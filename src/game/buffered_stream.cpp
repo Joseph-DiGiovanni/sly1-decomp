@@ -241,9 +241,9 @@ void RefillBufferedStreamFromSectors(BufferedStream* self)
         if (self->filledChunks == 0) {
             self->nextCount = 0;
         } else {
-            s32 onlyReaders = 1;    // with no chunk filled but the reader's, that one may still be arriving
+            s32 readersChunk = 1;   // the reader's chunk alone; it may still be arriving
             s32 limit = chunkBytes;
-            if (self->filledChunks == onlyReaders) {
+            if (self->filledChunks == readersChunk) {
                 limit = self->readDone;
             }
             s32 unread = limit - (self->next - (self->buffer + self->readChunk * chunkBytes));
