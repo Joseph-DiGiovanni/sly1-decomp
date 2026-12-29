@@ -180,7 +180,7 @@ void StepDiscSectorCheck(void)
     switch (g_discSectorCheckState) {
     // The tray was opened and the game's disc is gone: show the disc-removed page
     case DISC_CHECK_STATE_WAIT_CHANGE:
-        if (RequestDiscTray(DISC_TRAY_CHECK, &trayOpened) && trayOpened != 0 && !RefreshDiscType()) {
+        if (RequestDiscTray(DISC_TRAY_CHECK, &trayOpened) && trayOpened && !RefreshDiscType()) {
             SetPauseMenuLayerPage(&g_pauseMenuElement, PAUSE_MENU_LAYER_DISC_ERROR, PAUSE_MENU_PAGE_DISC_REMOVED);
             g_discSectorCheckState = DISC_CHECK_STATE_READ_SECTOR;
         }

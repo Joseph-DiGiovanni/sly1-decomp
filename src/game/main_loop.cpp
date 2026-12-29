@@ -130,7 +130,7 @@ extern "C" void RunMainLoop(s32 argumentCount, char** arguments)
 static inline void OpenGameDisc()
 {
     InitDiscLibrary(DISC_INIT_MODE_INIT);
-    if (RefreshDiscType() == 0) {
+    if (!RefreshDiscType()) {
         for (;;) {
         }
     }
@@ -147,7 +147,7 @@ void LoadIopModules()
     FormatDiscPath(path, "ioprp243.img", 1);
     InitRemoteCalls(0);
     OpenGameDisc();
-    while (ResetIop(path) == 0) {
+    while (!ResetIop(path)) {
     }
     while (!IsIopResetDone()) {
     }
