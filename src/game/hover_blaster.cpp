@@ -129,7 +129,8 @@ void StartHoverBlaster(HoverBlaster* self)
     self->collector.pickupReachRadius = HOVER_BLASTER_PICKUP_REACH_RADIUS;
 }
 
-// Takes the hits of the contacts with attacking parts, then lets the rider settle again.
+// Takes the hits of the contacts with attacking parts, gives the rider's springs back their strength after a hit, and
+// ends the protection of a lucky charm.
 void UpdateHoverBlaster(HoverBlaster* self, f32 dt)
 {
     UpdateCharacter(self, dt);
@@ -169,8 +170,8 @@ void FinishHoverBlasterHit(HoverBlaster* self)
     SetHoverBlasterState(self, HOVER_BLASTER_STATE_STEERED);
 }
 
-// Ends a hit whose clip is over, or cuts the clip short on a push of the right stick late in it. Then the walker stands, and
-// the keys it is at are read again.
+// Ends a hit whose clip is over. A push of the right stick late in the clip cuts it short: the walker goes straight to
+// standing, and its keys are read again.
 static inline void FinishHoverBlasterHitClip(HoverBlaster* self, PadRecord* pad, s32* currentKey, s32* targetKey)
 {
     if (*currentKey == HOVER_BLASTER_KEY_STAND) {
@@ -183,7 +184,8 @@ static inline void FinishHoverBlasterHitClip(HoverBlaster* self, PadRecord* pad,
     }
 }
 
-// Turns the blaster with the right stick, and fires once it faces that way unless the game's code was found changed.
+// Turns the blaster with the right stick, and fires once it nearly faces that way. In a tampered copy of the game it
+// never fires.
 static inline void AimHoverBlaster(HoverBlaster* self, PadRecord* pad)
 {
     if (!IsTopCameraController(&g_camera->idleController) && pad->rightStick.magnitude > HOVER_BLASTER_AIM_STICK_THRESHOLD) {
@@ -313,8 +315,8 @@ void ApplyHoverBlasterPendingImpulse(HoverBlaster* self, s32 parentMoved)
     ApplyColliderPendingImpulse(self, parentMoved);
 }
 
-// Returns 0 only while Sly controls it, no scene holds the pad, it is not recovering from a hit and the hit is not
-// a pit's.
+// A pit never hits it, and nothing does while it is parked or already hit, while it recovers, or while a scene
+// holds the pad.
 s32 IsHoverBlasterImmuneToHit(HoverBlaster* self, s32 kind)
 {
     if (kind == HIT_KIND_PIT || self->state == HOVER_BLASTER_STATE_HIT || self->state == HOVER_BLASTER_STATE_PARKED
@@ -350,8 +352,8 @@ static inline void KnockPlayerOffHoverBlaster(HoverBlaster* self)
     self->partMode = PART_MODE_DROP;
 }
 
-// A knockback pushes the blaster on the way it moves and sways its rider. A lucky charm then takes the
-// hit; without one Sly is thrown off, unless he is not in the level.
+// A knockback runs its own reaction, then pushes the blaster on the way that left it moving and sways its rider. A
+// lucky charm takes the hit; without one Sly is thrown off, unless he is not in the level.
 s32 ApplyHitToHoverBlaster(HoverBlaster* self, HitRequest* request)
 {
     if (self->descriptor()->isImmuneToHit(self, request->kind)) {
