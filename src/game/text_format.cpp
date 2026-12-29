@@ -326,7 +326,7 @@ s32 GetConversionRadix(GlyphChar conversion)
     case 'i':
     case 'u':
         return 10;
-    case 'B':
+    case 'B':       // not reached: the parser makes the letter lower case
     case 'b':
         return 2;
     case 'o':
@@ -349,6 +349,8 @@ s32 WriteIntegerDigits(u8* buf, s32 capacity, u64 value, u32 radix)
     do {
         *--first = g_hexDigits[rest % radix];
         rest /= radix;
+        // Bug: this lets one digit too many through, written ahead of buf. No number has that many: the one caller has
+        // room for 64 binary digits.
     } while (rest != 0 && first >= buf);
     s32 count = end - first;
     if (count != 0 && buf < first) {
@@ -506,7 +508,7 @@ s32 FormatFloatDigits(char* buf, s32 capacity, FormatSpec* spec, double value)
     // Rounding up may add a digit
     double rounded = value + Power(10.0f, (f32)(firstPlace - spec->precision)) * 0.5;
     s32 roundedExponent = GetDecimalExponent(rounded);
-    if (exponent < GetDecimalExponent(rounded)) {
+    if (exponent < GetDecimalExponent(rounded)) {   // the same number again
         exponent = roundedExponent;
     }
     s32 count;
