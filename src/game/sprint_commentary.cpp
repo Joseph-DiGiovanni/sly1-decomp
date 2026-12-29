@@ -77,7 +77,8 @@
 
 extern const char g_levelCreditsAStealthyApproach[] = "Nate Fox\nHokyo Lim";
 extern const char g_levelCreditsHighClassHeist[] = "Rob McDaniel\nSuzanne Kaufmann";
-extern const char g_levelCreditsIntoTheMachine[] = "Rob McDaniel\nDev Madan\nAugie Pagan\nKarin Yamagiwa\nHokyo Lim\nSuzanne Kaufmann";
+extern const char g_levelCreditsIntoTheMachine[] =
+    "Rob McDaniel\nDev Madan\nAugie Pagan\nKarin Yamagiwa\nHokyo Lim\nSuzanne Kaufmann";
 extern const char g_levelCreditsACunningDisguise[] = "Bruce Oberg\nRob McDaniel\nHokyo Lim";
 extern const char g_levelCreditsTheFireDownBelow[] = "Rob McDaniel\nChris Heidorn";
 extern const char g_levelCreditsTreasureInTheDepths[] = "Brian Fleming\nChris Bentzel";
@@ -342,8 +343,8 @@ void DrawSprintCaption(SprintCaption* self)
         Rgba color = self->color;
         FadeColorAlpha(&color, self->blend);
         LayoutBuilder layout;
-        SetElementLayout(self, &layout, self->shownX, self->shownY - g_letterboxElement.blend * LETTERBOX_HEIGHT, self->w,
-                         self->h, color.word);
+        SetElementLayout(self, &layout, self->shownX, self->shownY - g_letterboxElement.blend * LETTERBOX_HEIGHT,
+                         self->w, self->h, color.word);
         DrawFadedElementFrame(self, &layout);
         GameTextReader reader(self->text, self->font);
         DrawMenuText(&reader, &layout, NULL, &g_gsPacketWriter);

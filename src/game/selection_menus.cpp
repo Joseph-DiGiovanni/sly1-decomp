@@ -383,7 +383,8 @@ static inline void StartNewEpisode(Hideout* self)
         CreateAnimationPlayerForObject(self->episodeStartAnimations[self->choice], self, 0.0f, 1.0f, 0, NULL);
     }
     // An animation with a screen fade of its own leads into the episode by itself.
-    if (!self->episodeStartAnimations[self->choice] || !HasAnimationScreenFade(self->episodeStartAnimations[self->choice])) {
+    if (!self->episodeStartAnimations[self->choice]
+        || !HasAnimationScreenFade(self->episodeStartAnimations[self->choice])) {
         const DiscFileKey* introLevel = GetLevelFileKey(LEVEL_ID(self->choice, LEVEL_INDEX_INTRO));
         if (HasDiscFile(introLevel)) {
             StartLevelFade(introLevel, OBJECT_ID_NONE, SCREEN_FADE_STYLE_SLOW);
@@ -700,8 +701,8 @@ void HandleMovieSelectorInput(MovieSelector* self, PadRecord* pad)
     row = (row + MOVIE_GRID_SIDE + stepY) % MOVIE_GRID_SIDE;
     column = (column + MOVIE_GRID_SIDE + stepX) % MOVIE_GRID_SIDE;
     self->cursor = row * MOVIE_GRID_SIDE + column;
-    StartSoundEffect(SOUND_EFFECT_MENU_MOVE, NULL, NULL, NULL, SOUND_DEFAULT_FAR_RANGE, SOUND_DEFAULT_NEAR_RANGE, 1.0f, 0.0f,
-                     0.0f, NULL, NULL);
+    StartSoundEffect(SOUND_EFFECT_MENU_MOVE, NULL, NULL, NULL, SOUND_DEFAULT_FAR_RANGE, SOUND_DEFAULT_NEAR_RANGE, 1.0f,
+                     0.0f, 0.0f, NULL, NULL);
 }
 
 // Opens or closes the movie selector as it becomes the top of the element stack or stops being so.
@@ -787,7 +788,8 @@ void DrawMovieSelector(MovieSelector* self)
     }
     PopFontScale(cellFont);
     s32 lineY = ScreenToGs::Y(self->y + GetFontLineHeight(self->font) + MOVIE_TITLE_LINE_OFFSET);
-    DrawLineSegment(ScreenToGs::X(self->x), lineY, 0, ScreenToGs::X(self->x + self->w), lineY, 0, g_movieSelectorStyle.color, 0);
+    DrawLineSegment(ScreenToGs::X(self->x), lineY, 0, ScreenToGs::X(self->x + self->w), lineY, 0,
+                    g_movieSelectorStyle.color, 0);
 }
 
 // An episode display's souvenirs, by level index.

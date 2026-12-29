@@ -489,7 +489,8 @@ void UpdateWarpPage(WarpPage* self, f32 dt)
             if (animation) {
                 f32 startTime = reverse ? animation->length : 0.0f;
                 f32 rate = reverse ? -1.0f : 1.0f;
-                ReplaceAnimationPlayer(animation, self, ANIMATION_PLAYER_FOLLOW_CURVES, &self->entryPlayer, startTime, rate);
+                ReplaceAnimationPlayer(animation, self, ANIMATION_PLAYER_FOLLOW_CURVES, &self->entryPlayer, startTime,
+                                       rate);
                 SetPendingWarpEntry(self, animatedEntry, reverse);
             }
             self->warpChosen = 0;
@@ -506,11 +507,12 @@ void UpdateWarpPage(WarpPage* self, f32 dt)
             PlacedObject* picture = entry->picture;
             PlacedObject* highlight = entry->highlight;
             if (picture) {
-                picture->objectFade->level = ApproachValueWithRamp(picture->objectFade->level, entry->pictureOpacity, dt,
-                                                                   GetPictureRamp(self), NULL);
+                picture->objectFade->level = ApproachValueWithRamp(picture->objectFade->level, entry->pictureOpacity,
+                                                                   dt, GetPictureRamp(self), NULL);
             }
             if (highlight) {
-                highlight->objectFade->level = ApproachValueWithRamp(highlight->objectFade->level, entry->highlightOpacity, dt,
+                highlight->objectFade->level = ApproachValueWithRamp(highlight->objectFade->level,
+                                                                     entry->highlightOpacity, dt,
                                                                      GetPictureRamp(self), NULL);
             }
         }
@@ -971,8 +973,8 @@ static inline u32 GetAlignedColorWord(const GsColor& color)
 
 // Draws a filled circle as a triangle fan from `angle` on, shaded from a color at the center to one
 // on the rim; flags are CircleFlag bits.
-void DrawColoredCircle(f32 centerX, f32 centerY, f32 radius, f32 angle, s32 segments, GsColor centerColor, GsColor rimColor,
-                       s32 flags)
+void DrawColoredCircle(f32 centerX, f32 centerY, f32 radius, f32 angle, s32 segments, GsColor centerColor,
+                       GsColor rimColor, s32 flags)
 {
     f32 step = TWO_PI / (f32)segments;
     BeginGifTag(&g_gsPacketWriter, 0, 1, GIF_REG_AD);
@@ -1035,8 +1037,9 @@ void DrawWarpMenu(WarpMenu* self)
         Vec4 center;
         f32 fade = self->blend * self->blend;
         ProjectPagePointToScreen(&point, &center);
-        DrawColoredCircle(center.x, center.y, MARKER_SHADOW_RADIUS, WrapAngle(g_gameClock.elapsed), MARKER_SHADOW_SEGMENTS,
-                          GsColor(0, 0, 0, (u8)(fade * MARKER_SHADOW_ALPHA)), GsColor(0, 0, 0, 0), CIRCLE_CLEAR_ALTERNATE_RIM);
+        DrawColoredCircle(center.x, center.y, MARKER_SHADOW_RADIUS, WrapAngle(g_gameClock.elapsed),
+                          MARKER_SHADOW_SEGMENTS, GsColor(0, 0, 0, (u8)(fade * MARKER_SHADOW_ALPHA)),
+                          GsColor(0, 0, 0, 0), CIRCLE_CLEAR_ALTERNATE_RIM);
         f32 pulse = Sine(g_gameClock.elapsed * MARKER_PULSE_RATE);
         DrawRaccoonLogo(g_raccoonLogo, center.x, center.y, pulse * 0.2f + 1.0f, fade);
     }
@@ -1068,8 +1071,8 @@ void DrawWarpMenu(WarpMenu* self)
         }
         DrawColoredCircle(pos.x, pos.y, size * g_warpRingRadius, entry->spinAngle, RING_SEGMENTS, centerColor, rimColor,
                           CIRCLE_ADDITIVE | CIRCLE_CLEAR_ALTERNATE_RIM);
-        DrawColoredCircle(pos.x, pos.y, size * g_warpInnerRingRadius, -entry->spinAngle, INNER_RING_SEGMENTS, centerColor,
-                          rimColor, CIRCLE_ADDITIVE | CIRCLE_CLEAR_ALTERNATE_RIM);
+        DrawColoredCircle(pos.x, pos.y, size * g_warpInnerRingRadius, -entry->spinAngle, INNER_RING_SEGMENTS,
+                          centerColor, rimColor, CIRCLE_ADDITIVE | CIRCLE_CLEAR_ALTERNATE_RIM);
         if (i < WARP_ENTRY_LEVEL_COUNT) {
             s32 episode = self->current->episode;
             if (GetLevelGoals(LEVEL_ID(episode, i)) & LEVEL_FLAG_KEY) {

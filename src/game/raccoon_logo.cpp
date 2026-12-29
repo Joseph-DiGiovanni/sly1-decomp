@@ -24,8 +24,8 @@
 // The screen around the logo: a color, then ten strip vertices.
 #define FRAME_STRIP_REGISTER_COUNT 11
 #define FRAME_STRIP_REGISTERS \
-    (GIF_REGS10(GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, \
-                GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2) | (u64)GIF_REG_XYZF2 << 40)
+    (GIF_REGS10(GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, \
+                GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2) | (u64)GIF_REG_XYZF2 << 40)
 
 // The first part of the progress, over which the wipe fades in, and the last, over which it fills the logo itself.
 #define LOGO_WIPE_FADE_IN_SHARE 0.4f

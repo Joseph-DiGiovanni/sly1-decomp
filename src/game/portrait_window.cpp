@@ -218,7 +218,8 @@ void WritePortraitWindowShape(PortraitWindow* self, GifWriter* packet, s32 depth
 }
 
 // Writes count dots at random places on a scan line.
-static inline void WriteScanLineDots(GifWriter* packet, PortraitScanLine* line, s32 count, f32 centerX, f32 centerY, f32 edgeX)
+static inline void WriteScanLineDots(GifWriter* packet, PortraitScanLine* line, s32 count, f32 centerX, f32 centerY,
+                                     f32 edgeX)
 {
     if (count == 0) {
         return;
@@ -382,8 +383,8 @@ void SetPortraitPhase(PortraitWindow* self, s32 phase)
     }
     switch (phase) {
     case PORTRAIT_PHASE_OPENING: {
-        StartSoundEffect(SOUND_EFFECT_PORTRAIT_OPEN, NULL, NULL, NULL, SOUND_DEFAULT_FAR_RANGE, SOUND_DEFAULT_NEAR_RANGE,
-                         1.0f, 0.0f, 0.0f, NULL, NULL);
+        StartSoundEffect(SOUND_EFFECT_PORTRAIT_OPEN, NULL, NULL, NULL, SOUND_DEFAULT_FAR_RANGE,
+                         SOUND_DEFAULT_NEAR_RANGE, 1.0f, 0.0f, 0.0f, NULL, NULL);
         for (s32 i = 0; i < PORTRAIT_SCAN_LINE_COUNT; i++) {
             PortraitScanLine* line = &self->lines[i];
             line->brightness = 1.0f;
@@ -546,7 +547,8 @@ static inline void PlaceSpeakerInWindow(PortraitWindow* self, SpeakerPose* pose)
 // Stands the speaker at its point in the world, turned to one beside and above the camera.
 static inline void FaceBesideCamera(SpeakerPose* pose, f32 side, f32 height)
 {
-    Vu0::Q(pose->aim) = Vu0::Add(Vu0::Vec::Of(g_camera->position).q, Vu0::MulX(Vu0::Q(g_camera->up), Vu0::Scalar(height)));
+    Vu0::Q(pose->aim) = Vu0::Add(Vu0::Vec::Of(g_camera->position).q,
+                                 Vu0::MulX(Vu0::Q(g_camera->up), Vu0::Scalar(height)));
     Vu0::Q(pose->aim) = Vu0::Add(Vu0::Q(pose->aim), Vu0::MulX(Vu0::Q(g_camera->left), Vu0::Scalar(side)));
     Vu0::Q(pose->dir) = Vu0::Sub(Vu0::Q(pose->aim), Vu0::Q(pose->world));
     BuildBasisFromXAndZHint(&pose->dir, &g_camera->up, &pose->basis);
@@ -594,7 +596,8 @@ static inline void DrawPortraitSpeaker(PortraitWindow* self)
         FaceBesideCamera(&pose, side, height);
         Vec4 lightPosition;
         Vu0::Q(lightPosition) = Vu0::Add(Vu0::Q(pose.aim),
-                                         Vu0::Rotate(g_camera->rotationMatrix, Vu0::Q(self->shownSpeaker->portraitLightOffset)));
+                                         Vu0::Rotate(g_camera->rotationMatrix,
+                                                     Vu0::Q(self->shownSpeaker->portraitLightOffset)));
         self->light->descriptor()->setPosition(self->light, &lightPosition);
         break;
     }
@@ -705,7 +708,8 @@ void BeginPortraitMask(DeferredRequest* request)
     AddGifRegisterWrite(&packet, GS_SCISSOR_1,
                         GS_SCISSOR((s32)left, (s32)right - 1, (s32)(top * GS_LINES_PER_UNIT),
                                    (s32)(bottom * GS_LINES_PER_UNIT) - 1));
-    BeginGifTag(&packet, GS_PRIM_SPRITE, 5, GIF_REGS5(GIF_REG_AD, GIF_REG_AD, GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2));
+    BeginGifTag(&packet, GS_PRIM_SPRITE, 5,
+                GIF_REGS5(GIF_REG_AD, GIF_REG_AD, GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2));
     AddGifRegisterWrite(&packet, GS_TEST_1, GS_TEST_DRAW_ALL);
     AddGifRegisterWrite(&packet, GS_ALPHA_1, PORTRAIT_ALPHA_KEEP_COLOR);
     AddGifRgbaEntry(&packet, 0);
