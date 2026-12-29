@@ -13,9 +13,9 @@
 ;     prologue that sets up the transform, a blend per morph weight, and an edge program that
 ;     skins and projects the outline's vertices and kicks a line along each silhouette edge.
 ;
-; Shared conventions: vf0 = (0, 0, 0, 1) and vf1 = (1, 1, 1, 1) (left by the VU1 startup program;
-; nothing here writes vf1). Data memory 0 and 1 hold the projection's scale and offset, 4..7 the
-; camera's matrix (UploadProjectionConstants, WriteCameraMatricesPacket).
+; Private labels start with P_. vf0 is (0, 0, 0, 1), and vf1 (1, 1, 1, 1) from the VU1 startup
+; program; nothing here writes vf1. Data memory 0 and 1 hold the projection's scale and offset, 4..7
+; the camera's matrix (UploadProjectionConstants, WriteCameraMatricesPacket).
 
 ; =============================================================================================
 ; Particles
@@ -48,7 +48,7 @@
 ; A sprite with any corner outside the view's clip volume is dropped by giving all four
 ; corners the ADC bit.
 ;
-; All three programs share Alt_particleSetup and these registers:
+; All three programs share P_ParticleSetup and these registers:
 ;   vi4 TOP, vi5 0x8000 (ADC), vi6 the point, vi7 the end, vi8 the flags, vi9 the texture index
 ;   mask, vi13 0x80 (MAC: x negative)
 ;   vf2, vf3 the projection's scale and offset, vf4 the view
@@ -58,9 +58,9 @@
 ;   vf9..vf12 the camera's matrix, vf13..vf16 the record's matrix
 
 ; ---------------------------------------------------------------------------------------------
-; Alt_particleSetup (bal vi15): loads the record's constants, writes the points' NLOOP.
+; P_ParticleSetup (bal vi15): loads the record's constants, writes the points' NLOOP.
 ; ---------------------------------------------------------------------------------------------
-Alt_particleSetup:
+P_ParticleSetup:
         nop                             | xtop vi4
         nop                             | iaddiu vi5, vi0, 0x4000
         nop                             | lq.xyzw vf17, 1(vi4)
@@ -108,11 +108,11 @@ Alt_particleSetup:
 ; scale; vf26 the color; vf27 the texture entry; vf28..vf30 the ST of corners 0, 2 and 3.
 ; ---------------------------------------------------------------------------------------------
 g_plainParticleProgram:
-        nop                             | bal vi15, Alt_particleSetup
+        nop                             | bal vi15, P_ParticleSetup
         nop                             | nop
-        nop                             | bal vi14, Alt_particleSt
+        nop                             | bal vi14, P_ParticleTexCoords
         addx.z vf20, vf0, vf0
-Alt_plainPoint:
+P_plainPoint:
         nop                             | lq.xyzw vf17, 3(vi6)
         nop                             | ilw.x vi11, 2(vi6)
         nop                             | ilw.y vi12, 2(vi6)
@@ -145,12 +145,12 @@ Alt_plainPoint:
         nop                             | iand vi10, vi10, vi9
         nop                             | iadd vi10, vi10, vi4
         sub.xyz vf21, vf17, vf20        | lq.xyzw vf27, 15(vi10)
-        add.x vf22, vf17, vf20          | ibeq vi2, vi0, Alt_plainAlpha
+        add.x vf22, vf17, vf20          | ibeq vi2, vi0, P_plainAlpha
         sub.yz vf22, vf17, vf20
         itof0.xyzw vf26, vf26
         mulw.xyzw vf26, vf26, vf19
         ftoi0.xyzw vf26, vf26
-Alt_plainAlpha:
+P_plainAlpha:
         itof0.w vf26, vf26              | sq.xyzw vf27, 0(vi6)
         sub.x vf23, vf17, vf20
         add.yz vf23, vf17, vf20
@@ -166,7 +166,7 @@ Alt_plainAlpha:
         nop
         ftoi0.w vf26, vf26              | fcand vi1, 0xffffff
         nop                             | iaddiu vi6, vi6, 10
-        nop                             | ibne vi1, vi0, Alt_plainHidden
+        nop                             | ibne vi1, vi0, P_plainHidden
         nop                             | sq.xyzw vf26, -8(vi6)
         mula.xyz acc, vf25, vf21        | mfir.w vf21, vi5
         maddw.xyz vf21, vf3, vf0        | mfir.w vf22, vi5
@@ -178,17 +178,17 @@ Alt_plainAlpha:
         maddw.xyz vf24, vf3, vf0        | sq.xyzw vf22, -5(vi6)
         nop                             | sq.xyzw vf23, -3(vi6)
         nop
-        nop                             | ibne vi6, vi7, Alt_plainPoint
+        nop                             | ibne vi6, vi7, P_plainPoint
         nop                             | sq.xyzw vf24, -1(vi6)
-        nop                             | b Alt_particleKick
+        nop                             | b P_particleKick
         nop                             | nop
-Alt_plainHidden:
+P_plainHidden:
         nop                             | isw.w vi5, -7(vi6)
         nop                             | isw.w vi5, -5(vi6)
         nop                             | isw.w vi5, -3(vi6)
-        nop                             | ibne vi6, vi7, Alt_plainPoint
+        nop                             | ibne vi6, vi7, P_plainPoint
         nop                             | isw.w vi5, -1(vi6)
-Alt_particleKick:
+P_particleKick:
         ; at least four cycles after the last store into the packet, on every path here (a store
         ; lands through the FMAC pipeline; the GIF must not read the quadword before it)
         nop                             | iaddiu vi1, vi4, 48
@@ -199,10 +199,10 @@ Alt_particleKick:
         nop[e]
         nop
 
-; Alt_particleSt (bal vi14): the ST of three corners, for the plain and stretched sprites:
+; P_ParticleTexCoords (bal vi14): the ST of three corners, for the plain and stretched sprites:
 ; vf28 = (0, 1), vf29 = (0, 0), vf30 = (1, 0), each with q = 1 and w = 0 (unused by the GS);
 ; the fourth corner's (1, 1) is vf1.
-Alt_particleSt:
+P_ParticleTexCoords:
         addw.yz vf28, vf0, vf0
         sub.xw vf28, vf0, vf0
         addw.z vf29, vf0, vf0
@@ -228,13 +228,13 @@ Alt_particleSt:
 ; vf25; vf26 a scale; vf27 the color; vf31 E.
 ; ---------------------------------------------------------------------------------------------
 g_stretchedParticleProgram:
-        nop                             | bal vi15, Alt_particleSetup
+        nop                             | bal vi15, P_ParticleSetup
         nop                             | nop
-        nop                             | bal vi14, Alt_particleSt
+        nop                             | bal vi14, P_ParticleTexCoords
         addw.x vf31, vf0, vf9
         addw.y vf31, vf0, vf10
         addw.z vf31, vf0, vf11
-Alt_stretchedPoint:
+P_stretchedPoint:
         nop                             | lq.xyzw vf17, 3(vi6)
         nop                             | lq.xyzw vf20, 1(vi6)        ; velocity
         nop                             | ilw.x vi11, 2(vi6)
@@ -268,14 +268,14 @@ Alt_stretchedPoint:
         mul.x vf22, vf22, vf22
         maxx.xw vf19, vf19, vf0         | sq.xyzw vf18, 0(vi6)
         subz.x vf22, vf22, vf23         ; |stretch|^4 - (2 size)^2
-        nop                             | ibeq vi2, vi0, Alt_stretchedSolid
+        nop                             | ibeq vi2, vi0, P_stretchedSolid
         nop                             | nop
         itof0.xyzw vf27, vf27           | lq.xyzw vf18, 46(vi1)
-Alt_stretchedSolid:
+P_stretchedSolid:
         nop
         nop                             | fmand vi1, vi13
         nop                             | nop
-        nop                             | ibeq vi1, vi0, Alt_stretchedLong
+        nop                             | ibeq vi1, vi0, P_stretchedLong
         nop                             | nop
         ; too short: length 2 size
         nop                             | erleng.xyz p, vf20
@@ -285,16 +285,16 @@ Alt_stretchedSolid:
         muly.xyz vf20, vf20, vf23
         opmula.xyz acc, vf20, vf31
         opmsub.xyz vf21, vf31, vf20
-Alt_stretchedLong:
+P_stretchedLong:
         add.xyz vf20, vf17, vf20        | erleng.xyz p, vf21
-        nop                             | ibeq vi2, vi0, Alt_stretchedAlpha
+        nop                             | ibeq vi2, vi0, P_stretchedAlpha
         nop                             | nop
         sub.w vf22, vf1, vf19           ; blending
         itof0.xyzw vf18, vf18
         mulaw.xyzw acc, vf27, vf22
         maddw.xyzw vf27, vf18, vf19
         ftoi0.xyzw vf27, vf27
-Alt_stretchedAlpha:
+P_stretchedAlpha:
         itof0.w vf27, vf27              | waitp
         nop                             | mfp.x vf26, p
         mulx.w vf27, vf27, vf19         ; opacity
@@ -340,22 +340,22 @@ Alt_stretchedAlpha:
         maddw.xyz vf22, vf3, vf0        | fcand vi1, 0xffffff
         mula.xyz acc, vf26, vf23        | mfir.w vf23, vi5
         maddw.xyz vf23, vf3, vf0        | iaddiu vi6, vi6, 10
-        nop                             | ibne vi1, vi0, Alt_stretchedHidden
+        nop                             | ibne vi1, vi0, P_stretchedHidden
         nop
         nop                             | sq.xyzw vf22, -7(vi6)
         nop                             | sq.xyzw vf23, -5(vi6)
         nop                             | sq.xyzw vf24, -3(vi6)
-        nop                             | ibne vi6, vi7, Alt_stretchedPoint
+        nop                             | ibne vi6, vi7, P_stretchedPoint
         nop                             | sq.xyzw vf25, -1(vi6)
-        nop                             | b Alt_particleKick
+        nop                             | b P_particleKick
         nop                             | nop
-Alt_stretchedHidden:
+P_stretchedHidden:
         nop                             | sq.xyzw vf22, -7(vi6)
         nop                             | isw.w vi5, -5(vi6)
         nop                             | isw.w vi5, -3(vi6)
-        nop                             | ibne vi6, vi7, Alt_stretchedPoint
+        nop                             | ibne vi6, vi7, P_stretchedPoint
         nop                             | isw.w vi5, -1(vi6)
-        nop                             | b Alt_particleKick
+        nop                             | b P_particleKick
         nop                             | nop
 
 ; ---------------------------------------------------------------------------------------------
@@ -376,7 +376,7 @@ Alt_stretchedHidden:
 ; (-sin, cos) * size.
 ; ---------------------------------------------------------------------------------------------
 g_spinningParticleProgram:
-        nop                             | bal vi15, Alt_particleSetup
+        nop                             | bal vi15, P_ParticleSetup
         nop                             | loi 1.5707963705062866
         mulx.w vf17, vf1, vf8           | iaddiu vi13, vi0, 0xE0
         addi.y vf8, vf0, i
@@ -392,7 +392,7 @@ g_spinningParticleProgram:
         add.z vf19, vf0, vf0
         addw.xy vf20, vf0, vf0
         add.z vf20, vf0, vf0
-Alt_spinningPoint:
+P_spinningPoint:
         nop                             | lq.w vf30, 2(vi6)           ; spin angle
         nop                             | lq.xyzw vf21, 3(vi6)
         nop                             | ilw.x vi11, 2(vi6)
@@ -406,33 +406,33 @@ Alt_spinningPoint:
         madday.xyzw acc, vf14, vf21
         maddaz.xyzw acc, vf15, vf21
         maddw.xyzw vf21, vf16, vf0
-        addw.y vf22, vf0, vf22          | ibeq vi3, vi0, Alt_spinningBack
+        addw.y vf22, vf0, vf22          | ibeq vi3, vi0, P_spinningBack
         mul.w vf22, vf22, vf22
-        nop                             | ibeq vi3, vi13, Alt_spinningAhead
+        nop                             | ibeq vi3, vi13, P_spinningAhead
         nop
         ; within a quarter turn: as it is
         nop                             | esin p, vf30.w
         nop                             | move.xyz vf26, vf17
         nop                             | move.xyz vf27, vf18
         nop                             | move.xyz vf28, vf19
-        nop                             | b Alt_spinningTurned
+        nop                             | b P_spinningTurned
         nop                             | move.xyz vf29, vf20
-Alt_spinningAhead:
+P_spinningAhead:
         ; below a quarter turn back: a quarter turn on, the corners a quarter back
         muly.w vf30, vf1, vf25          | esin p, vf25.y
         nop                             | move.xyz vf26, vf19
         nop                             | move.xyz vf27, vf17
         nop                             | move.xyz vf28, vf20
-        nop                             | b Alt_spinningTurned
+        nop                             | b P_spinningTurned
         nop                             | move.xyz vf29, vf18
-Alt_spinningBack:
+P_spinningBack:
         ; a quarter turn or more: a quarter turn back, the corners a quarter on
         mulz.w vf30, vf1, vf25          | esin p, vf25.z
         nop                             | move.xyz vf26, vf18
         nop                             | move.xyz vf27, vf20
         nop                             | move.xyz vf28, vf17
         nop                             | move.xyz vf29, vf19
-Alt_spinningTurned:
+P_spinningTurned:
         mulaw.xyzw acc, vf5, vf0
         madday.xyzw acc, vf6, vf22
         maddw.xyzw vf23, vf7, vf22
@@ -453,7 +453,7 @@ Alt_spinningTurned:
         sub.z vf31, vf1, vf31
         muly.x vf31, vf31, vf23         | sq.xyzw vf22, 0(vi6)
         nop                             | esqrt p, vf31.z
-        nop                             | ibeq vi2, vi0, Alt_spinningAlpha
+        nop                             | ibeq vi2, vi0, P_spinningAlpha
         nop                             | nop
         sub.w vf25, vf1, vf23           | lq.xyzw vf22, 46(vi1)       ; blending
         itof0.xyzw vf24, vf24
@@ -461,7 +461,7 @@ Alt_spinningTurned:
         mulaw.xyzw acc, vf24, vf25
         maddw.xyzw vf24, vf22, vf23
         ftoi0.xyzw vf24, vf24
-Alt_spinningAlpha:
+P_spinningAlpha:
         itof0.w vf24, vf24              | waitp
         mulx.w vf24, vf24, vf23         | mfp.x vf30, p               ; cosine
         mulw.w vf24, vf24, vf17         | mfp.y vf31, p
@@ -494,7 +494,7 @@ Alt_spinningAlpha:
         nop
         nop                             | fcand vi1, 0xffffff
         nop
-        nop                             | ibne vi1, vi0, Alt_spinningHidden
+        nop                             | ibne vi1, vi0, P_spinningHidden
         nop
         mula.xyz acc, vf25, vf26        | mfir.w vf26, vi5
         maddw.xyz vf26, vf3, vf0        | mfir.w vf27, vi5
@@ -513,17 +513,17 @@ Alt_spinningAlpha:
         add.y vf24, vf0, vf0            | sq.xyzw vf30, -6(vi6)
         addw.xz vf24, vf0, vf0          | sq.xyzw vf23, -4(vi6)
         nop
-        nop                             | ibne vi6, vi7, Alt_spinningPoint
+        nop                             | ibne vi6, vi7, P_spinningPoint
         nop                             | sq.xyzw vf24, -2(vi6)
-        nop                             | b Alt_particleKick
+        nop                             | b P_particleKick
         nop                             | nop
-Alt_spinningHidden:
+P_spinningHidden:
         nop                             | isw.w vi5, -7(vi6)
         nop                             | isw.w vi5, -5(vi6)
         nop                             | isw.w vi5, -3(vi6)
-        nop                             | ibne vi6, vi7, Alt_spinningPoint
+        nop                             | ibne vi6, vi7, P_spinningPoint
         nop                             | isw.w vi5, -1(vi6)
-        nop                             | b Alt_particleKick
+        nop                             | b P_particleKick
         nop                             | nop
 
 ; =============================================================================================
@@ -652,8 +652,8 @@ g_outlineMorphProgram:
         nop                             | isub vi12, vi7, vi6         ; vectors left
         nop                             | iaddi vi12, vi12, -4        ; left after the next four
         nop                             | lq.xyzw vf3, 0(vi11)        ; the weight
-Alt_blendFour:
-        nop                             | ibltz vi12, Alt_blendRest
+P_morphFour:
+        nop                             | ibltz vi12, P_morphRest
         nop                             ; (no load here: past the last vector is not ours to read)
         nop                             | lq.xyzw vf4, 0(vi9)
         nop                             | lq.xyzw vf5, 1(vi9)
@@ -670,23 +670,23 @@ Alt_blendFour:
         nop                             | sqi.xyz vf8, (vi6++)
         nop                             | sqi.xyz vf9, (vi6++)
         nop                             | sqi.xyz vf10, (vi6++)
-        nop                             | b Alt_blendFour
+        nop                             | b P_morphFour
         nop                             | sqi.xyz vf11, (vi6++)
         ; (a branch never tests a VI register written by the pair just before it: the
         ; hardware's result may not be ready)
-Alt_blendRest:
+P_morphRest:
         nop                             | iaddi vi12, vi12, 4
         nop
-Alt_blendOne:
-        nop                             | iblez vi12, Alt_blendDone
+P_morphOne:
+        nop                             | iblez vi12, P_morphDone
         nop                             | iaddi vi12, vi12, -1
         nop                             | lqi.xyzw vf4, (vi9++)
         nop                             | lq.xyzw vf8, 0(vi6)
         mul.xyz vf4, vf4, vf3
         add.xyz vf8, vf8, vf4
-        nop                             | b Alt_blendOne
+        nop                             | b P_morphOne
         nop                             | sqi.xyz vf8, (vi6++)
-Alt_blendDone:
+P_morphDone:
         nop[e]
         nop
 
@@ -713,7 +713,7 @@ g_outlineEdgeProgram:
         nop                             | ilw.y vi6, 22(vi4)
         nop                             | ilw.y vi7, 23(vi4)         ; the weights
         nop                             | iadd vi5, vi5, vi4
-        nop                             | ibeq vi8, vi0, Alt_tailProject
+        nop                             | ibeq vi8, vi0, P_edgeProject
         nop                             | iadd vi6, vi6, vi4
         nop                             | iadd vi8, vi8, vi4
         nop                             | iadd vi7, vi7, vi4
@@ -733,7 +733,7 @@ g_outlineEdgeProgram:
         nop                             | lqi.xyzw vf21, (vi8++)
         nop                             | lqi.xyzw vf22, (vi8++)
         nop                             | lqi.xyzw vf23, (vi8++)
-        nop                             | ibeq vi5, vi6, Alt_tailProject
+        nop                             | ibeq vi5, vi6, P_edgeProject
         nop                             | iadd vi10, vi5, vi0
         ; vi14 is where the last result goes. On the first pass it is the first vector, and
         ; vf28 holds that vector unchanged, so only quadwords of the vectors are ever written.
@@ -741,7 +741,7 @@ g_outlineEdgeProgram:
         nop                             | lq.xyzw vf2, 0(vi5)
         nop                             | lqi.xyzw vf3, (vi7++)
         nop                             | iadd vi14, vi5, vi0
-Alt_tailSkin:
+P_edgeSkin:
         mulax.xyz acc, vf8, vf2
         madday.xyz acc, vf9, vf2
         maddaz.xyz acc, vf10, vf2
@@ -760,13 +760,13 @@ Alt_tailSkin:
         maddw.xyz vf7, vf23, vf0        | iaddiu vi10, vi10, 1
         mulax.xyz acc, vf4, vf3
         madday.xyz acc, vf5, vf3
-        maddaz.xyz acc, vf6, vf3        | ibne vi10, vi6, Alt_tailSkin
+        maddaz.xyz acc, vf6, vf3        | ibne vi10, vi6, P_edgeSkin
         maddw.xyz vf28, vf7, vf3        | lqi.xyzw vf3, (vi7++)
         nop
         nop
         nop
         nop                             | sq.xyz vf28, 0(vi14)
-Alt_tailProject:
+P_edgeProject:
         nop                             | lq.xyzw vf4, 14(vi4)
         nop                             | lq.xyzw vf5, 15(vi4)
         nop                             | lq.xyzw vf6, 16(vi4)
@@ -783,33 +783,33 @@ Alt_tailProject:
         madday.xyzw acc, vf5, vf9
         maddaz.xyzw acc, vf6, vf9
         maddw.xyzw vf9, vf7, vf0        | div q, vf0.w, vf8.w
-        nop                             | ibeq vi7, vi6, Alt_tailOutlines
+        nop                             | ibeq vi7, vi6, P_edgeStart
         nop
         ; three vectors per pass, each register in turn: the one divided now, the one whose
         ; divide starts, the one transformed (and the next loaded behind the first)
-Alt_tailProjectLoop:
+P_edgeProjectNext:
         mulq.xyz vf20, vf8, q           | waitq
         mulax.xyzw acc, vf4, vf10       | div q, vf0.w, vf9.w
         madday.xyzw acc, vf5, vf10      | iaddiu vi7, vi7, 1
         maddaz.xyzw acc, vf6, vf10      | lq.xyzw vf8, 2(vi7)
         maddw.xyzw vf10, vf7, vf0       | sq.xyzw vf20, -1(vi7)
-        nop                             | ibeq vi7, vi6, Alt_tailOutlines
+        nop                             | ibeq vi7, vi6, P_edgeStart
         nop
         mulq.xyz vf21, vf9, q           | waitq
         mulax.xyzw acc, vf4, vf8        | div q, vf0.w, vf10.w
         madday.xyzw acc, vf5, vf8       | iaddiu vi7, vi7, 1
         maddaz.xyzw acc, vf6, vf8       | lq.xyzw vf9, 2(vi7)
         maddw.xyzw vf8, vf7, vf0        | sq.xyzw vf21, -1(vi7)
-        nop                             | ibeq vi7, vi6, Alt_tailOutlines
+        nop                             | ibeq vi7, vi6, P_edgeStart
         nop
         mulq.xyz vf22, vf10, q          | waitq
         mulax.xyzw acc, vf4, vf9        | div q, vf0.w, vf8.w
         madday.xyzw acc, vf5, vf9       | iaddiu vi7, vi7, 1
         maddaz.xyzw acc, vf6, vf9       | lq.xyzw vf10, 2(vi7)
         maddw.xyzw vf9, vf7, vf0        | sq.xyzw vf22, -1(vi7)
-        nop                             | ibne vi7, vi6, Alt_tailProjectLoop
+        nop                             | ibne vi7, vi6, P_edgeProjectNext
         nop
-Alt_tailOutlines:
+P_edgeStart:
         nop                             | ilw.z vi8, 22(vi4)
         nop                             | ilw.w vi9, 22(vi4)
         nop                             | lq.xyzw vf2, 0(vi0)
@@ -842,7 +842,7 @@ Alt_tailOutlines:
         ; five cycles after the last CLIP, and the two sign tests each five cycles after the
         ; FMAC instruction that sets them with no other FMAC instruction in the two cycles after
         ; it, so no answer depends on the exact flag latency.
-Alt_tailRun:
+P_edgeNext:
         clipw.xyz vf8, vf0              | ilw.x vi6, 1(vi8)          ; the next run's indices
         sub.xyz vf15, vf10, vf9         | ilw.y vi7, 1(vi8)          ; the edge
         sub.xyz vf14, vf9, vf8          | ilw.z vi14, 1(vi8)
@@ -859,18 +859,18 @@ Alt_tailRun:
         mul.z vf13, vf18, vf17          | lq.xyzw vf11, 0(vi15)      ; negative when they turn opposite ways
         nop                             | iaddiu vi8, vi8, 1
         nop                             | ersqrt p, vf12.x
-        addx.z vf19, vf18, vf0          | ibeq vi8, vi9, Alt_tailLastRun ; negative when the first turns away
+        addx.z vf19, vf18, vf0          | ibeq vi8, vi9, P_edgeLast      ; negative when the first turns away
         nop                             | fcand vi1, 0xffffff
         nop                             | fmand vi2, vi13
         addy.x vf23, vf0, vf15          | loi 0.00024
-        subx.y vf23, vf0, vf15          | ibeq vi2, vi0, Alt_tailRun
+        subx.y vf23, vf0, vf15          | ibeq vi2, vi0, P_edgeNext
         muli.xy vf24, vf15, i           | fmand vi3, vi13
-        nop                             | ibne vi1, vi0, Alt_tailRun
+        nop                             | ibne vi1, vi0, P_edgeNext
         nop
-        nop                             | ibeq vi3, vi0, Alt_tailOut
+        nop                             | ibeq vi3, vi0, P_edgeDraw
         nop
         nop                             | loi -0.00024
-Alt_tailOut:
+P_edgeDraw:
         muli.xy vf23, vf23, i           ; across
         add.xy vf24, vf24, vf23         ; along + across
         nop                             | waitp
@@ -894,24 +894,23 @@ Alt_tailOut:
         nop                             | isub vi10, vi12, vi10
         nop
         nop                             | xgkick vi1
-Alt_tailNext:
-        nop                             | ibne vi8, vi9, Alt_tailRun
+        nop                             | ibne vi8, vi9, P_edgeNext
         nop
-Alt_tailEnd:
+P_edgeEnd:
         nop[e]
         nop
 
 ; The tests of the last run (entered from its pass, after the clip test's FCAND), the same as
 ; above but ending the program on a rejection.
-Alt_tailLastRun:
+P_edgeLast:
         nop                             | fmand vi2, vi13
         addy.x vf23, vf0, vf15          | loi 0.00024
-        subx.y vf23, vf0, vf15          | ibeq vi2, vi0, Alt_tailEnd
+        subx.y vf23, vf0, vf15          | ibeq vi2, vi0, P_edgeEnd
         muli.xy vf24, vf15, i           | fmand vi3, vi13
-        nop                             | ibne vi1, vi0, Alt_tailEnd
+        nop                             | ibne vi1, vi0, P_edgeEnd
         nop
-        nop                             | ibeq vi3, vi0, Alt_tailOut
+        nop                             | ibeq vi3, vi0, P_edgeDraw
         nop
         nop                             | loi -0.00024
-        nop                             | b Alt_tailOut
+        nop                             | b P_edgeDraw
         nop

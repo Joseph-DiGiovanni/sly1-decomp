@@ -131,7 +131,7 @@ g_texCoordOffsetProgram:
         nop                             | lq.xy vf3, 22(vi4)
         nop                             | iadd vi5, vi5, vi4
         nop                             | iadd vi6, vi6, vi4
-A_linkNext:
+A_texCoordOffsetNext:
         nop                             | lq.xy vf4, 0(vi5)
         nop                             | iadd vi8, vi5, vi7
         add.xy vf4, vf4, vf3            | nop
@@ -139,7 +139,7 @@ A_linkNext:
         nop                             | nop
         nop                             | nop
         nop                             | sq.xy vf4, 0(vi5)
-        nop                             | ibne vi8, vi6, A_linkNext
+        nop                             | ibne vi8, vi6, A_texCoordOffsetNext
         nop                             | iadd vi5, vi8, vi0
         nop[e]                          | nop
         nop                             | nop
@@ -350,7 +350,7 @@ g_normalizeNormalsProgram:
         nop                             | iadd vi11, vi5, vi0
         nop                             | iaddiu vi6, vi6, 4
         nop                             | lq.xyz vf2, 0(vi5)
-A_finishNext:
+A_normalizeNext:
         nop                             | mr32.xyzw vf25, vf25
         nop                             | mr32.xyzw vf28, vf28
         nop                             | mr32.xyzw vf16, vf16
@@ -362,12 +362,12 @@ A_finishNext:
         mulx.w vf25, vf26, vf30         | nop
         muly.w vf28, vf26, vf30         | nop
         mulz.w vf16, vf26, vf30         | move.xyz vf30, vf2
-        nop                             | ibne vi12, vi0, A_finishKept
+        nop                             | ibne vi12, vi0, A_normalizeNotFull
         nop                             | lq.xyz vf2, 0(vi5)
         nop                             | bal vi15, A_StoreNormalGroup
         nop                             | nop
-A_finishKept:
-        nop                             | ibne vi5, vi6, A_finishNext
+A_normalizeNotFull:
+        nop                             | ibne vi5, vi6, A_normalizeNext
         nop                             | nop
         nop                             | bal vi13, A_FlushNormalGroup
         nop                             | move.xyz vf29, vf2
