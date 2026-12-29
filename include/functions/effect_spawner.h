@@ -57,7 +57,7 @@ void SetEffectSpawnerTriggered(EffectSpawner* self, s32 triggered);
 void SetSpawnEffectKind(SpawnSettings* self, s32 kind);
 void SetEffectSpawnerEffectKind(EffectSpawner* self, s32 kind);
 void SetEffectSourceEffectKind(EffectSource* self, s32 kind);
-void SpawnLiquidSplashes(BaseObject* self, LiquidVolume* liquid, Vec4* flowVelocity, f32 dt, Vec4* contactPoint, f32 fastestPeriod, f32 effectScale);
+void SpawnLiquidSplashes(PlacedObject* self, LiquidVolume* liquid, Vec4* flowVelocity, f32 dt, Vec4* contactPoint, f32 fastestPeriod, f32 effectScale);
 void SpawnSmokePuff(Vec4* point, f32 percent);
 void ChooseSpawnPosition(SpawnShape* shape, s32 index, s32 count, Vec4* pos, Vec4* axis);
 void ConvertSpawnToWorld(SpawnShape* self, Vec4* pos, Vec4* velocity);

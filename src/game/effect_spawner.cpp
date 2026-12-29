@@ -759,13 +759,13 @@ static inline void PlaySplashSound(Controllable* controllable, f32 strength)
 // Makes the splashes of an object in a liquid, each frame of the contact. The faster it moves against the
 // liquid's flow the louder its splash sound and the more often it makes a ripple; past
 // SPLASH_DROPLET_SPEED it also throws up droplets.
-void SpawnLiquidSplashes(BaseObject* self, LiquidVolume* liquid, Vec4* flowVelocity, f32 dt, Vec4* contactPoint,
+void SpawnLiquidSplashes(PlacedObject* self, LiquidVolume* liquid, Vec4* flowVelocity, f32 dt, Vec4* contactPoint,
                          f32 fastestPeriod, f32 effectScale)
 {
     if (liquid->splashes == 0) {
         return;
     }
-    f32 speed = Vu0::Distance(*flowVelocity, ((PlacedObject*)self)->velocity);
+    f32 speed = Vu0::Distance(*flowVelocity, self->velocity);
     // A splash by chance: about dt / 3 a frame, once every 3 seconds.
     s32 splashNow = RandomFloatInRange(0.0f, 3.0f) < dt;
     Controllable* controllable = NULL;
