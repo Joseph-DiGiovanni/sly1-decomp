@@ -11,8 +11,9 @@
 #include "system.h"
 #include "functions/command_channel.h"
 
-// The EE's data cache line: 64 bytes.
+// A line of the EE's data cache, and the group of lines a long buffer goes by.
 #define DATA_CACHE_LINE_SIZE 64
+#define DATA_CACHE_GROUP_SIZE (8 * DATA_CACHE_LINE_SIZE)
 
 // cache 0x18 (DHWBIN, data cache hit writeback invalidate): if the line holding the address
 // (plus a constant offset) is in the data cache, writes it back to memory when dirty and
@@ -34,8 +35,8 @@ extern "C" void WriteBackDataCacheRange(void* data, s32 size)
         return;
     u32 line = (u32)data & ~(DATA_CACHE_LINE_SIZE - 1);
     u32 stop = (((u32)data + size - 1) & ~(DATA_CACHE_LINE_SIZE - 1)) + DATA_CACHE_LINE_SIZE;
-    u32 groups = (stop - line) & ~(8 * DATA_CACHE_LINE_SIZE - 1);
-    if (groups != 0)
+    u32 groupsSize = (stop - line) & ~(DATA_CACHE_GROUP_SIZE - 1);
+    if (groupsSize != 0)
         goto groups;
 lines:
     do {
@@ -47,7 +48,7 @@ lines:
     return;
 
 groups:
-    groups += line;
+    u32 groupsEnd = groupsSize + line;
     Sync();
     do {
         WriteBackInvalidateDataLine(line, 0);
@@ -66,8 +67,8 @@ groups:
         Sync();
         WriteBackInvalidateDataLine(line, 7 * DATA_CACHE_LINE_SIZE);
         Sync();
-        line += 8 * DATA_CACHE_LINE_SIZE;
-    } while (line != groups);
+        line += DATA_CACHE_GROUP_SIZE;
+    } while (line != groupsEnd);
     if (line != stop)
         goto lines;
 }
