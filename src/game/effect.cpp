@@ -1859,15 +1859,15 @@ void ApplyRayEffectSettings(Effect* self, SpawnSettings* settings)
     ColliderSpan span;
     // Shorten the ray to the first object in the way.
     f32 reach = scale * peak;
-    Vec4* from = &self->pos;
+    Vec4* start = &self->pos;
     Vu0::Q(self->velocity) = Vu0::NormalizeOr(Vu0::Q(self->velocity), Vu0::Q(g_unitZVector));
-    Vu0::Q(end) = Vu0::MulAddX(Vu0::Q(*from), Vu0::Q(self->velocity), Vu0::Scalar(reach * RAY_LENGTH_PER_SIZE));
+    Vu0::Q(end) = Vu0::MulAddX(Vu0::Q(*start), Vu0::Q(self->velocity), Vu0::Scalar(reach * RAY_LENGTH_PER_SIZE));
     PushBackMemoryMark();
     s32 count;
     Collider** list;
-    GatherCollidersInBox(g_currentWorld, NULL, from, &end, (ColliderFilterFn)IsRayEffectObstacle, settings, &count,
+    GatherCollidersInBox(g_currentWorld, NULL, start, &end, (ColliderFilterFn)IsRayEffectObstacle, settings, &count,
                          &list);
-    if (FindFirstColliderOnSegment(NEAREST_SPAN_SKIP_START, from, &end, count, list, &span)) {
+    if (FindFirstColliderOnSegment(NEAREST_SPAN_SKIP_START, start, &end, count, list, &span)) {
         scale *= span.time[0];
     }
     PopBackMemoryMark();
