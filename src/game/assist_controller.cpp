@@ -120,13 +120,12 @@ static inline void AddToExtraLifeMeter(f32 change)
 void RaiseAssistForFailure(AssistController* self, f32 amount)
 {
     SetAssistLevel(self, g_currentLevel->assistLevel + amount * self->tuning->failureStep);
-    s32 lives = g_saveData->lives;
     f32 lifeStep;
-    if (lives < 0) {
+    if (g_saveData->lives < 0) {
         lifeStep = self->tuning->lifeMeterStepGameOver;
     } else {
         lifeStep = self->tuning->lifeMeterStep;
-        if (lives <= self->tuning->lowLives) {
+        if (g_saveData->lives <= self->tuning->lowLives) {
             lifeStep += self->tuning->lifeMeterStepLowLives;
         }
     }
