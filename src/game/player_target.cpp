@@ -1403,7 +1403,7 @@ void ResetPlayerCameraZone(Player* self)
     zone->usesCylindricalFrame = 0;
     zone->updatesInAir = 0;
     zone->returnDriftEnabled = 0;
-    zone->frameAngleLagLimit = 0;
+    zone->frameAngleLagLimit = 0.0f;
     zone->railPosition = 0.0f;
     SetCameraZoneForcedState(zone, CAMERA_ZONE_STATE_OFF);
 }
