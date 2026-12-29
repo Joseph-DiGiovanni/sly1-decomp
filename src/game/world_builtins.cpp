@@ -112,23 +112,23 @@ s32 IsSprintUnlocked(void* unused, s32 levelId)
 void SetLevelSavedValue(void* unused, s32 levelId, s32 key, s32 value)
 {
     LevelProgress* record = GetLevelProgress(levelId);
-    if (record) {
-        LevelSavedValue* found = NULL;
-        for (u32 i = 0; i < LEVEL_SAVED_VALUE_COUNT; i++) {
-            LevelSavedValue* slot = &record->savedValues[i];
-            if (!found && slot->key == 0) {
-                found = slot;
-                continue;
-            }
-            if (slot->key == key) {
-                found = slot;
-                break;
-            }
+    if (!record) {
+        return;
+    }
+    // The slot of the key, or else the first free one
+    LevelSavedValue* found = NULL;
+    for (u32 i = 0; i < LEVEL_SAVED_VALUE_COUNT; i++) {
+        LevelSavedValue* slot = &record->savedValues[i];
+        if (!found && slot->key == 0) {
+            found = slot;
+        } else if (slot->key == key) {
+            found = slot;
+            break;
         }
-        if (found) {
-            found->key = key;
-            found->value = value;
-        }
+    }
+    if (found) {
+        found->key = key;
+        found->value = value;
     }
 }
 
