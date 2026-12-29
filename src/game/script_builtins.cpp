@@ -1346,6 +1346,7 @@ ScriptValue MakeScriptMatrix(s32 count, ScriptValue* args, ScriptScope* scope)
         break;
     case 9:
         ClearMatrixTranslation(matrix);
+        // fall through
     case 16: {
         s32 size = count == 9 ? 3 : 4;
         for (s32 row = 0; row < size; row++) {
@@ -1635,7 +1636,7 @@ ScriptValue RemoveScriptVectorComponent(s32 count, ScriptValue* args, ScriptScop
 
 // (ballistic-velocity start target angle [collider]): the velocity that throws something from the
 // start to the target (ComputeLaunchVelocityForPitch), under the collider's gravity or, without
-// one, the world's. The zero vector when no speed reaches the target.
+// one, the world's. Returns the zero vector when no speed reaches the target.
 ScriptValue GetScriptBallisticVelocity(s32 count, ScriptValue* args, ScriptScope* scope)
 {
     ScriptValue result;
@@ -1810,7 +1811,8 @@ ScriptValue EvalScriptClampedQuadratic(s32 count, ScriptValue* args, ScriptScope
     ScriptValue result;
     PaddedQuadratic* quadratic = args[0].quadratic;
     ValueRange* range = args[1].range;
-    SetScriptValueFloat(&result, ClampBetween(quadratic->Eval(ConvertScriptValueToFloat(&args[2]).f), range->lo, range->hi));
+    SetScriptValueFloat(&result,
+                        ClampBetween(quadratic->Eval(ConvertScriptValueToFloat(&args[2]).f), range->lo, range->hi));
     return result;
 }
 
@@ -2397,7 +2399,7 @@ ScriptValue SpawnScriptSmokePuff(s32 count, ScriptValue* args, ScriptScope* scop
     return result;
 }
 
-// What SampleScriptAnimation is asked for.
+// What SampleScriptAnimation returns, the bits of its mask.
 enum ScriptSampleMask {
     SCRIPT_SAMPLE_POSITIONS = 1,
     SCRIPT_SAMPLE_ROTATIONS = 2,
@@ -2406,9 +2408,9 @@ enum ScriptSampleMask {
     SCRIPT_SAMPLE_LAST = SCRIPT_SAMPLE_SPINS
 };
 
-// (sample-animation animation time speed object top depth mask): works out the poses the animation gives the object
-// and its parents up to `top` at a time, without moving them (SampleAnimationFrameChain). Returns a list with, for each
-// bit of the ScriptSampleMask in order, the list of that quantity for each of the `depth` objects.
+// (sample-animation animation time speed object top depth mask): works out the poses that the animation gives the
+// object and its parents up to `top` at the time, without moving them (SampleAnimationFrameChain). Returns a list with
+// one list for each ScriptSampleMask bit set in the mask, lowest first: that quantity for each of the `depth` objects.
 ScriptValue SampleScriptAnimation(s32 count, ScriptValue* args, ScriptScope* scope)
 {
     ScriptValue result;
@@ -2490,8 +2492,7 @@ ScriptValue SampleScriptAnimation(s32 count, ScriptValue* args, ScriptScope* sco
     return result;
 }
 
-// Four quadword operations as functions, which StoreScaledQuadword (scaled_quadword.h) and others
-// scale a vector with.
+// Quadword operations as functions. StoreScaledQuadword (scaled_quadword.h) scales a vector with them.
 
 // Stores a float in the x of a quadword.
 u128* StoreFloatAsQuadword(u128* dst, f32 value)
