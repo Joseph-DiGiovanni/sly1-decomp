@@ -735,13 +735,11 @@ void CollectScriptGarbage(ScriptCollector* self)
     self->scopeCount = 0;
     self->listCount = 0;
     self->closureCount = 0;
-    s32 scope = self->rootScopeCount;
-    while (--scope >= 0) {
-        MarkScriptScope(self, self->rootScopes[scope]);
+    for (s32 i = self->rootScopeCount; --i >= 0;) {
+        MarkScriptScope(self, self->rootScopes[i]);
     }
-    s32 list = self->rootBindingListCount;
-    while (--list >= 0) {
-        for (ScriptBinding* property = self->rootBindingLists[list]->head; property; property = property->next) {
+    for (s32 i = self->rootBindingListCount; --i >= 0;) {
+        for (ScriptBinding* property = self->rootBindingLists[i]->head; property; property = property->next) {
             MarkPoolEntry(property);
             MarkScriptValue(self, &property->value);
         }
