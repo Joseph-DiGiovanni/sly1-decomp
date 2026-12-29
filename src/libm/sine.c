@@ -8,22 +8,22 @@
 #include "functions/sine_kernel.h"
 
 /* The angle is in radians; NaN for an infinite one. */
-f32 Sine(f32 angle)
+f32 Sine(f32 x)
 {
-    s32 magnitude;
     f32 parts[2];
     s32 quadrant;
+    s32 magnitude;
 
-    FLOAT_TO_BITS(magnitude, angle);
+    FLOAT_TO_BITS(magnitude, x);
     magnitude &= FLOAT_ABS_MASK;
 
     if (magnitude <= FLOAT_QUARTER_PI_BITS) {
-        return SineKernel(0, angle, 0.0f);
+        return SineKernel(0, x, 0.0f);
     }
     if (magnitude > FLOAT_MAX_BITS) {
-        return angle - angle;
+        return x - x;
     }
-    quadrant = ReduceByHalfPi(angle, parts);
+    quadrant = ReduceByHalfPi(x, parts);
     switch (quadrant & 3) {
     case 0:
         return SineKernel(1, parts[0], parts[1]);

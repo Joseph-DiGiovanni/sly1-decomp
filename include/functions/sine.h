@@ -9,7 +9,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-f32 Sine(f32 angle);
+f32 Sine(f32 x);
 #ifdef __cplusplus
 }
 #endif
