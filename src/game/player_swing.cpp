@@ -145,7 +145,7 @@ void SolveHookSwingImpulse(PlacedObject* playerBody, PlacedObject* anchorBody, V
                                           &responses[bodyIndex][axisIndex].angular, NULL);
             ComputeColliderPointVelocity(body, point, &responses[bodyIndex][axisIndex], &pointVelocity[bodyIndex]);
         }
-        Vu0::Q(relativeResponse[axisIndex]) = Vu0::Sub(Vu0::Vec::Of(pointVelocity[0]), Vu0::Vec::Of(pointVelocity[1])).q;
+        Vu0::V(relativeResponse[axisIndex]) = Vu0::Sub(Vu0::Vec::Of(pointVelocity[0]), Vu0::Vec::Of(pointVelocity[1]));
     }
     for (axisIndex = 0; axisIndex < 3; axisIndex++) {
         f32* systemRow = system[axisIndex];
