@@ -277,9 +277,8 @@ void MarkMpegRing(MpegRing* ring)
 // Frees all that was allocated from a ring since MarkMpegRing.
 s32 RewindMpegRingToMark(MpegRing* ring)
 {
-    s32 value = ring->mark;
-    ring->cursor = value;
-    return value;
+    ring->cursor = ring->mark;
+    return ring->cursor;
 }
 
 // Allocates an aligned block from a decoder's ring.
@@ -535,9 +534,9 @@ void ReportMpegError(MpegDecoder* self, const char* text)
         message.kind = MPEG_MESSAGE_ERROR;
         message.text = text;
         RunMpegCallback(self->handle, &message);
-        return;
+    } else {
+        PrintMpegError(text);
     }
-    PrintMpegError(text);
 }
 
 // Sets a picture's size.
