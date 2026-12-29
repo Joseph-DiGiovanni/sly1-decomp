@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The world: its set-up and teardown, its load from the level file, its queued calls and records, the searches
-// of its colliders, its default lights, and the lines drawn in it. The built-ins scripts call on it are in
-// world_builtins.cpp.
+// of its colliders, its default lights, and the lines drawn in it. What scripts call on it is in world_builtins.cpp,
+// but for the parameters of the music.
 #include "common.h"
 #include "collider_wake.h"
 #include "class_id.h"
@@ -336,7 +336,7 @@ s32 GetMusicParamBuiltin(void* unused, s32 index)
     return GetMusicParam(index);
 }
 
-// Script built-in: reads a parameter of the level music back from the player.
+// Script built-in: reads a parameter of the level music back from its voice. value is not used.
 void ReadBackMusicParamBuiltin(void* unused, s32 index, s32 value)
 {
     ReadBackMusicParam(index, value);
@@ -564,7 +564,7 @@ void PushCloneBatch(World* self, BaseObject* source, s32 total)
             batch.copies[i] = (PlacedObject*)CreateObjectCopy(source, self, NULL);
         }
     }
-    // Bug: the capacity is not checked, so a batch more than WORLD_CLONE_BATCH_CAPACITY is written past the array.
+    // Bug: the number of batches is not checked, so one past WORLD_CLONE_BATCH_CAPACITY is written past the array.
     self->cloneBatches[self->cloneBatchCount++] = batch;
 }
 
@@ -587,8 +587,9 @@ static inline s32 DoBodiesIgnoreContact(Collider* a, Collider* b)
 }
 
 // Collects the parts of the awake bodies whose bounding boxes touch the box between corner and
-// otherCorner, for the collider skip: neither its own nor those of bodies it does not touch, and only
-// the parts the filter takes, when there is one. The array (*out) is in back memory.
+// otherCorner. When skip is given, leaves out that body and those it makes no contacts with, and finds
+// nothing for one that is untouchable itself. The filter, when given, picks the parts; without one, all but the
+// untouchable ones are taken. The array (*out) is in back memory.
 void GatherCollidersInBox(World* world, Collider* skip, Vec4* corner, Vec4* otherCorner,
                           ColliderFilterFn filter, void* arg, s32* count, Collider*** out)
 {
@@ -1025,7 +1026,7 @@ void DrawProjectedLine(Vec4* from, Vec4* to, GsColor color, Camera* camera, s32 
 }
 
 // Draws a curve, given by its ends and their tangents, as lines through PROJECTED_CURVE_SAMPLES
-// points. Used as DrawProjectedLine is.
+// points. Only the spline's drawSegment method uses it, and nothing calls that.
 void DrawProjectedCurve(Vec4* start, Vec4* startTangent, Vec4* end, Vec4* endTangent, GsColor color,
                         Camera* camera, s32 unused, f32 duration)
 {
