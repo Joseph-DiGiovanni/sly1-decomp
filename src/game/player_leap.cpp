@@ -294,14 +294,14 @@ s32 CompareLandingDistance(TargetHit* a, TargetHit* b)
     return da < db ? -1 : 1;
 }
 
-// The curve of a path that is only known as an object.
-static inline PathCurve* CurveOfPath(BaseObject* path)
+// The curve of a path.
+static inline PathCurve* CurveOfPath(PathCurveObject* path)
 {
-    return ((PathCurveObject*)path)->curve;
+    return path->curve;
 }
 
 // Finds how far along a path the point nearest to Sly is, if its curve can tell.
-static inline void FindDistanceAlongPath(Player* self, BaseObject* path, f32* distance)
+static inline void FindDistanceAlongPath(Player* self, PathCurveObject* path, f32* distance)
 {
     Vec4 playerInFrame;
     Vec4* point = &playerInFrame;
@@ -320,7 +320,7 @@ static inline s32 ListTargetCandidates(Player* self, s32 itemCount, BaseObject**
             TargetHit* candidate = &candidates[candidateCount++];
             candidate->obj = node;
             if (IsObjectOfKind(node, CLASS_PATH_CURVE_OBJECT)) {
-                FindDistanceAlongPath(self, node, &candidate->curveDistance);
+                FindDistanceAlongPath(self, (PathCurveObject*)node, &candidate->curveDistance);
             } else {
                 candidate->curveDistance = 0.0f;
             }
