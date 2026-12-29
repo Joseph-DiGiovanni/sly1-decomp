@@ -1,11 +1,9 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The C library memory copy (CopyBytes) of src/sdk/memory_copy.cpp. */
 #include "common.h"
+#include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_copy.h"
-
-/* A quadword, moved by one 128-bit load and store (lq, sq). */
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* Copies n bytes from src to dst, front to back, and returns dst; n is an unsigned count.
  *

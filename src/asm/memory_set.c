@@ -2,11 +2,9 @@
 /* The C library memory fill (FillMemory, memset) of
  * src/sdk/memory_set.cpp. */
 #include "common.h"
+#include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_set.h"
-
-/* A quadword, stored by one 128-bit store (sq). */
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* Inline assembly for the two multimedia instructions that spread a halfword over a quadword,
  * which C cannot express; each is one instruction. */

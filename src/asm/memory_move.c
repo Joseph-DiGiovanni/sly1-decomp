@@ -2,12 +2,10 @@
 /* The C library overlapping memory copy (MoveMemory) of
  * src/sdk/memory_move.cpp. */
 #include "common.h"
+#include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_copy.h"
 #include "functions/memory_move.h"
-
-/* A quadword, moved by one 128-bit load and store (lq, sq). */
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* Copies n bytes from src to dst so that the result is right even when the ranges overlap, and
  * returns dst; n is an unsigned count.

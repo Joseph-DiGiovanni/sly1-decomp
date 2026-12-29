@@ -2,11 +2,9 @@
 /* The C library memory comparison (CompareMemory) of
  * src/sdk/memory_compare.cpp. */
 #include "common.h"
+#include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_compare.h"
-
-/* A quadword, read by one 128-bit load (lq). */
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* Inline assembly for what C cannot express on 128-bit values. */
 

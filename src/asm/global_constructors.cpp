@@ -9,6 +9,7 @@
 // below.
 #include "common.h"
 #include "syscall_patch_slot.h"
+#include "u128.h"
 #include "functions/global_constructors.h"
 
 extern void* g_constructorList[];
@@ -38,8 +39,6 @@ extern "C" void RunConstructorList(void)
 // this one). The resume address and the special registers come first, then one quadword per
 // general register, slot n holding register n as `sq` stores it (slots 0, 26 and 27, for $zero,
 // $k0 and $k1, are not read).
-typedef unsigned int u128 __attribute__((mode(TI)));
-
 struct SavedContext {
     u32 resumeAddress;  // EPC: where eret resumes
     u32 unused[3];
