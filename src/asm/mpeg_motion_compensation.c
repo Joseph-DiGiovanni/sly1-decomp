@@ -252,6 +252,12 @@ static __inline__ u128 AveragePositiveH(u128 a, u128 b)
     return ShiftRightH(SubH(sum, PositiveH(sum)), 1);
 }
 
+// (a + b + rounding) >> 2 in each halfword: the mean of four pixels, two in each of a and b.
+static __inline__ u128 QuarterH(u128 a, u128 b, u128 rounding)
+{
+    return ShiftRightH(AddH(AddH(a, b), rounding), 2);
+}
+
 // A luma row's 16 source pixels: the 32 bytes of the two columns' rows from the offset (set by
 // SetShift).
 static __inline__ u128 LumaRow(const u8* src0, const u8* src1, Shift sa)
@@ -540,8 +546,8 @@ void FetchLumaBlockHalfBoth(MpegBlockPart* part)
                 LumaRowPairs(src0, src1, shift, &lo, &hi, &rightLo, &rightHi);
                 lo = AddH(lo, rightLo);
                 hi = AddH(hi, rightHi);
-                QUAD(dst) = ShiftRightH(AddH(AddH(aboveLo, lo), twos), 2);
-                QUAD(dst + 16) = ShiftRightH(AddH(AddH(aboveHi, hi), twos), 2);
+                QUAD(dst) = QuarterH(aboveLo, lo, twos);
+                QUAD(dst + 16) = QuarterH(aboveHi, hi, twos);
                 aboveLo = lo;
                 aboveHi = hi;
                 dst += 2 * stride;
@@ -579,7 +585,7 @@ static __inline__ void FetchChromaComponentHalfBoth(MpegBlockPart* part, s32 com
                 src1 += stride;
                 ChromaRowPairs(src0, src1, sa, &pixels, &right);
                 sums = AddH(pixels, right);
-                QUAD(dst) = ShiftRightH(AddH(AddH(above, sums), twos), 2);
+                QUAD(dst) = QuarterH(above, sums, twos);
                 above = sums;
                 dst += 2 * stride;
             } while (--rows > 0);
@@ -844,8 +850,8 @@ void BlendLumaBlockHalfBoth(MpegBlockPart* part)
                 LumaRowPairs(src0, src1, shift, &lo, &hi, &rightLo, &rightHi);
                 lo = AddH(lo, rightLo);
                 hi = AddH(hi, rightHi);
-                QUAD(dst) = AverageH(QUAD(dst), ShiftRightH(AddH(AddH(aboveLo, lo), rounding), 2), ones);
-                QUAD(dst + 16) = AverageH(QUAD(dst + 16), ShiftRightH(AddH(AddH(aboveHi, hi), rounding), 2), ones);
+                QUAD(dst) = AverageH(QUAD(dst), QuarterH(aboveLo, lo, rounding), ones);
+                QUAD(dst + 16) = AverageH(QUAD(dst + 16), QuarterH(aboveHi, hi, rounding), ones);
                 rounding = ones;
                 aboveLo = lo;
                 aboveHi = hi;
@@ -884,7 +890,7 @@ static __inline__ void BlendChromaComponentHalfBoth(MpegBlockPart* part, s32 com
                 src1 += stride;
                 ChromaRowPairs(src0, src1, sa, &pixels, &right);
                 sums = AddH(pixels, right);
-                QUAD(dst) = AveragePositiveH(QUAD(dst), ShiftRightH(AddH(AddH(above, sums), twos), 2));
+                QUAD(dst) = AveragePositiveH(QUAD(dst), QuarterH(above, sums, twos));
                 above = sums;
                 dst += 2 * stride;
             } while (--rows > 0);
