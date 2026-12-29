@@ -575,7 +575,7 @@ static inline void SpringLookPointOffset(const Collider* target, const Vec4* ble
 }
 
 // For a zone with the cylindrical frame, turns a place in the rail's frame into its angle, distance and height. The
-// angle stays within the zone's lag limit of the last one.
+// angle holds at last frame's, and follows the real one only to stay within the zone's lag limit of it.
 static inline void ApplyCylindricalFrame(FollowCameraController* self, CameraZone* zone, Vec4* railPlace)
 {
     if (zone->usesCylindricalFrame != 0) {
@@ -816,6 +816,7 @@ void UpdateFollowCameraController(FollowCameraController* self, CameraTargetPose
                 weight = FOLLOW_CAMERA_OWN_ZONE_WEIGHT;
                 goal = forwardAngle;
             } else if (self->mode == FOLLOW_CAMERA_MODE_FORWARD) {
+                // Never taken, nor is the next one: the mode is free here
                 weight = 1.0f;
                 goal = forwardAngle;
             } else if (self->mode == FOLLOW_CAMERA_MODE_BACKWARD) {
