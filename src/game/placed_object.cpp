@@ -110,9 +110,6 @@ OutlinePulse g_outlinePulsePresets[OUTLINE_PULSE_PRESET_COUNT] = {
 #define NEGLIGIBLE_ACCEL 5.0f
 #define NEGLIGIBLE_SPIN_ACCEL 0.05f
 
-// The most frames between an object and the one its motion is worked out relative to; nothing checks it.
-#define FRAME_CHAIN_CAPACITY 16
-
 // The size of the world's shadow cone: its radius and its height.
 #define SHADOW_CONE_SIZE 100.0f
 
@@ -781,10 +778,7 @@ void MovePlacedObject(PlacedObject* self, f32 dt, s32 parentMoved)
 void ComputeObjectFrameAhead(PlacedObject* self, PlacedObject* top, f32 lead, Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin)
 {
     PlacedObject* chain[FRAME_CHAIN_CAPACITY];
-    Vec4 sumPos;
-    Vec4 sumVel;
-    Vec4 sumSpin;
-    Mat3 sumRot;
+    MotionFrame frame;
     Mat3 levelRot;
     Vec4 levelPos;
     Vec4 levelVel;
@@ -800,40 +794,29 @@ void ComputeObjectFrameAhead(PlacedObject* self, PlacedObject* top, f32 lead, Ve
             self = self->parent;
         }
     }
-    sumRot = g_identityMatrix;
-    sumPos = g_zeroVector;
-    sumVel = g_zeroVector;
-    sumSpin = g_zeroVector;
+    frame.rot = g_identityMatrix;
+    frame.pos = g_zeroVector;
+    frame.vel = g_zeroVector;
+    frame.spin = g_zeroVector;
     for (depth--; depth >= 0; depth--) {
         self = chain[depth];
         if (pos || vel) {
             // position += R p; velocity += R v + spin x (R p)
             self->descriptor()->getPositionAhead(self, lead, &levelPos, &levelVel);
-            Vu0::Q(levelPos) = Vu0::RotateXyz(sumRot, Vu0::Q(levelPos));
-            Vu0::Q(sumPos) = Vu0::Add(Vu0::Q(sumPos), Vu0::Q(levelPos));
+            Vu0::Q(levelPos) = Vu0::RotateXyz(frame.rot, Vu0::Q(levelPos));
+            Vu0::Q(frame.pos) = Vu0::Add(Vu0::Q(frame.pos), Vu0::Q(levelPos));
             if (vel) {
-                Vu0::Q(sumVel) = Vu0::Add(Vu0::Add(Vu0::Q(sumVel), Vu0::Rotate(sumRot, Vu0::Q(levelVel))),
-                                          Vu0::Cross(Vu0::Q(sumSpin), Vu0::Q(levelPos)));
+                Vu0::Q(frame.vel) = Vu0::Add(Vu0::Add(Vu0::Q(frame.vel), Vu0::Rotate(frame.rot, Vu0::Q(levelVel))),
+                                             Vu0::Cross(Vu0::Q(frame.spin), Vu0::Q(levelPos)));
             }
         }
         self->descriptor()->getRotationAhead(self, lead, &levelRot, &levelSpin);
         if (spin || vel) {
-            Vu0::Q(sumSpin) = Vu0::Add(Vu0::Q(sumSpin), Vu0::Rotate(sumRot, Vu0::Q(levelSpin)));
+            Vu0::Q(frame.spin) = Vu0::Add(Vu0::Q(frame.spin), Vu0::Rotate(frame.rot, Vu0::Q(levelSpin)));
         }
-        sumRot = MulRotation(sumRot, levelRot);
+        frame.rot = MulRotation(frame.rot, levelRot);
     }
-    if (pos) {
-        *pos = sumPos;
-    }
-    if (rot) {
-        *rot = sumRot;
-    }
-    if (vel) {
-        *vel = sumVel;
-    }
-    if (spin) {
-        *spin = sumSpin;
-    }
+    StoreChainFrame(0, frame, pos, rot, vel, spin);
 }
 
 // Converts a position, rotation, velocity and spin from self's frame to top's as the frames are to be in
@@ -1648,35 +1631,21 @@ void ComputeObjectMotionInFrame(PlacedObject* self, PlacedObject* top, Vec4* poi
 void AccumulateFrameChain(PlacedObject* self, PlacedObject* top, s32 depthCount, Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin)
 {
     PlacedObject* chain[FRAME_CHAIN_CAPACITY];
-    Vec4 sumPos;
-    Vec4 sumVel;
-    Vec4 sumSpin;
-    Mat3 sumRot;
+    MotionFrame frame;
     Mat3 nextRot;
     s32 depth = 0;
     while (self != top) {
         chain[depth++] = self;
         self = GetFrameObject(self, LINK_FOLLOWS_FRAME);
     }
-    sumPos = g_zeroVector;
-    sumRot = g_identityMatrix;
-    sumVel = g_zeroVector;
-    sumSpin = g_zeroVector;
+    frame.pos = g_zeroVector;
+    frame.rot = g_identityMatrix;
+    frame.vel = g_zeroVector;
+    frame.spin = g_zeroVector;
     // Depths beyond the chain hold the top's own frame
     while (depth < depthCount) {
         depthCount--;
-        if (pos) {
-            pos[depthCount] = sumPos;
-        }
-        if (rot) {
-            rot[depthCount] = sumRot;
-        }
-        if (vel) {
-            vel[depthCount] = sumVel;
-        }
-        if (spin) {
-            spin[depthCount] = sumSpin;
-        }
+        StoreChainFrame(depthCount, frame, pos, rot, vel, spin);
     }
     // Down from the top: position += R p, velocity += R v + spin x (R p), spin += R w, R = R r;
     // each depth asked for is stored
@@ -1684,39 +1653,28 @@ void AccumulateFrameChain(PlacedObject* self, PlacedObject* top, s32 depthCount,
         self = chain[depth];
         if (pos || vel) {
             Vec4 levelPos;
-            Vu0::Q(levelPos) = Vu0::RotateXyz(sumRot, Vu0::Q(self->pos));
-            Vu0::Q(sumPos) = Vu0::Add(Vu0::Q(sumPos), Vu0::Q(levelPos));
+            Vu0::Q(levelPos) = Vu0::RotateXyz(frame.rot, Vu0::Q(self->pos));
+            Vu0::Q(frame.pos) = Vu0::Add(Vu0::Q(frame.pos), Vu0::Q(levelPos));
             if (vel) {
                 Vec4 levelVel;
                 Vec4 orbitVel;
-                Vu0::Q(levelVel) = Vu0::Rotate(sumRot, Vu0::Q(self->velocity));
-                Vu0::Q(orbitVel) = Vu0::Cross(Vu0::Q(sumSpin), Vu0::Q(levelPos));
-                Vu0::Q(sumVel) = Vu0::Add(Vu0::Q(sumVel), Vu0::Q(levelVel));
-                Vu0::Q(sumVel) = Vu0::Add(Vu0::Q(sumVel), Vu0::Q(orbitVel));
+                Vu0::Q(levelVel) = Vu0::Rotate(frame.rot, Vu0::Q(self->velocity));
+                Vu0::Q(orbitVel) = Vu0::Cross(Vu0::Q(frame.spin), Vu0::Q(levelPos));
+                Vu0::Q(frame.vel) = Vu0::Add(Vu0::Q(frame.vel), Vu0::Q(levelVel));
+                Vu0::Q(frame.vel) = Vu0::Add(Vu0::Q(frame.vel), Vu0::Q(orbitVel));
             }
         }
         if (spin || vel) {
             Vec4 levelSpin;
-            Vu0::Q(levelSpin) = Vu0::Rotate(sumRot, Vu0::Q(self->spin));
-            Vu0::Q(sumSpin) = Vu0::Add(Vu0::Q(sumSpin), Vu0::Q(levelSpin));
+            Vu0::Q(levelSpin) = Vu0::Rotate(frame.rot, Vu0::Q(self->spin));
+            Vu0::Q(frame.spin) = Vu0::Add(Vu0::Q(frame.spin), Vu0::Q(levelSpin));
         }
-        nextRot = MulRotationDirect(sumRot, self->rot);
-        sumRot = nextRot;
+        nextRot = MulRotationDirect(frame.rot, self->rot);
+        frame.rot = nextRot;
         if (depth < depthCount) {
-            if (pos) {
-                pos[depth] = sumPos;
-            }
-            if (rot) {
-                rot[depth] = sumRot;
-            }
-            if (vel) {
-                vel[depth] = sumVel;
-            }
-            if (spin) {
-                spin[depth] = sumSpin;
-            }
+            StoreChainFrame(depth, frame, pos, rot, vel, spin);
         }
-        IgnoreVector(&sumPos);  // does nothing
+        IgnoreVector(&frame.pos);  // does nothing
     }
 }
 

@@ -706,38 +706,13 @@ AnimationTrack* FindAnimationTrackForObject(Animation* self, BaseObject* object)
     return NULL;
 }
 
-// An object's frame in another's: its position and rotation, and how both change.
-struct MotionFrame {
-    Vec4 pos;
-    Vec4 vel;
-    Vec4 spin;
-    Mat3 rot;
-};
-
-// Writes one entry of a chain's frames, each part where it is asked for.
-static inline void StoreChainFrame(s32 depth, const MotionFrame& frame, Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin)
-{
-    if (pos) {
-        pos[depth] = frame.pos;
-    }
-    if (rot) {
-        rot[depth] = frame.rot;
-    }
-    if (vel) {
-        vel[depth] = frame.vel;
-    }
-    if (spin) {
-        spin[depth] = frame.spin;
-    }
-}
-
 // AccumulateFrameChain with the poses an animation gives at time t, played at a speed: an object no track
 // poses keeps its current one, and objects that follow another are left out.
 void SampleAnimationFrameChain(Animation* self, f32 t, f32 speed, PlacedObject* object, PlacedObject* top, s32 depthCount,
                                Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin)
 {
     typedef Vu0::Vec Vec;
-    PlacedObject* chain[16];
+    PlacedObject* chain[FRAME_CHAIN_CAPACITY];
     MotionFrame frame;
     MotionFrame local;
     Mat3 nextRot;

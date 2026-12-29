@@ -421,6 +421,34 @@ inline void ForceGroupOn(PlacedObject* object)
     object->groupMode = PLACED_GROUP_MODE_FORCE_ON;
 }
 
+// The most frames between an object and the one its motion is worked out relative to; nothing checks it.
+#define FRAME_CHAIN_CAPACITY 16
+
+// An object's frame in another's: its position and rotation, and how both change.
+struct MotionFrame {
+    Vec4 pos;
+    Vec4 vel;
+    Vec4 spin;
+    Mat3 rot;
+};
+
+// Writes one entry of a chain's frames (AccumulateFrameChain), each part where it is asked for.
+static inline void StoreChainFrame(s32 depth, const MotionFrame& frame, Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin)
+{
+    if (pos) {
+        pos[depth] = frame.pos;
+    }
+    if (rot) {
+        rot[depth] = frame.rot;
+    }
+    if (vel) {
+        vel[depth] = frame.vel;
+    }
+    if (spin) {
+        spin[depth] = frame.spin;
+    }
+}
+
 // What an object tells its listeners when its position is set (OBJECT_NOTIFY_MOVED): the world position
 // before. A collider's notice has more fields after these.
 struct MoveNotice {
