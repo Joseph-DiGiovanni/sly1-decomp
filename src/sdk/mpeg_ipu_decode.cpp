@@ -74,14 +74,14 @@ struct PendingInput {
 #define SET_IPU_CTRL_FIELD(shift, mask, value) \
     EE_REGISTER(IPU_CTRL) = (EE_REGISTER(IPU_CTRL) & ~((u32)(mask) << (shift))) | ((value) << (shift))
 
-// Has the IPU read MPEG-1 (value 1) or MPEG-2 streams.
+// Sets the IPU to decode MPEG-1 (value 1) or MPEG-2 (value 0) streams.
 void SetIpuMpeg1Mode(u32 value)
 {
     SET_IPU_CTRL_FIELD(IPU_CTRL_MP1_SHIFT, 1, value);
 }
 
-// Takes the IPU's next 32 bits as the decoder's window. Only those left in the current word are there
-// while IPU_TOP says it is busy.
+// Loads the decoder's window with the IPU's next 32 bits. While IPU_TOP is not yet valid, only the bits
+// left in the current word are there.
 static inline void RefreshIpuWindow(MpegDecoder* self)
 {
     u32 bitPosition = EE_REGISTER(IPU_BP);
@@ -977,7 +977,8 @@ s32 DecodePictureData(MpegDecoder* self)
     return decoded;
 }
 
-// Outputs the picture that is next in display order: a B picture itself, or the older reference.
+// Outputs the picture that is next in display order, if one is pending: a B picture itself, or the older
+// reference.
 void OutputPictureIfDecoded(MpegDecoder* self, s32 pictureNumber, s32 pending)
 {
     if (pending != 0) {

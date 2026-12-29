@@ -144,9 +144,9 @@ src/sdk/memory_card_client.cpp	}	22	void CopyCardReadReply(void* transfer)	\nLIN
 src/sdk/memory_card_client.cpp	}	54	s32 ReadCardDirectory(s32 port, s32 slot, const char* path, s32 continueListing, s32 entryCount, void* entries)	\nLINKER_REMNANT(func_00209E40);\n\n	\n
 src/sdk/memory_card_client.cpp	}	59	s32 RequestCardFormat(s32 port, s32 slot)	\nLINKER_REMNANT(func_00209FA0);\n\n	\n
 src/sdk/memory_card_client.cpp	}	62	s32 RequestCardSpaceForPath(s32 port, s32 slot, const char* path)	\nLINKER_REMNANT(func_0020A070);\n\n	\n
-src/sdk/mpeg_decoder.cpp	}	4	s32 DecodeMpegPicture(MpegHandle* self, void* picture, s32 macroblocks)	\nLINKER_REMNANT(func_0020B050);\n\n	\n
-src/sdk/mpeg_decoder.cpp	}	5	s32 IsMpegStreamEnded(MpegHandle* self)	\nLINKER_REMNANT(func_0020B0A0);\n\n	\n
-src/sdk/mpeg_decoder.cpp	}	20	void InitMpegRing(MpegRing* ring, u32 start, u32 size)	\nLINKER_REMNANT(func_0020B208);\n\n	\n
+src/sdk/mpeg_decoder.cpp	}	5	s32 DecodeMpegPicture(MpegHandle* self, void* picture, s32 macroblocks)	\nLINKER_REMNANT(func_0020B050);\n\n	\n
+src/sdk/mpeg_decoder.cpp	}	6	s32 IsMpegStreamEnded(MpegHandle* self)	\nLINKER_REMNANT(func_0020B0A0);\n\n	\n
+src/sdk/mpeg_decoder.cpp	}	21	void InitMpegRing(MpegRing* ring, u32 start, u32 size)	\nLINKER_REMNANT(func_0020B208);\n\n	\n
 src/sdk/mpeg_demultiplexer.cpp	}	3	s32 DemultiplexPacks(MpegHandle* handle, u8* data, s32 count, u8* ringStart, s32 ringSize)	\nLINKER_REMNANT(func_0020A218);\n\n	\n
 src/sdk/pad.c	}	32	s32 SetPadRequestState(s32 port, s32 slot, s32 result)	\nLINKER_REMNANT(func_00204608);\n\n	\n
 src/sdk/pad.c	}	36	s32 GetPadActuatorInfo(s32 port, s32 slot, s32 index, s32 kind)	\nLINKER_REMNANT(func_002046C8);\n\n	\n

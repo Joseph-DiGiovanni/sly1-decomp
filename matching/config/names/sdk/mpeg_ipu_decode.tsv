@@ -35,7 +35,7 @@ func_00210090	DecodePictureData	picks the output picture by the picture structur
 func_00210160	OutputPictureIfDecoded	when its flag is set, outputs the current picture by its structure with OutputFramePicture or OutputFieldPicturePair, then moves a pending state of 1 on to 2
 func_002101F0	SelectPictureBuffer	chooses and rotates the picture buffers for the current picture, fills the chosen buffer's record from the header's fields and returns whether the references it needs are decoded
 func_002104A8	CheckPictureBufferSize	checks the output buffer is big enough for the picture, reporting "Too small buffer size for %dx%d picture" otherwise
-func_00210548	CopyPictureThroughScratchpad	copies a picture to the output buffer row by row, each through DMA channel 8 into the scratchpad and channel 9 back out, one or two passes by the picture's structure
+func_00210548	CopyPictureThroughScratchpad	copies a picture to the output buffer a column of macroblocks at a time, each through DMA channel 9 into the scratchpad and channel 8 back out, one or two passes by the picture's structure
 func_002107B8	SignalPictureReady	sets the decoder's phase to MPEG_PHASE_OUTPUT and copies pictureNumber to firstPictureNumber unless it is already in that phase, and sets pictureReady, the flag that ends the picture loop
 func_002107E0	FillPictureOutputInfo	works out an output picture's timestamp and flags from its record and the decoder's running timestamps
 func_00210970	OutputFramePicture	outputs a frame picture: fills its timestamp and flags, checks the buffer size and, when the picture is decoded, copies or converts it to the output and signals it

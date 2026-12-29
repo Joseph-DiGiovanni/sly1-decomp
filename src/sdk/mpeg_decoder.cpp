@@ -457,7 +457,7 @@ s32 FlushPendingPicture(MpegHandle* self)
     return flushed;
 }
 
-// Takes the stream for MPEG-1 until a sequence extension says otherwise.
+// Sets the decoder to MPEG-1, until a sequence extension shows that the stream is MPEG-2.
 void ResetMpegPictureMode(MpegDecoder* self)
 {
     self->mpeg2 = 0;
