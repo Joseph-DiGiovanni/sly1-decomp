@@ -12,6 +12,7 @@
 #include "math_constants.h"
 #include "varargs.h"
 #include "normalize.h"
+#include "scalar_math.h"
 
 // The points MeasureHermiteSegmentLength samples along a segment.
 #define CURVE_LENGTH_SAMPLES 20
@@ -285,11 +286,8 @@ void FindShortestHermiteDuration(s32 segmentCount, ...)
                 break;
             }
             if (count == 2) {
-                f32 rootA = windowEnd[0];
-                f32 rootB = windowEnd[1];
-                if (rootB < rootA) {
-                    windowEnd[0] = rootB;
-                    windowEnd[1] = rootA;
+                if (windowEnd[0] > windowEnd[1]) {
+                    Swap(windowEnd[0], windowEnd[1]);
                 }
                 windowEnd += 2;
             }
