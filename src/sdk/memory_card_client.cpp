@@ -21,8 +21,8 @@
 #define CARD_NAME_MAX 1023
 // The open flag that makes a directory instead of a file.
 #define CARD_OPEN_DIRECTORY 0x40
-// The size of an entry a directory read writes, as a shift (64 bytes).
-#define CARD_DIRECTORY_ENTRY_SHIFT 6
+// The bytes of an entry a directory read writes.
+#define CARD_DIRECTORY_ENTRY_SIZE 64
 // The part of the transfer buffer a completion handler reads, in whole cache lines.
 #define CARD_REPLY_COPY_SIZE 192
 // SyncCardRequest's poll interval, in alarm ticks (about 4 ms).
@@ -436,7 +436,7 @@ s32 ReadCardDirectory(s32 port, s32 slot, const char* path, s32 continueListing,
     CopyStringBounded(g_cardNameRequest.name, path, CARD_NAME_MAX);
     g_cardNameRequest.name[CARD_NAME_MAX] = 0;
     if (entryCount >= 0) {
-        WriteBackDataCacheRange(entries, entryCount << CARD_DIRECTORY_ENTRY_SHIFT);
+        WriteBackDataCacheRange(entries, entryCount * CARD_DIRECTORY_ENTRY_SIZE);
     }
     return SendCardRequest(CARD_OP_READ_DIRECTORY, &g_cardNameRequest, sizeof(CardNameRequest));
 }
