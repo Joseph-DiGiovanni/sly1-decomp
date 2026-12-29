@@ -215,7 +215,7 @@ void BlendRotationsWithSpin(f32 duration, f32 time, f32 rateScale, Mat3* from, c
 
 // The points of a Hermite segment at count evenly spaced times, from start to end inclusive.
 void SampleHermiteSegment(f32 duration, const Vec4* p0, const Vec4* m0, const Vec4* p1, const Vec4* m1, s32 count,
-                       Vec4* out, f32 start, f32 end)
+                          Vec4* out, f32 start, f32 end)
 {
     f32 step = (end - start) / (count - 1);
     f32 time = start;
