@@ -188,10 +188,9 @@ static inline void PollSectorRead(BufferedStream* self, s32 chunkBytes)
             self->readDone = arrived;
         } else if (!IsSectorReadBusy(self)) {
             if (GetSectorReadError(self) == 0) {
-                s32 readSize = self->readSize;
-                self->readDone = readSize;
-                self->sector += readSize / DISC_SECTOR_SIZE;
-                self->bytesLeft -= readSize;
+                self->readDone = self->readSize;
+                self->sector += self->readSize / DISC_SECTOR_SIZE;
+                self->bytesLeft -= self->readSize;
                 self->readSize = 0;
                 self->readStart = 0;
             } else {
