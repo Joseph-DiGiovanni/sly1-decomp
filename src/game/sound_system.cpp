@@ -109,6 +109,12 @@ enum LevelMusicState {
 #define MUSIC_PARAM_COUNT 8         // the parameters ClearMusicParams resets
 #define MUSIC_PARAM_CAPACITY 24     // the size of g_musicParams
 
+// How the sound server gets the disc (EnableIopDiscAccess): it plays one stream at a time through a buffer of this
+// size, and reads at the speed that the game's own reads use (g_discReadMode).
+#define SOUND_STREAM_COUNT 1
+#define SOUND_STREAM_BUFFER_BYTES 0x2000
+#define SOUND_DISC_SPEED 1
+
 // How far StopStreamVoice counts through its delay between two queries of the voice.
 #define VOICE_POLL_DELAY 20000
 
@@ -673,7 +679,7 @@ void InitSoundSystem(void)
     InitIopCommandChannels();
 #endif
     EnsureSoundBankLoaded(0);
-    EnableIopDiscAccess(1, 0x2000, 1, 1);
+    EnableIopDiscAccess(SOUND_STREAM_COUNT, SOUND_STREAM_BUFFER_BYTES, SOUND_DISC_SPEED, 1);
     SendIopSoundLevel(SOUND_LEVEL_IOP_BIAS);
     ResetVolumeChannelFactors();
     SetIopCoreRouting(0, 1);
