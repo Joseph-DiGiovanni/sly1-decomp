@@ -715,8 +715,7 @@ void InitCoinPickup(CoinPickup* self)
     self->slideRetention = 0.6f;
     self->bounceRetention = 0.75f;
     self->glintChance = 0.25f;
-    self->lifetime.lo = 8.0f;
-    self->lifetime.hi = 10.0f;
+    self->lifetime.Set(8.0f, 10.0f);
 }
 
 void FinishCoinVanish(CoinPickup* self)
@@ -1110,9 +1109,8 @@ void InitExtraLifePickup(ExtraLifePickup* self)
     self->minBounceSpeed = self->touchRadius = 50.0f;
     self->slideRetention = 0.05f;
     self->bounceRetention = 0.5f;
-    self->lifetime.lo = 4.0f;
     self->glintChance = 0.0f;
-    self->lifetime.hi = 6.0f;
+    self->lifetime.Set(4.0f, 6.0f);
 }
 
 void FinishExtraLifeVanish(ExtraLifePickup* self)
