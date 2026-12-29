@@ -192,7 +192,8 @@ char g_mpegLibraryVersion[] = { 'P', 's', 'I', 'I', 'l', 'i', 'b', 'm', 'p', 'e'
 
 // Sets the handler of a stream, given by kind and number (GetStreamId), with its argument, and returns
 // the one it replaces.
-// Bug: the count of streams grows even when the stream already has a handler.
+// Bug: the count of streams grows even when the stream already has a handler. The game sets each handler
+// once, so it does no harm.
 MpegStreamFn SetStreamCallback(MpegHandle* self, s32 kind, s32 number, MpegStreamFn handler, void* arg)
 {
     MpegStreamFn previous = NULL;
