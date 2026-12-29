@@ -285,10 +285,10 @@ void RunActiveSetSolver(ActiveSetSolver* self, s32 passFlags, s32 contactCount, 
     PivotActiveSet(self, NULL);
     EndListWalk(&walk);
     for (;;) {
-        ListFrame frame;
         f32 lowest = ACTIVE_SET_ENTER_RESIDUAL;
         ActiveSetItem* entering = NULL;
-        for (ActiveSetItem* item = (ActiveSetItem*)self->pending.head; item; item = item->next) {
+        SimpleListWalk<ActiveSetItem> pendingWalk;
+        for (ActiveSetItem* item = pendingWalk.First(&self->pending); item; item = pendingWalk.Next(item->next)) {
             if (item->residual < lowest) {
                 lowest = item->residual;
                 entering = item;

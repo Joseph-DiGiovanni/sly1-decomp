@@ -321,9 +321,9 @@ void UpdateColliderBounds(Collider* self)
     Vu0::Vec hi = Vu0::Vec::Of(g_colliderBoundsStartMax);
     f32 outer = 0.0f;
     Vu0::Vec origin = Vu0::Vec::Of(self->worldPos);
-    ListFrame frame;
     Collider* part;
-    for (part = self->firstPart(); part; part = part->nextPart()) {
+    SimpleListWalk<Collider> walk;
+    for (part = walk.First(&self->parts); part; part = walk.Next(part->partLink.next)) {
         if (part->isSphere) {
             lo = Vu0::Min(lo, Vu0::MulAddX(Vu0::Vec::Of(part->worldPos), Vu0::Vec::Of(g_unitScale),
                                            Vu0::Vec::Scalar(-part->sphereRadius)));
@@ -367,7 +367,7 @@ void UpdateColliderBounds(Collider* self)
     // Bug: not set until a part reaches past radius, so a first part of no size at the box's center is
     // compared with garbage (docs/PORTING.md).
     f32 radiusSquared;
-    for (part = self->firstPart(); part; part = part->nextPart()) {
+    for (part = walk.First(&self->parts); part; part = walk.Next(part->partLink.next)) {
         if (!part->isSphere && !part->tree.nodes) {
             continue;
         }
@@ -746,11 +746,11 @@ void SetColliderPosition(Collider* self, const Vec4* pos)
     // Every part at or below it takes its new position as its previous one, so that no contact is swept
     // over the jump.
     if (self->root) {
-        ListFrame frame;
         RecomputeObjectFrame(self);
         DropColliderContacts(self, CONTACT_DROP_TREE);
         Collider* body = self->body();
-        for (Collider* part = body->firstPart(); part; part = part->nextPart()) {
+        SimpleListWalk<Collider> walk;
+        for (Collider* part = walk.First(&body->parts); part; part = walk.Next(part->partLink.next)) {
             if (self == body || self == part || IsObjectDescendantOf(part, self)) {
                 part->descriptor()->savePreviousPosition(part);
             }
@@ -1444,7 +1444,6 @@ void SetColliderSweepDisabled(Collider* self, s32 disabled)
 // the nearest from it up whose class has a contact method.
 void ResolveContactHandler(Collider* self)
 {
-    ListFrame frame;
     const ColliderDescriptor* desc = self->descriptor();
     if (desc->handleContact || desc->computeContactMaterial || desc->resolveContact || desc->clampContactLimit) {
         self->handler = self;
@@ -1453,7 +1452,8 @@ void ResolveContactHandler(Collider* self)
     } else {
         self->handler = NULL;
     }
-    for (Collider* child = (Collider*)self->children.head; child; child = (Collider*)child->next) {
+    SimpleListWalk<Collider> walk;
+    for (Collider* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_COLLIDER) {
             ResolveContactHandler(child);
         }
@@ -1487,12 +1487,12 @@ Collider* FindContactHandler(Collider* part, s32 methodOffset)
 // descendants.
 void UpdateAnchorModeFlags(Collider* self)
 {
-    ListFrame frame;
     bool locked = self->linearAnchor.mode == ANCHOR_LOCKED && self->angularAnchor.mode == ANCHOR_LOCKED;
     self->anchorsLocked = locked;
     bool treeLocked = locked & 1;
     self->lockedToBody = self->anchorsLocked && (!self->parent || ((Collider*)self->parent)->lockedToBody);
-    for (Collider* child = (Collider*)self->children.head; child; child = (Collider*)child->next) {
+    SimpleListWalk<Collider> walk;
+    for (Collider* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_COLLIDER) {
             UpdateAnchorModeFlags(child);
             if (!child->treeLocked) {
@@ -1894,11 +1894,11 @@ void GetColliderUnsafePlace(Collider* self, u32* out)
 // (Collider::partIndex), a parent before its children.
 void NumberColliderParts(Collider* self, s32* count, Collider** parts)
 {
-    ListFrame frame;
     self->partIndex = *count;
     parts[*count] = self;
     (*count)++;
-    for (Collider* child = (Collider*)self->children.head; child; child = (Collider*)child->next) {
+    SimpleListWalk<Collider> walk;
+    for (Collider* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_COLLIDER) {
             child->descriptor()->numberParts(child, count, parts);
         }
