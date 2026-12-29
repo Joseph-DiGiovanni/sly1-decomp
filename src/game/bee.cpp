@@ -49,16 +49,17 @@
 
 // The attacks its aim spot attracts: all that Sly makes up close.
 #define BEE_ATTACK_MASK (ATTACK_KIND_CANE | ATTACK_KIND_JUMP_ATTACK | ATTACK_KIND_DIVE)
-// Flight: the most acceleration it steers with, the tick its flight time is a whole number of, the most
-// acceleration along each axis at an arc's ends, its speed at a landing point and its upward speed
-// leaving a perch.
+// The most acceleration it steers along its arc with.
 #define BEE_MAX_STEER_ACCEL 3000.0f
-#define BEE_TICKS_PER_SECOND 60.0f
-#define BEE_TICK 0.016666668f
+// The most acceleration along each axis at either end of an arc.
 #define BEE_MAX_ARC_ACCEL 1500.0f
+// A flight lasts a whole number of ticks.
+#define BEE_TICKS_PER_SECOND 60.0f
+#define BEE_TICK (1.0f / BEE_TICKS_PER_SECOND)
+// How fast it reaches a landing point, and how fast it rises from a perch.
 #define BEE_LANDING_SPEED 50.0f
 #define BEE_TAKEOFF_SPEED 400.0f
-// A contact this long after a flight starts ends it.
+// How long after a flight starts a contact cannot end it.
 #define BEE_CONTACT_GRACE 0.15f
 // How long it stays struck.
 #define BEE_STRUCK_TIME 2.0f
@@ -66,7 +67,7 @@
 #define BEE_LANDING_DROP 500.0f
 // How often a perched bee looks for its support.
 #define BEE_SUPPORT_CHECK_INTERVAL 0.05f
-// Its buzz is at full volume nearer than the one and silent beyond the other.
+// Its buzz is at full volume within the first distance and silent beyond the second.
 #define BEE_BUZZ_NEAR_RANGE 10.0f
 #define BEE_BUZZ_FAR_RANGE 700.0f
 // How far ahead in time Sly's approach is judged.
