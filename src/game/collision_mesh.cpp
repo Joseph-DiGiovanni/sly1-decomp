@@ -20,7 +20,7 @@ void ClearCollisionMesh(CollisionMesh* self)
     self->edges = NULL;
 }
 
-// Copies a collision mesh into front memory, transformed by a matrix when one is given; the copy
+// Copies a collision mesh, all but its radius, into front memory, transformed by a matrix when one is given; the copy
 // shares the edge list.
 void CopyMeshTransformed(CollisionMesh* src, const Mat4A* matrix, CollisionMesh* dst)
 {

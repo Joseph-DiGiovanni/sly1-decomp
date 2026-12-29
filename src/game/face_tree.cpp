@@ -209,8 +209,8 @@ done:
     return answer;
 }
 
-// Returns the node behind whose face the part of the solid that holds a point lies, or null when the point is
-// outside the solid.
+// Walks a point down a face tree. Returns the last node, which the point is behind, when it is inside the solid,
+// or null when it is outside.
 FaceTreeNode* FindFaceTreeNodeForPoint(Vec4* pos, FaceTreeNode* node)
 {
     for (;;) {
