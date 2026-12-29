@@ -950,23 +950,18 @@ void DrawPlacedObjectTree(PlacedObject* self, Camera* camera, FadedTransform* tr
         transform = &faded;
         faded.outerFade *= self->objectFade->level;
     }
-    if (transform) {
-        LinkRecord* link = self->linkRecord;
+    if (transform && self->linkRecord && (self->linkRecord->flags & LINK_OWN_DRAW_MATRIX)
+        && self->linkRecord->unscaleByParent) {
         // Not scaled with its parent: the parent's scale is taken out again
-        if (link && (link->flags & LINK_OWN_DRAW_MATRIX) && link->unscaleByParent) {
-            PlacedObject* parent = self->parent;
-            if (parent) {
-                PoseSource* source = parent->scaleSource;
-                if (source && parent->linkRecord && (parent->linkRecord->flags & LINK_OWN_DRAW_MATRIX)) {
-                    Mat3 unscale;
-                    Mat3 rot;
-                    GetInverseScale(source, &unscale);
-                    BuildPlacedObjectTransform(self, transform, &faded);
-                    RemoveScaleFromRotation(&rot, unscale, faded.matrix);
-                    BuildMatrixFromRotationAndTranslation((const Vec4*)faded.matrix.m[3], &rot, &faded.matrix);
-                    transform = &faded;
-                }
-            }
+        PlacedObject* parent = self->parent;
+        if (parent && parent->scaleSource && parent->linkRecord && (parent->linkRecord->flags & LINK_OWN_DRAW_MATRIX)) {
+            Mat3 unscale;
+            Mat3 rot;
+            GetInverseScale(parent->scaleSource, &unscale);
+            BuildPlacedObjectTransform(self, transform, &faded);
+            RemoveScaleFromRotation(&rot, unscale, faded.matrix);
+            BuildMatrixFromRotationAndTranslation((const Vec4*)faded.matrix.m[3], &rot, &faded.matrix);
+            transform = &faded;
         }
     }
     PoseSource* source = self->scaleSource;
