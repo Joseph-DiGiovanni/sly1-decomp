@@ -21,7 +21,7 @@ s32 DecodeSliceMacroblocks(MpegDecoder* self, s32 count);
 s32 SetUpSkippedMacroblock(MpegDecoder* self, MpegMotionVector* vectors, s32* motionType, s32* select, s32* type);
 s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType, MpegMotionVector* vectors, s32* select, s32* dualPrime);
 void ApplyMotionVectorDelta(s32* component, s32 rsize, s32 code, s32 residual, s32 fullPel);
-void ReadFieldMotionVector(MpegDecoder* self, MpegMotionVector* vectors, s32* dualPrime, s32* select, s32 direction, s32 vectorCount, s32 frameMotion, s32 rsizeX, s32 rsizeY, s32 isDualPrime, s32 fieldInFrame);
+void ReadMotionVectors(MpegDecoder* self, MpegMotionVector* vectors, s32* dualPrime, s32* select, s32 direction, s32 vectorCount, s32 frameMotion, s32 rsizeX, s32 rsizeY, s32 isDualPrime, s32 fieldInFrame);
 void ReadMotionVector(MpegDecoder* self, MpegMotionVector* vector, s32* dualPrime, s32 rsizeX, s32 rsizeY, s32 isDualPrime, s32 fieldInFrame, s32 fullPel);
 void SendIpuCommand(MpegDecoder* self, u32 command);
 void WaitIpuCommandDone(MpegDecoder* self);

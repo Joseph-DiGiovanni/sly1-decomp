@@ -413,8 +413,8 @@ s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType
     // The forward vectors (or an intra macroblock's concealment vectors), then the backward ones.
     if ((*type & MPEG_MB_FORWARD) || ((*type & MPEG_MB_INTRA) && self->concealmentMotionVectors)) {
         if (self->mpeg2) {
-            ReadFieldMotionVector(self, vectors, dualPrime, select, MOTION_FORWARD, vectorCount, frameMotion,
-                                  self->fCode[0] - 1, self->fCode[1] - 1, isDualPrime, fieldInFrame);
+            ReadMotionVectors(self, vectors, dualPrime, select, MOTION_FORWARD, vectorCount, frameMotion,
+                              self->fCode[0] - 1, self->fCode[1] - 1, isDualPrime, fieldInFrame);
         } else {
             s32 rsize = self->forwardFCode - 1;
             ReadMotionVector(self, vectors, dualPrime, rsize, rsize, 0, 0, self->fullPelForward);
@@ -425,8 +425,8 @@ s32 DecodeMacroblock(MpegDecoder* self, s32* type, s32* motionType, s32* dctType
     }
     if (*type & MPEG_MB_BACKWARD) {
         if (self->mpeg2) {
-            ReadFieldMotionVector(self, vectors, dualPrime, select, MOTION_BACKWARD, vectorCount, frameMotion,
-                                  self->fCode[2] - 1, self->fCode[3] - 1, 0, fieldInFrame);
+            ReadMotionVectors(self, vectors, dualPrime, select, MOTION_BACKWARD, vectorCount, frameMotion,
+                              self->fCode[2] - 1, self->fCode[3] - 1, 0, fieldInFrame);
         } else {
             s32 rsize = self->backwardFCode - 1;
             ReadMotionVector(self, vectors + MOTION_BACKWARD, dualPrime, rsize, rsize, 0, 0, self->fullPelBackward);
@@ -501,9 +501,9 @@ void ApplyMotionVectorDelta(s32* component, s32 rsize, s32 code, s32 residual, s
 
 // Reads a direction's motion vectors in an MPEG-2 stream: one, which is also taken for the second, or
 // two, with the field each is predicted from.
-void ReadFieldMotionVector(MpegDecoder* self, MpegMotionVector* vectors, s32* dualPrime, s32* select,
-                           s32 direction, s32 vectorCount, s32 frameMotion, s32 rsizeX, s32 rsizeY,
-                           s32 isDualPrime, s32 fieldInFrame)
+void ReadMotionVectors(MpegDecoder* self, MpegMotionVector* vectors, s32* dualPrime, s32* select,
+                       s32 direction, s32 vectorCount, s32 frameMotion, s32 rsizeX, s32 rsizeY,
+                       s32 isDualPrime, s32 fieldInFrame)
 {
     if (vectorCount == 1) {
         if (frameMotion == 0 && isDualPrime == 0) {

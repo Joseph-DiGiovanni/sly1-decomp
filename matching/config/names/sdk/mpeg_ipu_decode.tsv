@@ -10,7 +10,7 @@ func_0020E5F0	DecodeSliceMacroblocks	decodes macroblocks up to a count, reading 
 func_0020E7E0	SetUpSkippedMacroblock	sets up a skipped macroblock's motion fields by the picture structure and reports "skiped macroblock in I picure is not allowed" for an intra picture; the macroblocks it handles are those the address increment passes over
 func_0020E8A0	DecodeMacroblock	reads a macroblock's type, motion type, quantizer and motion vectors by the picture's coding and sends the IPU the command that decodes its blocks (DecodeSliceMacroblocks calls it)
 func_0020ED48	ApplyMotionVectorDelta	adds a decoded motion code and residual to a motion vector component, wrapping it into the range of the vector size and halving it first and doubling it after for half-resolution
-func_0020EDD0	ReadFieldMotionVector	reads a motion vector of a macroblock in the MPEG-2 layout: a field select bit before each of the vector's two halves for field motion, copying the vector for the other half for frame motion
+func_0020EDD0	ReadMotionVectors	reads a direction's motion vectors in the MPEG-2 layout: one, copied for the second, or two, each after the field select bit that field motion has (DecodeMacroblock calls it for each direction)
 func_0020EF70	ReadMotionVector	reads a motion vector's two components with the IPU's table 2 (with the residual bits when the size is non-zero), applies each with ApplyMotionVectorDelta and optionally a dmvector code
 func_0020F0C0	SendIpuCommand	writes a command to the IPU's command register 0x10002000 and records what its kind leaves in the bit window (g_ipuCommandWindowInvalid)
 func_0020F0F0	WaitIpuCommandDone	waits while the IPU is busy, running the stall callback every 5000 polls

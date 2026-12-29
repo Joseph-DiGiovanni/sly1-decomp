@@ -6740,7 +6740,7 @@
 #define SetUpSkippedMacroblock                      func_0020E7E0
 #define DecodeMacroblock                            func_0020E8A0
 #define ApplyMotionVectorDelta                      func_0020ED48
-#define ReadFieldMotionVector                       func_0020EDD0
+#define ReadMotionVectors                           func_0020EDD0
 #define ReadMotionVector                            func_0020EF70
 #define SendIpuCommand                              func_0020F0C0
 #define WaitIpuCommandDone                          func_0020F0F0
