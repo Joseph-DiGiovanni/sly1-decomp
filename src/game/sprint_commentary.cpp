@@ -56,6 +56,8 @@
 #define COMMENTARY_CREDITS_DURATION 15.0f
 // How long it says that the sprint begins.
 #define SPRINT_BEGINNING_DURATION 5.0f
+// Added to a sprint's time: the timer drops the fraction, and so shows the full time for the first second.
+#define SPRINT_TIMER_EXTRA_TIME 0.99f
 
 // The caption's texts. For the best time, US writes its words and the time to g_bestTimeText; PAL writes the
 // time alone and puts it after the words of the text table.
@@ -281,7 +283,7 @@ void SetSprintCaptionState(SprintCaption* self, s32 newState)
                          1.0f, 0.0f, 0.0f, NULL, NULL);
         SetLuckyCharms(0);
         PopActiveSequenceElement(g_currentWorld);
-        ShowTimer(&g_timerElement, g_currentWorld->sprintDuration + 0.99f);
+        ShowTimer(&g_timerElement, g_currentWorld->sprintDuration + SPRINT_TIMER_EXTRA_TIME);
         UpdateSprintTimerRate();
         SetTimerLimit(&g_timerElement, 0.0f, NULL);
         StartTimerCounting(&g_timerElement);
