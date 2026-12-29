@@ -5733,9 +5733,9 @@
 #define ReadLevelFileHeader                         func_001DB928
 #define ReadLevelImageData                          func_001DBA38
 #define SetWorldGravityZ                            func_001DBA90
-#define SetMusicParamBuiltin                        func_001DBAC0
-#define GetMusicParamBuiltin                        func_001DBAE0
-#define ReadBackMusicParamBuiltin                   func_001DBB00
+#define SetWorldMusicParam                          func_001DBAC0
+#define GetWorldMusicParam                          func_001DBAE0
+#define ReadBackWorldMusicParam                     func_001DBB00
 #define IsWorldBodyLimitReached                     func_001DBB20
 #define TakeColliderAttachment                      func_001DBB50
 #define ReleaseColliderAttachments                  func_001DBB90

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The world: its set-up and teardown, its load from the level file, its queued calls and records, the searches
-// of its colliders, its default lights, and the lines drawn in it. What scripts call on it is in world_builtins.cpp,
-// but for the parameters of the music.
+// of its colliders, its default lights, and the lines drawn in it. The script methods for the music's parameters are
+// here too; most of the world's others are in world_builtins.cpp.
 #include "common.h"
 #include "collider_wake.h"
 #include "class_id.h"
@@ -324,20 +324,20 @@ void SetWorldGravityZ(World* self, f32 z)
     Vu0::Q(self->gravity) = Vu0::FromFloats(0.0f, 0.0f, z);
 }
 
-// Script built-in: sets a parameter of the level music.
-void SetMusicParamBuiltin(void* unused, s32 index, s32 value)
+// Script method: sets a parameter of the level music.
+void SetWorldMusicParam(void* unused, s32 index, s32 value)
 {
     SetMusicParam(index, value);
 }
 
-// Script built-in: the value a parameter of the level music was last set to.
-s32 GetMusicParamBuiltin(void* unused, s32 index)
+// Script method: the value a parameter of the level music was last set to.
+s32 GetWorldMusicParam(void* unused, s32 index)
 {
     return GetMusicParam(index);
 }
 
-// Script built-in: reads a parameter of the level music back from its voice. value is not used.
-void ReadBackMusicParamBuiltin(void* unused, s32 index, s32 value)
+// Script method: reads a parameter of the level music back from its voice. value is not used.
+void ReadBackWorldMusicParam(void* unused, s32 index, s32 value)
 {
     ReadBackMusicParam(index, value);
 }

@@ -1144,7 +1144,7 @@ ScriptValue SetMusicParamFromScript(World* obj, s32 count, ScriptValue* args)
     s32 index;
     s32 value;
     result = StoreScriptArgumentsVa(2, args, kinds, &index, &value);
-    SetMusicParamBuiltin(obj, index, value);
+    SetWorldMusicParam(obj, index, value);
     SetScriptValueTag(&result, SCRIPT_TAG_NOTHING);
     return result;
 }
@@ -1155,7 +1155,7 @@ ScriptValue GetMusicParamFromScript(World* obj, s32 count, ScriptValue* args)
     s32 index;
     s32 kinds[] = { ARG_INT };
     result = StoreScriptArgumentsVa(1, args, kinds, &index);
-    SetScriptValueInt(&result, GetMusicParamBuiltin(obj, index));
+    SetScriptValueInt(&result, GetWorldMusicParam(obj, index));
     return result;
 }
 
@@ -1167,7 +1167,7 @@ ScriptValue ReadBackMusicParamFromScript(World* obj, s32 count, ScriptValue* arg
     s32 index;
     s32 ignored;
     result = StoreScriptArgumentsVa(2, args, kinds, &index, &ignored);
-    ReadBackMusicParamBuiltin(obj, index, ignored);
+    ReadBackWorldMusicParam(obj, index, ignored);
     SetScriptValueTag(&result, SCRIPT_TAG_NOTHING);
     return result;
 }

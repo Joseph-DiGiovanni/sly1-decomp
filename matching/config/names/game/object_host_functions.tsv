@@ -86,9 +86,9 @@ func_00103F80	ShowLetterboxFromScript	builtin without arguments: calls ShowLette
 func_00104020	HideLetterboxFromScript	builtin without arguments: calls HideLetterbox (one less hold on the letterbox bars), empty result
 func_001040C0	PushSoundLevelFromScript	builtin: one argument, the result of PushWorldSoundLevel returned as a script int
 func_00104170	RemoveSoundLevelFromScript	builtin: one argument forwarded to RemoveWorldSoundLevel, empty result
-func_00104220	SetMusicParamFromScript	builtin: two arguments forwarded to SetMusicParamBuiltin, empty result
-func_001042F0	GetMusicParamFromScript	builtin: one argument, the result of GetMusicParamBuiltin returned as a script int
-func_001043A0	ReadBackMusicParamFromScript	builtin: two arguments forwarded to ReadBackMusicParamBuiltin, empty result
+func_00104220	SetMusicParamFromScript	builtin: two arguments forwarded to SetWorldMusicParam, empty result
+func_001042F0	GetMusicParamFromScript	builtin: one argument, the result of GetWorldMusicParam returned as a script int
+func_001043A0	ReadBackMusicParamFromScript	builtin: two arguments forwarded to ReadBackWorldMusicParam, empty result
 func_00104470	AcquirePadSelectFlagFromScript	builtin without arguments: calls AcquirePadSelectFlag, empty result
 func_00104510	ReleasePadSelectFlagFromScript	builtin without arguments: calls ReleasePadSelectFlag, empty result
 func_001045B0	DisallowVaultRewardFromScript	builtin: one argument forwarded to DisallowWorldVaultReward, empty result
