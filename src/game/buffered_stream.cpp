@@ -593,6 +593,15 @@ void ReadCollisionMesh(BufferedStream* self, CollisionMesh* mesh)
     }
 }
 
+// Reads a link of a face tree's node. A missing child stays null.
+static inline void ReadFaceTreeLink(BufferedStream* self, MeshTree* tree, FaceTreeNode** out)
+{
+    s32 index = ReadStreamU16(self);
+    if ((u16)index != FACE_TREE_NO_CHILD) {
+        *out = tree->nodes + index;
+    }
+}
+
 // Reads a binary tree over the faces of a mesh.
 void ReadFaceTree(BufferedStream* self, CollisionMesh* mesh, MeshTree* out)
 {
@@ -602,14 +611,8 @@ void ReadFaceTree(BufferedStream* self, CollisionMesh* mesh, MeshTree* out)
     for (s32 i = 0; i < out->count; i++) {
         FaceTreeNode* node = out->nodes + i;
         node->face = mesh->faces + ReadStreamU16(self);
-        s32 back = ReadStreamU16(self);
-        if ((u16)back != FACE_TREE_NO_CHILD) {
-            node->back = out->nodes + back;
-        }
-        s32 front = ReadStreamU16(self);
-        if ((u16)front != FACE_TREE_NO_CHILD) {
-            node->front = out->nodes + front;
-        }
+        ReadFaceTreeLink(self, out, &node->back);
+        ReadFaceTreeLink(self, out, &node->front);
     }
 }
 
