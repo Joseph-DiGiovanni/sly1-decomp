@@ -110,7 +110,11 @@ void FindVisibilityAreasAtPoint(VisibilityAreaTree* self, Vec4* point, s32* out)
     s32 mask;
     PlaneNode* plane;
     sptr node;
-    if (!self || !(node = (sptr)(plane = self->root))) {
+    if (self) {
+        plane = self->root;
+        node = (sptr)plane;
+    }
+    if (!self || !plane) {
         mask = VISIBILITY_ALL_AREAS;
     } else if (IsVisibilityLeaf(node)) {
         mask = node & VISIBILITY_LEAF_AREAS;
@@ -123,14 +127,15 @@ void FindVisibilityAreasAtPoint(VisibilityAreaTree* self, Vec4* point, s32* out)
                     mask = node & VISIBILITY_LEAF_AREAS;
                     break;
                 }
+                plane = (PlaneNode*)node;
             } else {
-                node = plane->above;
-                if (IsVisibilityLeaf(node)) {
-                    mask = node & VISIBILITY_LEAF_AREAS;
+                sptr child = plane->above;
+                if (IsVisibilityLeaf(child)) {
+                    mask = child & VISIBILITY_LEAF_AREAS;
                     break;
                 }
+                plane = (PlaneNode*)child;
             }
-            plane = (PlaneNode*)node;
         }
     }
     *out = mask;
