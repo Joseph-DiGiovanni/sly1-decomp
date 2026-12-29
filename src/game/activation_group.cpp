@@ -256,9 +256,7 @@ void UpdateGroupsNearCamera(World* world)
                 }
                 if ((member->visibilityMask & g_camera->areaMask) == g_camera->areaMask) {
                     f32 reach = member->outerFadeDistance + member->boundRadius;
-                    u128 offset = Vu0::Sub(Vu0::Q(member->worldPos), Vu0::Q(g_camera->position));
-                    f32 distanceSquared = Vu0::ToFpuFloat(Vu0::Dot(offset, offset));
-                    if (!(reach * reach < distanceSquared)) {
+                    if (!(reach * reach < Vu0::DistanceSquared(member->worldPos, g_camera->position))) {
                         break;
                     }
                 }
