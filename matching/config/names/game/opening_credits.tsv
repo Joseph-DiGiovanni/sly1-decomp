@@ -6,4 +6,4 @@ func_0014AD70	UpdateOpeningCredits	the updateSlide method in the opening credits
 func_0014ADE0	DrawOpeningCredits	the draw method in g_openingCreditsMethods: when g_elementStack.count is 1, stacks its line captions downward from y, setting each one's x, y and a blend scaled by g_timeScale, calling its draw and restoring the blend
 func_0014AEA0	ShowOpeningCredits	stores an offset and a count n and sizes the element to the font height times scale times n
 func_0014AF10	HideOpeningCredits	calls the opening credits' setMode with SCREEN_ELEMENT_MODE_HIDDEN, as ResetScreenElement does (RunAnimationEvent calls it on g_openingCredits)
-func_0014AF38	PostOpeningCreditsLine	original assembly: RunAnimationEvent passes it g_openingCredits, two words of its event and a fraction (a byte times 1/256)
+func_0014AF38	PostOpeningCreditsLine	sets the text of one of g_openingCredits' lines (in PAL from its text id), makes the credits as wide as their widest line and, with a time to show the line for, sets its hold time and shows it; RunAnimationEvent calls it for ANIM_EVENT_POST_CREDIT_LINE
