@@ -215,7 +215,7 @@ void SetColliderFrozen(Collider* self, s32 frozen)
 // updatedObjects), or freezes it, unless it is so already.
 static inline void SetClusterMemberActive(World* world, PlacedObject* member, s32 active)
 {
-    if (active == ((member->flags & PLACED_FLAG_IN_ACTIVE_LISTS) != 0)) {
+    if (active == member->inActiveLists) {
         return;
     }
     if (active) {
@@ -231,8 +231,7 @@ static inline void SetClusterMemberActive(World* world, PlacedObject* member, s3
             RemoveFromList(&world->updatedObjects, member);
         }
     }
-    u64 activeBit = (u64)active << PLACED_FLAG_IN_ACTIVE_LISTS_BIT;
-    member->flags = (member->flags & ~PLACED_FLAG_IN_ACTIVE_LISTS) | activeBit;
+    member->inActiveLists = active;
 }
 
 // Chooses each frame which clusters of root objects are active; the others are frozen. The first member to
