@@ -1024,9 +1024,9 @@ static inline f32 GetRailLevelLimit(Player* self, PathCurve* curve)
     RampProfileHead edgeRamp;
     f32 end;
     SetRailEdgeRamp(self, edgeRamp, g_railEdgeRampTime);
-    if (curve->wrap != 0) {
+    if (curve->wrap) {
         end = edgeRamp.maxSpeed;
-    } else if (self->railReversed != 0) {
+    } else if (self->railReversed) {
         ApproachValueWithRamp(self->railDistance, g_railEdgeInset, g_gameClock.dt, &edgeRamp, &end);
         end = -end;
     } else {
@@ -1077,7 +1077,7 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
         // Bug: limits only a move along sideDir; one the other way is negative and always passes.
         sideSpeed = MinF(Fpu::Sqrt(speed * speed - Vu0::ToFloat(Vu0::Dot(Vu0::Q(approach), Vu0::Q(approach)))), sideSpeed);
         f32 limitedSpeed;
-        if (self->sneakCurve && self->sneakCurve->curve->wrap == 0) {
+        if (self->sneakCurve && !self->sneakCurve->curve->wrap) {
             f32 lo;
             f32 hi;
             ApproachValueWithRamp(self->sneakCurvePos, CURVE_EDGE_INSET, g_gameClock.dt, &ramp, &lo);
@@ -1183,7 +1183,7 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
         } else {
             push = ClampBetween(self->stickLevel, 0.0f, GetRailLevelLimit(self, curve));
         }
-        if (self->railReversed != 0) {
+        if (self->railReversed) {
             angle = WrapAngle(angle + PI);
         }
         if (push > 0.0f) {
@@ -1223,7 +1223,7 @@ void FitPlayerFootToRail(Player* self, FootProbe* probe, StoredPoseSource* footP
     f32 offset = self->railReversed ? -probe->footPoint.x : probe->footPoint.x;
     f32 limit = curve->vt->endLength(curve);
     f32 length;
-    if (curve->wrap != 0) {
+    if (curve->wrap) {
         length = WrapModulo(self->railDistance + offset, limit);
     } else {
         length = ClampBetween(self->railDistance + offset, curve->lengths[0], limit);
