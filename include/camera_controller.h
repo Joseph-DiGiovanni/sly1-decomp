@@ -79,7 +79,7 @@ struct TargetCameraController : CameraController {
 };
 typedef char check_TargetCameraController[sizeof(TargetCameraController) == 0x60 ? 1 : -1];
 
-// Rides on the target, looking along its frame.
+// Rides on the target, looking along its frame. Not used: nothing pushes it on the camera.
 struct MountedCameraController : CameraController {
     Vec4 mountOffset;       // the camera's place in the target's frame
     Mat3 frame;             // turns the view in the target's frame
