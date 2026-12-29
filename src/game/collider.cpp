@@ -957,7 +957,7 @@ void CaptureColliderPose(Collider* self, f32 dt, ColliderPose* out)
 s32 AreCollidersTouching(Collider* self, Collider* other)
 {
     BodyContact* contact = GetContactsBetween(self, other);
-    PlacedObject* body = self->root;
+    Collider* body = self->body();
     for (; contact; contact = contact->next) {
         s32 ownEnd = body != contact->end[0].body;
         if (IsObjectDescendantOf(contact->end[ownEnd].part, self)
@@ -1134,7 +1134,7 @@ void ApplyColliderLiquidContact(Collider* self, LiquidVolume* liquid, f32 dt)
     Vec4 flowVelocity;
     Vec4 flowSpin;
     Vec4 force;
-    Vec4 spin;
+    Vec4 spinGap;
     Vec4 point;
     Vec4 normal;
     f32 gains[3];
@@ -1165,7 +1165,7 @@ void ApplyColliderLiquidContact(Collider* self, LiquidVolume* liquid, f32 dt)
         // The drag pulls the velocity toward the flow's and the spin toward 0, their parts along the
         // surface's normal and across it with gains of their own
         GetLiquidFlowAtPoint(liquid, &self->worldPos, &flowVelocity, &flowSpin);
-        Vu0::Q(force) = Vu0::Sub(Vu0::Q(flowVelocity), Vu0::Q(self->velocity));
+        Vu0::Q(force) = Vu0::Sub(Vu0::Q(flowVelocity), Vu0::Q(self->velocity));  // the gap to the flow
         f32 upward = SplitVectorAlongAxis(&force, &normal, &along, &across);
         f32 scale = 1.0f;
         if (immersion != 1.0f && !(upward > 0.0f)) {
@@ -1181,8 +1181,8 @@ void ApplyColliderLiquidContact(Collider* self, LiquidVolume* liquid, f32 dt)
         }
         Vu0::Q(acrossTarget) = Vu0::Add(Vu0::Q(self->velocity), Vu0::Q(across));
         SteerColliderTowardPosition(self, NULL, NULL, &acrossTarget, gains, dt);
-        Vu0::Q(spin) = Vu0::Sub(Vu0::Q(g_zeroVector), Vu0::Q(self->spin));
-        SplitVectorAlongAxis(&spin, &normal, &spinAlong, &spinAcross);
+        Vu0::Q(spinGap) = Vu0::Sub(Vu0::Q(g_zeroVector), Vu0::Q(self->spin));
+        SplitVectorAlongAxis(&spinGap, &normal, &spinAlong, &spinAcross);
         for (s32 i = 0; i < 3; i++) {
             gains[i] = g_liquidSpinGains[i] * immersion * drag;
         }
