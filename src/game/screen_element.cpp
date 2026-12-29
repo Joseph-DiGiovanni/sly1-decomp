@@ -39,7 +39,6 @@
 #include "gs_registers.h"
 #include "player_state.h"
 #include "char_class.h"
-#include "gs_color.h"
 #include "element_frame.h"
 #include "functions/draw_requests.h"
 #include "functions/memory_card.h"
@@ -281,7 +280,7 @@ struct PopCurve {
     f32 curvature;
 };
 
-// Returns how far a letter of a sliding caption has come, 0 to 1: it is in place at the blend `end`.
+// Returns how far a letter of a sliding caption has come, 0 to 1; it arrives when the caption's blend reaches `end`.
 static inline f32 GetLetterProgress(f32 blend, f32 end)
 {
     f32 progress = blend / end;
@@ -301,7 +300,7 @@ void SetupScreenElementText(ScreenElement* self)
 // The slide's easing, both ways: 2p - p^2.
 PaddedQuadratic g_slideEaseOutCoefficients = { { 0.0f, 2.0f, -1.0f } };
 
-// Slides an element, each frame: the blend rises to 1 as it slides in and falls back to 0 as it
+// Slides an element each frame: the blend rises to 1 as it slides in and falls back to 0 as it
 // slides out, which a shown element does once its hold time has passed. While its mode stays, the
 // element moves along the eased blend between its hidden and shown places.
 void UpdateScreenElementSlide(ScreenElement* self)
@@ -732,8 +731,8 @@ void SetScreenElementClock(ScreenElement* self, f32* clock)
     self->clock = clock;
 }
 
-// Sets up a counter and points it at what it counts. One that its owner is to point at a count points at its own
-// shownCount until then, which leaves it blank.
+// Sets up a counter and points it at what it counts. A counter whose owner sets the target later points at its own
+// shownCount until then, so it stays blank.
 void InitCounterCaption(CounterCaption* self)
 {
     SetupScreenElementText(self);
@@ -1193,8 +1192,8 @@ f32 g_bossGaugeBarY = 8.0f;
 f32 g_bossGaugeBarWidth = 26.0f;
 f32 g_bossGaugeBarHeight = 340.0f;
 
-// The gauge's pictures: the bar's outline, stored lying down, and the boss's faces, from knocked out
-// with no segment left up.
+// The gauge's pictures: the bar's outline, stored lying down, and the boss's faces, one for each number of segments
+// left. The first, for none, is the boss knocked out.
 #define BOSS_GAUGE_GLYPH_OUTLINE 'z'
 #define BOSS_GAUGE_GLYPH_FIRST_FACE 'r'
 // The space between the bar and the face.
@@ -1338,7 +1337,7 @@ void DrawBossGauge(BossGauge* self)
 
 BuiltFrameStyle g_framedCaptionStyle(FRAME_BOX_OUTLINED, 2, 1, 0.3f);
 
-// Sets up the caption, its font a little larger than the default one.
+// Sets up the caption, in a font a little larger than the default one.
 void InitFramedCaption(FramedCaption* self)
 {
     SetupScreenElementText(self);
@@ -1349,8 +1348,7 @@ void InitFramedCaption(FramedCaption* self)
 }
 
 #ifndef VERSION_EU
-// Sets the caption's text (null for none) and sizes the caption to it, a caption without one having no
-// height.
+// Sets the caption's text (null for none) and sizes the caption to it. Without a text it has no height.
 void SetFramedCaptionText(FramedCaption* self, const GameChar* text)
 {
     if (text && GetStringLength(text)) {
@@ -1385,7 +1383,7 @@ void DrawFramedCaption(FramedCaption* self)
 
 BuiltFrameStyle g_slidingCaptionStyle(FRAME_BOX_OUTLINED, 2, -4, 0.3f);
 
-// Sets up the caption, translucent and its font a little smaller than the default one.
+// Sets up the caption, translucent and in a font a little smaller than the default one.
 void InitSlidingCaption(SlidingCaption* self)
 {
     SetupScreenElementText(self);
@@ -1520,7 +1518,7 @@ void DrawSlidingCaption(SlidingCaption* self)
 
 BuiltFrameStyle g_locationCaptionStyle(FRAME_BOX_SHADED, 2, -4, 0.3f);
 
-// Sets up the caption, without an announcement or a text waiting.
+// Sets up the caption, in a copy of the default font at 0.8 of its size.
 void InitLocationCaption(LocationCaption* self)
 {
     SetupScreenElementText(self);
