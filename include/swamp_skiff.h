@@ -24,10 +24,11 @@ struct Piranha : Agent {
     u8 reserved[4];
 };
 
+#define SWAMP_SKIFF_GROUND_PROBE_COUNT 4
+
 // The swamp skiff of Piranha Lake (swamp_skiff.cpp): Sly steers it with the left stick, runs
 // piranhas over for fuel and lights the tiki torches with its flamethrower (Cross or Square) before
 // the time is up.
-#define SWAMP_SKIFF_GROUND_PROBE_COUNT 4
 struct SwampSkiff : Controllable {
     StateGraph* flamethrowerGraph;
     StateWalker* flamethrowerWalker; // ready or firing (FLAMETHROWER_KEY_READY)
