@@ -1149,7 +1149,6 @@ void UpdateBinocucomMarkersOfKind(BinocucomScreen* self, s32 kind, MarkerPositio
     MarkerCandidate candidates[MAX_MARKER_CANDIDATES];
     Collider* objects[MAX_MARKER_CANDIDATES];
     Vec4 offset;
-    s32 wanted;
     s32 i;
     s32 count = GatherObjectsOfClass(g_currentWorld, OBJECT_SEARCH_UNATTACHED | OBJECT_SEARCH_WORLD, kind,
                                      NULL, MAX_MARKER_CANDIDATES, objects);
@@ -1167,6 +1166,7 @@ void UpdateBinocucomMarkersOfKind(BinocucomScreen* self, s32 kind, MarkerPositio
     s32 mayStart = g_binocucomMarkerInterval < g_gameClock.time - self->lastMarkerTime;
     for (i = 0; i < count; i++) {
         candidate = &candidates[i];
+        s32 wanted;
         if (kind == CLASS_CLUE_BOTTLE) {
             GetClueBottleFound((ClueBottle*)candidate->target, &wanted);
             wanted = wanted == 0 && self->state == BINOCUCOM_STATE_LOOK && i < limit && candidate->distance < range;
