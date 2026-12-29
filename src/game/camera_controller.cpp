@@ -45,7 +45,7 @@
 
 // The camera's near distance while the target camera runs: it stands closer than the others.
 #define TARGET_CAMERA_NEAR_DISTANCE 49.0f
-// Fields of view this close are the same.
+// Fields of view closer than this count as the same.
 #define FIELD_OF_VIEW_EPSILON 0.0001f
 
 // The springs the camera follows its orbit with: the default ones, those while the sticks turn the view, and those of
@@ -141,7 +141,7 @@ void StartTargetCameraSounds(TargetCameraController* self)
     self->zoomSoundPaused = 1;
 }
 
-// Puts the camera in a mode (TargetCameraMode) until PopTargetCameraMode, unless too many are waiting.
+// Puts the camera in a mode (TargetCameraMode) until PopTargetCameraMode. Does nothing when the stack of modes is full.
 void PushTargetCameraMode(TargetCameraController* self, s32 mode)
 {
     if (self->modeCount < ARRAY_COUNT(self->modes)) {
@@ -218,7 +218,7 @@ static inline void StepTargetCameraZoom(TargetCameraController* self, f32 dt)
     self->zoomFraction = ClampBetween(self->zoomFraction + self->zoomSpeed * dt, 0.0f, 1.0f);
 }
 
-// Eases the zoom to another one, and notes the speed it moved at.
+// Eases the zoom toward another one, and sets zoomSpeed to the speed it moved at.
 static inline void EaseTargetCameraZoom(TargetCameraController* self, f32 zoom, f32 dt)
 {
     f32 fraction = ClampBetween(ApproachValueWithRamp(self->zoomFraction, zoom, dt,
@@ -287,7 +287,7 @@ static inline void UpdateTargetCameraZoomSound(TargetCameraController* self)
     }
 }
 
-// Turns the view by the sticks, which push it against a drag.
+// Turns the view by the sticks: a push speeds the turn up, and a drag slows it down.
 static inline void TurnTargetCamera(TargetCameraController* self, s32 mode, f32 stickX, f32 stickY, f32 dt)
 {
     // The sticks are Sly's own while he is not looking through the Binocucom
