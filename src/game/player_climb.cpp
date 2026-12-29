@@ -174,18 +174,17 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
 {
     Climbable* climbable = self->climbable;
     PathCurve* curve = climbable->curve;
-    Vec4 aheadPoint;
-    Vec4 behindPoint;
-    Vec4 aheadOnScreen;
-    Vec4 behindOnScreen;
-    Vec4 dir;
-
     Vu0::Q(self->climbPoseOffset) = ApproachPointWithRamp(Vu0::Q(self->climbPoseOffset), Vu0::Q(g_zeroVector),
                                                           g_gameClock.dt, &g_climbPoseOffsetRamp.ramp, NULL);
     if (self->subState == PLAYER_SUBSTATE_CLIMB_GRAB || self->subState == PLAYER_SUBSTATE_CLIMB_TURN) {
         Vu0::Set(self->headingVelocity, Vu0::Zero());
         return;
     }
+    Vec4 aheadPoint;
+    Vec4 behindPoint;
+    Vec4 aheadOnScreen;
+    Vec4 behindOnScreen;
+    Vec4 dir;
     SAMPLE_CURVE_AT_LENGTH(curve, self->climbPos + g_climbProbeDistance, &aheadPoint, NULL);
     SAMPLE_CURVE_AT_LENGTH(curve, self->climbPos - g_climbProbeDistance, &behindPoint, NULL);
     TransformPointBetweenFrames(climbable->parent, NULL, &aheadPoint, &aheadPoint);
