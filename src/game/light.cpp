@@ -120,9 +120,8 @@ void FitLineThroughPoints(f32 x0, f32 y0, f32 x1, f32 y1, f32* intercept, f32* s
         *slope = 0.0f;
         *intercept = y0;
     } else {
-        f32 fitSlope = (y1 - y0) / (x1 - x0);
-        *slope = fitSlope;
-        *intercept = y0 - fitSlope * x0;
+        *slope = (y1 - y0) / (x1 - x0);
+        *intercept = y0 - *slope * x0;
     }
 }
 
@@ -134,9 +133,8 @@ void FitReciprocalThroughPoints(f32 x0, f32 y0, f32 x1, f32 y1, f32* offset, f32
         *offset = y0;
         return;
     }
-    f32 fitScale = (x0 * x1) * (y1 - y0) / (x0 - x1);
-    *scale = fitScale;
-    *offset = y0 - fitScale / x0;
+    *scale = x0 * x1 * (y1 - y0) / (x0 - x1);
+    *offset = y0 - *scale / x0;
 }
 
 // The line of a falloff: 1 at fullAt, 0 at zeroAt.
@@ -357,10 +355,9 @@ void SetLightDarkAngle(Light* self, f32 angle)
 void SetLightDirection(Light* self, Vec4* dir)
 {
     self->propertyDirection = *dir;
-    u128 dirQ = Vu0::Q(*dir);
-    f32 len = Vu0::ToFloat(Vu0::Length(dirQ));
-    if (len > LIGHT_EPSILON) {
-        Vu0::Q(self->direction) = Vu0::MulX(dirQ, Vu0::Scalar(-1.0f / len));
+    f32 length = Vu0::ToFloat(Vu0::Length(Vu0::Q(*dir)));
+    if (length > LIGHT_EPSILON) {
+        Vu0::Q(self->direction) = Vu0::MulX(Vu0::Q(*dir), Vu0::Scalar(-1.0f / length));
     } else {
         self->direction = g_unitZVector;
     }
@@ -418,9 +415,7 @@ void UpdateLightConeTangents(Light* self)
 {
     f32 outer = ClampBetween(self->outerAngle, 0.0f, LIGHT_SPOT_MAX_ANGLE);
     f32 inner = ClampBetween(self->innerAngle, 0.0f, outer);
-    f32 outerTangent = Tangent(outer * HALF_RADIANS_PER_DEGREE);
-    self->tangentY = outerTangent;
-    self->tangentX = outerTangent;
+    self->tangentX = self->tangentY = Tangent(outer * HALF_RADIANS_PER_DEGREE);
     f32 innerTangent = Tangent(inner * HALF_RADIANS_PER_DEGREE);
     self->squareFalloffX.fullAt = innerTangent / self->tangentX;
     self->squareFalloffY.fullAt = innerTangent / self->tangentY;
