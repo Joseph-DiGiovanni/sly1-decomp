@@ -548,13 +548,13 @@ static inline void StandOnContact(Character* self, BodyContact* contact, s32 sid
 void CollectCharacterContacts(Character* self)
 {
     BodyContact* freed = NULL;
-    // The ground is the highest of the contacts it can stand on, the one the body is the least height above. The
-    // lists are those of the contact table's rows, and last the extra contacts
+    // The ground is the highest of the contacts it can stand on, the one least far below the body. Each pass goes
+    // through the rows of the contact table and last, with no row, through the extra contacts
     BodyContact* ground = NULL;
     f32 leastHeight = F32_MAX;
     self->groundContact = 0;
-    ContactRow* row = self->contacts->head;
-    for (;;) {
+    ContactRow* row;
+    for (row = self->contacts->head;; row = row->next) {
         BodyContact* contact = row ? row->head : self->extraContacts;
         for (; contact; contact = contact->next) {
             s32 side = self != contact->end[0].body;
@@ -573,14 +573,12 @@ void CollectCharacterContacts(Character* self)
         if (!row) {
             break;
         }
-        row = row->next;
     }
     if (!self->targetShape) {
         return;
     }
     // Drop the other contacts at the feet, and add the level pushes
-    row = self->contacts->head;
-    for (;;) {
+    for (row = self->contacts->head;; row = row->next) {
         BodyContact** link = row ? &row->head : &self->extraContacts;
         BodyContact* contact;
         while ((contact = *link)) {
@@ -623,7 +621,6 @@ void CollectCharacterContacts(Character* self)
             break;
         }
         *row->mirrorHead = row->head;
-        row = row->next;
     }
     FreePooledContactChain(self->world, freed);
 }
