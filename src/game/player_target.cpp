@@ -393,6 +393,7 @@ static inline void SetRailEdgeRamp(Player* self, RampProfileHead& ramp, f32 ramp
 }
 
 // Finds where the player lands on a rail at a curve time, and the velocity he then walks with.
+// Bug: slows him before the ends of a closed rail too, which has none to stop at.
 void PlaceOnRail(Player* self, Rail* rail, Vec4* outPoint, Vec4* outStep, f32 time)
 {
     Vec4 localPoint;
@@ -657,6 +658,8 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
     // way. target is kept whatever it costs and whatever is in the way.
     // Bug: target is taken even when it is too high to land on (ScorePlayerLanding), with a landing that was not set
     // for it.
+    // Bug: a rail, a climbable or a sneak curve that is a closed loop is searched as if it had ends, so he never lands
+    // close to the point where it closes.
 
     // Spires.
     ComputeLeapLaunchVelocity(self, &launchVel);
