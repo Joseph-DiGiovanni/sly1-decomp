@@ -361,7 +361,6 @@ void RunFileCallback(void* packet, FileCallback* callback)
 // reply buffer. All handles are free again. Returns 0, or an error.
 s32 OpenFileClient(void)
 {
-    s32 i;
     FileCallback* callback = &g_fileCallback;
     InitRemoteCalls(0);
     callback->function = NULL;
@@ -377,8 +376,8 @@ s32 OpenFileClient(void)
         if (g_fileClient.server != NULL) {
             break;
         }
-        i = FILE_BIND_RETRY_SPINS;
-        while (i-- != 0) {
+        s32 spins = FILE_BIND_RETRY_SPINS;
+        while (spins-- != 0) {
         }
     }
     CreateFileTableLocks();
@@ -402,12 +401,9 @@ s32 OpenFileClient(void)
 s32 IsFileServiceMismatched(void)
 {
     const void* libraryVersion = &g_kernelLibraryId[KERNEL_LIBRARY_VERSION_OFFSET];
-    const void* serviceVersion = g_fileServiceVersion;
-    s32 mismatched = 0;
-    if (CompareMemory(serviceVersion, libraryVersion, 4) != 0 && CompareMemory(serviceVersion, g_fileClientAnyVersion, 4) != 0) {
-        mismatched = CompareMemory(libraryVersion, g_fileClientAnyVersion, 4) != 0;
-    }
-    return mismatched;
+    return CompareMemory(g_fileServiceVersion, libraryVersion, 4) != 0
+        && CompareMemory(g_fileServiceVersion, g_fileClientAnyVersion, 4) != 0
+        && CompareMemory(libraryVersion, g_fileClientAnyVersion, 4) != 0;
 }
 #endif
 
@@ -647,9 +643,7 @@ s32 WriteFile(s32 handle, void* buffer, s32 size)
     } else {
         headSize = (((u32)buffer >> 4) << 4) + 16 - (u32)buffer;
     }
-    if (size < headSize) {
-        headSize = size;
-    }
+    headSize = MinInt(size, headSize);
     if (!(flags & FILE_OPEN_NO_WRITE_BACK)) {
         WriteBackDataCacheRange(buffer, size);
     }
@@ -700,9 +694,11 @@ s32 ControlFile(s32 handle, s32 mode, u32* out)
     switch (mode) {
     case FILE_CONTROL_PENDING: {
         AwaitSemaphore(g_filePendingLock);
-        s32 i = 0;
-        while (i < FILE_PENDING_COUNT && g_filePendingSemaphores[i] == -1) {
-            i++;
+        s32 i;
+        for (i = 0; i < FILE_PENDING_COUNT; i++) {
+            if (g_filePendingSemaphores[i] != -1) {
+                break;
+            }
         }
         if (i == FILE_PENDING_COUNT) {
             *g_fileControlOutput = 0;
@@ -721,8 +717,6 @@ s32 ControlFile(s32 handle, s32 mode, u32* out)
         *(u64*)out = *(u64*)UNCACHED(&g_fileReply.result);
         UnlockFileRequests();
         return 0;
-    default:
-        break;
     }
     request->id = entry->id;
     request->mode = mode;

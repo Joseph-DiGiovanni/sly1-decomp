@@ -133,8 +133,8 @@ src/sdk/dma.c	}	27		\nLINKER_REMNANT(func_00202D00);\n
 src/sdk/global_constructors.cpp	static s32 g_constructorsRun;	1	void RunConstructorsOnce(void)	\nASM_FUNC(func_001FAC00);\n\n	\n
 src/sdk/graph.c	VideoModeSettings g_videoModeSettings = { 1, GS_VIDEO_MODE_NTSC, 1, 3, 0, 0 };	1	#define VIF1_STAT 0x10003C00	\nLINKER_REMNANT(func_002018E0);\n\n	\n
 src/sdk/iop_file_client.cpp	#endif	2	s32 ForgetFileClient(void)	\n#ifndef VERSION_EU\nLINKER_REMNANT(func_001F8BF0);\n#endif\n	\n
-src/sdk/iop_file_client.cpp	}	37	#ifdef VERSION_EU	\n#ifndef VERSION_EU\nLINKER_REMNANT(func_001F8C30);\n#endif\n	\n
-src/sdk/iop_file_client.cpp	}	84	const char* g_fileClientAnyVersion = "....";	\nLINKER_REMNANT(func_001F9638);\n\n	\n
+src/sdk/iop_file_client.cpp	}	36	#ifdef VERSION_EU	\n#ifndef VERSION_EU\nLINKER_REMNANT(func_001F8C30);\n#endif\n	\n
+src/sdk/iop_file_client.cpp	}	83	const char* g_fileClientAnyVersion = "....";	\nLINKER_REMNANT(func_001F9638);\n\n	\n
 src/sdk/iop_module_loader.cpp	}	10	s32 SendModuleLoadRequest(const char* name, s32 argsSize, const void* args, s32* outStartResult, s32 function)	\nLINKER_REMNANT(func_001F9858);\n\n	\n
 src/sdk/iop_module_loader.cpp	}	17		\nLINKER_REMNANT(func_001F9AB0);\n	
 src/sdk/iop_reset.cpp	}	16	s32 FindSystemCallTable(void)	\nASM_FUNC(func_001F9E40);\n\n	\n
