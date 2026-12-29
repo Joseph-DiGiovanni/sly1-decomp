@@ -16,7 +16,7 @@
 #include "functions/teleport_volume.h"
 #include "functions/object_class.h"
 
-// Sets a teleport volume up: it does not move, and has no object to send things to.
+// Sets a teleport volume up: locked in place, and with no destination object yet.
 void InitTeleportVolume(TeleportVolume* self)
 {
     InitCollider(self);
@@ -24,7 +24,7 @@ void InitTeleportVolume(TeleportVolume* self)
     self->destinationId = OBJECT_ID_NONE;
 }
 
-// Copies a teleport volume. For a root one, which bodies it can touch is then worked out again.
+// Copies a teleport volume. A copy that is a body of its own then has the bodies it can touch worked out again.
 void CopyTeleportVolume(TeleportVolume* self, TeleportVolume* src)
 {
     CopyCollider(self, src);
@@ -103,8 +103,8 @@ static inline s32 IsClassListedByVolume(TeleportVolume* self, Collider* other)
     return i < self->classIds.count;
 }
 
-// Whether the volume lets a collider through: one its lists name (by object id or class), or for a
-// volume that takes only those listed, any other.
+// Whether the volume leaves a collider alone: with ignoresListed one that its lists name, by object id or by class, and
+// without it one that they do not.
 s32 TestTeleportVolumeIgnoresContact(TeleportVolume* self, Collider* other)
 {
     if (TestCollidersIgnoreContact(self, other)) {
@@ -138,18 +138,17 @@ static inline s32 IsPlacedTargetNearby(TeleportVolume* self)
     return distance <= self->placedTarget->outerRadius * 2.0f;
 }
 
-// Something touches the volume, which is end `end` of the contact: the script is told, and the object is
-// due to be moved, unless the last one moved has not cleared the place yet.
+// Something touches the volume; end is the volume's own end of the contact. Tells the script, and has the next update
+// move the object, unless the last one moved is still near the place.
 void HandleTeleportVolumeContact(TeleportVolume* self, BodyContact* contact, s32 end)
 {
     TriggerScriptEvent(self, SCRIPT_EVENT_ACTIVATED, 0, NULL);
     Collider** otherPart = &contact->end[1 - end].part;
     TriggerScriptEvent(self, SCRIPT_EVENT_PAIR_CONTACT, 1, &otherPart);
     if (self->mode != TELEPORT_INACTIVE && !self->pendingTarget) {
-        if (self->placedTarget && IsPlacedTargetNearby(self)) {
-            return;
+        if (!self->placedTarget || !IsPlacedTargetNearby(self)) {
+            self->pendingTarget = contact->end[1 - end].body;
         }
-        self->pendingTarget = contact->end[1 - end].body;
     }
 }
 
