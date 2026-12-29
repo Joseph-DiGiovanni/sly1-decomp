@@ -77,13 +77,13 @@ void UpdateRoboFalcon(RoboFalcon* self, f32 dt)
 {
     UpdateBreakable(self, dt);
     if (self->distanceCurve) {
-        s32 key;
         // It dives at Sly, not at the turret he fires from.
         Controllable* target = GetActiveControllable();
         if (IsObjectOfKind(target, CLASS_TURRET)) {
             target = ((Turret*)target)->covered;
         }
         self->travelTime = ClampBetween(self->travelTime + dt * self->timeScale, 0.0f, self->travelDuration);
+        s32 key;
         GetStateWalkerTargetKey(self->walker, &key);
         if (key == STATE_WALKER_KEY_NONE) {
             GetStateWalkerCurrentKey(self->walker, &key);
