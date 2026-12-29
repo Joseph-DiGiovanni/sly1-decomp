@@ -571,15 +571,16 @@ void DrawSplineSegment(SplinePathCurve* self, s32 idx, Mat4A* matrix, Camera* ca
     Vec4 to;
     Vec4 outTangent;
     Vec4 inTangent;
-    if (idx != self->count - 1) {
-        s32 next = idx + 1;
-        f32 duration = self->times[next] - self->times[idx];
-        Vu0::Q(from) = Vu0::Transform(*matrix, Vu0::Q(self->points[idx]), 1.0f);
-        Vu0::Q(to) = Vu0::Transform(*matrix, Vu0::Q(self->points[idx + 1]), 1.0f);
-        Vu0::Q(outTangent) = Vu0::Rotate(*matrix, Vu0::Q(self->outTan[idx]));
-        Vu0::Q(inTangent) = Vu0::Rotate(*matrix, Vu0::Q(self->inTan[idx + 1]));
-        DrawProjectedCurve(&from, &outTangent, &to, &inTangent, color, camera, 1, duration);
+    if (idx == self->count - 1) {
+        return;
     }
+    s32 next = idx + 1;
+    f32 duration = self->times[next] - self->times[idx];
+    Vu0::Q(from) = Vu0::Transform(*matrix, Vu0::Q(self->points[idx]), 1.0f);
+    Vu0::Q(to) = Vu0::Transform(*matrix, Vu0::Q(self->points[idx + 1]), 1.0f);
+    Vu0::Q(outTangent) = Vu0::Rotate(*matrix, Vu0::Q(self->outTan[idx]));
+    Vu0::Q(inTangent) = Vu0::Rotate(*matrix, Vu0::Q(self->inTan[idx + 1]));
+    DrawProjectedCurve(&from, &outTangent, &to, &inTangent, color, camera, 1, duration);
 }
 
 // Moves the spline's points and tangents from one frame to another.
