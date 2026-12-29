@@ -232,7 +232,7 @@ void UpdateVehicleMarkers(Vehicle* self, s32 aheadCount)
         marker->inside = inside;
         switch (marker->kind) {
         case PATH_MARKER_KIND_LAP:
-            if (inside != 0 && marker->previous == self->currentMarker) {
+            if (inside && marker->previous == self->currentMarker) {
                 self->currentMarker = marker;
                 if (marker == self->firstMarker) {
                     self->lap++;
@@ -243,7 +243,7 @@ void UpdateVehicleMarkers(Vehicle* self, s32 aheadCount)
             }
             break;
         case PATH_MARKER_KIND_ZONE:
-            if (inside != 0) {
+            if (inside) {
                 self->activeZone = marker;
             } else {
                 self->activeZone = NULL;

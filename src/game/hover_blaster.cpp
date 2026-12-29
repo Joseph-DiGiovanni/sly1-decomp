@@ -147,7 +147,7 @@ void UpdateHoverBlaster(HoverBlaster* self, f32 dt)
     f32 springScale = g_unitRange.Limit(g_hoverBlasterHitRecoveryCurve.Eval(sinceHit));
     SetScaledPositionSpring(self->riderTorso, springScale * g_hoverBlasterPositionSpringScale);
     SetScaledRotationSpring(self->riderTorso, springScale * g_hoverBlasterRotationSpringScale);
-    if (self->recovering != 0 && self->state != HOVER_BLASTER_STATE_HIT
+    if (self->recovering && self->state != HOVER_BLASTER_STATE_HIT
         && g_gameClock.time - self->hitEndTime > HOVER_BLASTER_RECOVER_DURATION) {
         self->recovering = 0;
     }
@@ -175,7 +175,7 @@ static inline void FinishHoverBlasterHitClip(HoverBlaster* self, PadRecord* pad,
 {
     if (*currentKey == HOVER_BLASTER_KEY_STAND) {
         self->descriptor()->finishHit(self);
-    } else if (self->pressArmed != 0 && pad->rightStick.magnitude > HOVER_BLASTER_AIM_STICK_THRESHOLD) {
+    } else if (self->pressArmed && pad->rightStick.magnitude > HOVER_BLASTER_AIM_STICK_THRESHOLD) {
         self->descriptor()->finishHit(self);
         TeleportStateWalker(self->walker, HOVER_BLASTER_KEY_STAND);
         GetStateWalkerCurrentKey(self->walker, currentKey);
@@ -189,7 +189,7 @@ static inline void AimHoverBlaster(HoverBlaster* self, PadRecord* pad)
     if (!IsTopCameraController(&g_camera->idleController) && pad->rightStick.magnitude > HOVER_BLASTER_AIM_STICK_THRESHOLD) {
         ComputeCameraRelativeStickHeading(g_camera, pad, CAMERA_RELATIVE_STICK_RIGHT, &self->heading);
         if (fabsf(WrapAngle(self->heading - GetRotationHeading(self->rot))) < HOVER_BLASTER_FIRE_MAX_ANGLE
-            && g_movieChecksumFailed == 0) {
+            && !g_movieChecksumFailed) {
             SetStateWalkerTarget(self->walker, HOVER_BLASTER_KEY_FIRE);
         }
     } else {
@@ -265,7 +265,7 @@ void ControlHoverBlaster(HoverBlaster* self, PadRecord* pad, f32 dt)
     Vec4 sway;
     Vu0::Q(sway) = Vu0::MulXSum(Vu0::Q(self->velocity), Vu0::Scalar(speedSway), Vu0::Q(axis), Vu0::Scalar(stickSway));
     Vu0::Q(self->riderTorsoPose->pos) = Vu0::RotateTransposedVecRows(self->riderTorso->parent->worldRot, Vu0::Q(sway));
-    if (self->parkable != 0 && g_player && (pad->pressed & PAD_BUTTON_CROSS)) {
+    if (self->parkable && g_player && (pad->pressed & PAD_BUTTON_CROSS)) {
         ClearPadPressedBits(pad, PAD_BUTTON_CROSS);
         SetHoverBlasterState(self, HOVER_BLASTER_STATE_PARKED);
     }
@@ -287,7 +287,7 @@ void DrawHoverBlasterTree(HoverBlaster* self, Camera* camera, FadedTransform* tr
         return;
     }
     GsColor hitColor(OUTLINE_PULSE_COLOR);
-    if (self->recovering != 0) {
+    if (self->recovering) {
         f32 stateAge;
         if (self->state != HOVER_BLASTER_STATE_HIT) {
             stateAge = (g_gameClock.time - self->hitEndTime) / HOVER_BLASTER_RECOVER_DURATION;
@@ -321,7 +321,7 @@ void ApplyHoverBlasterPendingImpulse(HoverBlaster* self, s32 parentMoved)
 s32 IsHoverBlasterImmuneToHit(HoverBlaster* self, s32 kind)
 {
     if (kind == HIT_KIND_PIT || self->state == HOVER_BLASTER_STATE_HIT || self->state == HOVER_BLASTER_STATE_PARKED
-        || self->state == HOVER_BLASTER_STATE_THROWN || self->recovering != 0 || IsPadSelectFlagHeld(self->world)) {
+        || self->state == HOVER_BLASTER_STATE_THROWN || self->recovering || IsPadSelectFlagHeld(self->world)) {
         return 1;
     }
     return 0;

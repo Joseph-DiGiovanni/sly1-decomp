@@ -117,7 +117,7 @@ void StartSubmarine(Submarine* self)
 void ControlSubmarine(Submarine* self, PadRecord* pad, f32 dt)
 {
     Mat3 rot;
-    if (self->stateAnimDone != 0) {
+    if (self->stateAnimDone) {
         StopAnimationPlayer(self->stateAnimPlayer);
         self->stateAnimPlayer = NULL;
         self->stateAnimDone = 0;

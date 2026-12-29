@@ -332,7 +332,7 @@ s32 ApplyHitToHackingAvatar(HackingAvatar* self, HitRequest* request)
     case HACKING_AVATAR_STATE_TRY_AGAIN:
         return 1;
     }
-    if (self->recovering != 0) {
+    if (self->recovering) {
         return 1;
     }
     if (HasLuckyCharm()) {

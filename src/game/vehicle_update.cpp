@@ -249,10 +249,10 @@ void ControlVehicle(Vehicle* self, PadRecord* pad, f32 dt)
     // the kind's action.
     if (self->mode == VEHICLE_MODE_PAD) {
         self->targetSpeed = self->maxSpeed * pad->leftStick.magnitude;
-        if (g_movieChecksumFailed != 0) {
+        if (g_movieChecksumFailed) {
             self->targetSpeed *= 0.4f;
         }
-        if ((pad->pressed & PAD_BUTTON_SQUARE) != 0) {
+        if (pad->pressed & PAD_BUTTON_SQUARE) {
             ClearPadPressedBits(pad, PAD_BUTTON_SQUARE);
             DoVehicleSquareAction(self);
         }
@@ -299,7 +299,7 @@ void UpdateVehicleScreenElements(Vehicle* self)
         showTally = AreMenusAndFadeClear();
         break;
     }
-    if (showRace != 0) {
+    if (showRace) {
         g_nitroCountCaption.vt->show(&g_nitroCountCaption);
         g_raceLapCaption.vt->show(&g_raceLapCaption);
         g_racePlaceCaption.vt->show(&g_racePlaceCaption);
@@ -308,7 +308,7 @@ void UpdateVehicleScreenElements(Vehicle* self)
         g_raceLapCaption.vt->hide(&g_raceLapCaption);
         g_racePlaceCaption.vt->hide(&g_racePlaceCaption);
     }
-    if (showTally != 0) {
+    if (showTally) {
         g_vanTallyCaption.vt->show(&g_vanTallyCaption);
         g_fireSlugTallyCaption.vt->show(&g_fireSlugTallyCaption);
     } else {
@@ -348,12 +348,12 @@ static inline void DriveOverObject(Vehicle* self, Collider* other)
     if (other->id == OBJECT_ID_LEVEL) {
         return;
     }
-    if ((other->desc->flags & CLASS_FLAG_EXPLOSIVE) != 0) {
+    if (other->desc->flags & CLASS_FLAG_EXPLOSIVE) {
         if (((Explosive*)other)->contactMode == EXPLOSIVE_CONTACT_ANY) {
             StartExplosiveCountdown((Explosive*)other, 0.0f);
         }
     } else if (IsObjectOfKind(other, CLASS_CONTACT_BREAKABLE)
-               && ((ContactBreakable*)other)->breakPending == 0 && CanObjectBreak((Breakable*)other, self)) {
+               && !((ContactBreakable*)other)->breakPending && CanObjectBreak((Breakable*)other, self)) {
         TouchContactBreakable((ContactBreakable*)other, self);
     }
 }
@@ -364,8 +364,7 @@ static inline void DriveOverObject(Vehicle* self, Collider* other)
 void CollideVehicleWithObject(Vehicle* self, Collider* other, s32 nodeCount, FaceTreeNode* nodes,
                                    FaceTreeNode* cut)
 {
-    if (other->treeLocked
-        || (other->desc->flags & CLASS_FLAG_STRIKE_BREAKABLE) != 0) {
+    if (other->treeLocked || (other->desc->flags & CLASS_FLAG_STRIKE_BREAKABLE)) {
         for (u32 i = 0; i < VEHICLE_WHEEL_COUNT; i++) {
             VehicleWheel* wheel = &self->wheels[i];
             s32 frontPair = IsFrontWheel(i);

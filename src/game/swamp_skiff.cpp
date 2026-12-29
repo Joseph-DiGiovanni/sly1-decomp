@@ -322,7 +322,7 @@ TikiTorch* FindUnlitTorchAhead(SwampSkiff* self)
         f32 distance;
         f32 segmentT;
         TikiTorch* torch = torches[i];
-        if (torch->lit != 0) {
+        if (torch->lit) {
             continue;
         }
         // The way the torch goes as seen from the moving reach point.
@@ -831,7 +831,7 @@ s32 CanPiranhaSeeTarget(Piranha* self)
         return 0;
     }
     f32 distance = Vu0::DistanceXY(skiff->worldPos, self->worldPos);
-    if (self->skiffNear != 0) {
+    if (self->skiffNear) {
         if (distance > g_piranhaLoseSightDistance) {
             self->skiffNear = 0;
         }
