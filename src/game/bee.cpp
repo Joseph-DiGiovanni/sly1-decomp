@@ -11,7 +11,7 @@
 #include "aim_spot.h"
 #include "triggered_effect.h"
 #include "vu0.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "bee.h"
 #include "world.h"
 #include "base_object.h"
@@ -478,10 +478,10 @@ void EmitBeeEffect(Bee* self)
 // perch curves. Returns whether there is one.
 s32 FindBeeLandingPoint(Bee* self, Vec4* landingPoint)
 {
-    ListFrame frame;
+    SimpleListWalk<PerchCurve> walk;
     Vec4 hit;
     f32 best = F32_MAX;
-    for (PerchCurve* entry = (PerchCurve*)self->world->perchCurves.head; entry; entry = (PerchCurve*)entry->link.next) {
+    for (PerchCurve* entry = walk.First(&self->world->perchCurves); entry; entry = walk.Next(entry->link.next)) {
         Vec4 from;
         Vec4 nearest;
         TransformPointBetweenFrames(NULL, entry->parent, &self->worldPos, &from);

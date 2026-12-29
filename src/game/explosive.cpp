@@ -5,7 +5,6 @@
 #include "game_clock.h"
 #include "hit_kind.h"
 #include "knockback.h"
-#include "list_iter.h"
 #include "list_walk.h"
 #include "explosive.h"
 #include "controllable.h"
@@ -161,7 +160,7 @@ void UpdateExplosive(Explosive* self, f32 dt)
 // may have missed.
 void RecordExplosiveAimSpotHits(Explosive* self)
 {
-    ListFrame frame;
+    SimpleListWalk<AimSpot> walk;
     Vec4 spotPos;
     ColliderSpan span;
 
@@ -172,7 +171,7 @@ void RecordExplosiveAimSpotHits(Explosive* self)
         }
     }
     self->aimSpotHitCount = 0;
-    for (AimSpot* spot = (AimSpot*)g_aimSpotList.list.head; spot; spot = (AimSpot*)spot->link.next) {
+    for (AimSpot* spot = walk.First(&g_aimSpotList.list); spot; spot = walk.Next(spot->link.next)) {
         if (spot->enabled == 0 || !(spot->attackMask & ATTACK_KIND_PROJECTILE)) {
             continue;
         }

@@ -366,17 +366,17 @@ void StartLaser(Laser* self)
 // frame.
 void StaggerLaserTraces()
 {
-    ListFrame frame;
     s32 count = 0;
     Laser* laser;
-    for (laser = (Laser*)g_currentWorld->lasers.head; laser; laser = laser->laserLink.next) {
+    SimpleListWalk<Laser> walk;
+    for (laser = walk.First(&g_currentWorld->lasers); laser; laser = walk.Next(laser->laserLink.next)) {
         if (laser->state != SECURITY_DEVICE_STATE_OFF) {
             count++;
         }
     }
     if (count != 0) {
         s32 index = 0;
-        for (laser = (Laser*)g_currentWorld->lasers.head; laser; laser = laser->laserLink.next) {
+        for (laser = walk.First(&g_currentWorld->lasers); laser; laser = walk.Next(laser->laserLink.next)) {
             if (laser->state != SECURITY_DEVICE_STATE_OFF) {
                 laser->nextTraceTime = g_gameClock.time + (LASER_TRACE_INTERVAL / (f32)count) * (f32)index;
                 index++;

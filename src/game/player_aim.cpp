@@ -9,7 +9,7 @@
 #include "player.h"
 #include "pad_record.h"
 #include "pose_source.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "vu0.h"
 #include "aim_spot.h"
 #include "heading_direction.h"
@@ -410,7 +410,7 @@ void HandlePlayerSquareButton(Player* self, PadRecord* pad)
 void FindNearestAimSpotAhead(Player* self, s32 attackMask, Vec4* offset, AimSpot** outSpot, Vec4* outDir,
                              f32 leadTime, f32 maxAngle)
 {
-    ListFrame frame;
+    SimpleListWalk<AimSpot> walk;
     Mat3 headingRot;
     Vec4 laterPos;
     Vec4 offsetNow;
@@ -429,7 +429,7 @@ void FindNearestAimSpotAhead(Player* self, s32 attackMask, Vec4* offset, AimSpot
     TransformPointBetweenFrames(self, NULL, offset, &offsetNow);
     Vu0::Q(offsetLater) = Vu0::Add(Vu0::Rotate(headingRot, Vu0::Q(*offset)), Vu0::Q(laterPos));
     Vu0::Q(shift) = Vu0::Sub(Vu0::Q(offsetLater), Vu0::Q(offsetNow));
-    for (AimSpot* spot = (AimSpot*)list->head; spot; spot = (AimSpot*)spot->link.next) {
+    for (AimSpot* spot = walk.First(list); spot; spot = walk.Next(spot->link.next)) {
         f32 segmentParam;
         f32 distance;
         if ((spot->attackMask & attackMask) == 0) {

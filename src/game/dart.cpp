@@ -14,7 +14,7 @@
 #include "object_event.h"
 #include "breakable.h"
 #include "object_link.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "pose_source.h"
 #include "world.h"
 #include "player.h"
@@ -563,13 +563,13 @@ void FireHeldDart(DartShooter* self)
 // Fades the dart that has been stuck in a barrel longest, for the shooter to load.
 void FreeEarliestStuckDart(DartShooter* self)
 {
-    ListFrame frame;
     if (self->fadingDart) {
         return;
     }
     Dart* earliest = NULL;
     f32 earliestTime = F32_MAX;
-    for (Barrel* barrel = (Barrel*)g_barrelList.head; barrel; barrel = (Barrel*)barrel->listLink.next) {
+    SimpleListWalk<Barrel> walk;
+    for (Barrel* barrel = walk.First(&g_barrelList); barrel; barrel = walk.Next(barrel->listLink.next)) {
         Dart* candidate = FindEarliestDartInBarrel(barrel);
         if (candidate && candidate->stateStart < earliestTime) {
             earliest = candidate;

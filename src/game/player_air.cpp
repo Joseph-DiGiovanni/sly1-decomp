@@ -17,7 +17,6 @@
 #include "fpu.h"
 #include "vu0.h"
 #include "object_event.h"
-#include "list_iter.h"
 #include "list_walk.h"
 #include "aim_spot.h"
 #include "functions/active_set_solver.h"
@@ -292,14 +291,15 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
         Vec4 bestLandPoint;
         Vec4 landVel;
         Vec4 bestLandVel;
-        ListFrame frame;
+        SimpleListWalk<PlacedObject> walk;
         Barrel* bestBarrel = NULL;
         LeapTargetPoint* bestPoint = NULL;
         f32 bestCost = LEAP_MAX_COST;
         f32 bestTime;
         f32 time;
         f32 cost;
-        for (Barrel* barrel = (Barrel*)g_barrelList.head; barrel; barrel = (Barrel*)barrel->listLink.next) {
+        for (Barrel* barrel = (Barrel*)walk.First(&g_barrelList); barrel;
+             barrel = (Barrel*)walk.Next(barrel->listLink.next)) {
             if (LEAP_SEARCH_RADIUS * LEAP_SEARCH_RADIUS < Vu0::DistanceXYSquared(barrel->worldPos, self->worldPos)) {
                 continue;
             }
@@ -332,8 +332,8 @@ void ControlPlayerInAir(Player* self, PadRecord* pad)
             bestTime = time;
             bestCost = cost;
         }
-        for (LeapTargetPoint* point = (LeapTargetPoint*)g_leapTargetPointList.head; point;
-             point = (LeapTargetPoint*)point->link.next) {
+        for (LeapTargetPoint* point = (LeapTargetPoint*)walk.First(&g_leapTargetPointList); point;
+             point = (LeapTargetPoint*)walk.Next(point->link.next)) {
             Vec4 pos;
             Vec4 vel;
             Vec4 relPos;

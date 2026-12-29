@@ -33,7 +33,7 @@
 #include "path_curve_object.h"
 #include "hit_request.h"
 #include "aim_spot.h"
-#include "list_iter.h"
+#include "list_walk.h"
 #include "ramp_profile.h"
 #include "animation.h"
 #include "effect.h"
@@ -4547,11 +4547,11 @@ void ApplyPlayerAttackHits(Player* self)
         }
         count = 0;
         if (IsObjectAttached(volume)) {
-            ListFrame frame;
+            SimpleListWalk<AimSpot> walk;
             Vec4 pos;
             Vec4 unusedVelocity;
             MeshHitEntry hit;
-            for (AimSpot* spot = (AimSpot*)g_aimSpotList.list.head; spot; spot = (AimSpot*)spot->link.next) {
+            for (AimSpot* spot = walk.First(&g_aimSpotList.list); spot; spot = walk.Next(spot->link.next)) {
                 if (!spot->enabled || !(spot->attackMask & attackKind)) {
                     continue;
                 }
