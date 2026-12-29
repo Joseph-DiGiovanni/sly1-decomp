@@ -70,8 +70,7 @@ void StartAlarm(Alarm* self)
     AppendQueuedCall(self->world, (QueuedCallFn)ResolveAlarmObjects, self, 0, 0);
     StartPlacedObject(self);
     ListWalk walk(&self->children);
-    BaseObject* child;
-    while ((child = NextInList<BaseObject>(&walk))) {
+    while (BaseObject* child = NextInList<BaseObject>(&walk)) {
         if (IsObjectOfKind(child, CLASS_STATE_GRAPH) && !self->stateGraph) {
             self->stateGraph = (StateGraph*)child;
         }

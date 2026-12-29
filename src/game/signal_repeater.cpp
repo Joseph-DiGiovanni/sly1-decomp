@@ -233,15 +233,14 @@ void StartSignalRepeater(SignalRepeater* self)
     }
     // Its own arrival point, unless the level names another.
     if (self->arrivalId == OBJECT_ID_NONE) {
-        ListWalk it(&self->children);
-        BaseObject* obj;
-        while ((obj = NextInList<BaseObject>(&it))) {
-            if (IsObjectOfKind(obj, CLASS_ARRIVAL_POINT)) {
-                self->arrivalId = GetGroupIdOrNone(obj);
+        ListWalk walk(&self->children);
+        while (BaseObject* child = NextInList<BaseObject>(&walk)) {
+            if (IsObjectOfKind(child, CLASS_ARRIVAL_POINT)) {
+                self->arrivalId = GetGroupIdOrNone(child);
                 if (self->arrivalId == OBJECT_ID_NONE) {
-                    self->arrivalId = obj->id;
+                    self->arrivalId = child->id;
                 }
-                self->arrivalPoint = obj;
+                self->arrivalPoint = child;
             }
         }
     } else {
