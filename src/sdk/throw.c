@@ -47,6 +47,7 @@ typedef struct EhThreadContext {
     HandlerChainEnd lowerSegment;
 } EhThreadContext;
 
+/* What a code address points to. */
 typedef struct CodeAddress CodeAddress;
 
 #include "functions/abort.h"
@@ -75,8 +76,8 @@ void RunTerminateHook(void)
     (*g_terminateHandler)();
 }
 
-/* The object an exception carries when its type's name is the one a handler takes, else NULL: the
- * match of types from before type information. */
+/* Returns the object when the thrown type's name is the one a handler takes, else NULL. This is how types
+ * were matched before there was type information. */
 void* MatchTypeNames(const char* handlerType, const char* thrownType, void* object)
 {
     return CompareStrings(handlerType, thrownType) == 0 ? object : NULL;
@@ -85,7 +86,7 @@ void* MatchTypeNames(const char* handlerType, const char* thrownType, void* obje
 /* Does nothing. */
 void DoNothingInExceptionRuntime(void) {}
 
-/* Makes the context of a thread. */
+/* Allocates the context of a thread. */
 EhThreadContext* AllocateExceptionContext(void)
 {
     EhThreadContext* thread = (EhThreadContext*)AllocateRuntimeMemory(sizeof(EhThreadContext));
@@ -109,8 +110,8 @@ ExceptionRecordHeader** GetActiveExceptionSlot(void)
     return &(*g_exceptionContextGetter)()->active;
 }
 
-/* What g_exceptionContextGetter starts with: chooses the getter, the one for a program whose threads
- * share a context, and calls it. */
+/* The first value of g_exceptionContextGetter: replaces itself with the getter for a program whose threads
+ * share one context, and calls that. */
 void InstallExceptionContextGetter(void)
 {
     g_exceptionContextGetter = GetStaticExceptionContext;
@@ -161,7 +162,7 @@ void ThrowToTopHandler(void)
 
     /* The cleanups run under a handler of their own: one that throws ends the program. */
     if (cleanups[0]) {
-        double space[200];
+        double space[200];  /* room for the handler and its whole jump buffer */
         HandlerFrame* frame = (HandlerFrame*)space;
         frame->cleanups = NULL;
         frame->next = top;
@@ -210,7 +211,7 @@ void PopHandlerAndThrow(void)
     ThrowToTopHandler();
 }
 
-/* Whether a handler of a type takes the active exception. */
+/* Whether a handler for a type takes the active exception. */
 s32 ActiveExceptionMatches(void* type)
 {
     ExceptionRecordHeader* exception = *GetActiveExceptionSlot();
@@ -265,7 +266,7 @@ s32 FindInnermostRangeHandler(u32 pc, HandlerRange* ranges)
 
 /* The handler, in a function's span table, for an exception thrown at a code address; 0 when there is
  * none. *cleanupOnly tells whether only cleanups were found. When resuming, `where` is the span whose
- * handler threw the exception on, and the search goes on after it. */
+ * handler rethrew the exception, and the search goes on after it. */
 s32 FindHandlerInSpanTable(void* where, HandlerSpanTable* table, ExceptionRecordHeader* exception, s32 resuming,
                            s32* cleanupOnly)
 {
@@ -343,8 +344,8 @@ UnwindState* UnwindOneFrame(CodeAddress* pc, UnwindState* inner, UnwindState* bu
     if (!frame) {
         return NULL;
     }
-    /* The register the frame is found from is as the inner frame saved it, or, when it did not, the
-     * stack pointer at the call. */
+    /* The frame's address is relative to a register: the value the inner frame saved, or else the stack
+     * pointer at the call, which is the inner frame's address. */
     cfaRegister = frame->cfaRegister;
     if (inner->rule[cfaRegister] != UNWIND_UNCHANGED) {
         s64 saved = *(s64*)ResolveSavedRegisterSlot(cfaRegister, inner, NULL);
@@ -356,7 +357,7 @@ UnwindState* UnwindOneFrame(CodeAddress* pc, UnwindState* inner, UnwindState* bu
     return frame;
 }
 
-/* Runs when nothing takes an exception and only cleanups will run: a place for a debugger to stop. */
+/* Called when no handler takes an exception and only cleanups will run: a place for a debugger to stop. */
 void StopBeforeUncaughtException(void) {}
 
 /* The address a frame returns to. */
@@ -475,8 +476,8 @@ void* FindHandlerAndRestoreRegisters(EhContext* context, void* startAddress, Unw
     return (void*)handler;
 }
 
-/* Throws the active exception: finds its handler above the caller and returns there, instead of to the
- * caller. What a throw expression calls. */
+/* Throws the active exception: finds its handler up the stack and returns there instead of to the caller.
+ * A throw expression calls this. */
 void ThrowActiveException(void)
 {
     EhContext* context = (*g_exceptionContextGetter)();
@@ -504,8 +505,7 @@ here:
     __builtin_eh_return(context, offset, handler);
 }
 
-/* Throws the active exception on from a handler or a cleanup: the search resumes after the handler's
- * span. */
+/* Rethrows the active exception from a handler or a cleanup: the search resumes after its span. */
 void ResumeThrow(void* span)
 {
     EhContext* context = (*g_exceptionContextGetter)();

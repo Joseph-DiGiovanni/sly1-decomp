@@ -5,7 +5,7 @@
 #pragma implementation "new.h"
 #include "new.h"
 
-// Asks for a new that returns NULL instead of throwing.
+// The type of the argument that has new return NULL instead of throwing (nothrow).
 struct NoThrow {};
 
 typedef void (*NewHandler)(void);

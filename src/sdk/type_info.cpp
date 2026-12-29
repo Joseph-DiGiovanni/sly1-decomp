@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The C++ runtime's type information of classes: their comparison, the search for a base in an object,
-// and the making of each class's information, on first use.
+// The C++ runtime's type information of classes: comparing types, finding a base in an object, and making
+// each class's information, on first use.
 #include "common.h"
 #include "placement.h"
 #include "new.h"

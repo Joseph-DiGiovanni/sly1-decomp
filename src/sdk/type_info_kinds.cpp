@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // The C++ runtime's type information of the types that are not classes, and what works on types of any
-// kind: their order, the match of a thrown type with a handler's, and dynamic_cast.
+// kind: ordering them, matching a thrown type with a handler's, and dynamic_cast.
 #include "common.h"
 #include "new.h"
 #include "typeinfo.h"
@@ -80,8 +80,8 @@ bool type_info::before(const type_info& other) const
         } \
     }
 
-// What a handler for the type `want` gets of an object of the type `have` thrown, or NULL when the
-// handler does not take it. A handler takes the type itself, a public base, and for a pointer what the
+// Returns what a handler for the type `want` gets when an object of the type `have` is thrown, or NULL when
+// the handler does not take it. A handler takes the type itself, a public base, and for a pointer what the
 // language converts it to: more qualifiers, void*, and a public base.
 extern "C" void* MatchThrownType(const type_info* want, const type_info* have, void* object)
 {
@@ -159,7 +159,7 @@ extern "C" bool IsPointerType(const type_info* type)
     return pointer != NULL;
 }
 
-// The makers of the information of each kind of type, on first use, in storage of its own.
+// These make the information of a type, by its kind, in the storage at `at`. They run on its first use.
 extern "C" void FillPointerTypeInfo(void* at, const char* name, const type_info* target)
 {
     new (at) __pointer_type_info(name, *target);
@@ -190,15 +190,15 @@ extern "C" void FillArrayTypeInfo(void* at, const char* name)
     new (at) __array_type_info(name);
 }
 
-// A dynamic_cast to a class: the `to` in the object at `address`, whose class `from` gives, or NULL.
-// `sub` and `subObject` are what the cast is from.
+// Runs a dynamic_cast to a class. Returns the `to` in the object at `address`, whose class is `from`, or
+// NULL. `sub` and `subObject` are the class and the object the cast starts from.
 extern "C" void* __dynamic_cast(const type_info& (*from)(void), const type_info& (*to)(void), int publicOnly,
                                 void* address, const type_info& (*sub)(void), void* subObject)
 {
     return static_cast<const __user_type_info&>(from()).findBase(to(), publicOnly, address, &sub(), subObject);
 }
 
-// The storage of the information of the builtin types, a __builtin_type_info each.
+// The storage for the information of the builtin types, a __builtin_type_info each.
 void* g_voidTypeInfo[] = { NULL, NULL };
 void* g_longLongTypeInfo[] = { NULL, NULL };
 void* g_longTypeInfo[] = { NULL, NULL };

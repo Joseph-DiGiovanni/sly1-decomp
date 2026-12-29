@@ -34,7 +34,7 @@ typedef char check_ThrownException[sizeof(ThrownException) == 0x30 ? 1 : -1];
 // The head of the chain.
 static inline ThrownException*& ActiveException() { return *(ThrownException**)GetActiveExceptionSlot(); }
 
-// What a handler gives for the type it takes (HandlerSpan::type).
+// A handler's type (HandlerSpan::type): a function that returns the information of the type it takes.
 typedef const type_info* (*HandlerTypeFn)();
 
 extern TerminateHandler g_terminateHandler;
@@ -153,8 +153,8 @@ void PushThrownException(void* object, const type_info* type, void* destructor)
     *chain = exception;
 }
 
-// Runs on leaving a catch clause: the last handler to leave destroys the exception, unless it is being
-// thrown on.
+// Runs on leaving a catch clause. The last handler to leave destroys the exception, unless it has been
+// rethrown.
 void PopThrownException(ThrownException* self)
 {
     ThrownException** link = &ActiveException();
@@ -182,7 +182,7 @@ void PopThrownException(ThrownException* self)
     FreeRuntimeBlock(self);
 }
 
-// Runs when a catch clause throws its exception on.
+// Runs when a catch clause rethrows its exception.
 void AbandonCatchHandler(void)
 {
     ThrownException* exception = ActiveException();

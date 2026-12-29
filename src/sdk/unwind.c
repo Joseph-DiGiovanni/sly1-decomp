@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: CC0-1.0 */
-/* The runtime's reader of the frame tables, which say how to undo each function's stack frame: the list
- * of the tables, the search for the description of a code address, and its instructions, a small
+/* Reads the frame tables, which say how to undo each function's stack frame: it keeps the list of the
+ * tables, finds the description of a code address, and runs the description's instructions, a small
  * language for how the frame changes from one address to the next (the call frame information of the
  * DWARF debugging format). */
 #include "common.h"
@@ -479,7 +479,7 @@ void RegisterFrameInfo(void* lists, FrameTable* table)
     table->sorted = (FrameDesc**)lists;
 }
 
-/* Takes a registered list back, and returns the record of it. */
+/* Removes a registered list. Returns the runtime's record of it. */
 FrameTable* DeregisterFrameInfo(void* lists)
 {
     FrameTable** slot = &g_frameTableList;
@@ -498,8 +498,8 @@ FrameTable* DeregisterFrameInfo(void* lists)
     AbortProgram();
 }
 
-/* Reads how to undo the frame of the function that holds an address, at that address. Returns `out`, or
- * NULL when the function has no frame description. */
+/* Finds how to undo the stack frame of the function that holds an address, as the frame is at that address.
+ * Returns `out`, or NULL when the function has no frame description. */
 UnwindState* FindFrameUnwindState(void* target, UnwindState* out)
 {
     FrameDesc* desc;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The registration of the program's frame tables with the C++ runtime, for the unwinding of exceptions:
-// the first of the global constructors to run, and the last of the destructors.
+// Registers the program's frame tables with the C++ runtime, which unwinds exceptions with them. The two
+// functions are the first global constructor to run and the last destructor.
 #include "common.h"
 #include "frame_table.h"
 #include "functions/unwind.h"
