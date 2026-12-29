@@ -552,16 +552,6 @@ void UpdatePickup(Pickup* self, f32 dt)
     ResetRootRestFrames(self);
 }
 
-// Sets the scale a charm is drawn at: a quadratic Curve of the fraction of *Duration it has spent in
-// its state.
-template <f32* Duration, QuadraticCurve* Curve>
-static inline void SetScaleFromCurve(Vec4* scale, Pickup* self)
-{
-    f32 progress = (g_gameClock.time - self->stateSince) / *Duration;
-    f32 x = ClampBetween(progress, 0.0f, 1.0f);
-    Vu0::Q(*scale) = Vu0::Splat(Curve->Eval(x));
-}
-
 // Draws a pickup: a lucky charm shrinks as it starts to orbit Sly and again as it arrives.
 void DrawPickupTree(Pickup* self, Camera* camera, FadedTransform* transform)
 {
@@ -575,9 +565,11 @@ void DrawPickupTree(Pickup* self, Camera* camera, FadedTransform* transform)
         Vec4 scale;
         Mat4A scaleMatrix;
         if (self->state == PICKUP_STATE_ORBITING) {
-            SetScaleFromCurve<&g_pickupOrbitScaleTime, &g_pickupOrbitScaleCurve>(&scale, self);
+            f32 progress = ClampBetween((g_gameClock.time - self->stateSince) / g_pickupOrbitScaleTime, 0.0f, 1.0f);
+            Vu0::Q(scale) = Vu0::Splat(g_pickupOrbitScaleCurve.Eval(progress));
         } else {
-            SetScaleFromCurve<&g_pickupArriveTime, &g_pickupArriveScaleCurve>(&scale, self);
+            f32 progress = ClampBetween((g_gameClock.time - self->stateSince) / g_pickupArriveTime, 0.0f, 1.0f);
+            Vu0::Q(scale) = Vu0::Splat(g_pickupArriveScaleCurve.Eval(progress));
         }
         BuildScaledTransformMatrix(&g_zeroVector, &g_identityMatrix, &scale, &scaleMatrix);
         BuildPlacedObjectTransform(self, transform, &scaled);
