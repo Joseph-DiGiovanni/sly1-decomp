@@ -1259,7 +1259,7 @@ void UpdateFloorSensor(FloorSensor* self, f32 dt)
     SetFloorSensorFrame(self);
 }
 
-inline void InitTouchEvent(ObjectEvent* const ev, FloorSensor* sensor, Collider* toucher, const Vec4* velocity)
+static inline void InitTouchEvent(ObjectEvent* ev, FloorSensor* sensor, Collider* toucher, const Vec4* velocity)
 {
     ev->Clear();
     ev->target = toucher;

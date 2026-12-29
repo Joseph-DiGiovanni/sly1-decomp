@@ -1993,7 +1993,7 @@ void LaunchObjectHitByAgent(Agent* self, PlacedObject* other)
 }
 
 // The event of an agent's attack on something that takes no hit requests.
-inline void InitAgentContactEvent(ObjectEvent* ev, Agent* self, Collider* part)
+static inline void InitAgentContactEvent(ObjectEvent* ev, Agent* self, Collider* part)
 {
     ev->Clear();
     ev->pos = self->worldPos;
