@@ -33,7 +33,8 @@ template <class T> static inline T* TakePacketSpace(GifWriter* self, s32 count)
     return space;
 }
 
-// Fills in the open tag's loop count and pads its data to a quadword.
+// Closes the open tag, if there is one: fills in its loop count, marks it the packet's last when endPacket is set, and
+// pads its data to a quadword.
 void GifWriter::Close(s32 endPacket)
 {
     if (!openGifTag) {
