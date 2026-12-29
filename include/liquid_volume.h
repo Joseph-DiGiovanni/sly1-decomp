@@ -15,8 +15,8 @@ struct LiquidVolume : Collider {
     ObjectSet group;        // what the world updates together (RegisterActivationGroup): the volume, then its floaters
     Vec4 flowVelocity;      // how the liquid runs, in the volume's frame
     s32 splashes;           // set, what falls in or moves in it splashes
-    s32 splashSoundEnabled; // a splash makes a sound
-    s32 splashBurstEnabled; // a fast splash throws up droplets
+    s32 splashSoundEnabled; // a controllable moving in it makes a splash sound; the one of falling in does not need it
+    s32 splashBurstEnabled; // what moves fast in it throws up droplets
     s32 drownsPlayer;       // set, it is water to Sly (UpdatePlayerWaterContact)
     HazardReturnPoints returnPoints; // where Sly is put back
 };
