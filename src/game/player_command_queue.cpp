@@ -61,8 +61,8 @@ void InitPlayerCommandQueue(PlayerCommandQueue* self)
     self->takesPad = 1;
 }
 
-// Finds the world position and heading a command's node stands for; without a node, those of the
-// player's feet. Either output may be null.
+// Finds the world position and heading that a command's node stands for, or without a node the place of the player's
+// feet and his heading. Either output may be null.
 void GetNodeAnchorAndHeading(PlayerCommandQueue* self, BaseObject* node, Vec4* outAnchor, f32* outHeading)
 {
     Player* player = self->player;
@@ -111,8 +111,8 @@ void GetNodeAnchorAndHeading(PlayerCommandQueue* self, BaseObject* node, Vec4* o
     }
 }
 
-// Holds the camera's look on a node, or lets it go back to the player when target is null: it then eases
-// back from where it was (poseOffset).
+// Has the camera look at a node. With a null target the camera goes back to the player, easing over from where it
+// looked (poseOffset).
 void SetCommandQueueLookTarget(PlayerCommandQueue* self, BaseObject* target)
 {
     Player* player = self->player;
@@ -154,9 +154,9 @@ void SetCommandQueueCameraZone(PlayerCommandQueue* self, CameraZone* next)
     }
 }
 
-// Starts the walk to a node: one the player takes with Circle (a sneak point or curve, a barrel, a climbable or a
-// hook) is taken at once (ChooseNearbyPlayerTarget), and on a rail the place on it nearest the node becomes the
-// target.
+// Starts the walk to a node. If it is something the player takes with Circle (a sneak point or curve, a barrel, a
+// climbable or a hook), he takes it at once (ChooseNearbyPlayerTarget). If he is on a rail, he goes to the place on it
+// nearest the node.
 static inline void StartWalkToNode(PlayerCommandQueue* self, Player* player, BaseObject* node)
 {
     if (IsObjectOfKind(node, CLASS_SNEAK_POINT) || IsObjectOfKind(node, CLASS_SNEAK_CURVE)
@@ -305,8 +305,8 @@ void StartNextPlayerCommand(PlayerCommandQueue* self)
         case COMMAND_JUMP_SINGLE:
             ComputePlayerJumpVelocity(player, &vel);
             break;
-        // A double jump: the first jump rises for `rise` seconds to its top, where the boost
-        // starts from the place and velocity it reaches.
+        // A double jump: the first jump rises for `rise` seconds to its top, and the second starts from the place and
+        // the velocity he has there.
         case COMMAND_JUMP_DOUBLE: {
             ComputePlayerJumpVelocity(player, &vel);
             rise = -vel.z / player->gravity.z;
@@ -361,7 +361,7 @@ void StartNextPlayerCommand(PlayerCommandQueue* self)
         TriggerScriptEvent(self, SCRIPT_EVENT_COMMAND_SIGNAL, 1, &eventArg);
         break;
     }
-    // Take over the node if it is a camera zone (else release the one held).
+    // Force the node on if it is a camera zone; anything else only releases the zone held.
     case PLAYER_COMMAND_FORCE_CAMERA_ZONE:
         if (node && !IsObjectOfKind(node, CLASS_CAMERA_ZONE)) {
             node = NULL;
@@ -433,7 +433,7 @@ s32 IsPlayerCommandDone(PlayerCommandQueue* self, PlayerCommand* command)
             break;
         }
         break;
-    // Done once a leap to a curve or a point ends; the sneak it led to is left for standing.
+    // The end of a leap to a curve or a point: he then stands up from the sneak it led to.
     case PLAYER_COMMAND_WAIT_LEAP_END:
         if (player->state == PLAYER_STATE_AIR
             && (player->subState == PLAYER_SUBSTATE_LEAP_TO_CURVE || player->subState == PLAYER_SUBSTATE_LEAP_TO_POINT)) {
@@ -475,7 +475,7 @@ enum CurveMeasure {
     CURVE_BY_LENGTH = 1
 };
 
-// Whether the goal lies behind a place on a curve: before it on an open one, nearer the backward way round on a closed
+// Whether the goal lies behind a place on a curve. On a closed curve it does when the way back to it is the shorter
 // one.
 static inline s32 IsGoalBehind(PathCurve* curve, const f32& goal, const f32& place, CurveMeasure measure)
 {
@@ -508,10 +508,10 @@ static inline void HoldPlayerStill(Player* player, PadRecord* pad)
     }
 }
 
-// Each frame while the player is bound to the queue and not hurt, fakes the pad input that carries out the
-// pending command: the stick toward the node (or along a rail or a climb curve toward the goal),
-// Circle held while he is in a context move (on a walk, only in a sneak), and for a jump the leap to the
-// node once he has been in the air long enough.
+// Fakes the pad input that carries out the pending command, each frame while the player is bound to the queue and not
+// hurt: the stick toward the node (or along a rail or a climbable toward the goal), and Circle held during a context
+// move (on a walk, only during a sneak). For a jump it starts the leap to the node once he has been in the air long
+// enough.
 void DrivePlayerFromCommandQueue(PlayerCommandQueue* self, PadRecord* pad)
 {
     PlayerCommand* command = self->pendingCommand;
