@@ -251,14 +251,15 @@ void ResolveEffectSpawnerLinks(EffectSpawner* self)
 // rate.
 static inline void ChooseEffectSpawnerMode(EffectSpawner* self)
 {
-    if (self->mode == SPAWNER_UNSET) {
-        if (self->chance != 0.0f || self->triggered != 0) {
-            self->mode = SPAWNER_BURST_RATE;
-        } else if (self->targetCount != 0.0f) {
-            self->mode = SPAWNER_KEEP_COUNT;
-        } else {
-            self->mode = SPAWNER_STEADY;
-        }
+    if (self->mode != SPAWNER_UNSET) {
+        return;
+    }
+    if (self->chance != 0.0f || self->triggered != 0) {
+        self->mode = SPAWNER_BURST_RATE;
+    } else if (self->targetCount != 0.0f) {
+        self->mode = SPAWNER_KEEP_COUNT;
+    } else {
+        self->mode = SPAWNER_STEADY;
     }
 }
 
@@ -284,22 +285,22 @@ static inline void PauseEffectSpawner(EffectSpawner* self)
 // yz side in square meters.
 static inline void MeasureEffectSpawnerBox(EffectSpawner* self)
 {
-    SpawnSettings* settings = self->settings;
-    if (settings->shape.kind == SPAWN_SHAPE_BOX) {
-        Vec4* box = settings->shape.box;
-        if (self->targetId != OBJECT_ID_NONE) {
-            f32 dx = fabsf(box[1].x - box[0].x);
-            f32 dy = fabsf(box[1].y - box[0].y);
-            f32 dz = fabsf(box[1].z - box[0].z);
-            f32 largest = dy < dx ? MaxF(dz, dx) : MaxF(dz, dy);
-            self->wrapMargin = largest * 0.5f;
-        }
-        if (self->scaleByVolume != 0) {
-            if (self->targetCount != 0.0f) {
-                self->rateScale = (box[1].x - box[0].x) * (box[1].y - box[0].y) * (box[1].z - box[0].z) * 1e-6f;
-            } else {
-                self->rateScale = (box[1].y - box[0].y) * (box[1].z - box[0].z) * 1e-4f;
-            }
+    if (self->settings->shape.kind != SPAWN_SHAPE_BOX) {
+        return;
+    }
+    Vec4* box = self->settings->shape.box;
+    if (self->targetId != OBJECT_ID_NONE) {
+        f32 dx = fabsf(box[1].x - box[0].x);
+        f32 dy = fabsf(box[1].y - box[0].y);
+        f32 dz = fabsf(box[1].z - box[0].z);
+        f32 largest = dy < dx ? MaxF(dz, dx) : MaxF(dz, dy);
+        self->wrapMargin = largest * 0.5f;
+    }
+    if (self->scaleByVolume != 0) {
+        if (self->targetCount != 0.0f) {
+            self->rateScale = (box[1].x - box[0].x) * (box[1].y - box[0].y) * (box[1].z - box[0].z) * 1e-6f;
+        } else {
+            self->rateScale = (box[1].y - box[0].y) * (box[1].z - box[0].z) * 1e-4f;
         }
     }
 }
