@@ -4512,6 +4512,9 @@ static inline void DeliverAttackEvents(Player* self, Collider* volume, s32 attac
     }
 }
 
+// The impulse of a hit (ObjectEvent::strength) for each unit of Sly's mass.
+#define ATTACK_STRENGTH_PER_MASS 1000.0f
+
 // Works out what Sly's attack strikes in this frame: the enabled aim spots within the volume of the
 // attack and what touches it, in order along the volume.
 void ApplyPlayerAttackHits(Player* self)
@@ -4570,7 +4573,7 @@ void ApplyPlayerAttackHits(Player* self)
                 event->target = spot;
                 event->pos = pos;
                 event->attackMask = attackKind;
-                event->strength = self->mass * 1000.0f;
+                event->strength = self->mass * ATTACK_STRENGTH_PER_MASS;
                 Vu0::StoreX(event->sortKey, Vu0::Dot(Vu0::Q(volume->worldRot.r[0]), Vu0::Q(pos)));
             }
         }
@@ -4591,7 +4594,7 @@ void ApplyPlayerAttackHits(Player* self)
             event->target = contact->end[1 - side].part;
             event->pos = contact->end[1 - side].point;
             event->attackMask = attackKind;
-            event->strength = self->mass * 1000.0f;
+            event->strength = self->mass * ATTACK_STRENGTH_PER_MASS;
             ComputeObjectMotionInFrame(contact->end[side].part, NULL, &event->pos, &event->velocity, NULL, NULL, NULL);
             Vu0::StoreX(event->sortKey, Vu0::Dot(Vu0::Q(volume->worldRot.r[0]), Vu0::Q(event->pos)));
         }
