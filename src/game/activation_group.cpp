@@ -50,10 +50,8 @@ void MergeObjectClusters(World* world, PlacedObject* self, PlacedObject* other)
 // regrouping.
 void DissolveObjectCluster(World* world, PlacedObject* owner)
 {
-    ListFrame walk;
-    PlacedObject* member;
-    BeginListWalk(&walk, &owner->cluster);
-    while ((member = NextInList<PlacedObject>(&walk))) {
+    ListWalk walk(&owner->cluster);
+    while (PlacedObject* member = NextInList<PlacedObject>(&walk)) {
         if (member != owner) {
             RemoveFromList(&owner->cluster, member);
             member->clusterOwner = member;
@@ -62,7 +60,6 @@ void DissolveObjectCluster(World* world, PlacedObject* owner)
         }
         QueueObjectForRegroup(world, member);
     }
-    EndListWalk(&walk);
 }
 
 // Joins the clusters of an activation group's attached members into the first one's.
