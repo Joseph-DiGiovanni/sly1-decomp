@@ -25,6 +25,15 @@ void EndGifPacket(GifWriter* self)
     self->Close(1);
 }
 
+// Takes room for count items at the end of the packet.
+template <class T> static inline T* TakePacketSpace(GifWriter* self, s32 count)
+{
+    T* space = (T*)self->cur;
+    self->cur = (u8*)(space + count);
+    return space;
+}
+
+// Fills in the open tag's loop count and pads its data to a quadword.
 void GifWriter::Close(s32 endPacket)
 {
     if (!openGifTag) {
@@ -32,18 +41,13 @@ void GifWriter::Close(s32 endPacket)
     }
     u32 loops = entryCount / registerCount;
     if ((uptr)cur & 0xF) {
-        u64* pad = (u64*)cur;
-        cur = (u8*)(pad + 1);
-        *pad = 0;
+        *TakePacketSpace<u64>(this, 1) = 0;
     }
-    u32* tag = openGifTag;
-    u32 word;
     if (endPacket) {
-        word = *tag | GIF_TAG_EOP;
+        *openGifTag |= GIF_TAG_EOP | loops;
     } else {
-        word = *tag;
+        *openGifTag |= loops;
     }
-    *tag = word | loops;
     openGifTag = NULL;
 }
 
@@ -56,14 +60,6 @@ enum GifEntryFormat {
 void CountGifEntry(GifWriter* self, s32 format, s32 reg)
 {
     ++self->entryCount;
-}
-
-// Takes room for count items at the end of the packet.
-template <class T> static inline T* TakePacketSpace(GifWriter* self, s32 count)
-{
-    T* space = (T*)self->cur;
-    self->cur = (u8*)(space + count);
-    return space;
 }
 
 // Writes a GIF tag: its first doubleword, of fields, then its register descriptors. Returns where it is.
