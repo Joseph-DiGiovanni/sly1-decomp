@@ -96,7 +96,7 @@ enum LevelMusicState {
 #define VOICE_FADE_FROM_PRESENT_VOLUME 2 // as a fade's mode: the time is for all of the way from the present volume
 #define STREAM_VOICE_CUED 1          // a flag of StartStreamedVoice: silent until PlayIopStreamVoice
 #define VOICE_PITCH_SCALE 1524.0f
-#define FADE_TICKS_PER_MILLISECOND 0.24000001f
+#define FADE_TICKS_PER_MILLISECOND (240.0f * 0.001f)
 
 // The last of the sound chip's 48 voices, the first of its second core's, and that core in a mask of the two.
 #define IOP_VOICE_LAST 47
