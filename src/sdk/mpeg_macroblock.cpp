@@ -221,7 +221,7 @@ void QueuePrediction(MpegDecoder* self, MpegPicture* src, s32 srcField, s32 dstF
     MpegBlockPart* chroma = &self->macroblock[self->currentMacroblock].chromaPart[part];
 
     // The luma: the reference macroblock the source is in, and how many rows come from it before the
-    // rest come from the one below.
+    // rest come from the one below. A row is 16 bytes there and 32 in the scratchpad.
     s32 sourceX = (dx >> 1) + x;
     if (fieldRows) {
         sourceY = ((dy >> 1) << 1) + srcField + dstY + y;
@@ -231,9 +231,9 @@ void QueuePrediction(MpegDecoder* self, MpegPicture* src, s32 srcField, s32 dstF
     s32 blockColumn = sourceX >> 4;
     s32 blockRow = sourceY >> 4;
     lumaBlock = blockColumn * src->mbHeight + blockRow;
-    s32 offsetY = sourceY - (blockRow << 4);
-    luma->offset = sourceX - (blockColumn << 4);
-    luma->dst = dst + ((dstField + dstY) << 5);
+    s32 offsetY = sourceY - blockRow * 16;
+    luma->offset = sourceX - blockColumn * 16;
+    luma->dst = dst + (dstField + dstY) * 32;
     s32 halfX = dx & 1;
     s32 halfY = dy & 1;
     if (halfY) {
@@ -254,8 +254,8 @@ void QueuePrediction(MpegDecoder* self, MpegPicture* src, s32 srcField, s32 dstF
         luma->rest = 0;
     }
     u8* work = self->macroblock[self->currentMacroblock].work + part * PREDICTION_WORK_BYTES;
-    luma->src0 = work + (offsetY << 4);
-    luma->src1 = work + PREDICTION_COLUMN_BYTES + (offsetY << 4);
+    luma->src0 = work + offsetY * 16;
+    luma->src1 = work + PREDICTION_COLUMN_BYTES + offsetY * 16;
     luma->stride = 16 << fieldRows;
     lumaSel = (average << 2) | (halfX << 1) | halfY;
 
@@ -272,12 +272,12 @@ void QueuePrediction(MpegDecoder* self, MpegPicture* src, s32 srcField, s32 dstF
         chromaSourceY = (chromaDy >> 1) + srcField + chromaDstY + (y >> 1);
     }
     s32 chromaBlockRow = chromaSourceY >> 3;
-    offsetY = chromaSourceY - (chromaBlockRow << 3);
+    offsetY = chromaSourceY - chromaBlockRow * 8;
     halfX = chromaDx & 1;
     chromaBlockColumn = sourceX >> 3;
     halfY = chromaDy & 1;
-    chroma->offset = sourceX - (chromaBlockColumn << 3);
-    chroma->dst = dst + SCRATCH_CHROMA_OFFSET + ((dstField + chromaDstY) << 4);
+    chroma->offset = sourceX - chromaBlockColumn * 8;
+    chroma->dst = dst + SCRATCH_CHROMA_OFFSET + (dstField + chromaDstY) * 16;
     if (halfY) {
         if (offsetY + (chromaHeight << fieldRows) >= 8) {
             s32 firstRows = (8 >> fieldRows) - (offsetY >> fieldRows) - 1;
@@ -297,8 +297,8 @@ void QueuePrediction(MpegDecoder* self, MpegPicture* src, s32 srcField, s32 dstF
     }
     u8* chromaWork =
         work + ((chromaBlockColumn - blockColumn) * 2 + (chromaBlockRow - blockRow)) * MPEG_MACROBLOCK_BYTES;
-    chroma->src0 = chromaWork + MACROBLOCK_CHROMA_OFFSET + (offsetY << 3);
-    chroma->src1 = chromaWork + PREDICTION_COLUMN_BYTES + MACROBLOCK_CHROMA_OFFSET + (offsetY << 3);
+    chroma->src0 = chromaWork + MACROBLOCK_CHROMA_OFFSET + offsetY * 8;
+    chroma->src1 = chromaWork + PREDICTION_COLUMN_BYTES + MACROBLOCK_CHROMA_OFFSET + offsetY * 8;
     chroma->stride = 8 << fieldRows;
     self->macroblock[self->currentMacroblock].luma[part] = g_lumaBlockFunctions[lumaSel];
     s32 chromaSel = (average << 2) | (halfX << 1) | halfY;
