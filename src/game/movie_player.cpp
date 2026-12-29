@@ -375,14 +375,14 @@ void SplitMovieAudioChannels(IopRingSink* self, s32 size, u8* data)
         s32 row = 0;
         for (s32 offset = 0; offset < chunk; offset += self->interleave) {
             CopyMemory(scratch + (channel * MOVIE_AUDIO_CHANNEL_BLOCK + row * self->interleave), cursor + offset,
-                       (u32)self->interleave);
+                       self->interleave);
             channel++;
             if (channel >= self->channels) {
                 row++;
                 channel = 0;
             }
         }
-        CopyMemory(cursor, scratch, (u32)chunk);
+        CopyMemory(cursor, scratch, chunk);
         cursor += chunk;
     }
     PopBackMemoryMark();
@@ -579,7 +579,7 @@ s32 IpuDmaSink::Put(s32 size, u8* data)
     }
     u32 savedEnable = EE_REGISTER(DMA_ENABLEW);
     EE_REGISTER(DMA_ENABLEW) = DMA_ENABLE_SUSPEND;
-    EE_REGISTER(DMA_TO_IPU_QWC) = (u32)bytes / sizeof(u128);
+    EE_REGISTER(DMA_TO_IPU_QWC) = bytes / sizeof(u128);
     u32 physical = (u32)data & EE_PHYSICAL_MASK;
     EE_REGISTER(DMA_TO_IPU_MADR) = physical;
     EE_REGISTER(DMA_TO_IPU_CHCR) = DMA_CHCR_STR | DMA_CHCR_FROM_MEMORY;
