@@ -126,7 +126,7 @@ void SettleLiquidFloaters(World* world, ColliderAttachment** head)
     ReleaseColliderAttachments(world, removed);
 }
 
-// Finds how far the waves move a collider's position; not at all without waves.
+// Finds how far the waves move a collider's position: zero when there are none.
 static inline void GetWaveOffset(LiquidVolume* self, Collider* collider, Vec4* offset)
 {
     if (self->model.oscillatedParts) {
@@ -240,7 +240,7 @@ void UpdateLiquidVolume(LiquidVolume* self, f32 dt)
     }
 }
 
-// Has a floater react to the liquid in its own way.
+// Applies the liquid to a floater, by the method of the floater's class.
 void ApplyLiquidToFloater(LiquidVolume* self, ColliderAttachment* link, f32 dt)
 {
     Collider* floater = link->target;
@@ -290,7 +290,7 @@ void HandleLiquidVolumeNotification(LiquidVolume* self, s32 kind, void* arg)
     HandlePlacedObjectNotification(self, kind, arg);
 }
 
-// Has the world update the volume and what is in it now together.
+// Registers the volume and what is in it now as a group, which the world updates together.
 // Bug: with 32 colliders or more in the liquid it writes past the end of the group's items.
 void RegisterLiquidVolumeGroup(LiquidVolume* self)
 {
@@ -368,7 +368,7 @@ void UpdateLiquidVolumeBounds(LiquidVolume* self)
     }
 }
 
-// Prepares the hit of a touch: water, which drowns Sly.
+// Fills in the hit the volume deals to Sly when he touches it: water, which drowns him.
 s32 PrepareLiquidVolumeHit(LiquidVolume* self, BodyContact* contact, HitRequest* hit)
 {
     PrepareHazardHit(&self->returnPoints, contact, hit);
