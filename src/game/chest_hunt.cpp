@@ -494,10 +494,24 @@ void SetChestHuntState(ChestHuntManager* self, s32 state)
     }
 }
 
-// Whether two spots are nearer to each other on the ground than two radii add up to.
-static inline s32 AreSpotsWithinReach(const Vec4& spotA, const Vec4& spotB, const f32& radiusA, const f32& radiusB)
+// Whether two spots are nearer to each other on the ground than the outer radii of two colliders add up to. Which
+// collider goes with which spot makes no difference.
+static inline s32 AreSpotsWithinReach(const Vec4& spotA, const Vec4& spotB, const Collider* a, const Collider* b)
 {
-    return Vu0::DistanceXY(spotA, spotB) < radiusA + radiusB;
+    return Vu0::DistanceXY(spotA, spotB) < a->outerRadius + b->outerRadius;
+}
+
+// Returns a crab that is out and within reach of a chest at the spot, or null.
+static inline Crab* FindCrabNearSpot(ChestHuntManager* self, const Vec4& spot, TreasureChest* chest)
+{
+    SimpleListWalk<Crab> walk;
+    Crab* crab;
+    for (crab = walk.First(&self->activeCrabs); crab; crab = walk.Next(crab->crabLink.next)) {
+        if (AreSpotsWithinReach(spot, crab->worldPos, crab, chest)) {
+            break;
+        }
+    }
+    return crab;
 }
 
 // Lists a waiting chest as claimed by a crab.
@@ -573,26 +587,17 @@ void DropTreasureChest(ChestHuntManager* self)
         ComputePolarOffset(&spot, angle, radius, 0.0f);
         spot.y *= self->arenaStretchY;
         Vu0::Q(spot) = Vu0::Add(Vu0::Q(self->arenaCenter), Vu0::Q(spot));
-        if (submarine && AreSpotsWithinReach(spot, submarine->worldPos, chest->outerRadius, submarine->outerRadius)) {
+        if (submarine && AreSpotsWithinReach(spot, submarine->worldPos, chest, submarine)) {
             continue;
         }
-        {
-            SimpleListWalk<Crab> walk;
-            Crab* crab;
-            for (crab = walk.First(&self->activeCrabs); crab; crab = walk.Next(crab->crabLink.next)) {
-                if (AreSpotsWithinReach(spot, crab->worldPos, crab->outerRadius, chest->outerRadius)) {
-                    break;
-                }
-            }
-            if (crab) {
-                continue;
-            }
+        if (FindCrabNearSpot(self, spot, chest)) {
+            continue;
         }
         // The chests on the ground; one a crab carries is its child and does not count.
         SimpleListWalk<TreasureChest> walk;
         TreasureChest* other;
         for (other = walk.First(&self->claimedChests); other; other = walk.Next(other->chestLink.next)) {
-            if (!other->parent && AreSpotsWithinReach(spot, other->worldPos, chest->outerRadius, other->outerRadius)) {
+            if (!other->parent && AreSpotsWithinReach(spot, other->worldPos, chest, other)) {
                 break;
             }
         }
@@ -600,7 +605,7 @@ void DropTreasureChest(ChestHuntManager* self)
             continue;
         }
         for (other = walk.First(&self->waitingChests); other; other = walk.Next(other->chestLink.next)) {
-            if (other != chest && AreSpotsWithinReach(spot, other->worldPos, chest->outerRadius, other->outerRadius)) {
+            if (other != chest && AreSpotsWithinReach(spot, other->worldPos, chest, other)) {
                 break;
             }
         }
