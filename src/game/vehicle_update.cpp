@@ -71,8 +71,6 @@ RampProfile g_wheelReturnRamp = { 2000.0f, 0.0f, 0.15f, 0.0f };
 // contacts back to the world. A pushed vehicle notes the time, a pushed guard is hurt.
 void PushVehicleContacts(Vehicle* self)
 {
-    Vec4 push;
-    Vec4 spin;
     if (!self->ramContacts) {
         return;
     }
@@ -90,6 +88,8 @@ void PushVehicleContacts(Vehicle* self)
             continue;
         }
         // Push it forward and up from the vehicle, and spin it over in that direction.
+        Vec4 push;
+        Vec4 spin;
         TransformDirectionBetweenFrames(self, NULL, &g_vehiclePushVelocity, &push);
         Vu0::Q(push) = Vu0::MulAddX(Vu0::Q(push), Vu0::Q(self->velocity),
                                     Vu0::LoadScalar(g_vehiclePushVelocityShare));

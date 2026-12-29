@@ -125,8 +125,8 @@ void ControlSubmarine(Submarine* self, PadRecord* pad, f32 dt)
     ReadSubmarineInput(self, pad);
     ComputePolarOffset(&self->moveVelocity, self->heading, self->moveStickLength * self->topSpeed, 0.0f);
     RampProfileHead gunTurnRamp = { 30.0f, 0.0f, 0.2f };
-    f32 yaw = GetRotationHeading(self->gun->worldRot);
-    yaw = ApproachAngleWithRamp(yaw, self->aimHeading, g_gameClock.dt, &gunTurnRamp, NULL);
+    f32 yaw = ApproachAngleWithRamp(GetRotationHeading(self->gun->worldRot), self->aimHeading, g_gameClock.dt,
+                                    &gunTurnRamp, NULL);
     BuildYawPitchMatrix(yaw, 0.0f, &rot);
     TransformRotationBetweenFrames(NULL, self, &rot, &rot);
     self->gun->descriptor()->setRotation(self->gun, &rot);
@@ -140,13 +140,13 @@ void UpdateSubmarine(Submarine* self, f32 dt)
     if (HasSelfDrivenPoseSource(self)) {
         Vec4 pos;
         Vec4 vel;
-        Vec4 toTarget;
-        Vec4 dir;
-        Vec4 sideVel;
-        RampProfile profile;
-        f32 rampSpeed;
         self->positionSource->vt->getPosition(self->positionSource, 0.0f, &pos, &vel);
         if (self->state == SUBMARINE_STATE_EXITING) {
+            Vec4 toTarget;
+            Vec4 dir;
+            Vec4 sideVel;
+            RampProfile profile;
+            f32 rampSpeed;
             Vu0::Q(toTarget) = Vu0::Sub(Vu0::Q(pos), Vu0::Q(self->pos));
             dir = toTarget;
             f32 distance;
@@ -391,9 +391,8 @@ void ComputeSubmarineContactMaterial(Submarine* self, BodyContact* contact)
 void ComputeSubmarineImpulseResponse(Submarine* self, s32 mode, BodyContact* contact, s32 side, ActiveSetItem* item,
                                      ImpulseRow* row)
 {
-    VectorConstraint savedAnchor;
     Collider* other = contact->end[1 - side].body;
-    savedAnchor = self->linearAnchor;
+    VectorConstraint savedAnchor = self->linearAnchor;
     if (other && (IsObjectOfKind(other, CLASS_TREASURE_CHEST) || IsObjectOfKind(other, CLASS_CRAB))) {
         self->linearAnchor.mode = ANCHOR_OFF_AXIS;
         self->linearAnchor.axis = g_unitZVector;
