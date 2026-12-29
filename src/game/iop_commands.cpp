@@ -33,7 +33,7 @@ struct IopCommandReply {
 // The bank load service's reply: IOP_RESULT_PENDING until the IOP writes the bank's handle.
 struct IopRpcResult { u32 result; } __attribute__((aligned(64)));
 
-// What the IOP tells the EE about the disc read it is running, whether for the game or to load a sound bank.
+// What the EE and the IOP share about the disc read the IOP runs, for the game or for a sound bank.
 struct IopSharedPacket {
     s32 busy;           // set by the EE for its read, by the IOP for a bank's; the IOP clears it when the read is done
     u8 reserved[12];
