@@ -131,8 +131,8 @@ void DrawRaccoonLogo(RaccoonLogo* self, f32 screenX, f32 screenY, f32 scale, f32
             for (s32 i = 0; i < list->count; i++) {
                 LogoTriangle* triangle = &list->triangles[i];
                 for (s32 j = 0; j < 3; j++) {
-                    LogoPoint point, projected;
-                    point.v = self->points[triangle->corners[j]].v;
+                    LogoPoint point = self->points[triangle->corners[j]];
+                    LogoPoint projected;
                     AddProjectedLogoPoint(matrix, point, projected);
                 }
             }
@@ -223,8 +223,8 @@ void DrawRaccoonLogoWipe(RaccoonLogo* self, f32 progress)
             for (s32 i = 0; i < list->count; i++) {
                 LogoTriangle* triangle = &list->triangles[i];
                 for (s32 j = 0; j < 3; j++) {
-                    LogoPoint point, projected;
-                    point.v = self->points[triangle->corners[j]].v;
+                    LogoPoint point = self->points[triangle->corners[j]];
+                    LogoPoint projected;
                     AddProjectedLogoPoint(matrix, point, projected);
                     // Bug: should need all four tests to pass; every point passes one of them.
                     visible = visible || projected.x > 0.0f || projected.x < SCREEN_WIDTH || projected.y > 0.0f
