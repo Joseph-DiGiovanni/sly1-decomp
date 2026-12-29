@@ -375,10 +375,10 @@ void UpdateDartShooter(DartShooter* self, f32 dt)
     case DART_SHOOTER_KEY_AIM_AT_RAT:
         if (self->playerInRange != 0) {
             next = DART_SHOOTER_KEY_AIM_AT_SLY;
-        } else if (self->ratsInRangeCount <= 0) {
-            next = DART_SHOOTER_KEY_IDLE;
-        } else {
+        } else if (self->ratsInRangeCount > 0) {
             UpdateDartShooterAim(self, &next);
+        } else {
+            next = DART_SHOOTER_KEY_IDLE;
         }
         break;
     case DART_SHOOTER_KEY_FIRE_AT_SLY:
@@ -628,10 +628,8 @@ void NoteObjectInDartShooterRange(DartShooter* self, BaseObject* object)
         self->playerInRange = 1;
         return;
     }
-    if (!IsObjectOfKind(object, CLASS_RAT)) {
-        return;
-    }
-    if (IsWatchedRat(self, object) && self->ratsInRangeCount < ARRAY_COUNT(self->ratsInRange)) {
+    if (IsObjectOfKind(object, CLASS_RAT) && IsWatchedRat(self, object)
+        && self->ratsInRangeCount < ARRAY_COUNT(self->ratsInRange)) {
         self->ratsInRange[self->ratsInRangeCount++] = (Rat*)object;
     }
 }
