@@ -654,17 +654,11 @@ void UpdateCameraMatrices(Camera* self)
     InvertMatrix4x4(&self->viewProjection, &self->inverseViewProjection);
     BuildFrustumSideNormals(&self->rotationMatrix, self->sideNormals, self->projectionScaleX, self->projectionScaleY);
     // The sphere tests take the four planes at once, a component at a time
-    f32* normal3 = &self->sideNormals[3].x;
-    f32* row = self->planes[0];
-    f32* normal2 = &self->sideNormals[2].x;
-    f32* normal1 = &self->sideNormals[1].x;
-    f32* normal0 = &self->sideNormals[0].x;
     for (s32 i = 0; i < 3; i++) {
-        row[0] = *normal0++;
-        row[1] = *normal1++;
-        row[2] = *normal2++;
-        row[3] = *normal3++;
-        row += 4;
+        self->planes[i][0] = self->sideNormals[0][i];
+        self->planes[i][1] = self->sideNormals[1][i];
+        self->planes[i][2] = self->sideNormals[2][i];
+        self->planes[i][3] = self->sideNormals[3][i];
     }
 }
 

@@ -74,8 +74,8 @@ enum CameraControllerPriority {
 // (ProjectPointToCamera, UnprojectCameraPoint) x is -left, y is up and the depth is forward.
 struct Camera : BaseObject {
     Vec4 position;
-    f32 planes[3][4];       // the x, y and z of the four side planes' normals (sideNormals), a row each, as
-                            //       the sphere tests take them (IsSphereInCameraView)
+    Vec4 planes[3];         // the four side planes' normals (sideNormals) as the sphere tests take them
+                            //       (IsSphereInFrustum): their four x, their four y and their four z
     union {
         struct {
             Vec4 forward;
