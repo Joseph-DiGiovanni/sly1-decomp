@@ -50,7 +50,7 @@ static inline void SetTransformLastColumn(Mat4A* transform)
     transform->m[3][3] = 1.0f;
 }
 
-// Clears the position of a transform, and sets its last column to that of any transform.
+// Clears the position of a transform, and sets its last column to 0, 0, 0, 1.
 void ClearMatrixTranslation(Mat4A* self)
 {
     self->m[0][3] = 0.0f;
@@ -69,7 +69,7 @@ Mat4A* CopyRotationMatrix(Mat4A* destination, const Mat4A* source)
     return destination;
 }
 
-// The rotation in the axes of frame, both given in the same parent's: rotation frame^T.
+// A rotation relative to a frame, both given relative to the same parent: rotation frame^T.
 Mat3 ComputeRotationInFrame(const Mat3& frame, const Mat3& rotation) return out
 {
     Vu0::Q(out.r[0]) = Vu0::RotateTransposed(frame, Vu0::Q(rotation.r[0]));
@@ -283,7 +283,8 @@ static inline void TakeSignsFromRow(f32* v, const Matrix3x4& m, s32 i, s32 j, s3
     }
 }
 
-// The angle, 0 to pi, and the unit axis of a rotation (BuildAxisAngleMatrix goes back); no turn is about x.
+// The angle, 0 to pi, and the unit axis of a rotation (BuildAxisAngleMatrix goes back). A rotation that does not
+// turn gets the x axis.
 void ConvertMatrixToAxisAngle(Mat3* m, f32* angle, Vec4* axis)
 {
     const Matrix3x4& e = *(const Matrix3x4*)m;
@@ -376,7 +377,7 @@ void ComputeTurnBetweenRotations(Mat3* from, const Mat3* to, Mat3* out)
     *out = product;
 }
 
-// frame^-1 matrix: the transform that carries a point fixed in frame to the same place in matrix's frame.
+// The transform that moves frame onto matrix, and any point along with it: frame^-1 matrix.
 void MultiplyInverseFrameByMatrix(const Mat4A* frame, const Mat4A* matrix, Mat4A* out)
 {
     Mat4A inverse;
@@ -508,8 +509,8 @@ s32 InvertMatrix3x3(const Mat3* matrix, Mat3* inverse)
     s32 k;
     f32 value;
     *inverse = g_identityMatrix;
-    // Forward elimination: pick the largest pivot of each row (in column j), swap columns, clear the entries
-    // right of the diagonal
+    // Forward elimination: pick the largest pivot of each row (its column in j until the swap), swap columns, clear
+    // the entries right of the diagonal
     for (i = 0; i < 3; i++) {
         j = i;
         f32 pivotSize = fabsf(m.f[i][j]);
