@@ -523,13 +523,13 @@ void DrawBinocucomZoomGaugeAndStickHints(BinocucomScreen* self, GifWriter* gs)
     AddGifRegisterWrite(gs, GS_ALPHA_1, GS_ALPHA_NORMAL);
     BeginGifTag(gs, GS_PRIM_TRIANGLE_STRIP | GS_PRIM_ANTIALIAS, 5,
                 GIF_REGS5(GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2));
+    f32 gaugeBottom = ZOOM_GAUGE_BOTTOM;
+    f32 bandHeight = 1.0f / 15.0f;      // as a share of 60 units
+    f32 meanWeight = 0.5f;
     for (s32 i = 0; i < ZOOM_GAUGE_BANDS; i++) {
         f32 zoom = g_camera->targetController.zoomFraction;
         const GsColor* const lit = &g_binocucomBlueColor;
         const GsColor* const dim = &g_binocucomDarkBlueColor;
-        f32 bandHeight = 1.0f / 15.0f;
-        f32 gaugeBottom = ZOOM_GAUGE_BOTTOM;
-        f32 meanWeight = 0.5f;
         f32 bandStart = (f32)i * (1.0f / 9.0f);
         f32 bandEnd = bandStart + bandHeight;
         f32 bottomHalfWidth = (1.0f - bandStart) * 55.0f - 9.0f;
