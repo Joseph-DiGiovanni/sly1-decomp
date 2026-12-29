@@ -431,7 +431,7 @@ void SetChestHuntState(ChestHuntManager* self, s32 state)
     case CHEST_HUNT_STATE_WAIT_SUBMARINE:
         break;
     case CHEST_HUNT_STATE_INTRO:
-        // The intro plays only once. Its played flag is the level's first.
+        // The intro plays only once, whatever the variant. Its played flag is the level's first.
         switch (self->variant) {
         case CHEST_HUNT_VARIANT_FIRST_VISIT:
         case CHEST_HUNT_VARIANT_KEY_TAKEN:
