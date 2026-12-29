@@ -77,8 +77,8 @@ void SetVertexBatchTransform(VertexBatch* batch, const Vec4* pos, const Mat3* ro
     InvertRigidTransform(pos, rot, &batch->rigidInverse);
 }
 
-// Chooses the static lights that reach a sphere for the batch's vertices, or none when the batch's
-// material is not lit.
+// Lights the batch's vertices with the lights that reach a sphere, static and dynamic, or with none when the
+// batch's material is not lit. Lights that skip skinned parts or are frozen are left out.
 void SelectVertexBatchLights(VertexBatch* batch, const Vec4* center, f32 radius)
 {
     if (batch->material->kind != MATERIAL_KIND_LIT) {
