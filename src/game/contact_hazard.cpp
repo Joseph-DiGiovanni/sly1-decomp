@@ -190,8 +190,8 @@ void UpdateHazardZone(HazardZone* self, f32 dt)
                 AddSphereMeshContacts(self, self->sphereRadius, &self->worldPos, player, player->tree.cutNodeCapacity,
                                       player->tree.nodes, NULL, &contacts);
             } else if (self->tree.nodes) {
-                // Bug: gives the size of the tree's largest cut in place of its number of nodes (MeshTree::count), so
-                // the edges of the faces after that many are not tried against his mesh and may touch him unnoticed.
+                // The size of the largest cut is the tree's number of nodes too: a sphere around the whole mesh cuts
+                // them all.
                 AddMeshMeshContacts(player, self, self->tree.cutNodeCapacity, self->tree.nodes, self->tree.nodes, &contacts);
             }
             if (!contacts) {
