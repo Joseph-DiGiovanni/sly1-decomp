@@ -135,7 +135,6 @@ void BuildContactItemRows(ActiveSetSolver* self, s32 passFlags, ActiveSetItem* i
 void PivotActiveSet(ActiveSetSolver* self, ActiveSetItem* entering)
 {
     ActiveSetItem* activeItem;
-    ActiveSetItem* otherItem;
     f32* solved;
     s32 i;
     if (entering) {
@@ -147,7 +146,7 @@ void PivotActiveSet(ActiveSetSolver* self, ActiveSetItem* entering)
         // The matrix of the active items: a row for each, with what a unit of its x does to the residuals of them all
         f32* cell = self->matrix;
         for (activeItem = (ActiveSetItem*)self->active.head; activeItem; activeItem = activeItem->next) {
-            for (otherItem = (ActiveSetItem*)self->active.head; otherItem; otherItem = otherItem->next) {
+            for (ActiveSetItem* otherItem = (ActiveSetItem*)self->active.head; otherItem; otherItem = otherItem->next) {
                 *cell++ = activeItem->row[otherItem - self->items];
             }
         }
@@ -165,7 +164,7 @@ void PivotActiveSet(ActiveSetSolver* self, ActiveSetItem* entering)
             for (activeItem = (ActiveSetItem*)self->active.head; activeItem; activeItem = activeItem->next) {
                 sum += *solved++ * activeItem->row[i];
             }
-            self->items[i].rate = sum;
+            GetSolverItem(self, i)->rate = sum;
         }
 
         // The longest step (at most 1) before an active item's value reaches 0 or its limit, or
