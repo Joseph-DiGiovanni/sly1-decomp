@@ -1473,6 +1473,7 @@ void RunAnimationEvent(AnimationPlayer* self, AnimEvent* event, s32* stop)
         HideOpeningCredits(&g_openingCredits);
         break;
     case ANIM_EVENT_POST_CREDIT_LINE:
+        // In the European version caption is the id of the line's text, which the callee takes as a pointer
         PostOpeningCreditsLine(&g_openingCredits, event->firstArg.h.lo, event->secondArg.caption,
                                (f32)event->firstArg.h.hi / 256.0f);
         break;
