@@ -253,7 +253,8 @@ void MeasurePointToLine(Vec4* p, Vec4* a, Vec4* b, f32* t, f32* dist)
     u128 distSq;
     if (lengthSq < 0.0001f) {
         *t = 0.0f;
-        distSq = Vu0::Dot(Vu0::Sub(Vu0::Q(*p), Vu0::Q(*a)), Vu0::Sub(Vu0::Q(*p), Vu0::Q(*a)));
+        u128 offset = Vu0::Sub(Vu0::Q(*p), Vu0::Q(*a));
+        distSq = Vu0::Dot(offset, offset);
     } else {
         *t = DotProduct(dir, rel) / lengthSq;
         u128 foot = Vu0::MulXSum(Vu0::Q(*a), Vu0::Scalar(1.0f), Vu0::Q(dir), Vu0::Scalar(lengthSq));
@@ -276,7 +277,8 @@ void MeasurePointToSegment(const Vec4* p, const Vec4* a, const Vec4* b, f32* t, 
     u128 distSq;
     if (along < 0.0001f) {
         *t = 0.0f;
-        distSq = Vu0::Dot(Vu0::Sub(Vu0::Q(*p), Vu0::Q(*a)), Vu0::Sub(Vu0::Q(*p), Vu0::Q(*a)));
+        u128 offset = Vu0::Sub(Vu0::Q(*p), Vu0::Q(*a));
+        distSq = Vu0::Dot(offset, offset);
     } else {
         along = DotProduct(dir, rel) / along;
         if (along < 0.0f) {
