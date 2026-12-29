@@ -968,7 +968,8 @@ s32 ClipSegmentToPlanes(Vec4* ends)
         const Vec4* plane = &g_clipVolumePlanes[i];
         f32 distance[2];
         for (s32 k = 0; k < 2; k++) {
-            distance[k] = ends[k].x * plane->x + ends[k].y * plane->y + ends[k].z * plane->z + ends[k].w * plane->w;
+            const Vec4* end = &ends[k];
+            distance[k] = end->x * plane->x + end->y * plane->y + end->z * plane->z + end->w * plane->w;
         }
         if (distance[0] >= 0.0f && distance[1] >= 0.0f) {
             continue;
@@ -1032,7 +1033,7 @@ void DrawProjectedCurve(Vec4* start, Vec4* startTangent, Vec4* end, Vec4* endTan
 {
     Vec4 points[PROJECTED_CURVE_SAMPLES];
     SampleHermiteSegment(duration, start, startTangent, end, endTangent, PROJECTED_CURVE_SAMPLES, points,
-                      0.0f, duration);
+                         0.0f, duration);
     for (u32 i = 1; i < PROJECTED_CURVE_SAMPLES; i++) {
         DrawProjectedLine(&points[i - 1], &points[i], color, camera, 1);
     }
