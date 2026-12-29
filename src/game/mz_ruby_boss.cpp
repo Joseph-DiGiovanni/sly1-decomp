@@ -331,10 +331,13 @@ void JudgeMzRubyDodgeInput(MzRubyDodgeCollider* self, PadRecord* pad, f32 dt)
 
 s32 IsMzRubyDodgeColliderImmuneToHit(MzRubyDodgeCollider* self)
 {
-    if (!AreHitsOff(self)) {
-        return self->charmSpent != 0;
+    s32 immune;
+    if (AreHitsOff(self)) {
+        immune = 1;
+    } else {
+        immune = self->charmSpent != 0;
     }
-    return 1;
+    return immune;
 }
 
 void AppendMzRubyExpectedPress(MzRubyDodgeCollider* self, const MzRubyExpectedPress* press)
