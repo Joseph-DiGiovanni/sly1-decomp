@@ -58,12 +58,10 @@ s32 CollectSpansOfColliders(Vec4* from, Vec4* to, s32 count, Collider** list, s3
             continue;
         }
         s32 added = CollectColliderSpans(collider, from, to, max - total, &out[total]);
-        if (added != 0) {
-            if (total != 0) {
-                added = MergeOverlappingSpans(total + added, out);
-            }
-            total = added;
+        if (added == 0) {
+            continue;
         }
+        total = total != 0 ? MergeOverlappingSpans(total + added, out) : added;
     }
     return total;
 }
