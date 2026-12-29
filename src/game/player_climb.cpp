@@ -93,10 +93,10 @@ void ComputeClimbFrameAt(Player* self, Climbable* climbable, Mat3* out, f32 leng
     Vu0::Q(startDir) = Vu0::NormalizeOr(Vu0::Q(startDir), Vu0::Q(g_unitXVector));
     for (s32 probe = 0;; probe++) {
         f32 probeAt = length + GetProbeOffset(probe);
-        if (curve->wrap == 0) {
+        if (!curve->wrap) {
             // Bug: endLength is held against the given length, not the probed one, so a length past the curve's end
             // never leaves the loop.
-            if (probeAt < curve->lengths[0] || endLength < length) {
+            if (probeAt < curve->lengths[0] || length > endLength) {
                 continue;
             }
         } else {
@@ -125,7 +125,7 @@ void ComputeClimbFrameAt(Player* self, Climbable* climbable, Mat3* out, f32 leng
     Vu0::Set(frame.r[2], Vu0::NormalizeOr(Vu0::Q(firstDir), Vu0::Q(g_unitZVector)));
     Vu0::Set(frame.r[1], Vu0::NormalizeOr(Vu0::Cross(Vu0::Q(frame.r[2]), Vu0::Q(front)), Vu0::Q(g_unitYVector)));
     Vu0::Set(frame.r[0], Vu0::Cross(Vu0::Q(frame.r[1]), Vu0::Q(frame.r[2])));
-    if (self->climbReversed != 0) {
+    if (self->climbReversed) {
         Vu0::V(frame.r[1]) = Vu0::MulX(Vu0::Vec::Of(frame.r[1]), Vu0::Vec::Scalar(-1.0f));
         Vu0::V(frame.r[2]) = Vu0::MulX(Vu0::Vec::Of(frame.r[2]), Vu0::Vec::Scalar(-1.0f));
     }
@@ -159,7 +159,7 @@ void StepPlayerClimbing(Player* self)
 // Where he comes to a stop near either end of an open curve: farther from the end at his feet.
 static inline void GetClimbLimits(Player* self, PathCurve* curve, f32* start, f32* end)
 {
-    if (self->climbReversed != 0) {
+    if (self->climbReversed) {
         *start = curve->lengths[0] + g_climbFinishMargin;
         *end = curve->lengths[curve->count - 1] - g_climbStartMargin;
     } else {
@@ -194,19 +194,20 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
     // Under the stick he turns round to climb a steep stretch head up, or, on a flatter one, once he has moved
     // backward for a while.
     if (self->climbDrive == CLIMB_DRIVE_STICK) {
-        if (g_climbSteepSlope < fabsf(dir.z)) {
+        if (fabsf(dir.z) > g_climbSteepSlope) {
             if (dir.z > 0.0f) {
-                if (self->climbReversed != 0) {
+                if (self->climbReversed) {
                     SetPlayerState(self, PLAYER_STATE_CLIMB, PLAYER_SUBSTATE_CLIMB_TURN);
                     return;
                 }
-            } else if (self->climbReversed == 0) {
+            } else if (!self->climbReversed) {
                 SetPlayerState(self, PLAYER_STATE_CLIMB, PLAYER_SUBSTATE_CLIMB_TURN);
                 return;
             }
         }
-        if ((g_climbTurnThreshold < self->climbSpeedEased && self->climbReversed != 0 && -g_climbTurnSlopeLimit < dir.z)
-            || (self->climbSpeedEased < -g_climbTurnThreshold && self->climbReversed == 0 && dir.z < g_climbTurnSlopeLimit)) {
+        if ((self->climbSpeedEased > g_climbTurnThreshold && self->climbReversed && dir.z > -g_climbTurnSlopeLimit)
+            || (self->climbSpeedEased < -g_climbTurnThreshold && !self->climbReversed
+                && dir.z < g_climbTurnSlopeLimit)) {
             SetPlayerState(self, PLAYER_STATE_CLIMB, PLAYER_SUBSTATE_CLIMB_TURN);
             return;
         }
@@ -280,7 +281,7 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
         footVelocity = 0.0f;
         subState = PLAYER_SUBSTATE_CLIMB_IDLE;
     }
-    if (self->climbReversed != 0) {
+    if (self->climbReversed) {
         footVelocity = -footVelocity;
     }
     RampProfileHead ramp;
@@ -290,7 +291,7 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
     ramp.rampTime = CLIMB_STOP_TIME;
     self->climbSpeedEased = -easeStep * footVelocity / ramp.maxSpeed + (1.0f - easeStep) * self->climbSpeedEased;
     // Slow to a stop before either end of an open curve.
-    if (curve->wrap == 0) {
+    if (!curve->wrap) {
         f32 startStop;
         f32 endStop;
         f32 startStopSpeed;
@@ -302,7 +303,7 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
     }
     self->climbSpeed = -footVelocity;
     self->climbPos += self->climbSpeed * g_gameClock.dt;
-    if (curve->wrap != 0) {
+    if (curve->wrap) {
         self->climbPos = WrapModulo(self->climbPos, curve->vt->endLength(curve));
     }
     if (fabsf(footVelocity) < CLIMB_IDLE_SPEED) {
