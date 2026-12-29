@@ -12,7 +12,7 @@ type_info::~type_info()
 {
 }
 
-// By name, as each object file has type information of its own for the same type.
+// Two are equal when they are the same object or have the same name.
 bool type_info::operator==(const type_info& other) const
 {
     return &other == this || CompareStrings(name_, other.name_) == 0;

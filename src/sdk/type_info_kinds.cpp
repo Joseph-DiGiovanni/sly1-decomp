@@ -68,7 +68,8 @@ bool type_info::before(const type_info& other) const
     (((from) & __attr_type_info::CONST) < ((to) & __attr_type_info::CONST) \
      || ((from) & __attr_type_info::VOLATILE) < ((to) & __attr_type_info::VOLATILE))
 
-// Goes from a const or volatile type to the type itself, and gives the qualifiers it had.
+// Takes const and volatile off the type info points to: moves info on to the type itself, and sets
+// qualifiers to what it had, or to NONE.
 #define STRIP_QUALIFIERS(info, qualifiers) \
     { \
         const __attr_type_info* qualified_ = dynamic_cast<const __attr_type_info*>(info); \
