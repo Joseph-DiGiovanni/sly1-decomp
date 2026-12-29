@@ -252,13 +252,13 @@ static inline void ResetMotionPredictors(MpegMotionVector* vectors, s32 directio
     vectors[direction].x = 0;
 }
 
-// Reads the start of the next slice and gives the index of its first macroblock.
+// Reads the start of the next slice and gives the index of its first macroblock; returns a SliceStatus.
 s32 ReadSliceStart(MpegDecoder* self, s32, s32* index, s32* pending, MpegMotionVector* vectors)
 {
     self->errored = 0;
     FindNextStartCode(self);
-    u32 startCode = (u32)PeekIpuBits(self, 32);
-    if (startCode - MPEG_START_SLICE_FIRST >= MPEG_START_SLICE_LAST - MPEG_START_SLICE_FIRST + 1) {
+    u32 startCode = PeekIpuBits(self, 32);
+    if (startCode < MPEG_START_SLICE_FIRST || startCode > MPEG_START_SLICE_LAST) {
         ReportMpegErrorFormat(self, "slice_start_code(0x%08x) out of range", startCode);
         return SLICE_STATUS_ABORT;
     }
@@ -284,17 +284,15 @@ s32 DecodeSliceMacroblocks(MpegDecoder* self, s32 count)
     MpegMotionVector vectors[4];
     s32 select[4];
     s32 dualPrime[4];
-    s32 index, pending, type, motionType, dctType;
-    index = 0;
-    pending = 0;
+    s32 index = 0;
+    s32 pending = 0;
+    s32 type, motionType, dctType;
     s32 status = ReadSliceStart(self, count, &index, &pending, vectors);
     if (status != SLICE_STATUS_DONE) {
         return status;
     }
     self->errored = 0;
     for (;;) {
-        // pending counts the macroblocks of the last address increment: skipped ones, then a coded one.
-        // 23 zero bits end the slice.
         if (index >= count) {
             return SLICE_STATUS_DONE;
         }
@@ -302,12 +300,10 @@ s32 DecodeSliceMacroblocks(MpegDecoder* self, s32 count)
         if (WaitIpuDecodeDone(self) == 0) {
             return SLICE_STATUS_ABORT;
         }
+        // pending counts the macroblocks of the last address increment: skipped ones, then a coded one.
         if (pending == 0) {
-            if (PeekIpuBits(self, 23) == 0) {
-                self->errored = 0;
-                return SLICE_STATUS_SLICE_END;
-            }
-            if (self->errored != 0) {
+            // 23 zero bits end the slice.
+            if (PeekIpuBits(self, 23) == 0 || self->errored != 0) {
                 self->errored = 0;
                 return SLICE_STATUS_SLICE_END;
             }
@@ -317,6 +313,7 @@ s32 DecodeSliceMacroblocks(MpegDecoder* self, s32 count)
                 return SLICE_STATUS_ERROR;
             }
         }
+        // Never true: index was tested above.
         if (index >= count) {
             ReportMpegError(self, "Too many macroblocks in picture");
             return SLICE_STATUS_ABORT;
@@ -330,11 +327,11 @@ s32 DecodeSliceMacroblocks(MpegDecoder* self, s32 count)
             self->errored = 0;
             return SLICE_STATUS_ABORT;
         }
-        // Finish the other macroblock while this one's prediction and blocks are on their way.
         if (PrepareMacroblockPrediction(self, index, pending, type, motionType, vectors, select, dualPrime) == 0) {
             self->errored = 0;
             return SLICE_STATUS_ABORT;
         }
+        // Finish the other macroblock while this one's prediction and blocks are on their way.
         if (index != 0) {
             FinishMacroblock(self, self->currentMacroblock ^ 1);
         }
