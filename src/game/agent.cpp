@@ -1927,6 +1927,7 @@ void ComputeAgentContactMaterial(Agent* self, BodyContact* out, s32 side)
 }
 
 // While the agent is down, sets the limit on the friction of level ground to 0 in the velocity solve.
+// Bug: does not turn the normal to the agent's side of the contact, so ground that is end 0 keeps its friction.
 void ClampAgentContactLimit(Agent* self, s32 flags, ActiveSetItem* item)
 {
     ClampCharacterContactLimit(self, flags, item);

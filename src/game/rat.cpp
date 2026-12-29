@@ -328,6 +328,8 @@ void UpdateRat(Rat* self, f32 dt)
 }
 
 // Sets the rat's grip on the ground, which is firmer when it is not wandering.
+// Bug: does not turn the normal to the rat's side of the contact, as ResolveRatContact does. When the rat is end 1,
+// it gets this grip on what lies on top of it, and not on the ground.
 void ComputeRatContactMaterial(Rat* self, BodyContact* contact)
 {
     if (Vu0::ToFloat(Vu0::Dot(Vu0::Q(g_unitZVector), Vu0::Q(contact->normal))) > FLOOR_MIN_NORMAL_Z) {
