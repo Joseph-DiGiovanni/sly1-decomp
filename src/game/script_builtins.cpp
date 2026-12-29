@@ -2370,8 +2370,8 @@ ScriptValue StartScriptSound(s32 count, ScriptValue* args, ScriptScope* scope)
 }
 
 // (stop-sound sound)
-// Bug: a sound that has ended gave its record back. Stopping it then puts the record in the pool twice, or stops
-// whatever sound has taken the record since.
+// Bug: a sound that has ended gave its record back. Stopping it then empties the world's list of playing sounds and
+// puts the record in the pool twice, or stops whatever sound has taken the record since.
 ScriptValue StopScriptSound(s32 count, ScriptValue* args, ScriptScope* scope)
 {
     ScriptValue result;
