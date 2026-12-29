@@ -5,7 +5,7 @@
 #include "functions/round_down.h"
 #include "functions/scale_by_power_of_two.h"
 
-/* How many digits of 2/pi past the first the product needs. */
+/* How many digits of 2/pi past the first the product needs, by the precision. */
 static const s32 g_termsForPrecision[] = { 4, 7, 9 };
 
 /* pi/2 in parts of 8 bits or so. */
@@ -21,14 +21,15 @@ static const f32 g_digitBase = 2.5600000000e+02f;
 static const f32 g_invDigitBase = 3.9062500000e-03f;
 
 /* ReduceByHalfPi for an angle given as digits of 8 bits, the first scaled by 2^exponent: it multiplies
- * them by the digits of 2/pi that matter to the result, and then by pi/2. precision is the number of parts
- * less one. Returns the number of multiples taken off, modulo 8. */
+ * them by the digits of 2/pi that matter to the result, and then by pi/2. A precision of 0 gives one part,
+ * 1 and 2 give two, and 3 three, but g_termsForPrecision ends at 2, the only one used. Returns the number of
+ * multiples taken off, modulo 8. */
 s32 ReduceLargeByHalfPi(f32* digits, f32* parts, s32 exponent, s32 digitCount, s32 precision, const s32* twoOverPi)
 {
     s32 lastTerm, lastDigit, firstIndex, termCount, carry, quadrant, productDigits[20], i, j, k, limit, digitExp, roundState;
     f32 value, sum, tableDigits[20], products[20], terms[20];
 
-    /* The first digit of 2/pi that matters, and the exponent of the product's lowest digit. */
+    /* The first digit of 2/pi that matters, and the exponent of the product's first term. */
     firstIndex = (exponent - 3) / 8;
     if (firstIndex < 0) {
         firstIndex = 0;
