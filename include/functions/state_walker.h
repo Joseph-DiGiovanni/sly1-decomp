@@ -19,7 +19,7 @@ StateWalker* CreateStateWalker(StateGraph* self, BaseObject* object, s32 startKe
 StateWalker* FindStateWalkerForObject(StateGraph* self, BaseObject* object);
 s32 FindGraphStateIndex(StateGraph* self, s32 key);
 s32 FindGraphStateIndexOrZero(StateGraph* self, s32 key);
-u32 GetGraphStateKey(StateGraph* self, s32 index);
+s32 GetGraphStateKey(StateGraph* self, s32 index);
 void DestroyStateWalker(StateWalker* self);
 void SetStateWalkerTarget(StateWalker* self, s32 key);
 void GetStateWalkerTargetKey(StateWalker* self, s32* out);

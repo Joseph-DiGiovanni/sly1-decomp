@@ -158,7 +158,7 @@ s32 FindGraphStateIndexOrZero(StateGraph* self, s32 key)
 }
 
 // Returns the key of the graph's state with an index.
-u32 GetGraphStateKey(StateGraph* self, s32 index)
+s32 GetGraphStateKey(StateGraph* self, s32 index)
 {
     return self->states[index].key;
 }
