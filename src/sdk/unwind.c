@@ -20,7 +20,7 @@ typedef struct CommonRecord {
 typedef struct CommonInfo {
     char* augmentation;             /* "", "eh" or "z...": which other fields the record has */
     void* handlerTable;
-    s32 codeAlign;                  /* what the instructions' distances and offsets are multiples of */
+    u32 codeAlign;                  /* what the instructions' distances and offsets are multiples of */
     s32 dataAlign;
     u32 returnRegister;
     s32 reserved[3];
@@ -353,7 +353,7 @@ u8* ParseCommonFrameRecord(FrameDesc* desc, CommonInfo* info)
     } else {
         info->handlerTable = NULL;
     }
-    cursor = ReadUnsignedLeb128(cursor, (u32*)&info->codeAlign);
+    cursor = ReadUnsignedLeb128(cursor, &info->codeAlign);
     cursor = ReadSignedLeb128(cursor, &info->dataAlign);
     info->returnRegister = *cursor++;
     if (info->augmentation[0] == 'z') {
@@ -506,7 +506,7 @@ UnwindState* FindFrameUnwindState(void* target, UnwindState* out)
     CommonRecord* common;
     u8* insn;
     u8* end;
-    void* pc;
+    u32 pc;
     CommonInfo info;
     UnwindWork work;
 
@@ -538,9 +538,9 @@ UnwindState* FindFrameUnwindState(void* target, UnwindState* out)
         insn += length;
     }
     end = (u8*)desc + desc->length + FRAME_LENGTH_SIZE;
-    pc = desc->codeStart;
-    while (insn < end && pc <= target) {
-        insn = RunUnwindInstruction(insn, &work, &info, (u32*)&pc);
+    pc = (u32)desc->codeStart;
+    while (insn < end && pc <= (u32)target) {
+        insn = RunUnwindInstruction(insn, &work, &info, &pc);
     }
 
     *out = work.state;
