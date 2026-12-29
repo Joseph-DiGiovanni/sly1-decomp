@@ -1163,8 +1163,8 @@ void InitBlastEffect(Effect* self, const Vec4* pos, f32 size, Collider* target)
 void UpdateBlastEffect(Effect* self, f32 dt)
 {
     UpdateEffect(self, dt);
-    f32 sinceSpawn = g_gameClock.time - self->start - BLAST_SMOKE_DELAY;
-    if (sinceSpawn >= 0.0f && sinceSpawn < dt) {
+    f32 sinceSmokeDue = g_gameClock.time - self->start - BLAST_SMOKE_DELAY;
+    if (sinceSmokeDue >= 0.0f && sinceSmokeDue < dt) {
         // The size the blast was given: g_blastEffectSizeCurve scales it by -1 in the curve's last coefficient.
         f32 size = -self->sizeCurve.c[2];
         Effect* smoke = CreateEffect(EFFECT_KIND_SMOKE, NULL);
