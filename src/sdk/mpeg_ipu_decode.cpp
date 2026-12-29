@@ -11,7 +11,6 @@
 #include "functions/system_calls.h"
 #include "functions/text_format.h"
 #include "functions/mpeg_ipu_decode.h"
-#include "functions/multiply.h"
 #include "kernel_calls.h"
 #include "functions/iop_reset.h"
 
@@ -1202,37 +1201,15 @@ s32 SignalPictureReady(MpegDecoder* self)
 // Works out an output picture's time stamps and flags (MpegPictureInfo).
 void FillPictureOutputInfo(MpegDecoder* self, MpegPicture* picture, s64* pts, s64* dts, s64* flags)
 {
-    s32 fields;
-    s32 roundingTick;
-    s32 oddFields;
-    s32 roundingCount;
-    s32 lastPts;
-    s64 value;
-    s64 lastFields;
-
     // With running time stamps, a picture without one gets the last one plus how long the last picture
     // is shown, half a frame a field.
-    if (self->runningTimeStamps != 0) {
-        value = picture->pts;
-        if (value >= 0) {
-            *pts = value;
-        } else {
-            lastPts = self->lastPts;
-            if (lastPts < 0) {
-                *pts = value;
-            } else {
-                lastFields = self->lastFieldUnits;
-                fields = (s32)lastFields;
-                oddFields = fields & 1;
-                value = MultiplySigned64(oddFields, self->frameDuration & 1);
-                roundingCount = self->halfTickCount;
-                value = MultiplySigned64(value, roundingCount & 1);
-                roundingTick = (s32)value;
-                *pts = (s64)(lastPts + ((s32)(MultiplySigned64(self->frameDuration, fields) >> 1) + roundingTick));
-                if (MultiplySigned64(oddFields, self->frameDuration & 1)) {
-                    self->halfTickCount = roundingCount + 1;
-                }
-            }
+    if (self->runningTimeStamps != 0 && picture->pts < 0 && self->lastPts >= 0) {
+        s32 fields = self->lastFieldUnits;
+        s32 roundingTick = (fields & 1) * (self->frameDuration & 1) * (self->halfTickCount & 1);
+        s32 shown = ((self->frameDuration * fields) >> 1) + roundingTick;
+        *pts = self->lastPts + shown;
+        if ((fields & 1) * (self->frameDuration & 1) != 0) {
+            self->halfTickCount++;
         }
     } else {
         *pts = picture->pts;
