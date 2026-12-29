@@ -4,6 +4,7 @@
 #include "float_bits.h"
 #include "functions/square_root_kernel.h"
 
+/* Neither is used. */
 static const f32 g_one = 1.0f;
 static const f32 g_tenToMinus30 = 1.0e-30f;
 

@@ -7,7 +7,7 @@
 #include "functions/reduce_by_half_pi.h"
 #include "functions/sine_kernel.h"
 
-static const f32 g_one = 1.0f;
+static const f32 g_one = 1.0f;      /* not used */
 
 /* The angle is in radians; NaN for an infinite one. */
 f32 Cosine(f32 x)
