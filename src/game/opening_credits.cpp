@@ -14,17 +14,12 @@
 #include "functions/screen_element_set.h"
 #include "scalar_math.h"
 
-// The shortest time a line holds: one frame.
+// The shortest time a line holds, one frame, and the scale of the lines' text.
 #ifdef VERSION_EU
 #define OPENING_CREDITS_MIN_HOLD (1.0f / 50.0f)
-#else
-#define OPENING_CREDITS_MIN_HOLD (1.0f / 60.0f)
-#endif
-
-// The scale of the lines' text.
-#ifdef VERSION_EU
 #define OPENING_CREDITS_TEXT_SCALE 0.5f
 #else
+#define OPENING_CREDITS_MIN_HOLD (1.0f / 60.0f)
 #define OPENING_CREDITS_TEXT_SCALE 0.8f
 #endif
 // The seconds a line takes to slide in, and to slide out.
