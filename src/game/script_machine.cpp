@@ -578,9 +578,7 @@ void AddScriptRootBindingList(ScriptCollector* self, ScriptBindingList* list)
     self->rootBindingLists[self->rootBindingListCount++] = list;
 }
 
-// The stacks of a collection: what is marked but whose contents are not yet.
-// Bug: nothing checks the room, so lists past SCRIPT_MARKED_LIST_CAPACITY and closures past
-// SCRIPT_MARKED_CLOSURE_CAPACITY are written past their stacks. Fewer scopes exist than their stack holds.
+// The stacks hold marked values whose contents are still to be marked. Fewer scopes exist than their stack holds.
 void PushMarkedScope(ScriptCollector* self, ScriptScope* scope)
 {
     self->scopes[self->scopeCount++] = scope;
@@ -594,6 +592,8 @@ ScriptScope* PopMarkedScope(ScriptCollector* self)
     return NULL;
 }
 
+// Bug: nothing checks the room, here or in PushMarkedClosure, so lists past SCRIPT_MARKED_LIST_CAPACITY and closures
+// past SCRIPT_MARKED_CLOSURE_CAPACITY are written past their stacks.
 void PushMarkedList(ScriptCollector* self, ScriptCell* list)
 {
     self->lists[self->listCount++] = list;
