@@ -31,7 +31,7 @@ struct ObjectEvent {
 
     void Clear()
     {
-        FillMemory(this, 0, (s32)sizeof(*this));
+        FillMemory(this, 0, sizeof(*this));
     }
 };
 

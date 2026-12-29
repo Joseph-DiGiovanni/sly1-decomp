@@ -22,7 +22,7 @@ inline s32 ClampInt(s32 v, s32 lo, s32 hi)
     if (v < lo) {
         return lo;
     }
-    if (hi < v) {
+    if (v > hi) {
         return hi;
     }
     return v;
@@ -31,10 +31,12 @@ inline s32 ClampInt(s32 v, s32 lo, s32 hi)
 // The same for floats.
 inline f32 ClampBetween(f32 v, f32 lo, f32 hi)
 {
-    if (v < lo)
+    if (v < lo) {
         return lo;
-    if (hi < v)
+    }
+    if (v > hi) {
         return hi;
+    }
     return v;
 }
 

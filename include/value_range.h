@@ -24,7 +24,7 @@ struct ValueRange {
         f32 r;
         if (v < l) {
             r = l;
-        } else if (h < v) {
+        } else if (v > h) {
             r = h;
         } else {
             r = v;
@@ -39,7 +39,7 @@ struct ValueRange {
         f32 h = hi;
         if (v < l) {
             v = l;
-        } else if (h < v) {
+        } else if (v > h) {
             v = h;
         }
         return v;

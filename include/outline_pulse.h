@@ -14,9 +14,9 @@
 inline void BlendOutlineColor(Rgba* outline, const Rgba& color, f32 weight)
 {
     f32 rest = 1.0f - weight;
-    outline->r = (u8)(rest * g_defaultOutlineColor.r + weight * color.r);
-    outline->g = (u8)(rest * g_defaultOutlineColor.g + weight * color.g);
-    outline->b = (u8)(rest * g_defaultOutlineColor.b + weight * color.b);
+    outline->r = rest * g_defaultOutlineColor.r + weight * color.r;
+    outline->g = rest * g_defaultOutlineColor.g + weight * color.g;
+    outline->b = rest * g_defaultOutlineColor.b + weight * color.b;
     outline->a = g_defaultOutlineColor.a;
 }
 
