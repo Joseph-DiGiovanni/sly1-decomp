@@ -33,7 +33,7 @@ struct IopCommandReply {
 // The bank load service's reply: IOP_RESULT_PENDING until the IOP writes the bank's handle.
 struct IopRpcResult { u32 result; } __attribute__((aligned(64)));
 
-// The packet the IOP shares with the EE, about the disc read it runs, for the EE or for a sound bank.
+// What the IOP tells the EE about the disc read it is running, whether for the game or to load a sound bank.
 struct IopSharedPacket {
     s32 busy;           // set by the EE for its read, by the IOP for a bank's; the IOP clears it when the read is done
     u8 reserved[12];
@@ -120,9 +120,9 @@ enum IopCommandId {
 #define IOP_REPLY_TABLE_WORDS 272
 // The error LoadSoundBankAtLocation records when the remote call fails.
 #define SOUND_BANK_ERROR_RPC_FAILED 0x106
-// What the game takes for an octave in a voice's pitch, whose units are 128ths of a semitone, and the speed
-// ConvertSpeedToPitchOffset takes for sound's.
-// Bug: an octave is 1536 of them, so each octave asked for falls a tenth of a semitone short.
+// The game's octave in the units of a voice's pitch, 128ths of a semitone, and the speed of sound
+// (ConvertSpeedToPitchOffset).
+// Bug: an octave is 1536 units, so each octave asked for falls a tenth of a semitone short.
 #define PITCH_UNITS_PER_OCTAVE 1524
 #define SPEED_OF_SOUND_MPH 741
 // The bytes of g_iopCommandReply a single command's call takes back: the marker, the result and
@@ -206,7 +206,7 @@ s32 g_iopDebugPrintsOff;
 #define PRINT_IOP_DEBUG(args...) PrintFormatted(args)
 #endif
 
-// Sets up the tables of the two buffers' parts. One command buffer fills while the other is with the IOP.
+// Points the tables at the two command buffers and what belongs to each. One buffer fills while the IOP has the other.
 static inline void SetUpCommandBuffers(void)
 {
     g_iopCommandBuffers[0] = &g_iopCommandBuffer0;
@@ -217,7 +217,7 @@ static inline void SetUpCommandBuffers(void)
     g_iopCallbackTables[1] = g_iopCallbackTable1;
 }
 
-// Empties both command buffers and the shared packet.
+// Empties both command buffers and clears the shared packet.
 static inline void ClearCommandBuffers(void)
 {
     g_iopSharedPacket.busy = 0;
@@ -228,7 +228,7 @@ static inline void ClearCommandBuffers(void)
     g_iopSharedPacket.result = 0;
 }
 
-// Starts without a sound bank load or a callback for one.
+// Clears the state of the sound bank load: none is running, and no callback waits for one.
 static inline void ResetSoundBankLoad(void)
 {
     g_soundBankLoadBusy = 0;
@@ -300,8 +300,8 @@ void InitIopCommandChannels(void)
 }
 #endif
 
-// Calls back for each command of the buffer sent last, the one not being filled. The single command's branch is
-// never taken.
+// Runs the callbacks of the commands in the buffer sent last, the one not being filled. The first branch, for the
+// callback of a single command, is never taken.
 // Bug: the reply to a command sent at once also comes here, and runs that buffer's callbacks a second time.
 static inline void RunIopReplyCallbacks(void)
 {
@@ -442,7 +442,7 @@ extern const char g_mmdLoadByLocCbInProgressMessage[] = "snd_MMDLoadByLoc_CB: Lo
 extern const char g_mmdLoadByLocCbCdBusyMessage[] = "snd_MMDLoadByLoc_CB: CD BUSY!\n";
 #endif
 
-// One turn of waiting for a service's call in flight to end: serves the IOP's other traffic.
+// Services the IOP's other traffic once, for a loop that waits for a remote call to end.
 static inline void ServeIopDuringCall(void)
 {
     PRINT_IOP_DEBUG(g_rpcCollisionMessage);
@@ -450,7 +450,7 @@ static inline void ServeIopDuringCall(void)
     SyncCache(CACHE_WRITE_BACK_DATA);
 }
 
-// Waits for the bank load service's call in flight to end.
+// Waits until the last call to the bank load service has ended.
 static inline void WaitForBankLoadCall(void)
 {
     while (IsRemoteCallPending(&g_iopBankLoadRpc)) {
@@ -715,7 +715,7 @@ void SendIopSoundLevel(s32 level)
     QueueIopCommand(IOP_CMD_SET_SOUND_LEVEL, sizeof(level), &level, NULL, 0);
 }
 
-// Waits for the command service's call in flight to end.
+// Waits until the last call to the command service has ended.
 static inline void WaitForCommandCall(void)
 {
     while (IsRemoteCallPending(&g_iopCommandRpc)) {
