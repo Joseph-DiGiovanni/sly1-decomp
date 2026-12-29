@@ -457,6 +457,18 @@ void FillPolylineLengths(PathCurve* self)
     MeasurePolylineLength(self->count, self->points, self->lengths);
 }
 
+// Writes the time and the arc length a fraction of the way through a segment, each when given.
+static inline void StorePolylineTimeAndLength(PathCurve* self, const s32& segment, const f32& fraction, f32* outTime,
+                                              f32* outLength)
+{
+    if (outLength) {
+        *outLength = InterpolateKeys(fraction, self->lengths, segment);
+    }
+    if (outTime) {
+        *outTime = InterpolateKeys(fraction, self->times, segment);
+    }
+}
+
 // The point of the curve nearest pos (FindNearestPolylineSegment), with its time and arc length.
 void FindPolylineNearestPoint(PathCurve* self, Vec4* pos, VectorConstraint* anchor, Vec4* outPos, Vec4* outDir,
                               f32* outTime, f32* outLength)
@@ -464,12 +476,7 @@ void FindPolylineNearestPoint(PathCurve* self, Vec4* pos, VectorConstraint* anch
     s32 segment;
     f32 fraction;
     FindNearestPolylineSegment(pos, anchor, self->count, self->points, outPos, outDir, &segment, &fraction);
-    if (outLength) {
-        *outLength = InterpolateKeys(fraction, self->lengths, segment);
-    }
-    if (outTime) {
-        *outTime = InterpolateKeys(fraction, self->times, segment);
-    }
+    StorePolylineTimeAndLength(self, segment, fraction, outTime, outLength);
 }
 
 // The point of the curve nearest pos, looking outward from the segment that holds a time.
@@ -480,12 +487,7 @@ void FindPolylineNearestPointNearTime(PathCurve* self, Vec4* pos, f32 time, Vect
     s32 segment;
     f32 fraction;
     WalkToNearestPolylineSegment(pos, anchor, self->count, self->points, start, self->wrap, outPos, outDir, &segment, &fraction);
-    if (outLength) {
-        *outLength = InterpolateKeys(fraction, self->lengths, segment);
-    }
-    if (outTime) {
-        *outTime = InterpolateKeys(fraction, self->times, segment);
-    }
+    StorePolylineTimeAndLength(self, segment, fraction, outTime, outLength);
 }
 
 // The same from the segment that holds an arc length.
@@ -496,12 +498,7 @@ void FindPolylineNearestPointNearLength(PathCurve* self, Vec4* pos, f32 length, 
     s32 segment;
     f32 fraction;
     WalkToNearestPolylineSegment(pos, anchor, self->count, self->points, start, self->wrap, outPos, outDir, &segment, &fraction);
-    if (outLength) {
-        *outLength = InterpolateKeys(fraction, self->lengths, segment);
-    }
-    if (outTime) {
-        *outTime = InterpolateKeys(fraction, self->times, segment);
-    }
+    StorePolylineTimeAndLength(self, segment, fraction, outTime, outLength);
 }
 
 // Reads the spline from the level stream: the wrap flag, the count, then each key's time, point and in and
