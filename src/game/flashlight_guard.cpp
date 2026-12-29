@@ -112,7 +112,8 @@ void ResolveFlashlightGuardLinks(FlashlightGuard* self)
 // Sets what the guard looks at in a state.
 void SetFlashlightGuardLookTargetId(FlashlightGuard* self, s32 state, s32 id)
 {
-    IsAgentStateIndex(state); // Bug: the answer is ignored, so any other state writes outside stateLookTargets.
+    // Bug: the answer is ignored, so a state out of range writes outside stateLookTargets.
+    IsAgentStateIndex(state);
     self->stateLookTargets[state].id = id;
 }
 
