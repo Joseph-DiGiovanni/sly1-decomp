@@ -620,8 +620,7 @@ void DrawHideoutCaption(HideoutCaption* self)
 
     DrawFadedElementFrame(self, &layout);
     // The text pulses between 0.9 and 1 of its scale.
-    f32 pulse = GetMenuPulse();
-    f32 scale = self->scale * Lerp(pulse, 0.9f, 1.0f);
+    f32 scale = self->scale * Lerp(GetMenuPulse(), 0.9f, 1.0f);
     PushUniformFontScale(self->font, scale);
     GameTextReader reader(self->text, self->font);
     DrawMenuText(&reader, &layout, NULL, &g_gsPacketWriter);
@@ -769,17 +768,16 @@ void DrawMovieSelector(MovieSelector* self)
     layout.h = 0;
     AlignText(&layout, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER);
     for (s32 row = 0; row < MOVIE_GRID_SIDE; row++) {
-        f32 y = firstRowY + (f32)row * rowPitch;
+        f32 y = firstRowY + row * rowPitch;
         for (s32 column = 0; column < MOVIE_GRID_SIDE; column++) {
-            f32 x = firstColumnX + (f32)column * columnPitch;
+            f32 x = firstColumnX + column * columnPitch;
             s32 movie = row * MOVIE_GRID_SIDE + column;
             char letter[2] = { IsMovieUnlocked(movie) ? 'a' + movie : '_', 0 };
             layout.x = x;
             layout.y = y;
             f32 factor = 1.0f;
             if (movie == self->cursor) {
-                f32 pulse = GetMenuPulse();
-                factor = 1.0f + (1.0f - pulse) * 0.1f;
+                factor = 1.0f + (1.0f - GetMenuPulse()) * 0.1f;
             }
             f32 scale = self->blend * (factor * MOVIE_CELL_SCALE);
             PushUniformFontScale(cellFont, scale);
