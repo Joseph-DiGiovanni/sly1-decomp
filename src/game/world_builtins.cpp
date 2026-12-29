@@ -77,11 +77,11 @@ s32 IsSprintBeaten(void* unused, s32 levelId)
     return GetLevelProgressFlags(levelId) & LEVEL_FLAG_SPRINT;
 }
 
-// Returns whether a goal of a level is unlocked: the level has it (has: its goals), and the goals it needs are done.
-// Bug: looks at what is done in the current level, not in the one whose goals has holds.
-static inline s32 IsGoalUnlocked(u32 has, u32 goal, u32 needed)
+// Whether a goal is unlocked in a level with these goals: the goal is one of them, and the ones it needs are done.
+// Bug: looks at what is done in the current level, even when the goals are another level's.
+static inline s32 IsGoalUnlocked(u32 goals, u32 goal, u32 needed)
 {
-    return (has & goal) && (needed & g_currentLevel->flags) == needed;
+    return (goals & goal) && (needed & g_currentLevel->flags) == needed;
 }
 
 // Script method: whether the key of the level with the id is unlocked. A level's goals come in order: the
@@ -89,22 +89,22 @@ static inline s32 IsGoalUnlocked(u32 has, u32 goal, u32 needed)
 // level has is done.
 s32 IsKeyUnlocked(void* unused, s32 levelId)
 {
-    u32 has = GetLevelGoals(levelId);
-    return IsGoalUnlocked(has, LEVEL_FLAG_KEY, LEVEL_FLAG_VISITED);
+    u32 goals = GetLevelGoals(levelId);
+    return IsGoalUnlocked(goals, LEVEL_FLAG_KEY, LEVEL_FLAG_VISITED);
 }
 
 // Script method: whether the vault of the level with the id is unlocked.
 s32 IsVaultUnlocked(void* unused, s32 levelId)
 {
-    u32 has = GetLevelGoals(levelId);
-    return IsGoalUnlocked(has, LEVEL_FLAG_VAULT, has & (LEVEL_FLAG_VISITED | LEVEL_FLAG_KEY));
+    u32 goals = GetLevelGoals(levelId);
+    return IsGoalUnlocked(goals, LEVEL_FLAG_VAULT, goals & (LEVEL_FLAG_VISITED | LEVEL_FLAG_KEY));
 }
 
 // Script method: whether the Master Thief Sprint of the level with the id is unlocked.
 s32 IsSprintUnlocked(void* unused, s32 levelId)
 {
-    u32 has = GetLevelGoals(levelId);
-    return IsGoalUnlocked(has, LEVEL_FLAG_SPRINT, has & (LEVEL_FLAG_VISITED | LEVEL_FLAG_KEY | LEVEL_FLAG_VAULT));
+    u32 goals = GetLevelGoals(levelId);
+    return IsGoalUnlocked(goals, LEVEL_FLAG_SPRINT, goals & (LEVEL_FLAG_VISITED | LEVEL_FLAG_KEY | LEVEL_FLAG_VAULT));
 }
 
 // Script method: keeps a value under a key in a level's record of the save. A level has room for
