@@ -406,15 +406,14 @@ void UpdateMuggshotBossState(MuggshotBoss* self)
         f32 turn = fabsf(WrapAngle(facing - self->heading));
         f32 turnScale = g_unitRange.Limit(g_muggshotBossTurnBlendCurve.Eval(turn));
         SetGaitBlendFromStick(self->heading, pace * turnScale, self, self->gaitClips, self->gaitBlend);
-        // A foot is down in its curve's first key range.
         PositionCurve* curve = FindAnimationTrackForObject(self->gaitBlend, self->leftFoot)->pos;
-        BlendSequence* ranges = ((BlendedPositionCurve*)curve)->sequence;
+        BlendSequence* phases = ((BlendedPositionCurve*)curve)->sequence;
         s32 leftFootDown = FindCyclicRangeIndex(self->statePlayer->time, self->gaitBlend->length,
-                                                ranges->rangeCount, ranges->ranges, NULL) == 0;
+                                                phases->rangeCount, phases->ranges, NULL) == FOOT_PHASE_PLANTED;
         curve = FindAnimationTrackForObject(self->gaitBlend, self->rightFoot)->pos;
-        ranges = ((BlendedPositionCurve*)curve)->sequence;
+        phases = ((BlendedPositionCurve*)curve)->sequence;
         s32 rightFootDown = FindCyclicRangeIndex(self->statePlayer->time, self->gaitBlend->length,
-                                                 ranges->rangeCount, ranges->ranges, NULL) == 0;
+                                                 phases->rangeCount, phases->ranges, NULL) == FOOT_PHASE_PLANTED;
         if (leftFootDown && self->leftFootDown == 0) {
             PlayMuggshotFootfall();
         }
