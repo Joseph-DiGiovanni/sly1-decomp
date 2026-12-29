@@ -266,6 +266,7 @@ void UpdateVehicleSound(Vehicle* self, f32 dt)
     f32 forwardSpeed = Vu0::ToFloat(Vu0::Dot(Vu0::Vec::Of(self->velocity), Vu0::Vec::Of(self->worldRot.r[0])));
     f32 forwardFraction = ClampBetween(forwardSpeed / g_engineSoundFullSpeed, 0.0f, 1.0f);
     f32 mix = g_engineSoundMixRange.Limit(g_engineSoundMixCurve.Eval(self->wheelLoad));
+    // From here on mix is the speed the engine sounds at, as a share of g_engineSoundFullSpeed.
     mix = (1.0f - mix) * forwardFraction + mix * g_engineSoundBoost * self->soundSpeed;
     SetSoundPitch(self->engineIdleSound, g_engineIdlePitchCurve.Eval(mix) + self->engineIdlePitchOffset);
     SetSoundVolume(self->engineIdleSound, g_engineIdleVolumeRange.Limit(g_engineIdleVolumeCurve.Eval(mix)));
