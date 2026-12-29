@@ -17,14 +17,14 @@
 /* A slot of a port. */
 typedef struct PadSlot {
     u8* buffer;             /* its two frames (PadFrame) */
-    u32* dma;               /* its DMA words (PadDmaWord), */
-    u32* iopBuffer;         /* where they go in the IOP's memory, */
-    s32 dmaId;              /* and their last transfer, 0 for none */
+    u32* dma;               /* its DMA words (PadDmaWord) */
+    u32* iopBuffer;         /* where the DMA words go in the IOP's memory */
+    s32 dmaId;              /* the last transfer of the DMA words, 0 for none */
     s32 open;
     s32 unused[2];
 } PadSlot;
 
-/* What the IOP's pad module tells of a slot. It writes the two frames of a slot's buffer in turn. */
+/* What the IOP's pad module reports about a slot. It writes a slot's two frames in turn. */
 typedef struct PadFrame {
     u8 report[32];            /* the controller's last report */
     u8 unused0[16];
@@ -35,7 +35,7 @@ typedef struct PadFrame {
     s32 size;                 /* the report's size, in bytes */
     u8 infoLevel;             /* how much of the controller is known (PadInfoLevel) */
     u8 typeByte;              /* its type in the high nibble */
-    u8 maskLevel;             /* the same for its report mask */
+    u8 maskLevel;             /* PAD_INFO_LEVEL_FULL once its report mask is known */
     u8 unused2;
     u8 modeCount;             /* the entries of modeIds */
     u8 currentMode;           /* the index of the mode the controller is in */
@@ -52,12 +52,12 @@ typedef char check_PadFrame[sizeof(PadFrame) == 0x80 ? 1 : -1];
 /* How much the pad module has learned of a controller. */
 enum PadInfoLevel {
     PAD_INFO_LEVEL_TYPE = 1,  /* only its type: its modes are 0 */
-    PAD_INFO_LEVEL_FULL = 2,  /* and more: its modes and actuators too */
+    PAD_INFO_LEVEL_FULL = 2,  /* its modes and actuators too */
 };
 
 /* The commands of the IOP's pad module. */
 enum PadModuleCommand {
-    PAD_COMMAND_OPEN = 1,           /* opens a port's slot on a frame buffer */
+    PAD_COMMAND_OPEN = 1,           /* opens a port's slot and says where to write its frames */
     PAD_COMMAND_SET_MODE = 6,       /* puts the controller in a mode */
     PAD_COMMAND_SET_ACTUATORS = 8,  /* tells the controller which bytes drive its actuators */
     PAD_COMMAND_SET_MASK = 10,      /* tells the controller which bytes to report */
@@ -76,8 +76,8 @@ enum PadModuleCommand {
 #define PAD_CALL_REQUEST 1
 /* PadFrame::typeByte while the type is not known. */
 #define PAD_TYPE_BYTE_UNKNOWN 0xF3
-/* A DualShock 2's report mask, a bit for each byte it can report: the two button bytes, the four of the
- * sticks and the twelve pressures; and the mask of its twelve pressures, as it is requested. */
+/* A DualShock 2's report mask has a bit for each byte it can report: the two button bytes, the four of the
+ * sticks and the twelve pressures. A request for the twelve pressures has a mask of its own. */
 #define PAD_REPORT_MASK_FULL 0x3FFFF
 #define PAD_REPORT_MASK_PRESSURES 0xFFF
 /* The size of a line of the EE's data cache, and an address's offset within one. */
@@ -148,17 +148,17 @@ static u8 g_padRequest[PAD_REQUEST_SIZE] __attribute__((aligned(64)));
 /* The busy-wait between two tries at binding a pad service. */
 #define PAD_BIND_RETRY_SPIN 0x10000
 
-/* Sends the pad module the request, which its reply overwrites; whether it went through. */
+/* Sends a request to the pad module, whose reply overwrites it. Returns whether the call went through. */
 static inline s32 SendPadRequest(void* request)
 {
     return CallRemoteService(g_padClients, PAD_CALL_REQUEST, REMOTE_CALL_WAIT, request, PAD_REQUEST_SIZE, request,
                              PAD_REQUEST_SIZE, NULL, NULL) >= 0;
 }
 
-/* Sends a slot's DMA words to the IOP, unless its last transfer is still running. */
+/* Sends a slot's DMA words to the IOP, unless its last transfer is still running. Returns whether it did. */
 s32 SendPadDma(s32 port, s32 slot)
 {
-    IopDmaTransfer transfers[16];
+    IopDmaTransfer transfers[16];   /* only the first is used */
     u32* dma = g_padSlots[port][slot].dma;
     u32* dst;
     s32 id;
@@ -193,7 +193,7 @@ s32 SendPadDma(s32 port, s32 slot)
 /* Unused. */
 const char g_padDmaInvalidMessage[] = "libpad: tPadDma Structure Invalid\n";
 
-/* Connects to the IOP's pad module, checks its version and resets it. */
+/* Connects to the IOP's pad module, checks its version and resets it. Returns 0 when that fails. */
 s32 InitPadLibrary(s32 mode)
 {
     s32 spin;
@@ -230,7 +230,7 @@ s32 InitPadLibrary(s32 mode)
     return ResetPadModule(mode);
 }
 
-/* Closes every slot and resets the pad module. */
+/* Closes every slot and resets the pad module. The mode is not used. */
 s32 ResetPadModule(s32 mode)
 {
     s32 i;
@@ -360,8 +360,8 @@ s32 GetPadRequestState(s32 port, s32 slot)
     return GetNewerPadFrame(port, slot)->requestState;
 }
 
-/* Tells of an actuator of a slot's controller what kind asks (PadActuatorInfo), or with index -1 how many
- * it has; 0 for what is not known. */
+/* Returns what `kind` asks for (PadActuatorInfo) about an actuator of a slot's controller, or for an index of
+ * -1 how many actuators it has. Returns 0 when that is not known. */
 s32 GetPadActuatorInfo(s32 port, s32 slot, s32 index, s32 kind)
 {
     PadFrame* frame;
@@ -397,8 +397,8 @@ s32 GetPadActuatorInfo(s32 port, s32 slot, s32 index, s32 kind)
     return 0;
 }
 
-/* Tells of the type and modes of a slot's controller what kind asks (PadModeInfo); 0 for what is not
- * known, or while a request runs. */
+/* Returns what `kind` asks for (PadModeInfo) about the type and modes of a slot's controller. Returns 0 when
+ * that is not known, or while a request runs. */
 s32 GetPadModeInfo(s32 port, s32 slot, s32 kind, s32 index)
 {
     PadFrame* frame;
@@ -444,8 +444,8 @@ s32 GetPadModeInfo(s32 port, s32 slot, s32 kind, s32 index)
     return 0;
 }
 
-/* Asks for a mode (PadMainMode) of a slot's controller. Returns 1 when the request is on its way, as do
- * the other requests below. */
+/* Asks the pad module to put a slot's controller in a mode (PadMainMode). Returns 1 when the request is on
+ * its way, as do the other requests below. */
 s32 RequestPadMode(s32 port, s32 slot, s32 mode, s32 lock)
 {
     PadModeRequest* request = (PadModeRequest*)g_padRequest;
@@ -487,7 +487,8 @@ s32 SetPadActuatorBytes(s32 port, s32 slot, u8* src)
     return 1;
 }
 
-/* Asks for the vibration bytes to drive the given actuators of a slot's controller. */
+/* Asks the pad module to assign the vibration bytes of a slot's controller: src gives each byte the actuator
+ * it drives. */
 s32 RequestPadActuatorMap(s32 port, s32 slot, u8* src)
 {
     PadActuatorMapRequest* request = (PadActuatorMapRequest*)g_padRequest;
@@ -529,7 +530,7 @@ s32 GetPadReportMask(s32 port, s32 slot)
     return frame->mask[0] + ((u64)frame->mask[1] << 8) + ((u64)frame->mask[2] << 16) + ((u64)frame->mask[3] << 24);
 }
 
-/* Asks for the bytes of a mask in the reports of a slot's controller. */
+/* Asks the pad module to have a slot's controller report the bytes of a mask. */
 s32 RequestPadReportMask(s32 port, s32 slot, s32 mask)
 {
     PadMaskRequest* request = (PadMaskRequest*)g_padRequest;
@@ -556,7 +557,7 @@ s32 SupportsPadPressure(s32 port, s32 slot)
     return GetPadReportMask(port, slot) == PAD_REPORT_MASK_FULL;
 }
 
-/* Asks for the buttons' pressures in the reports of a slot's controller. */
+/* Asks the pad module to have a slot's controller report the buttons' pressures. */
 s32 RequestPadPressure(s32 port, s32 slot)
 {
     if (g_padSlots[port][slot].open == 0) {
