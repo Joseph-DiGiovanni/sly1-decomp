@@ -405,8 +405,8 @@ void SteerAgentAlongPatrolClip(Agent* self)
     SetAgentFacingAngles(self, heading, pitch);
 }
 
-// Makes the player's decoy the agent's target if it sees one while its squad is not alerted. The agent drops the decoy
-// when that is gone, or if the squad is still not alerted at the next update.
+// Makes the player's decoy the agent's target if it sees the decoy while its squad is not alerted. At every later
+// update it drops the decoy if that is gone or the squad is not alerted.
 static inline void UpdateAgentDecoyTarget(Agent* self)
 {
     if (!self->decoyTarget) {
@@ -2093,7 +2093,7 @@ static inline void HitAttackContacts(Agent* self, PlacedObject* target)
             ev.attackMask = ATTACK_KIND_CANE;
             DeliverObjectEvent(&ev, 0, NULL);
         }
-        // The parts are done, as in RemoveAgentAttackParts
+        // Take the parts out of the world, as RemoveAgentAttackParts does
         for (i = 0; i < self->attackPartCount; i++) {
             self->attackParts[i].part->desc->removeFromParent(self->attackParts[i].part);
         }
