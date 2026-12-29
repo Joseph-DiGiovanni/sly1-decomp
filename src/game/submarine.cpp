@@ -378,10 +378,7 @@ void ResolveSubmarineContact(Submarine* self, BodyContact* contact, s32 index)
 // Makes the ground grip the submarine hard, so that it follows its drive.
 void ComputeSubmarineContactMaterial(Submarine* self, BodyContact* contact)
 {
-    if (HasSelfDrivenPoseSource(self)) {
-        return;
-    }
-    if (contact->normal.z > FLOOR_MIN_NORMAL_Z) {
+    if (!HasSelfDrivenPoseSource(self) && contact->normal.z > FLOOR_MIN_NORMAL_Z) {
         contact->friction = 20.0f;
     }
 }
