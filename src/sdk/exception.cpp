@@ -241,11 +241,7 @@ void ThrowTypeidError()
 s32 HasUncaughtException(void)
 {
     ThrownException* exception = ActiveException();
-    s32 uncaught = 0;
-    if (exception) {
-        uncaught = exception->caught == 0;
-    }
-    return uncaught;
+    return exception && !exception->caught;
 }
 
 // The name of the exception's type.
