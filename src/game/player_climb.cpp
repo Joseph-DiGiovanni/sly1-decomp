@@ -33,12 +33,10 @@
 #include "functions/global_tables.h"
 #include "libm.h"
 
-// Below this product of two unit directions they count as opposite.
-#define CLIMB_OPPOSITE_DOT -0.9f
-// The stick's level and the speed that count as none, and the seconds he takes to stop at the end of a climbable.
-#define CLIMB_IDLE_LEVEL 0.01f
-#define CLIMB_IDLE_SPEED 0.01f
-#define CLIMB_STOP_TIME 0.2f
+#define CLIMB_OPPOSITE_DOT -0.9f    // two unit directions with a smaller dot product count as opposite
+#define CLIMB_IDLE_LEVEL 0.01f      // the stick counts as let go up to this level
+#define CLIMB_IDLE_SPEED 0.01f      // he counts as standing still below this speed
+#define CLIMB_STOP_TIME 0.2f        // the seconds he takes to stop at the end of a climbable
 
 f32 g_climbFinishMargin = 35.0f;
 f32 g_climbStartMargin = 100.0f;
@@ -69,7 +67,7 @@ void CreatePlayerClimbBlend(Player* self)
     self->climbHandPoint.y = self->climbFootPoint.y = 0.0f;
 }
 
-// A probe's distance from the length asked for: none at first, then on either side, ever farther.
+// How far a probe is from the length asked for: the first is right there, the next ones ever farther to either side.
 static inline f32 GetProbeOffset(s32 probe)
 {
     if (probe & 1) {
@@ -78,10 +76,10 @@ static inline f32 GetProbeOffset(s32 probe)
     return (f32)probe * -g_climbFrameProbeStep;
 }
 
-// Finds the player's frame on a climbable at a length: z along the curve and x along its front axis, y and z turned
-// about when he climbs against it. The front axis is carried along from the curve's start by the shortest turn
-// between the two directions; a direction that is nearly opposite to the start's leaves that turn
-// undefined, so the nearest place where it is not is used instead.
+// Finds the player's frame on a climbable at a length along it: z along the curve and x along its front axis, with y
+// and z reversed when he climbs against the curve. The front axis is given at the curve's start and carried along by
+// the shortest turn between the two directions. Where the curve runs nearly opposite to its start that turn is
+// undefined, so the nearest place where it does not is used for it.
 void ComputeClimbFrameAt(Player* self, Climbable* climbable, Mat3* out, f32 length)
 {
     PathCurve* curve = climbable->curve;
@@ -168,8 +166,8 @@ static inline void GetClimbLimits(Player* self, PathCurve* curve, f32* start, f3
     }
 }
 
-// Moves the player along his climbable each frame, as the stick or a script asks (ClimbDrive). Under the stick he turns
-// head up on a steep stretch, and on a flatter one turns round once he has moved backward for a while.
+// Moves the player along his climbable each frame, as the stick or a script asks (ClimbDrive), and turns him round when
+// the stick has him face the wrong way.
 void ControlPlayerClimbing(Player* self, PadRecord* pad)
 {
     Climbable* climbable = self->climbable;
@@ -190,8 +188,8 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
     TransformPointBetweenFrames(climbable->parent, NULL, &aheadPoint, &aheadPoint);
     TransformPointBetweenFrames(climbable->parent, NULL, &behindPoint, &behindPoint);
     Vu0::Set(dir, Vu0::NormalizeOr(Vu0::Sub(Vu0::Q(aheadPoint), Vu0::Q(behindPoint)), Vu0::Q(g_unitZVector)));
-    // Under the stick he turns round to climb a steep stretch head up, or, on a flatter one, once he has moved
-    // backward for a while.
+    // Under the stick he turns round to be head up on a steep stretch or, on a flatter one, once he has moved backward
+    // for a while.
     if (self->climbDrive == CLIMB_DRIVE_STICK) {
         if (fabsf(dir.z) > g_climbSteepSlope) {
             if (dir.z > 0.0f) {
@@ -235,7 +233,7 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
     }
     Vu0::Set(dir, Vu0::Sub(Vu0::Q(aheadOnScreen), Vu0::Q(behindOnScreen)));
     FlattenDirection(dir, g_unitYVector);
-    // The way to climb and how hard, from 0 for the slow clip's speed to 1 for the fast one's: driven, or by the stick.
+    // Which way to climb and how hard, from 0 for the slow clip's speed to 1 for the fast one's.
     s32 subState;
     f32 amount;
     switch (self->climbDrive) {
@@ -310,7 +308,7 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
         subState = PLAYER_SUBSTATE_CLIMB_IDLE;
         SetPlayerClimbDrive(self, CLIMB_DRIVE_STICK);
     } else {
-        // The fast clip's weight at the speed the ends allow.
+        // Weigh the clips by the speed the ends allow: amount is now the fast one's weight.
         amount = (fabsf(footVelocity) - fabsf(self->climbClips[GAIT_SPEED_SLOW].speed)) /
                  (fabsf(self->climbClips[GAIT_SPEED_FAST].speed) - fabsf(self->climbClips[GAIT_SPEED_SLOW].speed));
         amount = ClampBetween(amount, 0.0f, 1.0f);
@@ -321,7 +319,7 @@ void ControlPlayerClimbing(Player* self, PadRecord* pad)
     SetPlayerState(self, PLAYER_STATE_CLIMB, subState);
 }
 
-// A contact along axis that closes the part of offset along it.
+// Adds a contact that takes back the part of offset along axis.
 static inline void PinAlongAxis(Player* self, Climbable* climbable, Vec4* point, Vec4* axis, Vec4* offset, BodyContact** list)
 {
     CreatePooledContact(self, (Collider*)climbable->parent, point, axis,
@@ -329,7 +327,7 @@ static inline void PinAlongAxis(Player* self, Climbable* climbable, Vec4* point,
                         NULL, list);
 }
 
-// Holds the player's hand point to the climbable with three contacts, along the curve and across it.
+// Holds the player's hands to the climbable with three contacts, one along the curve and two across it.
 void PinPlayerToClimbable(Player* self)
 {
     Climbable* climbable = self->climbable;
@@ -361,8 +359,8 @@ void PinPlayerToClimbable(Player* self)
     *mirror = *head;
 }
 
-// Hands the climb over to a script, which drives him one way along the climbable (a ClimbDrive), or back to
-// the stick. The pad is held and the picture letterboxed while a script drives him.
+// Has a script drive the climb one way along the climbable, or gives it back to the stick (ClimbDrive). While a script
+// drives him, the pad is taken from the player and the picture is letterboxed.
 void SetPlayerClimbDrive(Player* self, s32 mode)
 {
     if (self->climbDrive == mode) {
@@ -379,8 +377,8 @@ void SetPlayerClimbDrive(Player* self, s32 mode)
     }
 }
 
-// Puts the player on a climbable, at the place nearest him, and has him take hold. From one climbable to
-// another, the scripts of both are told and he listens to the new one.
+// Puts the player on a climbable, at the place nearest him, and has him take hold. When he goes there from another
+// climbable, the scripts of both are told, and he is told of the new one's notifications instead of the old one's.
 void GrabClimbable(Player* self, Climbable* climbable)
 {
     Vec4 pos;
