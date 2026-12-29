@@ -161,7 +161,7 @@ void ThrowToTopHandler(void)
     void* jumpBuffer;
 
     /* The cleanups run under a handler of their own: one that throws ends the program. */
-    if (cleanups[0]) {
+    if (*cleanups) {
         double space[200];  /* room for the handler and its whole jump buffer */
         HandlerFrame* frame = (HandlerFrame*)space;
         frame->cleanups = NULL;
@@ -193,7 +193,7 @@ void PopHandlerAndThrow(void)
     void** cleanups = &top->cleanups;
 
     /* As in ThrowToTopHandler. */
-    if (cleanups[0]) {
+    if (*cleanups) {
         double space[200];
         HandlerFrame* frame = (HandlerFrame*)space;
         frame->cleanups = NULL;
