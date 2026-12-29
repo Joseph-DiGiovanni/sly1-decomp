@@ -420,6 +420,8 @@ void ChooseRatHole(Rat* self)
     if (!GetActiveControllable()) {
         return;
     }
+    // Bug: not set until a hole is picked, but read before that if Sly stands exactly where the rat is. Whether the
+    // rat finds a hole is then up to chance.
     f32 bestAlong;
     f32 bestLength;
     RatHole* best = NULL;
