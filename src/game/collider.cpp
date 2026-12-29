@@ -1357,7 +1357,7 @@ void SetColliderUnusedFlag(Collider* self, s32 value)
 }
 
 // Property setter and load: what the collider's surface is made of, for its contacts' friction and bounce.
-void SetColliderSurfaceKind(Collider* self, u8 kind)
+void SetColliderSurfaceKind(Collider* self, s32 kind)
 {
     self->surfaceKind = kind;
 }

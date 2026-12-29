@@ -132,7 +132,7 @@ BodyContact* CreatePooledContact(Collider* partA, Collider* partB, const Vec4* p
             end->surface = surfaces[side] = SURFACE_KIND_DEFAULT;
         } else {
             TransformPointBetweenFrames(NULL, part, &end->point, &end->localPoint);
-            end->surface = surfaces[side] = (s8)part->surfaceKind;
+            end->surface = surfaces[side] = part->surfaceKind;
         }
     }
     contact->friction = GetSurfacePairFriction(surfaces);

@@ -302,7 +302,7 @@ struct PlacedObject : BaseObject {
     union {
         u64 flags;
         struct {
-            u8 surfaceKind; // a SurfaceKind (SetColliderSurfaceKind)
+            s32 surfaceKind : 8; // a SurfaceKind (SetColliderSurfaceKind)
             s32 defaultPositionMode : 8; // the PoseSourceMode a new position source is given;
                             // POSE_SOURCE_MODE_UNSET leaves it its own
             s32 defaultRotationMode : 8; // the same for a new rotation source's

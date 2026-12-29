@@ -87,7 +87,7 @@ void SetColliderAngularAnchorPreset(Collider* self, s32 index);
 void SetColliderCameraClass(Collider* self, u32 cameraClass);
 void SetColliderIgnoresLocked(Collider* self, u32 ignores);
 void SetColliderUnusedFlag(Collider* self, s32 value);
-void SetColliderSurfaceKind(Collider* self, u8 kind);
+void SetColliderSurfaceKind(Collider* self, s32 kind);
 void SetColliderLedgeClass(Collider* self, u32 ledgeClass);
 void SendColliderNotification(Collider* self, s32 kind, void* arg);
 BodyContact* FindColliderFloorContact(Collider* self, Collider* part, s32* outEnd);
