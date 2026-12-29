@@ -3614,6 +3614,7 @@ void RegisterObjectProperties()
     SCRIPT_FIELD_PROPERTY(ARG_OBJECT | CLASS_AIM_SPOT, ObjectPool, target.aimSpot);
     FIELD_PROPERTY(ARG_VECTOR, ObjectPool, target.point);
     FIELD_PROPERTY(ARG_ENUM | ENUM_POOL_AIM_MODE, ObjectPool, target.aimMode);
+    // Two properties give the same field.
     FIELD_PROPERTY(ARG_QUADRATIC, ObjectPool, target.leadCurve);
     FIELD_PROPERTY(ARG_QUADRATIC, ObjectPool, target.leadCurve);
     FIELD_PROPERTY(ARG_PAIR, ObjectPool, target.leadTime);
