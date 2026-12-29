@@ -790,10 +790,10 @@ struct Vu0 {
     }
 
     // Running VU0's own programs (src/vu/vu0.vsm), which read and write fixed registers. A program runs on by itself
-    // until something waits for it. Each helper is one instruction, volatile with a memory clobber so that they keep
-    // their order with each other and with the loads and stores around them. The light tests (CollectLightsForSphere)
-    // are run through LoadVf, CallMs, MoveToVi, ReadViWait and NextLightGroup, the particle program (StepParticlesVu0)
-    // through ParticleStep.
+    // until something waits for it. CollectLightsForSphere runs the light tests through LoadVf, CallMs, MoveToVi and
+    // ReadViWait, each one instruction, volatile and with a memory clobber, so that they keep their order with each
+    // other and with the loads and stores around them, and through NextLightGroup, which is neither: the volatile
+    // ones on either side hold it in its place. StepParticlesVu0 runs the particle program through ParticleStep.
 
     // Loads the vector register vfN.
     template <int N> static void LoadVf(const void* p)
@@ -832,7 +832,7 @@ struct Vu0 {
     }
 
     // The particle program at 0x10, which moves one particle by a time step and widens the particles' bounds to hold
-    // it.
+    // it. Its instructions are volatile but clobber no memory: all it reads and writes is in registers.
     struct ParticleStep {
         // Starts it on the first particle, with the step matrix, the time step (a scale) and the bounds to widen.
         static void Start(u128 row0, u128 row1, u128 row2, u128 row3, u128 timeStep, u128 boundsMin, u128 boundsMax,
@@ -867,7 +867,7 @@ struct Vu0 {
                              "j"(vf25), "j"(vf24), "j"(vf23));
         }
 
-        // Waits for it to end.
+        // Waits for it to end. It overwrites general register 2 without declaring it.
         static void Wait()
         {
             __asm__ volatile("cfc2.i $2, $vi0");
