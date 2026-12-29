@@ -205,13 +205,14 @@ void BuildLitVertexPacket(VertexBatch* batch)
     s32 i;
     BatchVertex* vertex;
 
-    // The vertices are padded to a multiple of four, as the programs light four at a time.
-    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, VERTEX_PACKET_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL, &header);
+    ReserveVifUnpack(&g_vifPacketWriter, VIF_UNPACK_V4_16, VERTEX_PACKET_HEADER_QUADS, VERTEX_PACKET_HEADER_ADDR, NULL,
+                     &header);
     FillMemory(header, 0, sizeof(LitUnpackHeader));
     header->arrayStride = VERTEX_PACKET_LIT_STRIDE;
     header->arrayOffset = address;
     address += batch->vertexCount * VERTEX_PACKET_LIT_STRIDE;
     header->arraysEnd = address;
+    // Room up to a multiple of four vertices, as the programs light four at a time.
     address += (ALIGN_UP(batch->vertexCount, 4) - batch->vertexCount) * VERTEX_PACKET_LIT_STRIDE;
     header->lightAccumulators = address;
     address += batch->vertexCount;

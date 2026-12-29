@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The vertex batch: triangle strips built a vertex at a time (AddVertex) and sent to VU1 by the
-// hundred (FlushVertexBatch), for what has no model, such as a trail's ribbon.
+// The vertex batch: triangle strips built a vertex at a time (AddVertex) and sent to VU1 together
+// (FlushVertexBatch), for what has no model, such as a trail's ribbon.
 #ifndef VERTEX_BATCH_H
 #define VERTEX_BATCH_H
 
@@ -23,8 +23,7 @@ struct BatchVertex {
 // The camera's four fog terms (Camera::fogTerms).
 struct FogTermBytes { u8 b[16]; };
 
-// How a draw is lit (PartBatchHeader::lightingMode, VertexBatch::lightingMode), which g_startLightingProgram
-// starts by.
+// How a draw is lit (PartBatchHeader::lightingMode, VertexBatch::lightingMode). g_startLightingProgram reads it.
 enum LightingMode {
     LIGHTING_MODE_UNLIT = -1,               // no lights
     LIGHTING_MODE_CACHED = 0,               // the strip's cached lit colors, and no dynamic light reaches it
