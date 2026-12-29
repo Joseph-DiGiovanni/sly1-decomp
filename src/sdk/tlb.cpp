@@ -36,7 +36,7 @@ extern u8 g_destructorFunctions[];
 extern "C" void WriteTlbEntryForSetUp(s32 index, u32 pageMask, u32 entryHi, u32 entryLo0, u32 entryLo1);
 
 #define TLB_ENTRY_COUNT 48
-// The memory of a console sold to the public. A developer's has more, and the kernel sets its TLB up.
+// With this much memory the library writes the TLB's entries itself; with any other the kernel does.
 #define TLB_MEMORY_SIZE_32MB 0x2000000
 // The unused entries map nothing, each at an address of its own.
 #define TLB_UNUSED_BASE 0xE0000000

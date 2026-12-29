@@ -125,8 +125,8 @@ extern const char g_ttyReceiveErrorText[] = "TTY: receive error";
 extern const char g_ttySendErrorText[] = "TTY: send err %d\n";
 extern const char g_ttyWordLengthErrorText[] = "TTY: err ti->wlen=%08x\n";
 
-// Disables interrupts. Returns whether they were enabled. An interrupt that arrives during the disabling
-// instruction can leave them enabled, so it is repeated until the Status register shows them off.
+// Disables interrupts. Returns whether they were enabled. The disabling instruction is repeated until the
+// Status register shows them off.
 extern "C" s32 DisableInterrupts(void)
 {
     u32 enabled = ReadCop0Status();

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The kernel library's request thread. The kernel's wake of a thread from an interrupt handler does
-// not work on the thread that was running, so it is left to this thread, which makes the ordinary
-// call.
+// The kernel library's request thread, which makes thread calls that are left to it in a ring. The only
+// ones are from interrupt handlers that wake the thread that was running (WakeThreadOrQueueWake).
 #include "common.h"
 #include "system.h"
 #include "semaphore_params.h"

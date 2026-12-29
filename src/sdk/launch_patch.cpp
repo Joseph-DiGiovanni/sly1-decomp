@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The kernel library's patch of the kernel's start of a program, for the oldest consoles.
+// The kernel library's patch of the kernel's start of a program, for the consoles that need it
+// (IsLaunchPatchNeeded).
 #include "common.h"
 #include "syscall_patch_slot.h"
 #include "kernel_calls.h"
@@ -28,8 +29,8 @@ s32 CopyWordsForLaunchPatch(s32* dst, const s32* src, u32 size)
     return 0;
 }
 
-// Whether the console is one of the oldest: their kernel does not keep the format of its settings.
-// The settings are put back as they were.
+// Whether the console needs the patch: one whose kernel does not keep the format of its settings. The
+// settings are put back as they were.
 s32 IsLaunchPatchNeeded(void)
 {
     SystemConfig original;
