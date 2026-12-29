@@ -2,7 +2,8 @@
 // The properties of the game's classes (g_objectPropertyDescriptors) and the script functions that
 // serve as their methods. A script function gets the object and its arguments as script values:
 // it reads the arguments into locals by their kinds (StoreScriptArgumentsVa), makes the call and
-// returns its result, or SCRIPT_TAG_NOTHING. It is named after what it calls or does, with FromScript at the end.
+// returns its result, or SCRIPT_TAG_NOTHING. What StoreScriptArgumentsVa itself returns is not used: result is set
+// over it. A script function is named after what it calls or does, with FromScript at the end.
 #include "common.h"
 #include "object_property.h"
 #include "property_descriptor.h"
