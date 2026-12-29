@@ -694,7 +694,7 @@ void ReadSequenceExtension(MpegDecoder* self)
     }
     self->progressiveSequence = (bits >> 19) & 1;
     u32 profileLevel = bits >> 20;
-    bits = ReadIpuBits(self, 16) >> 8;
+    u32 vbvBufferSizeHigh = ReadIpuBits(self, 16) >> 8;
     if (profileLevel != MPEG_PROFILE_LEVEL_MAIN_MAIN && profileLevel != MPEG_PROFILE_LEVEL_SIMPLE_MAIN
         && profileLevel != MPEG_PROFILE_LEVEL_MAIN_HIGH) {
         ReportMpegError(self, "Unsupported profile/level");
@@ -702,7 +702,7 @@ void ReadSequenceExtension(MpegDecoder* self)
     self->width = (widthHigh << 12) | (self->width & 0xFFF);
     self->height = (heightHigh << 12) | (self->height & 0xFFF);
     self->bitRate += bitRateHigh << 18;
-    self->vbvBufferSize += bits << 10;
+    self->vbvBufferSize += vbvBufferSizeHigh << 10;
 }
 
 // Reads the sequence display extension: the matrix coefficients and the display's size.
