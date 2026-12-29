@@ -43,9 +43,9 @@
 #define PAD_SETUP_TIMEOUT 2.0f
 #define PAD_READ_TIMEOUT 2.0f
 
-// RequestPadMode's lock argument that keeps the pad's Analog button from switching the mode, and the
-// byte of the vibration map that drives no motor. Then the motors of a DualShock.
+// RequestPadMode's lock argument that keeps the pad's Analog button from switching the mode.
 #define PAD_MODE_LOCK 3
+// A byte of the vibration map that drives no motor.
 #define PAD_ACTUATOR_UNMAPPED 0xFF
 #define DUALSHOCK_MOTOR_COUNT 2
 
@@ -73,7 +73,8 @@ enum PadReportByte {
 #define STICK_DEAD_ZONE 0.35f
 #define STICK_RESPONSE_SLOPE 2.0f
 
-// How long after the last change of the buttons, but for letting them all go, the button codes are judged, in seconds.
+// How long after the last button change the button codes are judged, in seconds. Letting go of all the buttons does not
+// count as a change.
 #define BUTTON_CODE_JUDGE_DELAY 1.0f
 
 // ShowPasswordMessage: what it takes to see the password, the byte it is scrambled with, and how long
@@ -579,8 +580,7 @@ void ResetPadStepRepeat(PadRecord* self)
 #define STEP_START_REACH 0.8f
 #define STEP_HOLD_REACH 0.25f
 
-// What stepping along one axis reads and keeps. Up is -1 on the vertical axis, where the stick reads
-// 1.
+// The pad's state for stepping along one axis. On the vertical axis a step up is -1, though the stick reads 1.
 static inline s32& AxisStep(PadRecord* pad, s32 vertical)
 {
     return vertical ? pad->stepY : pad->stepX;
