@@ -38,8 +38,9 @@ struct ListWalk : ListFrame {
     ~ListWalk() { EndListWalk(this); }
 };
 
-// A walk whose frame stays off g_activeListFrames, for a loop that leaves the items in the list: one removed while the
-// walk stands on it ends the walk early.
+// Typed access to a list's items, for a plain loop or search. It is not a registered walk and keeps no place: First
+// returns the list's head and Next the pointer it is given, both as the item's type, and the frame it inherits is never
+// filled in. An item loses its next when it is removed from the list, so a loop that stands on it ends there.
 //     SimpleListWalk<Crab> walk;
 //     for (Crab* crab = walk.First(&crabs); crab; crab = walk.Next(crab->crabLink.next))
 // It keeps no place of its own, so a walk may also begin at an item, with Next alone.
