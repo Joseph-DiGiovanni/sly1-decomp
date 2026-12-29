@@ -226,7 +226,8 @@ void DrawRaccoonLogoWipe(RaccoonLogo* self, f32 progress)
                     LogoPoint point = self->points[triangle->corners[j]];
                     LogoPoint projected;
                     AddProjectedLogoPoint(matrix, point, projected);
-                    // Bug: should need all four tests to pass; every point passes one of them.
+                    // Bug: should need all four tests to pass; every point passes one of them, so the screen around the
+                    // logo is filled even when no point is on it.
                     visible = visible || projected.x > 0.0f || projected.x < SCREEN_WIDTH || projected.y > 0.0f
                         || projected.y < SCREEN_HEIGHT;
                 }
