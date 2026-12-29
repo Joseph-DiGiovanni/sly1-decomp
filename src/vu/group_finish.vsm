@@ -117,12 +117,12 @@ B_unEnd:
         nop                             | nop
 
 ; ---------------------------------------------------------------------------------------------
-; g_unlitFourPassBatchFinishProgram: a four-pass strip's three frames. TOP+0xC.w points at three GIF
-; tags: the first replaces the projection's tag at 0xC while frame 0 is clipped and the second
-; after it; frames 0 and 2 gather the clipped outline and fan it under the third (frame 0) or
-; the fourth quadword (frame 2). Between frames the strip's restart marks flip, and frame 2's
-; state packet has its word at +6.w scaled by the batch's alpha scale (TOP+9.x). The tag's y, z, w at
-; 0xC are put back at the end.
+; g_unlitFourPassBatchFinishProgram: a four-pass strip's three frames. Frames 0 and 2 draw the faces
+; toward the camera and frame 1 those away from it. TOP+0xC.w points at four GIF tags: the first
+; replaces the projection's tag at 0xC while frame 0 is clipped, and the second does from then on;
+; the clipped outlines of frames 0 and 2 are gathered and drawn as a fan each, under the third and the
+; fourth. Frame 2's state packet has its word at +6.w scaled by the batch's alpha scale (TOP+9.x). The
+; projection's tag is put back at the end, but for its x, which the clipper writes anyway.
 ; ---------------------------------------------------------------------------------------------
 g_unlitFourPassBatchFinishProgram:
         nop                             | xtop vi4
@@ -147,7 +147,7 @@ B_fourPassFrame1:
         nop                             | ilw.y vi2, 12(vi4)
         nop                             | bal vi15, B_KickState      ; first: it waits for frame 0's
         nop                             | iadd vi2, vi2, vi4          ; vertices to leave the array
-        nop                             | bal vi15, B_ToggleRestarts
+        nop                             | bal vi15, B_SwapDrawnFaces
         nop                             | nop
         nop                             | bal vi15, B_KickVertices
         nop                             | iaddiu vi3, vi0, 0
@@ -163,7 +163,7 @@ B_fourPassFrame1:
         nop                             | sq.w vf4, 6(vi2)
         nop                             | bal vi15, B_KickState
         nop                             | nop
-        nop                             | bal vi15, B_ToggleRestarts
+        nop                             | bal vi15, B_SwapDrawnFaces
         nop                             | move.xyzw vf2, vf3          ; the tag, left in vf2
         nop                             | bal vi15, B_KickVertices
         nop                             | nop
@@ -463,11 +463,13 @@ B_ltOne:
         nop                             | nop
 
 ; ---------------------------------------------------------------------------------------------
-; B_ToggleRestarts: between a four-pass strip's frames, each vertex's position w (an integer in a
-; float's low bits) moves by 16384, down when bit 14 of w + 4096 is set, else up.
+; B_SwapDrawnFaces: has a four-pass strip's next frame draw the faces the last one left out, and
+; leave out the ones it drew. The tail has marked the triangles that face away by adding 16384 to
+; the position w of their last vertex, which sets its bit 15; so each vertex's w moves by 16384, down
+; when bit 14 of w + 4096 is set, else up. A vertex that starts a strip keeps its bit 15 either way.
 ; Uses vi10..vi13, vf4, vf5. Link vi15.
 ; ---------------------------------------------------------------------------------------------
-B_ToggleRestarts:
+B_SwapDrawnFaces:
         nop                             | ilw.x vi11, 11(vi4)
         nop                             | ilw.y vi12, 11(vi4)
         nop                             | loi 16384.0
@@ -498,7 +500,7 @@ B_trStore:
 ; B_KickVertices: only the vertices, under the tag in vf3.
 ; The GIF reads a kicked packet while the program goes on, and the instruction after a second
 ; XGKICK waits until the first transfer is done: so the arrays of a kicked vertex packet are
-; changed only after the next kick (the four-pass program's B_ToggleRestarts after B_KickState). A store
+; changed only after the next kick (the four-pass program's B_SwapDrawnFaces after B_KickState). A store
 ; reaches memory through the pipeline, so a kick comes at least 4 cycles after the last store
 ; into its packet.
 ; ---------------------------------------------------------------------------------------------
