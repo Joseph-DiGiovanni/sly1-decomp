@@ -264,7 +264,6 @@ void HandleFileReply(CommandPacket* packet, CommandChannel* channel)
     s32 resultSize;
     void* dest;
     u32 size;
-    s32 i;
 
     ReadUncachedWord(&semaphore, &g_fileReply.semaphore);
     ReadUncachedWord(&type, &g_fileReply.type);
@@ -278,13 +277,13 @@ void HandleFileReply(CommandPacket* packet, CommandChannel* channel)
         ReadHeadTail* read = (ReadHeadTail*)UNCACHED(&g_fileReply.extra.read);
         if (read->headSize > 0) {
             u8* headDst = read->headDst;
-            for (i = 0; i < read->headSize; i++) {
+            for (s32 i = 0; i < read->headSize; i++) {
                 headDst[i] = read->head[i];
             }
         }
         if (read->tailSize > 0) {
             u8* tailDst = read->tailDst;
-            for (i = 0; i < read->tailSize; i++) {
+            for (s32 i = 0; i < read->tailSize; i++) {
                 tailDst[i] = read->tail[i];
             }
         }
@@ -311,7 +310,7 @@ void HandleFileReply(CommandPacket* packet, CommandChannel* channel)
     }
     if (semaphore < 0) {
         semaphore = -semaphore;
-        for (i = 0; i < FILE_PENDING_COUNT; i++) {
+        for (s32 i = 0; i < FILE_PENDING_COUNT; i++) {
             if (g_filePendingSemaphores[i] == semaphore) {
                 g_filePendingSemaphores[i] = -1;
                 break;
@@ -426,12 +425,6 @@ s32 ForgetFileClient(void)
 extern "C" s32 OpenFile(const char* name, u32 flags, ...)
 {
     FileOpenRequest* request = &g_fileRequest.open;
-    FileHandleEntry* entry;
-    s32 mode;
-    s32 semaphore;
-    s32 i;
-    s32 result;
-    s32 handle;
     s32 openResult;
 
     LockFileRequests(FILE_REQUEST_OPEN);
@@ -442,12 +435,13 @@ extern "C" s32 OpenFile(const char* name, u32 flags, ...)
         UnlockFileRequests();
         return FILE_ERROR_MISMATCHED;
     }
-    entry = ClaimFreeFileHandle();
+    FileHandleEntry* entry = ClaimFreeFileHandle();
     if (!entry) {
         UnlockFileRequests();
         return FILE_ERROR_NO_HANDLE;
     }
-    mode = *(s32*)VA_START(flags);
+    s32 mode = *(s32*)VA_START(flags);
+    s32 i;
     for (i = 0; i < FILE_NAME_SIZE; i++) {
         if ((request->name[i] = name[i]) == 0) {
             break;
@@ -456,11 +450,11 @@ extern "C" s32 OpenFile(const char* name, u32 flags, ...)
     if (i == FILE_NAME_SIZE) {
         request->name[FILE_NAME_SIZE - 1] = 0;
     }
-    handle = entry - g_fileHandleTable;
+    s32 handle = entry - g_fileHandleTable;
     request->flags = flags & FILE_OPEN_FLAGS_SENT;
     request->mode = mode;
     request->handle = handle;
-    semaphore = NewReplySemaphore();
+    s32 semaphore = NewReplySemaphore();
     request->resultDest = &openResult;
     request->semaphore = semaphore;
     request->resultSize = sizeof(openResult);
@@ -470,7 +464,7 @@ extern "C" s32 OpenFile(const char* name, u32 flags, ...)
         UnlockFileRequests();
         return FILE_ERROR_CALL_FAILED;
     }
-    result = *(s32*)UNCACHED(&g_fileCallResult);
+    s32 result = *(s32*)UNCACHED(&g_fileCallResult);
     UnlockFileRequests();
     if (result == 0) {
         FreeSemaphore(semaphore);
@@ -611,7 +605,6 @@ s32 WriteFile(s32 handle, void* buffer, s32 size)
 {
     FileWriteRequest* request = &g_fileRequest.write;
     s32 bytesWritten;
-    s32 headSize;
 
     FileHandleEntry* entry = FindFileHandle(handle);
     LockFileRequests(FILE_REQUEST_WRITE);
@@ -638,6 +631,7 @@ s32 WriteFile(s32 handle, void* buffer, s32 size)
         PostSemaphore(g_filePendingLock);
     }
     // The bytes up to the buffer's first 16-byte boundary travel inside the request.
+    s32 headSize;
     if (((u32)buffer & 0xF) == 0) {
         headSize = 0;
     } else {
