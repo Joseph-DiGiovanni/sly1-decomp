@@ -601,13 +601,13 @@ void AllocatePictureBuffers(MpegHandle* handle)
     }
     decoder->mbWidth = (decoder->width + 15) >> 4;
     if (decoder->mpeg2 != 0 && decoder->progressiveSequence == 0) {
-        rows = ((decoder->height + 31) >> 5) << 1;
+        rows = 2 * ((decoder->height + 31) >> 5);
     } else {
         rows = (decoder->height + 15) >> 4;
     }
     decoder->mbHeight = rows;
-    s32 h = rows << 4;
-    s32 w = decoder->mbWidth << 4;
+    s32 h = rows * 16;
+    s32 w = decoder->mbWidth * 16;
     if (w == handle->pictureWidth && h == handle->pictureHeight) {
         return;
     }
@@ -617,7 +617,7 @@ void AllocatePictureBuffers(MpegHandle* handle)
     }
     handle->pictureWidth = w;
     handle->pictureHeight = h;
-    u32 size = (u32)(w * MPEG_MACROBLOCK_BYTES * h) >> 8;
+    u32 size = (u32)(w * MPEG_MACROBLOCK_BYTES * h) / (16 * 16);
     firstTopField = &decoder->views[3].address;
     RewindMpegRingToMark(&decoder->ring);
     decoder->frameBuffer[0] = AllocateFromMpegRing(decoder, &decoder->ring, size, MPEG_PICTURE_ALIGN);
