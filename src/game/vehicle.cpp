@@ -525,7 +525,7 @@ static inline f32 FindClearSideOffset(Vehicle* self, f32 wanted, s32 spanCount, 
     if (!IsInsideRange(&g_sideOffsetRange, best)) {
         best = wanted;
     } else {
-        // Stay on this side of a span between here and there
+        // Stop at the near end of a span that lies between the vehicle and that offset
         for (s32 i = 0; i < spanCount; i++) {
             ValueRange* blocker = &spans[i];
             if (self->sideOffset < best && self->sideOffset < blocker->lo && blocker->lo < best) {
@@ -578,9 +578,9 @@ void ChooseVehicleSideOffset(Vehicle* self, s32* aheadCount)
     span = &spans[spanCount++];
     span->lo = self->sideLimit;
     span->hi = 1e6f;
-    // Where the racing line crosses the track a little ahead
     // The result is not used
     self->path->curve->vt->timeAtLength(self->path->curve, self->pathDistance + g_pathLookAhead);
+    // Where the racing line crosses the track a little ahead
     SAMPLE_CURVE_AT_LENGTH(self->path->curve, self->pathDistance + g_pathLookAhead, &pathPoint, &tangent);
     Vu0::Q(sideDir) = Vu0::Normalize(Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Q(tangent)));
     Vu0::Q(rightEnd) = Vu0::MulAddX(Vu0::Q(pathPoint), Vu0::Q(sideDir), Vu0::LoadScalar(g_sideOffsetRange.lo));
