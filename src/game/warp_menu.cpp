@@ -564,7 +564,7 @@ static inline void ShowFadedObject(PlacedObject* object)
     object->objectFade->rate = 0.0f;
 }
 
-// Takes a picture or a highlight out of the world, and its fade off it.
+// Takes a picture or a highlight out of the world and removes its fade.
 static inline void HideFadedObject(PlacedObject* object)
 {
     if (object->objectFade) {
@@ -573,7 +573,7 @@ static inline void HideFadedObject(PlacedObject* object)
     object->desc->removeFromParent(object);
 }
 
-// Puts the page in the world with its pictures and highlights, each at once at its opacity.
+// Puts the page in the world with its pictures and highlights, already at their opacities instead of fading to them.
 static inline void ShowWarpPage(WarpPage* self)
 {
     self->desc->addToParent(self);
@@ -851,14 +851,14 @@ void InitWarpMenu(WarpMenu* self)
 // The buttons that leave the map.
 #define WARP_MENU_BACK_BUTTONS (PAD_BUTTON_TRIANGLE | PAD_BUTTON_SELECT | PAD_BUTTON_START)
 
-// Reads the pad while the warp menu's page is BROWSING: the cursor moves, and Cross warps to its entry, or only
-// closes the map on the player's own.
+// Reads the pad while the warp menu's page is BROWSING: the cursor moves, and Cross warps to its entry, or just
+// closes the map if the player is already there.
 void HandleWarpMenuInput(WarpMenu* self, PadRecord* pad)
 {
     if (!self->current || self->current->mode != WARP_PAGE_BROWSING || self->current->warpChosen != 0) {
         return;
     }
-    // The map closes when the controller goes too.
+    // Unplugging the controller closes the map too.
     if ((pad->pressed & WARP_MENU_BACK_BUTTONS) != 0 || pad->connectionMode == PAD_MODE_SEARCHING) {
         PopStackElement(&g_elementStack);
         ClearPadPressedBits(&g_padRecord, WARP_MENU_BACK_BUTTONS);

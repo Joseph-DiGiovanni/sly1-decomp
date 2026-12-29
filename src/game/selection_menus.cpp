@@ -596,7 +596,7 @@ void SetHideoutCaptionOpen(HideoutCaption* self, s32 open)
     self->open = open;
 }
 
-// Where the hideout caption and the movie under the cursor are in their pulse, 0 to 1.
+// Returns the pulse of the hideout caption and of the movie under the cursor, which swings between 0 and 1.
 static inline f32 GetMenuPulse()
 {
     return Sine(g_gameClock.elapsed * 10.0f) * 0.5f + 0.5f;
