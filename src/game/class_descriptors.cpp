@@ -478,118 +478,31 @@ extern const ScreenElementMethods g_screenElementMethods = {
     GetScreenElementHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
     SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
 };
-extern const ScreenElementMethods g_counterCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_livesCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_clueBottleCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_keyCountCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_coinCountCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_chestCountCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetChestCountCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_minigameCountCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetMinigameCountCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_nitroCountCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_racePlaceCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_raceLapCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_hackingCodeCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_hackingHitsCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_piranhaCountCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetPiranhaCountCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_completionPercentCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_vanTallyCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
-extern const ScreenElementMethods g_fireSlugTallyCaptionMethods = {
-    InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,
-    NULL, ResetScreenElement, NULL, NULL,
-    SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime,
-    GetCounterCaptionHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,
-    SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,
-};
+// The methods of a counter caption. Only how long one stays up differs.
+#define COUNTER_METHODS(getHoldTime)                                                               \
+    {                                                                                              \
+        InitScreenElement, (ElementFn)InitCounterCaption, (ElementFn)UpdateCounterCaption, NULL,   \
+        NULL, ResetScreenElement, NULL, NULL,                                                      \
+        SET_SCREEN_ELEMENT_TEXT, (ElementFn)DrawCounterCaption, NULL, GetScreenElementSlideInTime, \
+        getHoldTime, GetScreenElementSlideOutTime, ShowScreenElement, HideScreenElement,           \
+        SetScreenElementMode, SetScreenElementClock, AreScreenElementsTogether, NULL,              \
+    }
+extern const ScreenElementMethods g_counterCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_livesCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_clueBottleCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_keyCountCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_coinCountCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_chestCountCaptionMethods = COUNTER_METHODS(GetChestCountCaptionHoldTime);
+extern const ScreenElementMethods g_minigameCountCaptionMethods = COUNTER_METHODS(GetMinigameCountCaptionHoldTime);
+extern const ScreenElementMethods g_nitroCountCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_racePlaceCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_raceLapCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_hackingCodeCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_hackingHitsCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_piranhaCountCaptionMethods = COUNTER_METHODS(GetPiranhaCountCaptionHoldTime);
+extern const ScreenElementMethods g_completionPercentCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_vanTallyCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
+extern const ScreenElementMethods g_fireSlugTallyCaptionMethods = COUNTER_METHODS(GetCounterCaptionHoldTime);
 extern const ScreenElementMethods g_bossGaugeMethods = {
     InitScreenElement, (ElementFn)InitBossGauge, UpdateScreenElementSlide, NULL,
     NULL, ResetScreenElement, NULL, NULL,
