@@ -638,13 +638,12 @@ void FillSplineLengths(SplinePathCurve* self)
 void FindSplineNearestPoint(SplinePathCurve* self, Vec4* pos, VectorConstraint* anchor, Vec4* outPos,
                             Vec4* outDir, f32* outTime, f32* outLength)
 {
-    Vec4 diff;
     s32 best = -1;
     f32 bestDist = F32_MAX;
-    s32 i = self->count;
-    while (--i >= 0) {
+    for (s32 i = self->count; --i >= 0;) {
         f32 dist;
         if (anchor) {
+            Vec4 diff;
             Vu0::Q(diff) = Vu0::Sub(Vu0::Q(*pos), Vu0::Q(self->points[i]));
             ConstrainVectorByAnchor(anchor, &diff, &diff, NULL);
             dist = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(diff), Vu0::Q(diff)));
