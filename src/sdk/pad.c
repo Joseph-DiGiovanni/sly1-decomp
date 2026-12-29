@@ -83,8 +83,9 @@ enum PadModuleCommand {
  * sticks and the twelve pressures; and the mask of its twelve pressures, as it is requested. */
 #define PAD_REPORT_MASK_FULL 0x3FFFF
 #define PAD_REPORT_MASK_PRESSURES 0xFFF
-/* The offset within a line of the EE's data cache. */
-#define DATA_CACHE_LINE_MASK 0x3F
+/* The size of a line of the EE's data cache, and an address's offset within one. */
+#define DATA_CACHE_LINE_SIZE 0x40
+#define DATA_CACHE_LINE_MASK (DATA_CACHE_LINE_SIZE - 1)
 
 /* A request to the pad module. The ones below share its first three fields. */
 typedef struct PadRequest {
@@ -585,25 +586,27 @@ s32 GetPadModuleVersion(void)
 /* The size of one way of the data cache: 64 sets of 64-byte lines. */
 #define DATA_CACHE_WAY_SIZE 0x1000
 
+/* Writes back and invalidates the line of a set and way, if its address is in [start, end]. */
+static inline void WriteBackLineInRange(s32 set, s32 way, u32 start, u32 end)
+{
+    u32 line;
+
+    LoadDataCacheTag(set, way);
+    line = (ReadCop0TagLo() & DATA_CACHE_TAG_ADDRESS) + set;
+    if (line >= start && line <= end) {
+        WriteBackInvalidateDataCacheIndex(set, way);
+    }
+}
+
 /* Writes back and invalidates the lines of the data cache, in both its ways, whose address is in
  * [start, end]. */
 void WriteBackDataCacheRangeByTag(u32 start, u32 end)
 {
     s32 set;
 
-    for (set = 0; set < DATA_CACHE_WAY_SIZE; set += DATA_CACHE_LINE_MASK + 1) {
-        u32 line;
-
-        LoadDataCacheTag(set, 0);
-        line = (ReadCop0TagLo() & DATA_CACHE_TAG_ADDRESS) + set;
-        if (line >= start && line <= end) {
-            WriteBackInvalidateDataCacheIndex(set, 0);
-        }
-        LoadDataCacheTag(set, 1);
-        line = (ReadCop0TagLo() & DATA_CACHE_TAG_ADDRESS) + set;
-        if (line >= start && line <= end) {
-            WriteBackInvalidateDataCacheIndex(set, 1);
-        }
+    for (set = 0; set < DATA_CACHE_WAY_SIZE; set += DATA_CACHE_LINE_SIZE) {
+        WriteBackLineInRange(set, 0, start, end);
+        WriteBackLineInRange(set, 1, start, end);
         Sync();
     }
 }
