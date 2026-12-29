@@ -42,6 +42,7 @@ struct ListWalk : ListFrame {
 // walk stands on it ends the walk early.
 //     SimpleListWalk<Crab> walk;
 //     for (Crab* crab = walk.First(&crabs); crab; crab = walk.Next(crab->crabLink.next))
+// It keeps no place of its own, so a walk may also begin at an item, with Next alone.
 template <class T> struct SimpleListWalk : ListFrame {
     T* First(ObjectList* l) { return (T*)l->head; }
     T* Next(void* next) { return (T*)next; }
