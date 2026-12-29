@@ -249,7 +249,8 @@ void LeapRaleighBossToPathPoint(RaleighBoss* self)
 // In the third phase each new platform he lands on costs him a bounce and sinks, but for the last.
 void LandRaleighBossLeap(RaleighBoss* self)
 {
-    if (self->phase == RALEIGH_KEY_PHASE_3 && self->state == AGENT_STATE_CHASE && FindColliderFloorContact(self, 0, NULL)) {
+    if (self->phase == RALEIGH_KEY_PHASE_3 && self->state == AGENT_STATE_CHASE
+        && FindColliderFloorContact(self, 0, NULL)) {
         PlacedObject* platform = FindNearestRaleighPlatform(self, &self->worldPos);
         if (platform != self->lastPlatform) {
             self->bouncesLeft = MaxInt(0, self->bouncesLeft - 1);

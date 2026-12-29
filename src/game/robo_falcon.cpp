@@ -68,7 +68,8 @@ void StartRoboFalcon(RoboFalcon* self)
     self->walker = CreateStateWalker(self->stateGraph, self, ROBO_FALCON_KEY_START, 0);
     self->distanceCurve = (HermiteScalarCurve*)CreateScalarCurve(SCALAR_CURVE_KIND_HERMITE);
     self->distanceCurve->count = 0;
-    self->distanceCurve->keys = (HermiteScalarKey*)AllocateFrontMemory(ROBO_FALCON_KEY_CAPACITY * sizeof(HermiteScalarKey));
+    self->distanceCurve->keys
+        = (HermiteScalarKey*)AllocateFrontMemory(ROBO_FALCON_KEY_CAPACITY * sizeof(HermiteScalarKey));
 }
 
 // Flies on along the path. Once it is near Sly in its dive, or at the path's end, it hits him and is gone.
@@ -93,7 +94,8 @@ void UpdateRoboFalcon(RoboFalcon* self, f32 dt)
         if (done) {
             // Bug: the target may be null, which only the range test above allows for. IsObjectOfKind above reads
             // through a null active controllable, and at the path's end so does this call through a null target.
-            HitControllable(target, GetCurrentLevelId() == LEVEL_A_TEMPORARY_TRUCE ? HIT_KIND_BURN : HIT_KIND_KNOCKBACK, self);
+            HitControllable(target, GetCurrentLevelId() == LEVEL_A_TEMPORARY_TRUCE ? HIT_KIND_BURN : HIT_KIND_KNOCKBACK,
+                            self);
             TriggerEffect(self->impactEffect);
             self->desc->removeFromParent(self);
             TriggerScriptEvent(self, SCRIPT_EVENT_ACTIVATED, 0, NULL);
@@ -156,7 +158,8 @@ void SetRoboFalconPath(RoboFalcon* self, PathCurveObject* path, f32 duration)
         speeds[i] = Fpu::Sqrt(self->ramp.maxAccel / bend);
         // A step of no time only gives the ramp's speed there.
         f32 rampSpeed;
-        ApproachValueWithRamp(curve->lengths[i], totalLength + ROBO_FALCON_RAMP_OVERSHOOT, 0.0f, &self->ramp.ramp, &rampSpeed);
+        ApproachValueWithRamp(curve->lengths[i], totalLength + ROBO_FALCON_RAMP_OVERSHOOT, 0.0f, &self->ramp.ramp,
+                              &rampSpeed);
         speeds[i] = MinF(rampSpeed, speeds[i]);
     }
     HermiteScalarKey* key;

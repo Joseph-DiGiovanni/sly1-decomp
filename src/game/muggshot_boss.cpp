@@ -70,7 +70,8 @@ ObjectLink g_muggshotBossStartLinks[] = {
     { 0, MUGGSHOT_LEFT_GUN_POOL_ID, offsetof(MuggshotBoss, leftGunPool) },
     { 0, MUGGSHOT_RIGHT_GUN_POOL_ID, offsetof(MuggshotBoss, rightGunPool) },
 };
-s32 g_muggshotBossPhaseEndClipIds[] = { MUGGSHOT_FIGHT_1_END_CLIP, MUGGSHOT_FIGHT_2_END_CLIP, MUGGSHOT_FIGHT_3_END_CLIP };
+s32 g_muggshotBossPhaseEndClipIds[] = { MUGGSHOT_FIGHT_1_END_CLIP, MUGGSHOT_FIGHT_2_END_CLIP,
+                                        MUGGSHOT_FIGHT_3_END_CLIP };
 // The parts of him the burn ring goes around, each with its reach.
 RingAnchor g_muggshotBossRingAnchors[] = {
     { LEFT_HAND_ID, 50.0f, NULL },
@@ -136,7 +137,8 @@ f32 g_muggshotBossAimLookaheadTime = 0.25f;
 // How far ahead in time he leads his target at most: with full assist, then with none.
 f32 g_muggshotBossLeadTimeLimits[] = { 0.0f, 0.25f };
 s32 g_muggshotBossPhaseEndStates[] = { AGENT_STATE_HURT, AGENT_STATE_HURT, AGENT_STATE_DEFEATED };
-s32 g_muggshotBossRetreatStages[] = { MUGGSHOT_STAGE_KEY_RETREAT_1, MUGGSHOT_STAGE_KEY_RETREAT_2, MUGGSHOT_STAGE_KEY_DEFEATED };
+s32 g_muggshotBossRetreatStages[] = { MUGGSHOT_STAGE_KEY_RETREAT_1, MUGGSHOT_STAGE_KEY_RETREAT_2,
+                                      MUGGSHOT_STAGE_KEY_DEFEATED };
 // The share of his run in his chase by the distance to his target: with no assist, then with full.
 PaddedQuadratic g_muggshotBossPaceCurve = { { 0.0f, 0.00125f, 0.0f } };
 PaddedQuadratic g_muggshotBossAssistedPaceCurve = { { 0.0f, 0.0004f, 0.0f } };
@@ -222,7 +224,8 @@ s32 IsMuggshotBossLineBlocked(MuggshotBoss* self, Vec4* start, Vec4* end)
     Collider** colliders;
     PushBackMemoryMark();
     GatherCollidersInBox(self->world, NULL, start, end, IsMuggshotBossBlocker, self, &count, &colliders);
-    Collider* blocker = FindFirstColliderOnSweptSegment(0, start, end, count, colliders, &hit, g_muggshotBossLineRadius);
+    Collider* blocker
+        = FindFirstColliderOnSweptSegment(0, start, end, count, colliders, &hit, g_muggshotBossLineRadius);
     PopBackMemoryMark();
     return blocker != NULL;
 }

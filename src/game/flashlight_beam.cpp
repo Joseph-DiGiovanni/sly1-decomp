@@ -34,7 +34,8 @@ void LoadFlashlightBeam(FlashlightBeam* self, BufferedStream* stream)
 void UpdateFlashlightBeam(FlashlightBeam* self, f32 dt)
 {
     UpdatePlacedObject(self, dt);
-    self->currentScale = ApproachValueWithRamp(self->currentScale, self->targetScale, g_gameClock.dt, &self->scaleRamp, NULL);
+    self->currentScale = ApproachValueWithRamp(self->currentScale, self->targetScale, g_gameClock.dt,
+                                               &self->scaleRamp, NULL);
 }
 
 // The flashlight beam's draw method: draws it at its scale.

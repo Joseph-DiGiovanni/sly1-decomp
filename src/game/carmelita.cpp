@@ -114,16 +114,18 @@ void StartCarmelita(Carmelita* self)
 
     StartPlacedObject(self);
     ResolveObjectLinks(self, ARRAY_COUNT(g_carmelitaStartLinks), g_carmelitaStartLinks);
-    self->stateWalker = CreateStateWalker(self->stateGraph, self, STATE_WALKER_KEY_NONE, ANIMATION_PLAYER_FOLLOW_CURVES);
-    self->shotPool = (ObjectPool*)FindFirstObjectOfClass(self->world, OBJECT_SEARCH_DESCENDANTS, CLASS_OBJECT_POOL, self);
+    self->stateWalker = CreateStateWalker(self->stateGraph, self, STATE_WALKER_KEY_NONE,
+                                          ANIMATION_PLAYER_FOLLOW_CURVES);
+    self->shotPool = (ObjectPool*)FindFirstObjectOfClass(self->world, OBJECT_SEARCH_DESCENDANTS, CLASS_OBJECT_POOL,
+                                                         self);
     ConvertPositionToWorld(self->footPoint, &footPos);
     self->heightOffset = self->worldPos.z - footPos.z;
     if (self->perchZoneId != OBJECT_ID_NONE) {
         PutCarmelitaInPerchZone(self, self->perchZoneId);
     }
     self->bodyUntouchable = 1;
-    self->playerSpot = (TransformObject*)CreateObject(CLASS_TRANSFORM_OBJECT, g_currentWorld, NULL, CARMELITA_PLAYER_SPOT_ID,
-                                                      SCRIPT_ENTRY_NONE);
+    self->playerSpot = (TransformObject*)CreateObject(CLASS_TRANSFORM_OBJECT, g_currentWorld, NULL,
+                                                      CARMELITA_PLAYER_SPOT_ID, SCRIPT_ENTRY_NONE);
 }
 
 // Sets the heading she turns to: toward a point in the world.
