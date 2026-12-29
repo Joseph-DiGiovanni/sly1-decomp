@@ -289,7 +289,7 @@ void StartNextPlayerCommand(PlayerCommandQueue* self)
         Vec4 start;
         Vec4 vel;
         self->pendingCommand = command;
-        s32 airSubState = command->value != COMMAND_JUMP_FALL ? PLAYER_SUBSTATE_JUMP : PLAYER_SUBSTATE_FALL;
+        s32 airSubState = command->value == COMMAND_JUMP_FALL ? PLAYER_SUBSTATE_FALL : PLAYER_SUBSTATE_JUMP;
         if (!node) {
             // Bug: the command's landHard is not passed on, so he lands hard or not by the time in the air.
             SetPlayerState(player, PLAYER_STATE_AIR, airSubState);
@@ -388,7 +388,7 @@ s32 IsPlayerCommandDone(PlayerCommandQueue* self, PlayerCommand* command)
         break;
     // Waiting: the command's time has passed.
     case PLAYER_COMMAND_WAIT:
-        done = command->valueF < g_gameClock.time - self->commandStartTime;
+        done = g_gameClock.time - self->commandStartTime > command->valueF;
         break;
     // Jumping: the player has left the air.
     case PLAYER_COMMAND_JUMP:
@@ -538,9 +538,9 @@ void DrivePlayerFromCommandQueue(PlayerCommandQueue* self, PadRecord* pad)
     case PLAYER_COMMAND_JUMP:
         if (player->state == PLAYER_STATE_AIR && node
             && ((player->subState == PLAYER_SUBSTATE_FALL
-                 && g_commandFallLeapDelay < g_gameClock.time - player->subStateStartTime)
+                 && g_gameClock.time - player->subStateStartTime > g_commandFallLeapDelay)
                 || (player->subState == PLAYER_SUBSTATE_DOUBLE_JUMP
-                    && g_commandDoubleJumpLeapDelay < g_gameClock.time - player->subStateStartTime))
+                    && g_gameClock.time - player->subStateStartTime > g_commandDoubleJumpLeapDelay))
             && (IsObjectOfKind(node, CLASS_SPIRE_POINT) || IsObjectOfKind(node, CLASS_RAIL)
                 || IsObjectOfKind(node, CLASS_SNEAK_CURVE) || IsObjectOfKind(node, CLASS_SNEAK_POINT)
                 || IsObjectOfKind(node, CLASS_CLIMBABLE) || IsObjectOfKind(node, CLASS_HOOK_SPOT))) {
