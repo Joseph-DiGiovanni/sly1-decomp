@@ -7,6 +7,8 @@
 
 #include "common.h"
 
+struct DmaChannel;
+
 // The address word of a DMA reference tag in a packet. WriteVifUnpackRef can return where it is, so that
 // the data the tag sends can later be swapped for other data (an oscillator's frames).
 typedef void* DmaRefAddress;
@@ -77,5 +79,28 @@ enum PacketMemoryTag {
     PACKET_MEMORY_PART_CHAIN = 25,      // a model part's prebuilt DMA chains
     PACKET_MEMORY_LIGHT_CACHE = 26,     // a lit strip's cached lighting
 };
+
+void InitDmaChannels();
+void ClearPacketBuffer(PacketWriter* self);
+void RewindPacketBuffer(PacketWriter* self);
+void AllocatePermanentPacketBuffer(PacketWriter* self, s32 quadwordCount);
+void AllocateFrontPacketBuffer(PacketWriter* self, s32 quadwordCount, s32 memoryTag);
+void AllocateBackPacketBuffer(PacketWriter* self, s32 quadwordCount);
+void UsePacketBufferMemory(PacketWriter* self, s32 quadwordCount, void* memory);
+void DetachPacketBuffer(PacketWriter* self, s32* outQuadwordCount, u8** outPacket);
+void DetachPacketBufferCopy(PacketWriter* self, s32* outQuadwordCount, u8** outPacket, u8** outCopy, s32 memoryTag);
+void SubmitPacketBuffer(PacketWriter* self, DmaChannel* channel);
+void BeginDmaTag(PacketWriter* self);
+void AddDmaRefTag(PacketWriter* self, s32 quadwordCount, void* address);
+void AddDmaCallTag(PacketWriter* self, void* address);
+void AddDmaReturnTag(PacketWriter* self);
+void AppendPacketQuadwords(PacketWriter* self, s32 quadwordCount, void* data);
+void AddDmaEndTag(PacketWriter* self);
+void CloseDmaTag(PacketWriter* self);
+extern DmaChannel* g_vif0Channel;
+extern DmaChannel* g_vif1Channel;
+extern DmaChannel* g_gifChannel;
+extern DmaChannel* g_fromSprChannel;
+extern DmaChannel* g_toSprChannel;
 
 #endif

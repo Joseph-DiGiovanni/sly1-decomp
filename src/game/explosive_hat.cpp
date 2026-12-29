@@ -7,16 +7,13 @@
 #include "player.h"
 #include "scalar_math.h"
 #include "scaled_quadword.h"
-#include "functions/base_object.h"
-#include "functions/explosive.h"
-#include "functions/collider.h"
-#include "functions/matrix.h"
-#include "functions/explosive_hat.h"
-#include "functions/game_clock.h"
-#include "functions/global_tables.h"
-#include "functions/math_helpers.h"
-#include "functions/memory_set.h"
-#include "functions/player.h"
+#include "base_object.h"
+#include "collider.h"
+#include "matrix.h"
+#include "explosive_hat.h"
+#include "global_tables.h"
+#include "math_helpers.h"
+#include "memory_set.h"
 
 f32 g_explosiveHatSpinRate = 10.0f;
 f32 g_explosiveHatPushSpeed = 50.0f;

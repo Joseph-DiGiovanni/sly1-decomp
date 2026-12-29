@@ -30,7 +30,7 @@ typedef struct RemoteCallClient {
     struct ServiceRecord* server;       // the service's record on the IOP, null until it is bound
 } RemoteCallClient;
 
-// Declared here for the C libraries; include/functions/remote_call.h has the rest.
+// Declared here for the C libraries; remote_call.h has the rest.
 #ifdef __cplusplus
 extern "C" {
 #endif

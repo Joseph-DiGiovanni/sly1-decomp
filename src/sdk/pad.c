@@ -6,12 +6,12 @@
 #include "system.h"
 #include "pad_library.h"
 #include "iop_dma_transfer.h"
-#include "functions/iop_reset.h"
-#include "functions/text_format.h"
-#include "functions/memory_copy.h"
-#include "functions/memory_set.h"
-#include "functions/pad.h"
-#include "functions/remote_call.h"
+#include "iop_reset.h"
+#include "text_format.h"
+#include "memory_copy.h"
+#include "memory_set.h"
+#include "pad.h"
+#include "remote_call.h"
 #include "kernel_calls.h"
 
 /* A slot of a port. */

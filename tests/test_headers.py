@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Unit tests for tools/headers.py: the parser of declarations and definitions, and the
-committed headers of include/functions/."""
+"""Unit tests for tools/headers.py: the parser of declarations and definitions, the comparison of the two,
+and the committed headers."""
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import headers  # noqa: E402
@@ -48,45 +47,38 @@ class ItemsTest(unittest.TestCase):
         self.assertTrue(self.items["InBlock"][5])
         self.assertFalse(self.items["Declared"][5])
 
-    def test_types_and_returns(self):
-        self.assertEqual(headers.type_names("Bar* Defined(Foo* self, s32 n)", "Defined"), ["Bar", "Foo"])
-        self.assertEqual(headers.returns("Bar* Defined(Foo* self, s32 n)"), "Bar*")
 
-
-class VersionPrototypeTest(unittest.TestCase):
-    def test_what_pal_defines_differently_is_declared_under_its_macro(self):
+class DeclarationsTest(unittest.TestCase):
+    def test_prototypes_and_globals_of_each_version(self):
         text = ('#include "common.h"\n'
-                "s32 Echo(s32 a) { return a; }\n"
+                "struct Reader;\n"
+                "typedef void (*ReaderFn)(Reader* reader);\n"
+                "s32 Echo(s32 a);\n"
+                "Reader* OpenReader(const char* name, s32 mode = 0);\n"
+                "void Stop(void) __attribute__((noreturn));\n"
+                "extern u8 g_table[4][2] __attribute__((aligned(16)));\n"
+                "extern void (*g_function)(s32 a);\n"
+                "inline s32 Twice(s32 a) { return Echo(a) + Echo(a); }\n"
                 "#ifdef VERSION_EU\n"
-                "void PrintText(u8* text)\n{\n}\n"
-                "#else\n"
-                "void PrintText(const char* s)\n{\n}\n"
-                "#endif\n"
-                "#ifdef VERSION_EU\n"
-                "void ReadPalChar(Reader* reader)\n{\n}\n"
+                "void ReadPalChar(Reader* reader);\n"
                 "#endif\n")
         with tempfile.TemporaryDirectory() as tmp:
-            src = Path(tmp) / "unit.cpp"
-            src.write_text(text)
-            with mock.patch.object(headers, "sources", return_value=[src]):
-                defs, own, where = headers.definitions()
-            self.assertEqual(defs, {src: [("Echo", "s32 Echo(s32 a)", False),
-                                          ("PrintText", "void PrintText(const char* s)", False)]})
-            mine = [("ReadPalChar", "void ReadPalChar(Reader* reader)", False)]
-            other = {"PrintText": ("PrintText", "void PrintText(u8* text)", False)}
-            self.assertEqual(own, {src: {"eu": (mine, other)}})
-            header = headers.header_text(headers.ROOT / "src" / "game" / "unit.cpp", defs[src], set(), set(),
-                                         [("eu", mine, other, {("struct", "Reader")}, set())])
-        self.assertIn("#ifdef VERSION_EU\nstruct Reader;\n#endif\n\ns32 Echo(s32 a);\n"
-                      "#ifdef VERSION_EU\nvoid PrintText(u8* text);\n#else\n"
-                      "void PrintText(const char* s);\n#endif\n\n"
-                      "#ifdef VERSION_EU\nvoid ReadPalChar(Reader* reader);\n#endif\n", header)
+            path = Path(tmp) / "unit.h"
+            path.write_text(text)
+            us = [name for name, _, _ in headers.declarations(path)]
+            self.assertEqual(sorted(us), ["Echo", "OpenReader", "Stop", "g_function", "g_table"])
+            eu = [name for name, _, _ in headers.declarations(path, "eu")]
+            self.assertEqual(sorted(set(eu) - set(us)), ["ReadPalChar"])
 
-    def test_a_parameter_name_alone_is_no_other_signature(self):
-        self.assertEqual(headers.shape("f32 F(Font* self, const char* s = 0)"), headers.shape("f32 F(Font*, const char* text)"))
-        self.assertEqual(headers.shape("s32 F(void)"), headers.shape("s32 F()"))
-        self.assertNotEqual(headers.shape("f32 F(Font* self, const char* s)"), headers.shape("f32 F(Font* self, const u8* s)"))
-        self.assertNotEqual(headers.shape("u32 F(const u16* s)"), headers.shape("s32 F(const u16* s)"))
+    def test_what_makes_two_spellings_the_same(self):
+        same = [("f32 F(Font* self, const char* s = 0)", "f32 F(Font *self, const char *s)"),
+                ("s32 F(void)", "s32 F()"), ("void F(struct T* t)", "void F(T* t)"),
+                ("u8 g_x[16]", "u8 g_x[SIZE]"), ("u8 g_x[4] __attribute__((aligned(16)))", "u8 g_x[4]")]
+        for a, b in same:
+            self.assertEqual(headers.spelled(a), headers.spelled(b))
+        for a, b in [("f32 F(const char* s)", "f32 F(const u8* s)"), ("void F(s32 a)", "void F(s32 b)"),
+                     ("u32 F(s32 a)", "s32 F(s32 a)"), ("u8 g_x[4]", "u8* g_x")]:
+            self.assertNotEqual(headers.spelled(a), headers.spelled(b))
 
 
 class DataItemsTest(unittest.TestCase):
@@ -110,16 +102,7 @@ class DataItemsTest(unittest.TestCase):
 
 class CommittedHeadersTest(unittest.TestCase):
     def test_the_headers_agree_with_the_definitions(self):
-        texts, exported = headers.generate()
-        self.assertEqual([p.name for p in headers.stale(texts)], [], "run python3 tools/headers.py write")
-        self.assertEqual(headers.redeclared(exported), [], "include the header of include/functions/ instead")
-
-    def test_a_header_no_source_generates_is_stale(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headers, "OUT", Path(tmp)):
-            kept, left = Path(tmp) / "kept.h", Path(tmp) / "left.h"
-            kept.write_text("x")
-            left.write_text("y")
-            self.assertEqual(headers.stale({kept: "x"}), [left])
+        self.assertEqual(headers.problems(), [])
 
 
 if __name__ == "__main__":

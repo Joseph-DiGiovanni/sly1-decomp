@@ -7,9 +7,9 @@
 #include "gs_registers.h"
 #include "gs_double_buffer.h"
 #include "u128.h"
-#include "functions/graph.h"
-#include "functions/text_format.h"
-#include "functions/system_calls.h"
+#include "graph.h"
+#include "text_format.h"
+#include "system_calls.h"
 #include "kernel_calls.h"
 
 /* The video mode, as ResetGs set it. */

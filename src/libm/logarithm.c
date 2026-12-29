@@ -2,13 +2,13 @@
 /* The natural logarithm of a float (logf). */
 #include "math_error.h"
 #include "math_constants.h"
-#include "functions/errno.h"
-#include "functions/error_hook.h"
-#include "functions/error_mode.h"
-#include "functions/infinity.h"
-#include "functions/is_not_a_number.h"
-#include "functions/logarithm.h"
-#include "functions/logarithm_kernel.h"
+#include "errno.h"
+#include "error_hook.h"
+#include "error_mode.h"
+#include "infinity.h"
+#include "is_not_a_number.h"
+#include "logarithm.h"
+#include "logarithm_kernel.h"
 
 /* A singularity at zero, and a domain error below. */
 f32 Logarithm(f32 x)

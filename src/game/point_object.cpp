@@ -2,11 +2,10 @@
 // The point objects (PointObject, point_object.h) and the labels the Binocucom shows (BinocucomLabel).
 #include "common.h"
 #include "point_object.h"
-#include "functions/base_object.h"
-#include "functions/buffered_stream.h"
-#include "functions/placed_object.h"
-#include "functions/object_loading.h"
-#include "functions/point_object.h"
+#include "base_object.h"
+#include "buffered_stream.h"
+#include "placed_object.h"
+#include "object_loading.h"
 
 void LoadPointObject(PointObject* self, BufferedStream* stream)
 {

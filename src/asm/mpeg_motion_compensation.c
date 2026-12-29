@@ -29,7 +29,7 @@
 #include "common.h"
 #include "mpeg_block_part.h"
 #include "u128.h"
-#include "functions/mpeg_motion_compensation.h"
+#include "mpeg_motion_compensation.h"
 
 // A reference macroblock's bytes of luma, and of each of its two chroma blocks.
 #define LUMA_BYTES 256

@@ -5,7 +5,13 @@
 #define SIGNAL_REPEATER_H
 
 #include "collider.h"
+#include "flag_table.h"
+#include "object_link.h"
 
+struct BufferedStream;
+struct FlagTable;
+struct ObjectEvent;
+struct Vec4;
 struct Animation;       // animation.h
 struct ZoneShape;       // transform_object.h
 struct StateGraph;      // state_graph.h
@@ -33,5 +39,30 @@ struct SignalRepeater : Collider {
 };
 
 typedef char check_SignalRepeater[sizeof(SignalRepeater) == 0x5C0 ? 1 : -1];
+
+void ResetFlagTable(FlagTable* table);
+void SaveFlagTableSnapshot(FlagTable* table, s32 arrivalId, s32 arrivalScopeId);
+void ReloadLevelFromCheckpoint(FlagTable* table);
+void RestoreFlagTableSnapshot(FlagTable* table);
+s32 TakeFlagTableIndex(FlagTable* table);
+s32 TestFlagTableBit(FlagTable* table, s32 index);
+void SetFlagTableBit(FlagTable* table, s32 index);
+void ClearFlagTableBit(FlagTable* table, s32 index);
+void LoadZoneShape(ZoneShape* self, BufferedStream* stream);
+s32 IsPointInsideZoneShape(ZoneShape* self, const Vec4* point);
+void InitSignalRepeater(SignalRepeater* self);
+void LoadSignalRepeater(SignalRepeater* self, BufferedStream* stream);
+void PostLoadSignalRepeater(SignalRepeater* self);
+void StartSignalRepeater(SignalRepeater* self);
+void CopySignalRepeater(SignalRepeater* self, SignalRepeater* src);
+void UpdateSignalRepeater(SignalRepeater* self, f32 dt);
+s32 HandleSignalRepeaterObjectEvent(SignalRepeater* self, ObjectEvent* ev);
+void ActivateSignalRepeater(SignalRepeater* self);
+void AddSignalRepeaterTriggerId(SignalRepeater* self, s32 id);
+void AddSignalRepeaterAnimationId(SignalRepeater* self, s32 id);
+void SetSignalRepeaterArrivalId(SignalRepeater* self, s32 id);
+
+extern ObjectLink g_signalRepeaterLinks[];
+extern FlagTable g_flagTable;
 
 #endif

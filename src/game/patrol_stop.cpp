@@ -11,14 +11,12 @@
 #include "object_link.h"
 #include "level_data_ids.h"
 #include "object_finder.h"
-#include "functions/heap.h"
-#include "functions/switch.h"
-#include "functions/placed_object.h"
-#include "functions/world.h"
-#include "functions/patrol_stop.h"
-#include "functions/game_clock.h"
-#include "functions/global_tables.h"
-#include "functions/memory_move.h"
+#include "heap.h"
+#include "switch.h"
+#include "placed_object.h"
+#include "world.h"
+#include "global_tables.h"
+#include "memory_move.h"
 
 PatrolStopLinks g_patrolStopLinks = {
     { { OBJECT_LINK_OPTIONAL, PATROL_STOP_CLIP, offsetof(PatrolStop, animation) } }

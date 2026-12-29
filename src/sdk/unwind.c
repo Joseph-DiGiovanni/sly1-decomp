@@ -94,12 +94,12 @@ static s32 g_frameTableLock = 0;
 static inline s32 LockFrameTables(s32* lock) { return 0; }
 static inline s32 UnlockFrameTables(s32* lock) { return 0; }
 
-#include "functions/string_helpers.h"
-#include "functions/abort.h"
-#include "functions/heap.h"
-#include "functions/memory_set.h"
-#include "functions/string_compare.h"
-#include "functions/unwind.h"
+#include "string_helpers.h"
+#include "abort.h"
+#include "heap.h"
+#include "memory_set.h"
+#include "string_compare.h"
+#include "unwind.h"
 
 /* Reads an unsigned LEB128 number. Returns the position after it. */
 u8* ReadUnsignedLeb128(u8* input, u32* output)

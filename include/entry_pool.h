@@ -8,8 +8,8 @@
 
 #include "common.h"
 #include "placement.h"
-#include "functions/script_memory.h"
-#include "functions/memory_set.h"
+#include "script_memory.h"
+#include "memory_set.h"
 
 // Called on an entry's payload when the sweep frees the entry.
 typedef void (*PoolFinalizerFn)(void* payload);

@@ -2,9 +2,9 @@
 // The pools of fixed-size slots (FreeListPool): one block of memory, its free slots linked in a list.
 #include "common.h"
 #include "world.h"
-#include "functions/slot_pool.h"
-#include "functions/heap.h"
-#include "functions/memory_set.h"
+#include "slot_pool.h"
+#include "heap.h"
+#include "memory_set.h"
 
 // Links count slots of slotSize bytes from the pool's base into its free list.
 void BuildFreeList(FreeListPool* pool, s32 slotSize, s32 count)

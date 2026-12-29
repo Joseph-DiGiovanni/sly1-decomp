@@ -14,15 +14,13 @@
 #include "script_value.h"
 #include "script_builtin.h"
 #include "queued_call.h"
-#include "functions/base_object.h"
-#include "functions/heap.h"
-#include "functions/script_entries.h"
-#include "functions/text_format.h"
-#include "functions/script_memory.h"
-#include "functions/script_builtins.h"
-#include "functions/script_machine.h"
-#include "functions/script_value.h"
-#include "functions/world.h"
+#include "base_object.h"
+#include "heap.h"
+#include "script_entries.h"
+#include "text_format.h"
+#include "script_memory.h"
+#include "script_builtins.h"
+#include "script_machine.h"
 
 ScriptCollector g_scriptCollector;
 

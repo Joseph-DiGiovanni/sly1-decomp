@@ -2,7 +2,7 @@
 /* Whether a float is finite (finitef). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/is_finite.h"
+#include "is_finite.h"
 
 s32 IsFinite(f32 x)
 {

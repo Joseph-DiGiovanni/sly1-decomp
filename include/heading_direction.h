@@ -7,7 +7,7 @@
 #include "common.h"
 #include "placed_object.h"
 #include "vu0.h"
-#include "functions/arctangent_of_ratio.h"
+#include "arctangent_of_ratio.h"
 
 struct HeadingDirection {
     f32 x;

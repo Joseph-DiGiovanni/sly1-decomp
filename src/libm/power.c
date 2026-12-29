@@ -2,15 +2,15 @@
 /* The power x ** y of floats (powf). */
 #include "math_error.h"
 #include "math_constants.h"
-#include "functions/errno.h"
-#include "functions/error_hook.h"
-#include "functions/error_mode.h"
-#include "functions/infinity.h"
-#include "functions/is_finite.h"
-#include "functions/is_not_a_number.h"
-#include "functions/power.h"
-#include "functions/power_kernel.h"
-#include "functions/round_to_integer.h"
+#include "errno.h"
+#include "error_hook.h"
+#include "error_mode.h"
+#include "infinity.h"
+#include "is_finite.h"
+#include "is_not_a_number.h"
+#include "power.h"
+#include "power_kernel.h"
+#include "round_to_integer.h"
 
 /* Fills in all but the result. */
 static __inline__ void StartError(MathError* error, s32 kind, f32 x, f32 y)

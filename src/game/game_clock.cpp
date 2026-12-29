@@ -3,7 +3,6 @@
 #include "common.h"
 #include "system.h"
 #include "game_clock.h"
-#include "functions/game_clock.h"
 #include "scalar_math.h"
 
 #define SECONDS_PER_CYCLE 0.0000000033908420f   // the cycle counter runs at 294.912 MHz

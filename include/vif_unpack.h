@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "packet_writer.h"
-#include "functions/vif_writer.h"
+#include "vif_writer.h"
 
 // Appends a VIF UNPACK code and gives the address of the data reserved for it as the type the caller
 // writes there.

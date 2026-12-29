@@ -6,6 +6,8 @@
 
 #include "common.h"
 
+struct DiscFileRange;
+
 // Where the stream comes from.
 enum StreamSourceKind {
     STREAM_SOURCE_CLOSED = -1,
@@ -29,5 +31,15 @@ struct StreamReader {
     StreamReader(u8* memory);
     ~StreamReader();
 };
+
+s32 OpenSectorStreamRange(StreamReader* self, DiscFileRange* range);
+s32 OpenSectorStream(StreamReader* self, s32 sector, s32 size);
+void CloseStreamReader(StreamReader* self);
+void StartChunkRead(StreamReader* self);
+s32 IsReadPending(StreamReader* self);
+s32 PollChunkRead(StreamReader* self);
+void CommitChunk(StreamReader* self);
+void PumpStreamReader(StreamReader* self);
+void ConsumeStreamBytes(StreamReader* self, s32 count);
 
 #endif

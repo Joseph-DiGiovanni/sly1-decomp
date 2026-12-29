@@ -5,6 +5,12 @@
 #define SHADOW_CASTER_H
 
 #include "placed_object.h"
+#include "shapes.h"
+
+struct Camera;
+struct DeferredRequest;
+struct FadedTransform;
+struct TextureProjector;
 
 struct ShadowCaster : PlacedObject {
     TextureProjector* targetProjector; // projects its texture; without one the caster is not drawn
@@ -16,5 +22,12 @@ struct ShadowCaster : PlacedObject {
 };
 
 typedef char check_ShadowCaster[sizeof(ShadowCaster) == 0x2F0 ? 1 : -1];
+
+void InitShadowCaster(ShadowCaster* self);
+void BuildShadowPackets(ShadowCaster* self, TextureProjector* projector);
+void QueueShadowCasterDraw(ShadowCaster* self, Camera*, FadedTransform* transform);
+void DrawShadowCasterParts(DeferredRequest* self);
+
+extern Mat4A g_unitSquareToClipMatrix;
 
 #endif

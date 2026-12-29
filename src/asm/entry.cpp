@@ -16,10 +16,10 @@
 //   _stack_size  the stack's size, an absolute symbol
 //   _end         the end of the stack and the start of the heap
 #include "common.h"
-#include "functions/command_channel.h"
-#include "functions/iop_reset.h"
-#include "functions/main_loop.h"
-#include "functions/entry.h"
+#include "command_channel.h"
+#include "iop_reset.h"
+#include "main_loop.h"
+#include "entry.h"
 #include "kernel_calls.h"
 #include "link_symbols.h"
 

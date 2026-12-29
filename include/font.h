@@ -7,6 +7,11 @@
 
 #include "common.h"
 
+struct BufferedStream;
+struct BumpAllocator;
+struct GifWriter;
+struct GsColor;
+struct TextReader;
 struct Font;
 
 // The fonts by id. A text changes font with '&' and the font's key (g_fontEscapeKeys).
@@ -139,6 +144,56 @@ struct Font : FontBase {
     void DrawTurned(f32 x, f32 y, s32 c, u32 color, GifWriter* writer);
     void DrawFrame(FrameStyle* style, TextBoxLayout* layout, GifWriter* writer);
 };
+
+#ifdef VERSION_EU
+struct PalTextLines;
+struct PalTextReader;
+#endif
+
+void ClearDefaultFont(void);
+s32 IsFontLoaded(s32 id);
+Font* GetFontById(s32 id);
+Font* FindFontByKeyChar(s32 keyChar);
+void CopyFontMetrics(Font* src, Font* dst);
+f32 MeasureFontString(Font* self, const char* text);
+f32 MeasureFontStringHeight(Font* self, char* text, f32 width);
+s32 WrapFontString(Font* self, char* text, f32 limit);
+void DrawFontString(Font* self, const char* text, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer);
+void PushFontScale(Font* font, f32 scaleX, f32 scaleY);
+void PopFontScale(Font* font);
+void CopyFont(Font* src, Font* dst);
+s32 AddFontImagesToFrame(Font* self, GifWriter* writer);
+void DrawFontQuad(Font* self, u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 u0, f32 v0, f32 u1, f32 v1,
+                  GifWriter* writer);
+void LoadFont(Font* font, BufferedStream* stream);
+void BuildFontUploadPackets(Font* self, BumpAllocator* vram);
+FontGlyph* FindFontGlyph(Font* self, GlyphKey key);
+s32 ReadTextChar(TextReader* self);
+s32 WrapTextLines(TextReader* self, f32 limit);
+f32 MeasureTextHeight(TextReader* self, f32 limit);
+f32 MeasureTextWidth(TextReader* self);
+void MeasureText(TextReader* self, f32 limit, f32* outWidth, f32* outHeight);
+void DrawAlignedText(TextReader* self, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer);
+void BuildAllFontUploadPackets(void);
+extern s8 g_fontEscapeKeys[];
+extern s32 g_glyphUOffset;
+extern s32 g_glyphVOffset;
+extern s32 g_fontCount;
+extern Font* g_fontRecords;
+extern Font* g_fonts[FONT_SLOT_COUNT];
+extern Font* g_defaultFont;
+
+#ifdef VERSION_EU
+s32 GetTextReaderOffset(PalTextReader* self);
+s32 GetTextReaderLength(PalTextReader* self);
+s32 PeekTextReaderChar(PalTextReader* self, s32 i);
+void StoreTextReaderChar(PalTextReader* self, u16 ch);
+void AdvanceTextReader(PalTextReader* self, s32 n);
+s32 ReadTextCharAnyWidth(PalTextReader* self);
+void BreakTextIntoLines(PalTextReader* self, PalTextLines* lines, f32 limit);
+void DrawWrappedAlignedText(PalTextReader* self, TextBoxLayout* layout, Rectangle* clip, GifWriter* writer);
+extern u16 g_fontEscapeWideKeys[];
+#endif
 
 // Returns the height of a line of text in a font at its scale.
 inline f32 GetFontLineHeight(const FontBase* font)

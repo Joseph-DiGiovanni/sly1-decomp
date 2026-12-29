@@ -13,15 +13,13 @@
 #include "libc.h"
 #include "screen_element.h"
 #include "disc_sync.h"
-#include "functions/iop_commands.h"
-#include "functions/text_format.h"
-#include "functions/string_helpers.h"
-#include "functions/pause_menu.h"
-#include "functions/cdvd.h"
-#include "functions/disc_access.h"
-#include "functions/global_tables.h"
-#include "functions/screen_element.h"
-#include "functions/switch.h"
+#include "iop_commands.h"
+#include "text_format.h"
+#include "string_helpers.h"
+#include "cdvd.h"
+#include "disc_access.h"
+#include "global_tables.h"
+#include "switch.h"
 
 // The sector the disc check reads.
 u8 g_discCheckSectorBuffer[DISC_SECTOR_SIZE] __attribute__((aligned(64)));

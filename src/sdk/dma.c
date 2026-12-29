@@ -39,8 +39,8 @@ typedef struct DmaSettings {
     u32 ringSize;
 } DmaSettings;
 
-#include "functions/text_format.h"
-#include "functions/dma.h"
+#include "text_format.h"
+#include "dma.h"
 
 DmaChannel* g_dmaChannels[DMA_CHANNEL_COUNT] = {
     (DmaChannel*)DMA_VIF0_CHCR, (DmaChannel*)DMA_VIF1_CHCR, (DmaChannel*)DMA_GIF_CHCR, (DmaChannel*)DMA_FROM_IPU_CHCR,

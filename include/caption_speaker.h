@@ -36,4 +36,8 @@ struct CaptionSpeaker : PlacedObject {
 
 typedef char check_CaptionSpeaker[sizeof(CaptionSpeaker) == 0x340 ? 1 : -1];
 
+void InitCaptionSpeaker(CaptionSpeaker* self);
+void StartCaptionSpeaker(CaptionSpeaker* self);
+void SetCaptionSpeakerStateGraph(CaptionSpeaker* self, s32 id);
+
 #endif

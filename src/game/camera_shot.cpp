@@ -5,11 +5,8 @@
 #include "camera_shot.h"
 #include "class_id.h"
 #include "object_finder.h"
-#include "functions/camera.h"
-#include "functions/object_finder.h"
-#include "functions/camera_shot.h"
-#include "functions/placed_object.h"
-#include "functions/object_class.h"
+#include "placed_object.h"
+#include "object_class.h"
 
 void InitCameraShot(CameraShot* self)
 {

@@ -14,13 +14,10 @@
 #include "game_clock.h"
 #include "pad_record.h"
 #include "screen_fade.h"
-#include "functions/screen_element.h"
-#include "functions/screen_fade.h"
-#include "functions/class_descriptors.h"
-#include "functions/game_clock.h"
-#include "functions/global_tables.h"
-#include "functions/pad_input.h"
-#include "functions/screen_element_set.h"
+#include "class_descriptors.h"
+#include "global_tables.h"
+#include "pad_input.h"
+#include "screen_element_set.h"
 
 // Gives an element the methods of its kind.
 static inline void InstallMethods(ScreenElement* element, const ScreenElementMethods* methods)

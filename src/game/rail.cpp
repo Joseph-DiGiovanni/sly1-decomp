@@ -4,10 +4,8 @@
 #include "base_object.h"
 #include "world.h"
 #include "object_finder.h"
-#include "functions/base_object.h"
-#include "functions/object_list.h"
-#include "functions/object_finder.h"
-#include "functions/rail.h"
+#include "object_list.h"
+#include "rail.h"
 #include "math_constants.h"
 
 void InitRail(Rail* self)

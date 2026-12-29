@@ -6,7 +6,10 @@
 #include "gs_color.h"
 #include "ramp_profile.h"
 #include "screen_element.h"
+#include "light.h"
 
+struct DeferredRequest;
+struct GifWriter;
 struct CaptionSpeaker; // caption_speaker.h
 struct Light;          // light.h
 struct PlacedObject;   // placed_object.h
@@ -76,5 +79,27 @@ struct PortraitWindow : ScreenElement {
 };
 
 typedef char check_PortraitScanLine[sizeof(PortraitScanLine) == 0x2C ? 1 : -1];
+
+void InitPortraitWindow(PortraitWindow* self, s32 kind);
+void CreatePortraitLight(PortraitWindow* self);
+void GetPortraitVisibleLines(PortraitWindow* self, s32* first, s32* last);
+void WritePortraitWindowShape(PortraitWindow* self, GifWriter* packet, s32 depth);
+void WritePortraitScanLines(PortraitWindow* self, GifWriter* packet);
+void WritePortraitRim(PortraitWindow* self, GifWriter* packet);
+void DrawPortraitWindow(PortraitWindow* self);
+void SetPortraitSpeaking(PortraitWindow* self, s32 speaking);
+void ShowPortraitSpeaker(PortraitWindow* self);
+void SetPortraitPhase(PortraitWindow* self, s32 phase);
+void SetPortraitWindowMode(PortraitWindow* self, s32 mode);
+void UpdatePortraitWindow(PortraitWindow* self);
+void QueuePortraitDraw(PortraitWindow* self);
+void BeginPortraitMask(DeferredRequest* request);
+void EndPortraitMask(DeferredRequest* request);
+void SetPortraitSpeaker(PortraitWindow* self, CaptionSpeaker* speaker);
+void SetPortraitSpeakerBody(PortraitWindow* self, PlacedObject* body);
+void ResetPortraitWindow(PortraitWindow* self);
+
+extern GsColor g_scanLineBrightColor;
+extern LightFalloff g_portraitLightRange;
 
 #endif

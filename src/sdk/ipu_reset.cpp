@@ -5,7 +5,7 @@
 #include "u128.h"
 #include "ee_registers.h"
 #include "kernel_calls.h"
-#include "functions/iop_reset.h"
+#include "iop_reset.h"
 
 // One quadword of the IPU's input.
 union IpuQuadword {

@@ -12,7 +12,10 @@
 
 #include "common.h"
 #include "value_range.h"
+#include "threshold_range.h"
 
+struct SignalRepeater;
+struct Vec4;
 struct ThresholdRange;  // threshold_range.h
 
 // The count a dropper hands DropRewardPickups: N > 0 drops exactly N coins.
@@ -62,5 +65,22 @@ struct AssistController {
 };
 
 typedef char check_AssistController[sizeof(AssistController) == 0x24 ? 1 : -1];
+
+AssistController* GetAssistController();
+void ClearAssistController(AssistController* self);
+void ResetAssistForLevel(AssistController* self);
+void ApplyLevelEntryAssist(AssistController* self);
+void NotifyAssistControllerLoaded(AssistController* self);
+void RaiseAssistForFailure(AssistController* self, f32 amount);
+void LowerAssistForProgress(AssistController* self, SignalRepeater* checkpoint);
+void ResetAssist(AssistController* self);
+void DropRewardPickups(AssistController* self, Vec4* point, s32 coinCount, s32 keepCountdowns);
+void SetAssistLevel(AssistController* self, f32 level);
+
+extern ThresholdRange g_extraLifeIntervals[];
+extern AssistTuning g_assistTuningNormal[];
+extern AssistTuning g_assistTuningKeyFound;
+extern AssistTuning g_assistTuningNoCarryOver;
+extern AssistController g_assistController;
 
 #endif

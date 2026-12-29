@@ -5,8 +5,7 @@
 #include "stream_sink.h"
 #include "ring_buffer.h"
 #include "scalar_math.h"
-#include "functions/ring_buffer.h"
-#include "functions/memory_copy.h"
+#include "memory_copy.h"
 
 // Sets the ring's size and buffer and resets it.
 void InitRingBuffer(RingBuffer* self, s32 size, u8* buffer)

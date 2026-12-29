@@ -9,7 +9,7 @@
 #include "shapes.h"
 #include "material.h"
 #include "model_part.h"
-#include "functions/memory_set.h"
+#include "memory_set.h"
 
 // A texture coordinate of a strip.
 struct MeshUv {

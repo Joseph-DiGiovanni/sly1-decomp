@@ -12,13 +12,12 @@
 #include "shapes.h"
 #include "value_range.h"
 #include "vu0.h"
-#include "functions/base_object.h"
-#include "functions/game_clock.h"
-#include "functions/global_tables.h"
-#include "functions/heap.h"
-#include "functions/math_helpers.h"
-#include "functions/matrix.h"
-#include "functions/oscillator.h"
+#include "base_object.h"
+#include "game_clock.h"
+#include "global_tables.h"
+#include "heap.h"
+#include "math_helpers.h"
+#include "matrix.h"
 
 // The most vertices a strip of an oscillated part may have.
 #define STRIP_VERTEX_CAPACITY 256

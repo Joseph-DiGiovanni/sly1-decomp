@@ -8,8 +8,10 @@
 #include "common.h"
 #include "disc_file_key.h"
 #include "object_finder.h"
-#include "functions/screen_fade.h"
-#include "functions/world_load.h"
+#include "world_load.h"
+
+struct DiscFileKey;
+struct PadRecord;
 
 // The flags of a level load.
 enum WorldLoadFlag {
@@ -64,6 +66,17 @@ struct ScreenFade {
 
 typedef char check_FadeRequest[sizeof(FadeRequest) == 0x14 ? 1 : -1];
 typedef char check_ScreenFade[sizeof(ScreenFade) == 0x40 ? 1 : -1];
+
+void ResetScreenFade(ScreenFade* fade);
+void UpdateScreenFade(ScreenFade* self, PadRecord* pad);
+void DrawScreenFade(ScreenFade* self);
+void StartScreenFade(ScreenFade* self, FadeRequest* request, s32 style);
+void SetFadeSkipRequest(ScreenFade* self, FadeRequest* request, s32 style);
+s32 StartFadeSkip(ScreenFade* self, PadRecord* pad, s32 mode);
+void SetScreenFadeMode(ScreenFade* self, s32 mode);
+void StartLevelFade(const DiscFileKey* levelKey, s32 arrivalPointId, s32 style);
+
+extern ScreenFade g_screenFade;
 
 // Fills in a request but for its flags.
 static inline void SetLevelLoadRequest(FadeRequest* request, const DiscFileKey* key, s32 arrivalPointId, s32 arrivalScopeId)

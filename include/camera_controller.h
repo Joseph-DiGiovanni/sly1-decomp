@@ -10,7 +10,10 @@
 #include "common.h"
 #include "placed_object.h"   // Vec4
 #include "value_range.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct Vec4;
 struct Collider;   // collider.h
 struct Camera;     // camera.h
 struct CameraShot; // camera_shot.h
@@ -131,5 +134,41 @@ typedef char check_CameraController[sizeof(CameraController) == 0x8 ? 1 : -1];
 typedef char check_ShotCameraController[sizeof(ShotCameraController) == 0x10 ? 1 : -1];
 typedef char check_FollowCameraController[sizeof(FollowCameraController) == 0x70 ? 1 : -1];
 typedef char check_CameraControllerEntry[sizeof(CameraControllerEntry) == 0x10 ? 1 : -1];
+
+void SetCameraControllerOwner(CameraController* self, Camera* owner);
+s32 IsTopCameraController(CameraController* self);
+void SetIdleCameraControllerValue(IdleCameraController* self, s32 value);
+void UpdateIdleCameraController(CameraController* self, CameraTargetPose* targetPose, PadRecord* pad, f32 dt);
+Vec4 GetTargetCameraAnchorPoint(TargetCameraController* self);
+Vec4 GetTargetCameraEyePoint(TargetCameraController* self);
+void StartTargetCameraSounds(TargetCameraController* self);
+void PushTargetCameraMode(TargetCameraController* self, s32 mode);
+s32 PopTargetCameraMode(TargetCameraController* self);
+s32 GetTargetCameraMode(TargetCameraController* self);
+void InitTargetCameraController(TargetCameraController* self, Camera* owner);
+void ActivateTargetCameraController(TargetCameraController* self, void* arg);
+void UpdateTargetCameraController(TargetCameraController* self, CameraTargetPose* targetPose, PadRecord* pad, f32 dt);
+void DeactivateTargetCameraController(TargetCameraController* self, void* arg);
+void InitMountedCameraController(MountedCameraController* self, Camera* owner);
+void ActivateMountedCameraController(MountedCameraController* self, void* arg);
+void UpdateMountedCameraController(MountedCameraController* self, CameraTargetPose* targetPose, PadRecord* pad, f32 dt);
+void ActivateShotCameraController(ShotCameraController* self, CameraShot* shot);
+void DeactivateShotCameraController(ShotCameraController* self, void* arg);
+void UpdateShotCameraController(ShotCameraController* self, CameraTargetPose* targetPose, PadRecord* pad, f32 dt);
+
+extern f32 g_targetCameraStartPitch;
+extern f32 g_targetCameraScreenOffsetY;
+extern f32 g_targetCameraAnchorHeight;
+extern f32 g_targetCameraPitchMin;
+extern f32 g_targetCameraPitchMax;
+extern Vec4 g_targetCameraEyeOffset;
+extern Vec4 g_binocucomEyeOffset;
+extern PaddedQuadratic g_targetCameraZoomStickCurve;
+extern RampProfile g_targetCameraZoomRamp;
+extern RampProfile g_targetCameraZoomOutRamp;
+extern RampProfile g_targetCameraZoomDecayRamp;
+extern RampProfile g_targetCameraFixedZoomRamp;
+extern RampProfileHead g_targetCameraTurnDecayRamp;
+extern f32 g_targetCameraAimStickSpeed;
 
 #endif

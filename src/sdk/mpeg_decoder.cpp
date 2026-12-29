@@ -4,14 +4,13 @@
 #include "common.h"
 #include "mpeg_decoder.h"
 #include "ee_registers.h"
-#include "functions/ipu_reset.h"
-#include "functions/ipu_transfer.h"
-#include "functions/mpeg_ipu_decode.h"
-#include "functions/text_format.h"
-#include "functions/memory_set.h"
-#include "functions/mpeg_decoder.h"
+#include "ipu_reset.h"
+#include "ipu_transfer.h"
+#include "mpeg_ipu_decode.h"
+#include "text_format.h"
+#include "memory_set.h"
 #include "kernel_calls.h"
-#include "functions/iop_reset.h"
+#include "iop_reset.h"
 
 // The scratchpad holds two macroblock buffers, each a work area and an output area, and after them the
 // macroblock being predicted.

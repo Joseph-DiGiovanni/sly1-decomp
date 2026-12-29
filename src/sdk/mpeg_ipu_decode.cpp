@@ -6,13 +6,12 @@
 #include "mpeg_decoder.h"
 #include "scalar_math.h"
 #include "system.h"
-#include "functions/mpeg_decoder.h"
-#include "functions/mpeg_macroblock.h"
-#include "functions/system_calls.h"
-#include "functions/text_format.h"
-#include "functions/mpeg_ipu_decode.h"
+#include "mpeg_macroblock.h"
+#include "system_calls.h"
+#include "text_format.h"
+#include "mpeg_ipu_decode.h"
 #include "kernel_calls.h"
-#include "functions/iop_reset.h"
+#include "iop_reset.h"
 
 // The start codes.
 enum MpegStartCode {

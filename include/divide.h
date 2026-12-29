@@ -93,6 +93,14 @@ static const u8 g_significantBits[256] = {
         (rem) = rem0_;                                                      \
     } while (0)
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+s64 DivideSigned64(s64 numerator, s64 denominator);
+#ifdef __cplusplus
+}
+#endif
+
 static inline s64 Negate64(s64 x)
 {
     Halves in, out;

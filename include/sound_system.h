@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: CC0-1.0
+// The functions and globals of sound_system.cpp.
+#ifndef SOUND_SYSTEM_H
+#define SOUND_SYSTEM_H
+
+#include "common.h"
+#include "sound_volume_channel.h"
+#include "value_range.h"
+
+struct DiscFileKey;
+struct PlacedObject;
+struct PlayingSound;
+struct Point2;
+struct SoundLevelEntry;
+struct SoundParams;
+struct ValueRange;
+struct Vec4;
+struct World;
+
+void UnloadLevelMusic(void);
+s32 EnsureSoundBankLoaded(s32 bank);
+s32 EnsureSoundEntryBankLoaded(s32 entry);
+void InitSoundParams(SoundParams** out);
+s32 IsSoundEntryLooping(s32 entry);
+void ClearStreamVoicePending(s32 reply, s64 callbackArg);
+s32 IsStreamVoiceLocked(void);
+void StartLockedStreamVoice(const DiscFileKey* key);
+void StopLockedStreamVoice(void);
+void StartStreamVoice(const DiscFileKey* key);
+s32 CheckStreamVoicePending(void);
+void ApplyPlayingSoundVolumePan(PlayingSound* self);
+void PlaceStreamVoiceAtObject(PlacedObject* object, PlayingSound** handle, f32 farRange, f32 nearRange);
+s32 HasStreamVoice(void);
+void StopStreamVoice(void);
+void PauseStreamVoice(void);
+void ResumeStreamVoice(void);
+void StopLevelMusic(void);
+void StoreLevelMusicBank(s32 handle, s64 callbackArg);
+void LoadLevelMusic(const DiscFileKey* key);
+void StartLevelMusic(const DiscFileKey* key);
+void SilenceLevelMusic(void);
+void RestoreLevelMusic(void);
+void PauseLevelMusic(void);
+void ResumeLevelMusic(void);
+SoundLevelEntry* AllocateSoundLevelEntry(void);
+void RemoveSoundLevelEntry(SoundLevelEntry* self);
+void ClearSoundLevels(void);
+SoundLevelEntry* PushSoundLevel(s32 level);
+void RecomputeSoundLevel(SoundLevelEntry*);
+void ReleaseSoundLevel(SoundLevelEntry* self);
+void ReleaseSoundLevelGradually(SoundLevelEntry* self);
+void InitSoundSystem(void);
+s32 IsSoundUpdateDisabled(void);
+void ComputeSoundVolumeAndPan(f32 distance, const Vec4* pos, f32* volume, f32* pan, f32 baseVolume, f32 farRange,
+                              f32 nearRange);
+f32 MeasureCameraWeightedDistance(const Vec4* listener, const Vec4* position);
+f32 MeasureListenerDistance(const Vec4* listener, const Vec4* position);
+Vec4* GetSoundListenerPosition(void);
+void UpdatePlayingSoundDoppler(PlayingSound* self);
+f32 MeasureSoundListenerDistance(const Vec4* position);
+void ComputeSoundAttenuation(const Vec4* position, f32* volume, f32* pan, f32 baseVolume, f32 farRange, f32 nearRange);
+PlayingSound* AllocatePlayingSound(void);
+void DetachPlayingSoundHandle(PlayingSound** handle);
+void FreePlayingSound(PlayingSound* self);
+void EndPlayingSound(PlayingSound* self, s32 fadeMilliseconds);
+void SetSoundPitch(PlayingSound* self, f32 pitch);
+void SetSoundVolume(PlayingSound* self, f32 volume);
+void InitPlayingSound(PlayingSound* self, PlayingSound** owner, s32 keepWhenFar, PlacedObject* object, Vec4* position,
+                      f32 farRange, f32 nearRange, f32 baseVolume, f32 pitch, f32 dopplerScale, ValueRange* interval,
+                      ValueRange* ambientDistance);
+void StartPlayingSoundVoice(PlayingSound* self, s32 entry);
+void ScheduleNextAmbientPlay(PlayingSound* self);
+void StartSoundEffect(s32 id, PlayingSound** out, PlacedObject* object, Vec4* position, f32 farRange, f32 nearRange,
+                      f32 volume, f32 pitch, f32 dopplerScale, ValueRange* interval, ValueRange* ambientDistance);
+void MarkPlayingSoundFinished(s32 reply, s64 callbackArg);
+void SetWorldFadeVolume(s32 includeMusic, f32 factor);
+void UpdateSoundSystem(void);
+void SetMasterVolume(f32 volume);
+void ApplyVolumeChannelFactors(s32 channel);
+void SetVolumeChannelFactor(s32 row, s32 channel, f32 factor);
+void ResetVolumeChannelFactors(void);
+void ApplyMusicOption(s32 musicOff);
+void ApplySpeakersOption(s32 mono);
+void StopAllSoundsAndWait(void);
+void StopWorldSounds(s32 fadeMilliseconds);
+void PushReverb(World* self, s32 typeIndex, s32 depth);
+void PopReverb(World* self);
+void SetReverb(World* self, s32 typeIndex, s32 depth);
+void AddWorldSoundEntry(World* self, s32 sound);
+void SetLastWorldSoundEntryDistance(World* self, Point2* point);
+void SetLastWorldSoundEntryInterval(World* self, ValueRange* interval);
+void StartWorldSoundEntries(World* self);
+void SetMusicParam(s32 index, s32 value);
+s32 GetMusicParam(s32 index);
+void ReadBackMusicParam(s32 index, s32);
+void ClearMusicParams(void);
+s32 StepSneakNotePitch();
+void PlaySneakNote(void);
+
+extern s32 g_soundBankHandles[];
+extern s32 g_soundBankLoopsKnown[];
+extern s32 g_soundEntryLoops[];
+extern s32 g_musicParams[];
+extern s32 g_levelMusicPlayState;
+extern const DiscFileKey* g_levelMusicKey;
+extern s32 g_levelMusicVoice;
+extern s32 g_streamVoice;
+extern s32 g_streamVoicePending;
+extern s32 g_currentSoundLevel;
+extern s32 g_previousSoundLevel;
+extern s32 g_levelMusicBank;
+extern s32 g_loadedSoundBank;
+extern s32 g_streamVoiceLocked;
+extern s32 g_soundUpdateDisabled;
+extern s32 g_nextPlayingSoundSerial;
+extern f32 g_lastAmbientPlayTime;
+extern s32 g_soundLevelStepCountdown;
+extern f32 g_defaultVolumeChannelFactors[VOLUME_ROW_COUNT][VOLUME_CHANNEL_COUNT];
+extern s32 g_reverbTypes[];
+extern ValueRange g_defaultSoundInterval;
+extern ValueRange g_defaultSoundDistance;
+extern s32 g_sneakNoteSemitones;
+extern f32 g_volumeChannelFactors[VOLUME_ROW_COUNT][VOLUME_CHANNEL_COUNT];
+extern PlayingSound* g_worldSoundHandle;
+extern s32 g_soundLevelBelowZero;
+
+#endif

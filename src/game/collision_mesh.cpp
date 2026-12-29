@@ -4,10 +4,10 @@
 #include "vu0.h"
 #include "collider.h"
 #include "mesh_collision.h"
-#include "functions/heap.h"
-#include "functions/matrix.h"
-#include "functions/collision_mesh.h"
-#include "functions/face_tree.h"
+#include "heap.h"
+#include "matrix.h"
+#include "collision_mesh.h"
+#include "face_tree.h"
 
 // Empties a collision mesh. Its radius and its faces' centers and radii are left as they are.
 void ClearCollisionMesh(CollisionMesh* self)

@@ -9,16 +9,13 @@
 #include "object_group.h"
 #include "object_motion.h"
 #include "world.h"
-#include "functions/buffered_stream.h"
-#include "functions/object_finder.h"
-#include "functions/heap.h"
-#include "functions/object_list.h"
-#include "functions/script_entries.h"
-#include "functions/placed_object.h"
-#include "functions/object_loading.h"
-#include "functions/script_machine.h"
-#include "functions/world.h"
-#include "functions/object_group.h"
+#include "buffered_stream.h"
+#include "heap.h"
+#include "object_list.h"
+#include "script_entries.h"
+#include "placed_object.h"
+#include "object_loading.h"
+#include "script_machine.h"
 
 // The most members a group is loaded with.
 #define OBJECT_GROUP_MEMBER_CAPACITY 64

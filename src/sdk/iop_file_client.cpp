@@ -13,7 +13,7 @@
 #include "ee_registers.h"
 #include "scalar_math.h"
 #include "varargs.h"
-#include "functions/iop_reset.h"
+#include "iop_reset.h"
 
 // The IOP's file service, the command its replies come with, and the command that runs the client's
 // callback.
@@ -160,13 +160,12 @@ struct FileCallback {
     void* arg;
 };
 
-#include "functions/remote_call.h"
-#include "functions/command_channel.h"
-#include "functions/iop_file_client.h"
-#include "functions/memory_compare.h"
-#include "functions/memory_copy.h"
-#include "functions/memory_set.h"
-#include "functions/system_calls.h"
+#include "remote_call.h"
+#include "iop_file_client.h"
+#include "memory_compare.h"
+#include "memory_copy.h"
+#include "memory_set.h"
+#include "system_calls.h"
 #include "kernel_calls.h"
 
 // A semaphore for one request's reply: it starts taken, and the reply posts it.

@@ -13,8 +13,13 @@
 #include "common.h"
 #include "point2.h"
 #include "shapes.h"
-#include "functions/memory_set.h"
+#include "memory_set.h"
 
+struct BufferedStream;
+struct GifWriter;
+struct ImageRecord;
+struct PaletteRecord;
+struct Vec4;
 struct MaterialAnimator;
 struct Material;
 struct TextureSet;          // texture_set.h
@@ -346,5 +351,42 @@ typedef char check_ScrollAnimator[sizeof(ScrollAnimator) == 0x44 ? 1 : -1];
 typedef char check_CircleAnimator[sizeof(CircleAnimator) == 0x3C ? 1 : -1];
 typedef char check_EyeAnimator[sizeof(EyeAnimator) == 0x50 ? 1 : -1];
 typedef char check_CrossfadeAnimator[sizeof(CrossfadeAnimator) == 0x78 ? 1 : -1];
+
+u64 GetTextureTex0(TextureSet* textures, s32 frame, s32 pass);
+void AddTextureRegisters(TextureSet* textures, s32 frame, s32 pass, s32 materialKind, GifWriter* packet);
+void ReadPalette(BufferedStream* stream, PaletteRecord* palette);
+void LoadPalettes(BufferedStream* stream);
+void ReadImage(BufferedStream* stream, ImageRecord* image);
+void LoadImages(BufferedStream* stream);
+void LoadFonts(BufferedStream* stream);
+void ReadTextureSet(BufferedStream* stream, TextureSet* textures);
+void LoadGraphics(BufferedStream* stream);
+void SendResidentImages(void);
+void SwitchActiveImageMask(s32 mask);
+void BuildMaterialPackets(s32 mask);
+void ResetGraphics(void);
+void ConvertRgbToHsv(Vec4* rgb, Vec4* hsv);
+void ConvertHsvToRgb(Vec4* hsv, Vec4* rgb);
+void ConvertHsv255ToRgb255(Vec4* hsv, Vec4* rgb);
+void ConvertRgb255ToHsv255(Vec4* rgb, Vec4* hsv);
+Material* FindMaterial(s32 key);
+void SetCursorFrame(MaterialCursor* cursor, s32 frame);
+void SetCursorCoords(MaterialCursor* cursor, f32 u, f32 v);
+void FlushCursors(void);
+extern s32 g_materialCount;
+extern Material* g_materials;
+extern s32 g_imageCount;
+extern ImageRecord* g_images;
+extern s32 g_paletteCount;
+extern PaletteRecord* g_palettes;
+extern s32 g_imageSlotCount;
+extern s32 g_paletteSlotCount;
+extern s32 g_activeImageMask;
+extern MaterialCursor* g_pendingCursors;
+extern void* g_warpPageImageUploads[];
+extern void* g_skyImagesPacket;
+extern s32 g_materialAnimatorCount;
+extern MaterialAnimator** g_materialAnimators;
+extern MaterialCursor* g_lastPendingCursor;
 
 #endif

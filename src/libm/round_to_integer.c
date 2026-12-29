@@ -2,7 +2,7 @@
 /* A double rounded to an integer (rint). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/round_to_integer.h"
+#include "round_to_integer.h"
 
 /* 2^52, and for a negative number -2^52. */
 static const double g_twoTo52[] = { 4503599627370496.0, -4503599627370496.0 };

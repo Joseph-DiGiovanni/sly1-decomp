@@ -2,7 +2,7 @@
 /* The square root of a float, without the report of errors. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/square_root_kernel.h"
+#include "square_root_kernel.h"
 
 /* Neither is used. */
 static const f32 g_one = 1.0f;

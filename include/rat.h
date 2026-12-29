@@ -9,7 +9,15 @@
 
 #include "collider.h"
 #include "value_range.h"
+#include "object_link.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct BodyContact;
+struct BufferedStream;
+struct Camera;
+struct FadedTransform;
+struct ObjectEvent;
 struct RatHole;         // transform_object.h
 struct TriggeredEffect; // triggered_effect.h
 struct AimSpot;         // aim_spot.h
@@ -59,5 +67,28 @@ struct Rat : Collider {
 };
 
 typedef char check_Rat[sizeof(Rat) == 0x670 ? 1 : -1];
+
+void InitRat(Rat* self);
+void LoadRat(Rat* self, BufferedStream* stream);
+void StartRat(Rat* self);
+void RegisterRat(Rat* self);
+void UnregisterRat(Rat* self);
+void CopyRat(Rat* self, Rat* src);
+void StepRat(Rat* self, f32 dt);
+void UpdateRat(Rat* self, f32 dt);
+void ComputeRatContactMaterial(Rat* self, BodyContact* contact);
+void ResolveRatContact(Rat* self, BodyContact* contact, s32 index);
+void DrawRatTree(Rat* self, Camera* camera, FadedTransform* parentTransform);
+s32 HandleRatObjectEvent(Rat* self, ObjectEvent* event);
+void ChooseRatHole(Rat* self);
+void SetRatHidden(Rat* self, s32 hidden);
+void SetRatState(Rat* self, s32 state);
+void RegisterRatHole(RatHole* self);
+void UnregisterRatHole(RatHole* self);
+
+extern ObjectLink g_ratLoadLinks[];
+extern ObjectLink g_ratStartLinks[];
+extern RampProfile g_ratTurnRamp;
+extern PaddedQuadratic g_ratApproachCurve;
 
 #endif

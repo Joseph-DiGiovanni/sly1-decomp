@@ -12,8 +12,15 @@
 #include "ramp_profile.h"
 #include "value_range.h"
 #include "common.h"
-#include "functions/collider.h"
 
+struct BaseObject;
+struct BodyContact;
+struct BufferedStream;
+struct Collider;
+struct Debris;
+struct ObjectEvent;
+struct ObjectNotice;
+struct SoundParams;
 struct StateGraph;      // state_graph.h
 struct TriggeredEffect; // triggered_effect.h
 struct StateWalker;     // state_walker.h
@@ -214,5 +221,37 @@ struct LandMine : ContactBreakable {
 };
 
 typedef char check_LandMine[sizeof(LandMine) == 0x6E0 ? 1 : -1];
+
+void InitBreakable(Breakable* self);
+void LoadBreakable(Breakable* self, BufferedStream* stream);
+void CopyBreakable(Breakable* self, Breakable* other);
+void StartBreakable(Breakable* self);
+void TakeBreakableContents(Breakable* self);
+void UpdateBreakable(Breakable* self, f32 dt);
+s32 HandleBreakableObjectEvent(Breakable* self, ObjectEvent* ev);
+void BreakOpen(Breakable* self);
+void SetBreakableBroken(Breakable* self, s32 broken);
+void AddIgnoredBreakableContent(Breakable* self, s32 id);
+void AddFlungBreakableContent(Breakable* self, s32 id);
+void AddHiddenAtRestBreakableContent(Breakable* self, s32 id);
+void AddAtRestBreakableContent(Breakable* self, s32 id);
+void SetBreakableByPlayer(Breakable* self, s32 enabled);
+void GetBreakableByPlayer(Breakable* self, s32* enabled);
+void SetBreakableByExplosives(Breakable* self, s32 enabled);
+void GetBreakableByExplosives(Breakable* self, s32* enabled);
+void AddBreakerId(Breakable* self, s32 id);
+void AddBreakerKind(Breakable* self, s32 kind);
+void AddBreakableAttackerKind(Breakable* self, s32 kind);
+SoundParams* GetBreakSoundParams(Breakable* self);
+s32 CanObjectBreak(Breakable* self, BaseObject* object);
+void UpdateDebris(Debris* self, f32 dt);
+void HandleDebrisNotification(Debris* self, s32 kind, ObjectNotice* notice);
+s32 TestDebrisIgnoresContact(Debris* self, Collider* other);
+void SetDebrisState(Debris* self, s32 state);
+void InitStrikeBreakable(StrikeBreakable* self);
+void InitContactBreakable(ContactBreakable* self);
+void HandleContactBreakableContact(ContactBreakable* self, BodyContact* contact, s32 end);
+void HandleLandMineContact(LandMine* self, BodyContact* contact, s32 end);
+void UpdateLandMine(LandMine* self, f32 dt);
 
 #endif

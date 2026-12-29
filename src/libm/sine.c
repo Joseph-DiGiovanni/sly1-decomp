@@ -2,10 +2,10 @@
 /* The sine of a float (sinf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/cosine_kernel.h"
-#include "functions/reduce_by_half_pi.h"
-#include "functions/sine.h"
-#include "functions/sine_kernel.h"
+#include "cosine_kernel.h"
+#include "reduce_by_half_pi.h"
+#include "sine.h"
+#include "sine_kernel.h"
 
 /* The angle is in radians; NaN for an infinite one. */
 f32 Sine(f32 x)

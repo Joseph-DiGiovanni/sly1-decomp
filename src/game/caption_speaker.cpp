@@ -9,10 +9,7 @@
 #include "pose_source.h"
 #include "state_graph.h"
 #include "state_walker.h"
-#include "functions/placed_object.h"
-#include "functions/state_walker.h"
-#include "functions/object_finder.h"
-#include "functions/caption_speaker.h"
+#include "placed_object.h"
 
 // CaptionSpeaker's init method: an untinted caption, the defaults of its portrait window and close-up,
 // and no state graph yet.

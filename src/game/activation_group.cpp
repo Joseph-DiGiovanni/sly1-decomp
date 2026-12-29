@@ -13,16 +13,12 @@
 #include "list_iter.h"
 #include "list_walk.h"
 #include "camera.h"
-#include "functions/base_object.h"
-#include "functions/collider.h"
-#include "functions/heap.h"
-#include "functions/activation_group.h"
-#include "functions/sound_system.h"
-#include "functions/world.h"
-#include "functions/object_list.h"
-#include "functions/camera.h"
-#include "functions/object_finder.h"
-#include "functions/memory_move.h"
+#include "base_object.h"
+#include "heap.h"
+#include "sound_system.h"
+#include "object_list.h"
+#include "object_finder.h"
+#include "memory_move.h"
 
 // Queues an object, once, to have its cluster built again when RegroupQueuedObjects next runs.
 void QueueObjectForRegroup(World* world, PlacedObject* obj)

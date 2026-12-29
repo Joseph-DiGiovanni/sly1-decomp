@@ -8,7 +8,6 @@
 #include "player.h"
 #include "sound_effect.h"
 #include "sound_effect_id.h"
-#include "functions/player.h"
 
 // Hits Sly, who must exist. Returns whether the hit, or the one he is still hurt by, costs him a Lucky Charm or a life.
 inline s32 HitPlayer(s32 kind, PlacedObject* source)

@@ -8,10 +8,8 @@
 #include "base_object.h"
 #include "scope_marker.h"
 #include "object_finder.h"
-#include "functions/object_class.h"
-#include "functions/base_object.h"
-#include "functions/object_finder.h"
-#include "functions/global_tables.h"
+#include "object_class.h"
+#include "global_tables.h"
 
 // No common ancestor met yet in a nearest search (OBJECT_SEARCH_NEAREST).
 #define SEARCH_NO_LEVEL 0x7FFFFFFF

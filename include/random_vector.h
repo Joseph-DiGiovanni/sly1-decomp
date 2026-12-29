@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "vu0.h"
-#include "functions/math_helpers.h"
+#include "math_helpers.h"
 
 // A random vector whose x, y and z are each between -limit and limit.
 static inline u128 GetRandomVectorInCube(const f32& limit)

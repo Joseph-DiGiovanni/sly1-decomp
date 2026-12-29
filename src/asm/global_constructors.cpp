@@ -6,7 +6,7 @@
 #include "common.h"
 #include "syscall_patch_slot.h"
 #include "u128.h"
-#include "functions/global_constructors.h"
+#include "global_constructors.h"
 
 extern void* g_constructorList[];
 

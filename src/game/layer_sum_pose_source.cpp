@@ -6,10 +6,10 @@
 #include "list_walk.h"
 #include "vu0.h"
 #include "mul_rotation.h"
-#include "functions/matrix.h"
-#include "functions/layer_sum_pose_source.h"
-#include "functions/class_descriptors.h"
-#include "functions/global_tables.h"
+#include "matrix.h"
+#include "layer_sum_pose_source.h"
+#include "class_descriptors.h"
+#include "global_tables.h"
 
 // Whether a pose source in this mode has a pose to add.
 #define POSE_MODE_GIVES_POSE(mode) ((mode) != POSE_SOURCE_MODE_UNSET && (mode) != POSE_SOURCE_MODE_END_OF_CHAIN)

@@ -6,7 +6,7 @@
 
 #include "common.h"
 #include "placed_object.h"
-#include "functions/memory_set.h"
+#include "memory_set.h"
 
 // What an attack does to an object, which has these bits for each kind of attack
 // (PlacedObject::eventFlagsByAttack).

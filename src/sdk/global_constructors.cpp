@@ -2,7 +2,7 @@
 // Runs the program's global constructors, before its main loop. The room for a saved context's registers is
 // not used: ResumeFromSavedContext (src/asm/global_constructors.cpp) restores one of its own.
 #include "common.h"
-#include "functions/global_constructors.h"
+#include "global_constructors.h"
 
 static u8 g_constructorSavedRegisters[512];
 static u64 g_constructorSavedHi;

@@ -9,7 +9,23 @@
 #include "shapes.h"
 #include "target_binding.h"
 #include "value_range.h"
+#include "object_link.h"
+#include "quadratic_curve.h"
 
+struct ActiveSetItem;
+struct Alarm;
+struct BaseObject;
+struct BodyContact;
+struct BufferedStream;
+struct Camera;
+struct Collider;
+struct FaceTreeNode;
+struct FadedTransform;
+struct HitRequest;
+struct ObjectEvent;
+struct ObjectNotice;
+struct PlacedObject;
+struct Vec4;
 struct Agent;
 struct Animation;        // animation.h
 struct GuardSquad;       // guard_squad.h
@@ -191,5 +207,102 @@ struct Agent : Character {
 
 typedef char check_Agent[sizeof(Agent) == 0xC10 ? 1 : -1];
 typedef char check_AgentDescriptor[sizeof(AgentDescriptor) == 0x1A0 ? 1 : -1];
+
+void InitAgent(Agent* self);
+void LoadAgent(Agent* self, BufferedStream* stream);
+void CopyAgent(Agent* self, Agent* source);
+void PostLoadAgent(Agent* self);
+void RemoveAgentFromParent(Agent* self);
+void StartAgent(Agent* self);
+s32 TestAgentIgnoresContact(Agent* self, Collider* other);
+void RegisterAgent(Agent* self);
+void UnregisterAgent(Agent* self);
+void StepAgent(Agent* self, f32 dt);
+f32 ComputeAgentTargetBearing(Agent* self);
+void SetAgentFacingAngles(Agent* self, f32 heading, f32 pitch);
+void SettleAgentState(Agent* self);
+void SteerAgentAlongPatrolClip(Agent* self);
+void UpdateAgent(Agent* self, f32 dt);
+s32 ChooseAgentState(Agent* self);
+void SetAgentGoalPoint(Agent* self, Vec4* point);
+s32 HasAgentReachedPathEnd(Agent* self);
+s32 IsAgentLandingSurface(void* context, Collider* candidate);
+void BuildAgentPath(Agent* self);
+void FaceAgentAlongPath(Agent* self);
+void FaceAgentTowardGoalPoint(Agent* self);
+void UpdateAgentGoal(Agent* self, s32 onEntry);
+void StoreAgentNearPathEnd(Agent* self, s32* out);
+void PlayAgentPatrolStopAnimation(Agent* self);
+void UpdateAgentState(Agent* self);
+void ChangeAgentState(Agent* self, s32 state, Animation* clip);
+void ForceAgentState(Agent* self, s32 state, Animation* clip);
+void LeaveAgentState(Agent* self, s32 nextState);
+void EnterAgentState(Agent* self, s32 previousState, Animation* clipOverride);
+s32 GetAgentSquadState(Agent* self);
+s32 HandleAgentObjectEvent(Agent* self, ObjectEvent* ev);
+s32 ApplyHitToAgent(Agent* self, HitRequest* request);
+s32 IsAgentImmuneToHit(Agent* self, s32 kind);
+void ApplyPendingAgentChanges(Agent* self);
+void LeapAgentToPathPoint(Agent* self);
+void LandAgentLeap(Agent* self);
+s32 ShouldAgentTauntAfterHit(Agent* self, Collider* receiver, Collider* source);
+void HandleAgentNotification(Agent* self, s32 kind, ObjectNotice* notice);
+s32 AnswerAgentSearchPoll(Agent* self);
+s32 CanAgentAttackTarget(Agent* self);
+void DrawAgent(Agent* self, Camera* camera, FadedTransform* transform);
+s32 IsAgentStateIndex(s32 index);
+void SetAgentStateClipId(Agent* self, s32 state, s32 id);
+void SetAgentStateClip(Agent* self, s32 state, s32 id);
+BaseObject* GetAgentStateClip(Agent* self, s32 state);
+void AddAgentHitClip(Agent* self, s32 attackMask, s32 id);
+Animation* ResolveAgentClip(Agent* self, s32 id);
+void ResolveAgentClips(Agent* self);
+void SetAgentHitEffectId(Agent* self, s32 id);
+void SetAgentProjectilePoolId(Agent* self, s32 id);
+void SetAgentStateShapeId(Agent* self, s32 state, s32 id);
+void ResolveAgentStateShapes(Agent* self);
+void AddAgentAttackPart(Agent* self, s32 id, s32 hitKind);
+void SetAgentPathGraphId(Agent* self, s32 id);
+PlacedObject* SelectAgentTarget(Agent* self);
+void StoreAgentTarget(Agent* self, PlacedObject** out);
+void AssignAgentTarget(Agent* self, PlacedObject* target);
+void PickAgentAssignedTarget(Agent* self);
+void SetAgentDecoyTarget(Agent* self, PlacedObject* decoy);
+void ComputeAgentContactMaterial(Agent* self, BodyContact* contact, s32 side);
+void ClampAgentContactLimit(Agent* self, s32 flags, ActiveSetItem* item);
+void SetAgentAttackAngleDegrees(Agent* self, f32 degrees);
+void AddAgentAlarm(Agent* self, Alarm* alarm);
+void AddAgentClipGroup(Agent* self, s32 id0, s32 id1, s32 id2, s32 id3);
+void CollideAgentWithObject(Agent* self, Collider* other, s32 faceCount, FaceTreeNode* faces, FaceTreeNode* tree,
+                            BodyContact** contacts);
+void LaunchObjectHitByAgent(Agent* self, PlacedObject* other);
+void DeliverAgentAttackHits(Agent* self);
+void SetAgentPatrolClip(Agent* self, Animation* clip);
+s32 PrepareAgentHit(Agent* self, BodyContact* contact, HitRequest* request);
+s32 CanAgentSeeTarget(Agent* self);
+s32 IsPlayerHiddenFromAgent(Agent* self);
+s32 IsAgentFacingBlocked(Agent* self);
+
+extern ObjectLink g_agentLoadLinks[];
+extern ObjectLink g_agentStartLinks[];
+extern PaddedQuadratic g_agentFlightTurnCurve;
+extern PaddedQuadratic g_agentHurtSteerCurve;
+extern PaddedQuadratic g_agentHurtTurnGains;
+extern PaddedQuadratic g_agentHurtSpinGains;
+extern f32 g_agentGoalReplanDistance;
+extern f32 g_agentPathPointReachDistance;
+extern f32 g_agentPathRebuildInterval;
+extern PaddedQuadratic g_agentPitchDistanceCoefficients;
+extern ValueRange g_agentPitchDistanceLimits;
+extern PaddedQuadratic g_agentPitchHeightCoefficients;
+extern ValueRange g_agentPitchHeightLimits;
+extern f32 g_agentPitchScale;
+extern PaddedQuadratic g_agentAttackBearingCurve;
+extern f32 g_agentLeadTime;
+extern f32 g_agentDisabledContactFriction;
+extern f32 g_agentDisabledContactBounce;
+extern f32 g_agentHitVelocityBoost;
+extern f32 g_agentHitMinUpSpeed;
+extern f32 g_agentHitMaxSpeed;
 
 #endif

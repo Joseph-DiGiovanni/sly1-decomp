@@ -5,7 +5,6 @@
 #include "packet_writer.h"
 #include "ee_registers.h"
 #include "word_copy.h"
-#include "functions/packet_writer.h"
 
 // MSCAL's address counts VU micro memory in 8-byte instructions.
 #define VU_MICRO_INSTRUCTION_BYTES 8

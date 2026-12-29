@@ -2,7 +2,7 @@
 // The command channel's write-back of the data cache; src/sdk/command_channel.cpp has the rest.
 #include "common.h"
 #include "system.h"
-#include "functions/command_channel.h"
+#include "command_channel.h"
 
 // A line of the EE's data cache, and the group of lines a long buffer goes by.
 #define DATA_CACHE_LINE_SIZE 64

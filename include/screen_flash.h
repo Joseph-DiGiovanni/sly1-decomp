@@ -8,6 +8,8 @@
 #include "shapes.h"
 #include "base_object.h"    // BaseObject, ListLink
 
+struct DeferredRequest;
+
 // ScreenFlash::mode: where the fill is drawn.
 enum ScreenFlashMode {
     SCREEN_FLASH_BACKGROUND = 0,    // behind the scene, in DRAW_GROUP_BACKGROUND
@@ -26,5 +28,9 @@ struct ScreenFlash : BaseObject {
     s32 mode;               // a ScreenFlashMode
     s32 running;
 };
+
+void DrawScreenFill(DeferredRequest* request);
+void UpdateScreenFlash(ScreenFlash* self);
+void StartScreenFlash(ScreenFlash* self);
 
 #endif

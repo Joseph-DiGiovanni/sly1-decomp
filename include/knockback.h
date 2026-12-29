@@ -9,10 +9,9 @@
 #include "math_constants.h"
 #include "player.h"
 #include "player_state.h"
-#include "functions/character.h"
-#include "functions/math_helpers.h"
-#include "functions/object_class.h"
-#include "functions/player.h"
+#include "character.h"
+#include "math_helpers.h"
+#include "object_class.h"
 
 // Throws an object with a velocity; if it is Sly, he is knocked back.
 inline void KnockBackObject(PlacedObject* object, Vec4* velocity)

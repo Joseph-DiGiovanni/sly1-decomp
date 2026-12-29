@@ -6,8 +6,11 @@
 #include "placed_object.h"
 #include "screen_element.h"
 #include "level_data_ids.h"
-#include "functions/material.h"
+#include "material.h"
+#include "ramp_profile.h"
+#include "shapes.h"
 
+struct PadRecord;
 struct AimSpot;  // aim_spot.h
 struct Material; // material.h
 
@@ -19,6 +22,17 @@ struct AimReticle : ScreenElement {
     Material* icon;             // the sprite (RETICLE_ICON)
     f32 alphaScale;             // 0 to 1, eased as the menus and fades come and go (DrawAimReticle)
 };
+
+void SteerTurretVanReticle(AimReticle* self, PadRecord* pad);
+void DrawAimReticle(AimReticle* self);
+
+extern RampProfileHead g_turretVanAimRateRamp;
+extern f32 g_turretVanAimRateScale;
+extern RampProfile g_turretVanAimDistanceRamp;
+extern RampProfileHead g_aimReticleAlphaRamp;
+extern f32 g_aimReticleSpinRate;
+extern f32 g_aimReticleTexCoords[];
+extern Vec4U g_aimReticleCorners[];
 
 // Gives the aim reticle its icon, and has it fade in from nothing.
 inline void ResetAimReticle(void)

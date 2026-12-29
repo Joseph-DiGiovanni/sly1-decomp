@@ -1,20 +1,19 @@
 // SPDX-License-Identifier: CC0-1.0
 // The world's lights in groups: sorted, sent to VU0 and tested there for those that reach a sphere.
 #include "common.h"
-#include "functions/heap_sort.h"
-#include "functions/heap.h"
-#include "functions/packet_writer.h"
-#include "world.h"
+#include "heap_sort.h"
+#include "heap.h"
 #include "packet_writer.h"
+#include "world.h"
 #include "placed_object.h"
 #include "light.h"
 #include "word_copy.h"
 #include "list_walk.h"
 #include "scalar_math.h"
 #include "vu0.h"
-#include "functions/vif_writer.h"
-#include "functions/dma.h"
-#include "functions/light_groups.h"
+#include "vif_writer.h"
+#include "dma.h"
+#include "light_groups.h"
 
 #define SORTED_LIGHT_CAPACITY 256
 #define LIGHT_GROUP_CAPACITY 16

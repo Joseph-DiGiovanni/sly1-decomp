@@ -15,14 +15,13 @@
 #include "disc_sync.h"
 #include "ee_registers.h"
 #include "float_bits.h"
-#include "functions/buffered_stream.h"
-#include "functions/disc_access.h"
-#include "functions/heap.h"
-#include "functions/iop_commands.h"
-#include "functions/iop_file_client.h"
-#include "functions/load_progress.h"
-#include "functions/cdvd.h"
-#include "functions/memory_copy.h"
+#include "disc_access.h"
+#include "heap.h"
+#include "iop_commands.h"
+#include "iop_file_client.h"
+#include "load_progress.h"
+#include "cdvd.h"
+#include "memory_copy.h"
 
 #define BUFFERED_STREAM_ALIGNMENT 64
 #define BUFFERED_STREAM_CHUNK_UNIT 0x100000 // a sector stream has a chunk for each MiB of its buffer

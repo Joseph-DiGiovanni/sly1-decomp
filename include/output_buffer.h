@@ -25,4 +25,7 @@ struct OutputBuffer {
 
 typedef char check_OutputBuffer[sizeof(OutputBuffer) == 0x418 ? 1 : -1];
 
+s32 AppendToOutputBuffer(OutputBuffer* self, const void* src, s32 size);
+void FlushOutputBuffer(OutputBuffer* self);
+
 #endif

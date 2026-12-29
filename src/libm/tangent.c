@@ -2,9 +2,9 @@
 /* The tangent of a float (tanf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/reduce_by_half_pi.h"
-#include "functions/tangent.h"
-#include "functions/tangent_kernel.h"
+#include "reduce_by_half_pi.h"
+#include "tangent.h"
+#include "tangent_kernel.h"
 
 #define TANGENT_UNREDUCED_LIMIT_BITS 0x3F490FDA     /* just under pi/4 */
 

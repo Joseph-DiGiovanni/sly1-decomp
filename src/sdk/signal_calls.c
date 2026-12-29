@@ -2,8 +2,8 @@
 /* The system calls of the C library's signals. */
 #include "common.h"
 #include "library_state.h"
-#include "functions/command_channel.h"
-#include "functions/signal_calls.h"
+#include "command_channel.h"
+#include "signal_calls.h"
 
 s32 g_systemCallError;
 

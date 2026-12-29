@@ -3,13 +3,12 @@
 // No stream is opened over a file handle (STREAM_SOURCE_FILE).
 #include "common.h"
 #include "scalar_math.h"
-#include "functions/disc_access.h"
-#include "functions/iop_file_client.h"
+#include "disc_access.h"
+#include "iop_file_client.h"
 #include "stream_reader.h"
 #include "file_control.h"
 #include "disc_file_range.h"
-#include "functions/cdvd.h"
-#include "functions/stream_reader.h"
+#include "cdvd.h"
 #include "disc_sync.h"
 
 #define STREAM_CHUNK_SIZE 0x4000        // one half of the reader's double buffer

@@ -6,12 +6,10 @@
 #include "load_progress.h"
 #include "packet_writer.h"
 #include "screen_to_gs.h"
-#include "functions/display.h"
-#include "functions/draw_requests.h"
-#include "functions/gif_writer.h"
-#include "functions/math_helpers.h"
-#include "functions/packet_writer.h"
-#include "functions/load_progress.h"
+#include "display.h"
+#include "draw_requests.h"
+#include "gif_writer.h"
+#include "math_helpers.h"
 
 // Where the loading bar goes: it starts at pixel 10 and is six screen lines tall.
 #define LOAD_BAR_LEFT 10

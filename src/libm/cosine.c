@@ -2,10 +2,10 @@
 /* The cosine of a float (cosf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/cosine.h"
-#include "functions/cosine_kernel.h"
-#include "functions/reduce_by_half_pi.h"
-#include "functions/sine_kernel.h"
+#include "cosine.h"
+#include "cosine_kernel.h"
+#include "reduce_by_half_pi.h"
+#include "sine_kernel.h"
 
 static const f32 g_one = 1.0f;      /* not used */
 

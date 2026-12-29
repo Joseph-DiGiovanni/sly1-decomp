@@ -5,10 +5,10 @@
 #include "collider.h"
 #include "vu0.h"
 #include "mesh_collision.h"
-#include "functions/heap.h"
-#include "functions/face_tree.h"
-#include "functions/global_tables.h"
-#include "functions/memory_set.h"
+#include "heap.h"
+#include "face_tree.h"
+#include "global_tables.h"
+#include "memory_set.h"
 
 // The stand-in nodes ClassifySphereInFaceTree puts behind a cut face when that side is wholly outside the solid, and in
 // front of one when that side is wholly in it: their faces have no normal, so that every point lies far in front of the

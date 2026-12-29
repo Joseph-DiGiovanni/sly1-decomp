@@ -9,7 +9,10 @@
 #define VISIBILITY_AREA_TREE_H
 
 #include "base_object.h"
+#include "u128.h"
 
+struct BufferedStream;
+struct Vec4;
 struct PlaneNode;       // plane_node.h
 
 // The mask of every area. In a level without areas the camera and every object have it.
@@ -23,5 +26,12 @@ struct VisibilityAreaTree : BaseObject {
 };
 
 typedef char check_VisibilityAreaTree[sizeof(VisibilityAreaTree) == 0x44 ? 1 : -1];
+
+void InitVisibilityAreaTree(VisibilityAreaTree* self);
+void LoadVisibilityAreaTree(VisibilityAreaTree* self, BufferedStream* stream);
+s32 AddSeenVisibilityAreas(VisibilityAreaTree* self, s32 areas);
+void CollectVisibilityAreasBelowNode(VisibilityAreaTree* self, sptr node, u128 center, f32 radius, s32* out);
+void FindVisibilityAreasOfSphere(VisibilityAreaTree* self, f32 radius, Vec4* center, s32* out);
+void FindVisibilityAreasAtPoint(VisibilityAreaTree* self, Vec4* point, s32* out);
 
 #endif

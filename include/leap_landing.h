@@ -7,7 +7,6 @@
 #include "game_clock.h"
 #include "player.h"
 #include "pose_source.h"
-#include "functions/game_clock.h"
 
 // Aims the pose source of Sly's leap at its landing, leapTime from now: his feet on landPoint, moving at landVel.
 inline void SetLeapLanding(Player* self, f32 leapTime, const Vec4& landPoint, const Vec4& landVel)

@@ -12,6 +12,9 @@
 #include "placed_object.h"
 #include "shapes.h"
 
+struct Collider;
+struct Vec4;
+struct World;
 struct ShadowCaster; // shadow_caster.h
 struct Material;
 struct PacketCopy;
@@ -41,5 +44,29 @@ struct TextureProjector {
 };
 
 typedef char check_TextureProjector[sizeof(TextureProjector) == 0x2E0 ? 1 : -1];
+
+void InitTextureProjector(TextureProjector* self);
+void PrepareTextureProjector(TextureProjector* self);
+void InvalidateTextureProjectorPacket(TextureProjector* self);
+void UpdateTextureProjectorBounds(TextureProjector* self);
+void SetTextureProjectorImage(TextureProjector* self, s32 key);
+s32 HasTextureProjectorSize(TextureProjector* self);
+void SetTextureProjectorNearHalfWidth(TextureProjector* self, f32 halfWidth);
+void SetTextureProjectorFarHalfWidth(TextureProjector* self, f32 halfWidth);
+void SetTextureProjectorPosition(TextureProjector* self, Vec4* position);
+void SetTextureProjectorDirection(TextureProjector* self, Vec4* direction);
+void SetTextureProjectorNearDistance(TextureProjector* self, f32 distance);
+void SetTextureProjectorFarDistance(TextureProjector* self, f32 distance);
+void SetTextureProjectorAngle(TextureProjector* self, f32 angle);
+void SetTextureProjectorUp(TextureProjector* self, const Vec4* up);
+s32 DoesTextureProjectorAffectPart(TextureProjector* self, u32 partFlags);
+s32 IsTextureProjectorSurface(void* context, Collider* collider);
+void UpdateTextureProjector(TextureProjector* self, f32 dt);
+void BuildTextureProjectorPacket(TextureProjector* self);
+void QueueTextureProjectorPacket(TextureProjector* self);
+s32 DoesTextureProjectorReachSphere(TextureProjector* self, const Vec4* center, f32 radius);
+void CollectTextureProjectorsInReach(World* self, const Vec4* center, s32 max, s32* outCount, TextureProjector** out,
+                                     f32 radius);
+extern f32 g_projectorClipMargin;
 
 #endif

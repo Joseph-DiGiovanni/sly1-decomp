@@ -7,7 +7,11 @@
 
 #include "common.h"
 #include "base_object.h"
-#include "functions/object_finder.h"
+
+struct BaseObject;
+struct ObjectList;
+struct PlacedObject;
+struct World;
 
 // The flags of the finders: a scope in the low byte, and options. The scopes of descendants, children and
 // nearest do not reach into an object group from outside: neither its members nor what is under them is
@@ -26,6 +30,18 @@ enum ObjectSearchFlags {
 
 // The id that names no object. The others are in level_data_ids.h.
 #define OBJECT_ID_NONE -1
+
+ObjectList* GetObjectHashList(World* world, s32 id);
+void CollectObjectInSearchScope(PlacedObject* self, s32 scope, s32 takeUnattached, s32 fromGroup, PlacedObject* root,
+                                s32 max, s32* count, PlacedObject** found, s32* nearestLevel);
+s32 GatherObjectsWithId(World* host, s32 flags, s32 id, BaseObject* rootObject, s32 max, void* foundObjects);
+BaseObject* FindFirstObjectById(World* self, s32 flags, s32 id, BaseObject* root);
+BaseObject* FindNearestObjectById(World* self, s32 id, BaseObject* root);
+BaseObject* FindDescendantById(World* self, s32 id, BaseObject* root);
+s32 IsClassOfKind(s32 index, s32 classId);
+s32 GatherObjectsOfClass(World* world, s32 flags, s32 classId, BaseObject* rootObject, s32 max, void* foundObjects);
+PlacedObject* FindFirstObjectOfClass(World* self, s32 flags, s32 classId, BaseObject* root);
+PlacedObject* FindCommonAncestor(PlacedObject* object, PlacedObject* other);
 
 // FindNearestObjectById in self's world, but objects out of the live tree are found too.
 inline BaseObject* FindNearestObjectEvenUnattached(BaseObject* self, s32 id)

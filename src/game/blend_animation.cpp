@@ -10,11 +10,9 @@
 #include "collider.h"
 #include "class_id.h"
 #include "scalar_math.h"
-#include "functions/heap.h"
-#include "functions/object_loading.h"
-#include "functions/anim_curve.h"
-#include "functions/animation.h"
-#include "functions/math_helpers.h"
+#include "heap.h"
+#include "object_loading.h"
+#include "math_helpers.h"
 
 // Walks two lists of events side by side, as far as the shorter one goes, and does nothing with them.
 void WalkAnimationEventPairs(s32 countA, const AnimEvent* eventsA, s32 countB, const AnimEvent* eventsB)

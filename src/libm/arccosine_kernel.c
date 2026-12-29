@@ -2,8 +2,8 @@
 /* The arccosine of a float, without the report of errors. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/arccosine_kernel.h"
-#include "functions/square_root_kernel.h"
+#include "arccosine_kernel.h"
+#include "square_root_kernel.h"
 
 static const f32 g_one = 1.0f;
 static const f32 g_pi = 3.1415925026e+00f;

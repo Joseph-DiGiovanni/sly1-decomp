@@ -8,7 +8,15 @@
 #include "collider.h"
 #include "shapes.h"
 #include "value_range.h"
+#include "quadratic_curve.h"
 
+struct BodyContact;
+struct Collider;
+struct FaceTreeNode;
+struct ObjectEvent;
+struct ObjectNotice;
+struct SoundParams;
+struct Vec4;
 struct Camera;          // camera.h
 struct AnimationPlayer; // pose_source.h
 struct TriggeredEffect; // triggered_effect.h
@@ -137,5 +145,32 @@ typedef char check_ExplosiveShot[sizeof(ExplosiveShot) == 0x6F0 ? 1 : -1];
 typedef char check_ExplosiveShotDescriptor[sizeof(ExplosiveShotDescriptor) == 0x138 ? 1 : -1];
 typedef char check_SteeredShot[sizeof(SteeredShot) == 0x710 ? 1 : -1];
 typedef char check_ExplosiveHat[sizeof(ExplosiveHat) == 0x6A0 ? 1 : -1];
+
+void InitExplosive(Explosive* self);
+void LoadExplosive(Explosive* self, BufferedStream* stream);
+void CopyExplosive(Explosive* self, Explosive* other);
+void StartExplosive(Explosive* self);
+void HandleExplosiveNotification(Explosive* self, s32 kind, ObjectNotice* notice);
+void UpdateExplosive(Explosive* self, f32 dt);
+void RecordExplosiveAimSpotHits(Explosive* self);
+void AddExplosiveAimSpotContact(Explosive* self, Collider* other, s32 count, FaceTreeNode* nodes, FaceTreeNode* last,
+                                BodyContact** result);
+void HandleExplosiveContact(Explosive* self, BodyContact* contact, s32 end);
+s32 HandleExplosiveObjectEvent(Explosive* self, ObjectEvent* event);
+void RecordExplosiveHit(Explosive* self, Collider* hitter, Vec4* pos, Vec4* direction);
+void StartExplosiveCountdown(Explosive* self, f32 delay);
+void ApplyExplosiveKnockback(Explosive* self, Collider* other);
+void DetonateExplosive(Explosive* self);
+SoundParams* GetExplosiveBlastSound(Explosive* self);
+
+extern ValueRange g_explosiveMassRange;
+extern PaddedQuadratic g_explosiveDebrisSpeedCurve;
+extern PaddedQuadratic g_explosiveDebrisSpinCurve;
+extern ValueRange g_explosiveDebrisSpeedRange;
+extern ValueRange g_explosiveDebrisSpinRange;
+extern f32 g_explosiveKnockbackSpeed;
+extern f32 g_explosiveKnockbackLift;
+extern PaddedQuadratic g_explosiveApproachCurve;
+extern PaddedQuadratic g_explosiveDistanceCurve;
 
 #endif

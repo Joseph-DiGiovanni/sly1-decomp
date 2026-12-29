@@ -7,6 +7,8 @@
 
 #include "base_object.h"
 
+struct Collider;
+struct World;
 struct PlacedObject;
 
 // The objects of an activation group, a liquid volume and its floaters, or the roots an animation player drives,
@@ -29,5 +31,22 @@ struct ActivationGroup : BaseObject {
 };
 
 typedef char check_ActivationGroup[sizeof(ActivationGroup) == 0x68 ? 1 : -1];
+
+void QueueObjectForRegroup(World* world, PlacedObject* obj);
+void MergeObjectClusters(World* world, PlacedObject* self, PlacedObject* other);
+void DissolveObjectCluster(World* world, PlacedObject* owner);
+void MergeActivationGroup(World* self, ObjectSet* group);
+void RegisterActivationGroup(World* world, ObjectSet* group);
+void RemoveFromPointerArray(s32* count, void** entries, void* value);
+void UnregisterActivationGroup(World* world, ObjectSet* group);
+void RegroupQueuedObjects(World* world);
+void SetObjectTreeFrozen(PlacedObject* self, s32 frozen);
+s32 GetPlacedObjectFrozen(PlacedObject* self, s32* out);
+void SetPlacedObjectFrozen(PlacedObject* self, s32 frozen);
+void SetColliderFrozen(Collider* self, s32 frozen);
+void UpdateGroupsNearCamera(World* world);
+void UpdateWorldObjectLists(World* world);
+void StartActivationGroup(ActivationGroup* self);
+void AddActivationGroupId(ActivationGroup* self, s32 id);
 
 #endif

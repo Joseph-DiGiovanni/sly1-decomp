@@ -15,6 +15,10 @@
 #include "shapes.h"
 #include "model_part.h"
 
+struct ModelPart;
+struct PlacedObject;
+struct Vec4;
+
 #define OSCILLATOR_ENTRY_CAPACITY 8
 #define OSCILLATOR_FRAME_CAPACITY 4
 #define NOISE_OCTAVE_CAPACITY 4
@@ -107,5 +111,27 @@ struct Oscillator : BaseObject {
 
 typedef char check_OscillatorEntry[sizeof(OscillatorEntry) == 0xD0 ? 1 : -1];
 typedef char check_Oscillator[sizeof(Oscillator) == 0x8F0 ? 1 : -1];
+
+void InitOscillator(Oscillator* self);
+void AttachPartToOscillator(Oscillator* self, PlacedObject* object, ModelPart* part);
+void RefreshOscillatorVertexTerms(Oscillator* self);
+void ComputeOscillatorDisplacement(Oscillator* self, f32 minWavelength, Vec4* point, Vec4* axes, Vec4* outPoint,
+                                   Vec4* outAxes, Vec4* outSlope);
+void ComputeOscillatorMaxDisplacement(Oscillator* self, Vec4* out);
+f32 HashToUnitFloat(s32 seed);
+f32 SampleSmoothNoise(f32 frequency, f32 offset, f32 damping);
+f32 ApplyBiasCurve(f32 value, f32 bias);
+f32 EvaluateNoiseBlend(NoiseBlend* blend);
+void EvaluateOscillator(Oscillator* self);
+void AddOscillatorWave(Oscillator* self);
+void AddOscillatorWobble(Oscillator* self);
+OscillatorEntry* GetCurrentOscillatorEntry(Oscillator* self, s32 forWrite, s32 kind);
+OscillatorEntry* GetCurrentOscillatorWave(Oscillator* self, s32 forWrite);
+OscillatorEntry* GetCurrentOscillatorWobble(Oscillator* self, s32 forWrite);
+void SetOscillatorWavelength(Oscillator* self, f32 wavelength);
+void GetOscillatorWavelength(Oscillator* self, f32* out);
+void AppendNoiseOctave(NoiseBlend* blend, f32 weight, f32 frequency, f32 offset, f32 damping);
+void AddWobbleTurnOctave(Oscillator* self, f32 weight, f32 frequency, f32 offset, f32 damping);
+void AddWobbleTiltOctave(Oscillator* self, f32 weight, f32 frequency, f32 offset, f32 damping);
 
 #endif

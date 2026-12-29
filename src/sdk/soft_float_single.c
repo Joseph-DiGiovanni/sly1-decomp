@@ -3,8 +3,8 @@
  * arithmetic. It works as the double precision does (soft_float.c). */
 #include "common.h"
 #include "float_class.h"
-#include "functions/soft_float.h"
-#include "functions/soft_float_single.h"
+#include "soft_float.h"
+#include "soft_float_single.h"
 
 #define FLOAT_EXP_BIAS 0x7F       /* the exponent field's bias */
 #define FLOAT_EXP_ALL_ONES 0xFF   /* the exponent field of infinity and NaN */

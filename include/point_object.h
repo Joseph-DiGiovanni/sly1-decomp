@@ -8,6 +8,10 @@
 #include "game_char.h"
 #include "placed_object.h"
 
+struct BaseObject;
+struct BufferedStream;
+struct PlacedObject;
+struct Vec4;
 struct CameraZone;      // camera_zone.h
 struct Collider;        // collider.h
 struct PointObject;
@@ -69,5 +73,12 @@ typedef char check_SneakPoint[sizeof(SneakPoint) == 0x80 ? 1 : -1];
 typedef char check_LeapTargetPoint[sizeof(LeapTargetPoint) == 0x70 ? 1 : -1];
 typedef char check_SpirePoint[sizeof(SpirePoint) == 0x60 ? 1 : -1];
 typedef char check_BinocucomLabel[sizeof(BinocucomLabel) == 0x60 ? 1 : -1];
+
+void LoadPointObject(PointObject* self, BufferedStream* stream);
+void ConvertPositionToWorld(BaseObject* self, Vec4* out);
+void ReparentPointObject(PointObject* self, PlacedObject* parent);
+void ConvertPointObjectToWorld(PointObject* self, PlacedObject* other);
+void LoadBinocucomLabel(BinocucomLabel* self, BufferedStream* stream);
+void ResetBinocucomLabel(BinocucomLabel* self);
 
 #endif

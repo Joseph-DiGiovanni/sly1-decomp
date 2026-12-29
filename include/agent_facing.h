@@ -6,8 +6,7 @@
 #include "common.h"
 #include "agent.h"
 #include "heading_direction.h"
-#include "functions/agent.h"
-#include "functions/transform_object.h"
+#include "transform_object.h"
 
 // Turns an agent toward a point of the world.
 inline void FaceAgentTowardPoint(Agent* self, const Vec4& point)

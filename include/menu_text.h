@@ -6,7 +6,7 @@
 
 #include "layout_builder.h"
 #include "text_reader.h"
-#include "functions/font.h"
+#include "font.h"
 #ifdef VERSION_EU
 #include "pal_text_reader.h"
 #endif

@@ -7,8 +7,12 @@
 #include "placed_object.h"
 #include "shapes.h"
 #include "walker_target.h"
-#include "functions/placed_object.h"
 
+struct BaseObject;
+struct BufferedStream;
+struct Mat3;
+struct PlacedObject;
+struct Vec4;
 struct Animation;
 struct FaceTreeNode;    // collider.h
 struct FaceTreePlane;   // collider.h
@@ -62,5 +66,13 @@ struct ArrivalPoint : TransformObject {
 typedef char check_TransformObject[sizeof(TransformObject) == 0x80 ? 1 : -1];
 typedef char check_RatHole[sizeof(RatHole) == 0xA0 ? 1 : -1];
 typedef char check_ArrivalPoint[sizeof(ArrivalPoint) == 0x100 ? 1 : -1];
+
+void InitTransformObject(TransformObject* self);
+void ReadTransformObject(TransformObject* self, BufferedStream* stream);
+void ReparentObjectKeepingTransform(TransformObject* self, BaseObject* newParent);
+void ReframeTransformObject(TransformObject* self, PlacedObject* frame);
+void ConvertPointIntoObjectFrame(TransformObject* self, const Vec4* point, Vec4* out);
+void GetObjectWorldPosition(BaseObject* self, Vec4* out);
+void GetObjectWorldRotation(BaseObject* self, Mat3* out);
 
 #endif

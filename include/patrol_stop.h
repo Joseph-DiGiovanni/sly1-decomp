@@ -59,4 +59,18 @@ struct PatrolStopGroup {
 
 typedef char check_PatrolStopGroup[sizeof(PatrolStopGroup) == 0x30 ? 1 : -1];
 
+void InitPatrolStop(PatrolStop* self);
+void StartPatrolStop(PatrolStop* self);
+s32 AddPatrolStopWalkerTarget(PatrolStop* self, s32 isOn, s32 id, s32 graphId, s32 state);
+void UpdatePatrolStop(PatrolStop* self, f32 dt);
+void SetPatrolStopState(PatrolStop* self, s32 state);
+void HandlePatrolStopNotification(PatrolStop* self, s32 kind, void* arg);
+PatrolStopGroup* CreatePatrolStopGroup(void);
+void AddPatrolStopToGroup(PatrolStopGroup* self, PatrolStop* stop);
+void RemovePatrolStopFromGroup(PatrolStopGroup* self, PatrolStop* stop);
+void UpdatePatrolStopGroup(PatrolStopGroup* self);
+void QueuePatrolStopGroupUpdate(PatrolStopGroup* self);
+
+extern PatrolStopLinks g_patrolStopLinks;
+
 #endif

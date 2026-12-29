@@ -2,10 +2,10 @@
 /* The power x ** y of floats, without the report of errors. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/absolute_value.h"
-#include "functions/power_kernel.h"
-#include "functions/scale_by_power_of_two.h"
-#include "functions/square_root_kernel.h"
+#include "absolute_value.h"
+#include "power_kernel.h"
+#include "scale_by_power_of_two.h"
+#include "square_root_kernel.h"
 
 /* Floats, as bits. */
 #define POW_BELOW_EVEN_INTEGERS_BITS 0x4B7FFFFF /* every larger float is an even integer */

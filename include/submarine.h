@@ -5,7 +5,15 @@
 #define SUBMARINE_H
 
 #include "controllable.h"
+#include "object_link.h"
+#include "ramp_profile.h"
 
+struct ActiveSetItem;
+struct BodyContact;
+struct BufferedStream;
+struct ImpulseRow;
+struct ObjectNotice;
+struct PadRecord;
 struct Animation;          // animation.h
 struct AnimationPlayer;    // pose_source.h
 struct ChestHuntManager;   // chest_hunt_manager.h
@@ -53,5 +61,27 @@ struct Submarine : Controllable {
 };
 
 typedef char check_Submarine[sizeof(Submarine) == 0x690 ? 1 : -1];
+
+void InitSubmarine(Submarine* self);
+void LoadSubmarine(Submarine* self, BufferedStream* stream);
+void StartSubmarine(Submarine* self);
+void ControlSubmarine(Submarine* self, PadRecord* pad, f32 dt);
+void UpdateSubmarine(Submarine* self, f32 dt);
+void ReadSubmarineInput(Submarine* self, PadRecord* pad);
+s32 ChooseSubmarineState(Submarine* self);
+void SetSubmarineState(Submarine* self, s32 state);
+s32 ChooseSubmarineAimState(Submarine* self);
+void SetSubmarineAimState(Submarine* self, s32 state);
+void HandleSubmarineNotification(Submarine* self, s32 kind, ObjectNotice* notice);
+void StepSubmarine(Submarine* self, f32 dt);
+void ResolveSubmarineContact(Submarine* self, BodyContact* contact, s32 index);
+void ComputeSubmarineContactMaterial(Submarine* self, BodyContact* contact);
+void ComputeSubmarineImpulseResponse(Submarine* self, s32 mode, BodyContact* contact, s32 side, ActiveSetItem* item,
+                                     ImpulseRow* row);
+s32 IsSubmarineCameraFree(void);
+
+extern ObjectLink g_submarineLoadLinks[];
+extern ObjectLink g_submarineStartLinks[];
+extern RampProfile g_submarineTurnRamp;
 
 #endif

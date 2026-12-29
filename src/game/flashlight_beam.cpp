@@ -6,13 +6,12 @@
 #include "shapes.h"
 #include "flashlight_beam.h"
 #include "camera.h"
-#include "functions/matrix.h"
-#include "functions/volume_tree.h"
-#include "functions/placed_object.h"
-#include "functions/math_helpers.h"
-#include "functions/flashlight_beam.h"
-#include "functions/game_clock.h"
-#include "functions/render_frame.h"
+#include "matrix.h"
+#include "volume_tree.h"
+#include "placed_object.h"
+#include "math_helpers.h"
+#include "game_clock.h"
+#include "render_frame.h"
 
 // Sets a beam up at full size. It grows and shrinks by up to 1 a second.
 void InitFlashlightBeam(FlashlightBeam* self)

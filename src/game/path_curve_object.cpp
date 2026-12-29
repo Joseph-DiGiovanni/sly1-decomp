@@ -2,13 +2,12 @@
 // The path-curve object (path_curve_object.h): the loading of its curve, and its move to a new parent.
 #include "common.h"
 #include "path_curve_object.h"
-#include "functions/base_object.h"
-#include "functions/buffered_stream.h"
-#include "functions/global_tables.h"
-#include "functions/matrix.h"
-#include "functions/path_curve.h"
-#include "functions/object_loading.h"
-#include "functions/path_curve_object.h"
+#include "base_object.h"
+#include "buffered_stream.h"
+#include "global_tables.h"
+#include "matrix.h"
+#include "path_curve.h"
+#include "object_loading.h"
 
 // Loads a path-curve object: its curve's kind and data, then its properties.
 void LoadPathCurveObject(PathCurveObject* self, BufferedStream* stream)

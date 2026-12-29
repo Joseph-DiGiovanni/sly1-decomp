@@ -11,7 +11,10 @@
 #include "progress_blend.h"
 #include "shapes.h"
 #include "value_range.h"
+#include "object_link.h"
 
+struct ObjectEvent;
+struct TimerElement;
 struct Animation;       // animation.h
 struct AnimationPlayer; // pose_source.h
 struct ObjectPool;      // object_pool.h
@@ -110,5 +113,33 @@ struct BombRooster : ChickenHuntAgent {
 typedef char check_ChickenHuntAgent[sizeof(ChickenHuntAgent) == 0xC20 ? 1 : -1];
 typedef char check_Chicken[sizeof(Chicken) == 0xC30 ? 1 : -1];
 typedef char check_BombRooster[sizeof(BombRooster) == 0xC30 ? 1 : -1];
+
+void UpdateChickenFleeGoal(Chicken* self, s32 onEntry);
+s32 CanChickenSeeTarget(Chicken* self);
+s32 HandleChickenObjectEvent(Chicken* self, ObjectEvent* event);
+void EnterChickenState(Chicken* self, s32 oldState, Animation* clip);
+s32 ChooseBombRoosterState(BombRooster* self);
+s32 CanBombRoosterSeeTarget(BombRooster* self);
+s32 HandleBombRoosterObjectEvent(BombRooster* self, ObjectEvent* event);
+void EnterBombRoosterState(BombRooster* self, s32 oldState, Animation* clip);
+void InitChickenHuntManager(ChickenHuntManager* self);
+void StartChickenHuntManager(ChickenHuntManager* self);
+void ComputeChickenHuntRates(ChickenHuntManager* self);
+void RaiseAssistForChickenHuntFailure(ChickenHuntManager* self);
+void EndChickenHuntOnTimeout(TimerElement* timer, s32 event);
+void UpdateChickenHuntManager(ChickenHuntManager* self, f32 dt);
+void ShowChickenHuntDisplays(ChickenHuntManager* self);
+ChickenHuntTuning* GetChickenHuntTuning(ChickenHuntManager* self);
+void AddChickenHuntSpawn(ChickenHuntManager* self, s32 id);
+void ReleaseBombRoosterPair(ChickenHuntManager* self);
+void ReleaseChickenAtRandomSpawn(ChickenHuntManager* self);
+void RemoveBombRooster(ChickenHuntManager* self, BombRooster* rooster);
+void CountWhackedChicken(ChickenHuntManager* self, Chicken* chicken);
+void HandleChickenHuntManagerNotification(ChickenHuntManager* self, s32 kind, void* arg);
+
+extern s32 g_chickenGoalPeriod;
+extern f32 g_chickenNearRadius;
+extern f32 g_chickenFarRadius;
+extern ObjectLink g_chickenHuntManagerLinks[];
 
 #endif

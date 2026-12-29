@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: CC0-1.0
+// The functions and globals of type_info_kinds.cpp.
+#ifndef TYPE_INFO_KINDS_H
+#define TYPE_INFO_KINDS_H
+
+#include "common.h"
+
+struct type_info;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void* MatchThrownType(const struct type_info* want, const struct type_info* have, void* object);
+bool IsPointerType(const struct type_info* type);
+void FillPointerTypeInfo(void* at, const char* name, const struct type_info* target);
+void FillQualifiedTypeInfo(void* at, const char* name, int qualifiers, const struct type_info* target);
+void FillFunctionTypeInfo(void* at, const char* name);
+void FillMemberFunctionPointerTypeInfo(void* at, const char* name);
+void FillMemberDataPointerTypeInfo(void* at, const char* name);
+void FillArrayTypeInfo(void* at, const char* name);
+void* __dynamic_cast(const type_info& (*from)(void), const type_info& (*to)(void), int publicOnly, void* address,
+                     const type_info& (*sub)(void), void* subObject);
+const type_info& GetTypeInfoOfVoid(void);
+const type_info& GetTypeInfoOfLongLong(void);
+const type_info& GetTypeInfoOfLong(void);
+const type_info& GetTypeInfoOfInt(void);
+const type_info& GetTypeInfoOfShort(void);
+const type_info& GetTypeInfoOfBool(void);
+const type_info& GetTypeInfoOfChar(void);
+const type_info& GetTypeInfoOfWideChar(void);
+const type_info& GetTypeInfoOfLongDouble(void);
+const type_info& GetTypeInfoOfDouble(void);
+const type_info& GetTypeInfoOfFloat(void);
+const type_info& GetTypeInfoOfUnsignedInt(void);
+const type_info& GetTypeInfoOfUnsignedLong(void);
+const type_info& GetTypeInfoOfUnsignedLongLong(void);
+const type_info& GetTypeInfoOfUnsignedShort(void);
+const type_info& GetTypeInfoOfUnsignedChar(void);
+const type_info& GetTypeInfoOfSignedChar(void);
+#ifdef __cplusplus
+}
+
+extern void* g_voidTypeInfo[];
+extern void* g_longLongTypeInfo[];
+extern void* g_longTypeInfo[];
+extern void* g_intTypeInfo[];
+extern void* g_shortTypeInfo[];
+extern void* g_boolTypeInfo[];
+extern void* g_charTypeInfo[];
+extern void* g_wcharTypeInfo[];
+extern void* g_longDoubleTypeInfo[];
+extern void* g_doubleTypeInfo[];
+extern void* g_floatTypeInfo[];
+extern void* g_unsignedIntTypeInfo[];
+extern void* g_unsignedLongTypeInfo[];
+extern void* g_unsignedLongLongTypeInfo[];
+extern void* g_unsignedShortTypeInfo[];
+extern void* g_unsignedCharTypeInfo[];
+extern void* g_signedCharTypeInfo[];
+#endif
+
+#endif

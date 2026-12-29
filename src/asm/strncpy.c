@@ -3,8 +3,8 @@
 #include "common.h"
 #include "dword_bytes.h"
 #include "unaligned_word.h"
-#include "functions/memory_set.h"
-#include "functions/strncpy.h"
+#include "memory_set.h"
+#include "strncpy.h"
 
 // x's bytes before the first zero one, which zeros (ZERO_BYTES) marks; the others are cleared.
 #define BEFORE_ZERO(x, zeros) ((x) & ((((zeros) & -(zeros)) >> 7) - 1))

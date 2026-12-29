@@ -7,8 +7,7 @@
 
 #include "common.h"
 #include "object_finder.h"
-#include "functions/heap.h"
-#include "functions/object_finder.h"
+#include "heap.h"
 #include "shapes.h"
 
 struct Material;

@@ -2,11 +2,10 @@
 // The crossfade animator (material.h), which fades a surface back and forth between two materials.
 #include "common.h"
 #include "material.h"
-#include "functions/material.h"
-#include "functions/material_animator.h"
-#include "functions/math_helpers.h"
-#include "functions/crossfade_animator.h"
-#include "functions/game_clock.h"
+#include "material_animator.h"
+#include "math_helpers.h"
+#include "crossfade_animator.h"
+#include "game_clock.h"
 #include "scalar_math.h"
 #include "value_range.h"
 

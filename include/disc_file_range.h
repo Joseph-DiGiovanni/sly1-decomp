@@ -6,7 +6,7 @@
 
 #include "common.h"
 #include "disc_file_key.h"
-#include "functions/heap.h"
+#include "heap.h"
 
 struct DiscFileRange {
     s32 sector;

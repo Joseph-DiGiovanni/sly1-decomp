@@ -4,9 +4,6 @@
 #include "sky_dome.h"
 #include "camera.h"
 #include "placed_object.h"
-#include "functions/placed_object.h"
-#include "functions/sky_dome.h"
-#include "functions/camera.h"
 
 // Starts the sky dome with its group always on, wherever the camera is.
 void StartSkyDome(SkyDome* self)

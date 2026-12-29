@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: CC0-1.0
 // The conversion of ASCII text to Shift-JIS, which the title of a save on the memory card is written in.
 #include "common.h"
-#include "functions/shift_jis.h"
-#include "functions/string_helpers.h"
+#include "shift_jis.h"
+#include "string_helpers.h"
 
 // A Shift-JIS code and the ASCII character it stands for.
 struct ShiftJisCharacter {

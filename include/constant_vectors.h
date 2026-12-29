@@ -4,7 +4,7 @@
 #define CONSTANT_VECTORS_H
 
 #include "placed_object.h"
-#include "functions/global_tables.h"
+#include "global_tables.h"
 
 inline const Vec4& UnitXVector() { return g_unitXVector; }
 inline const Vec4& UnitZVector() { return g_unitZVector; }

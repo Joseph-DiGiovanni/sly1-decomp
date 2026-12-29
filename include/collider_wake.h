@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "collider.h"
-#include "functions/placed_object.h"
+#include "placed_object.h"
 
 // Wakes a collider's whole tree from rest. A locked tree never moves, so it is left alone.
 inline void WakeUnlockedTree(Collider* collider)

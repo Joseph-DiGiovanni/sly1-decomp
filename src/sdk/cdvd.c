@@ -13,7 +13,7 @@
 #include "command_channel.h"
 #include "system.h"
 #include "ee_registers.h"
-#include "functions/iop_reset.h"
+#include "iop_reset.h"
 
 /* The IOP's disc services the clients bind to (the init, the S-commands, the N-commands and the
  * ready wait), and the IOP command whose handler runs the game's disc callback. */
@@ -95,10 +95,9 @@ typedef struct ReadRequest {
     u32* position;      /* where it keeps how far the read has got */
 } ReadRequest;
 
-#include "functions/formatted_output.h"
-#include "functions/remote_call.h"
-#include "functions/command_channel.h"
-#include "functions/cdvd.h"
+#include "formatted_output.h"
+#include "remote_call.h"
+#include "cdvd.h"
 #include "kernel_calls.h"
 
 /* The words the end callback writes in the interrupt (whether a command is busy, its status) are

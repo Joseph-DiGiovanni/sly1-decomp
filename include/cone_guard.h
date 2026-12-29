@@ -5,6 +5,8 @@
 
 #include "agent.h"
 
+struct Camera;
+struct FadedTransform;
 struct ZoneShape;       // transform_object.h
 
 // A guard without a flashlight (also the ghosts, the fire slugs and Sir Raleigh): it sees all around up
@@ -29,5 +31,10 @@ struct ConeGuard : Agent {
 };
 
 typedef char check_ConeGuard[sizeof(ConeGuard) == 0xC50 ? 1 : -1];
+
+void InitConeGuard(ConeGuard* self);
+void StartConeGuard(ConeGuard* self);
+void DrawConeGuard(ConeGuard* self, Camera* camera, FadedTransform* transform);
+s32 CanConeGuardSeeTarget(ConeGuard* self);
 
 #endif

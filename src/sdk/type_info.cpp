@@ -6,7 +6,7 @@
 #include "new.h"
 #pragma implementation "typeinfo.h"
 #include "typeinfo.h"
-#include "functions/string_compare.h"
+#include "string_compare.h"
 
 type_info::~type_info()
 {

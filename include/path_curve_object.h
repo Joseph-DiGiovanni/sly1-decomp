@@ -8,6 +8,8 @@
 #include "path_curve.h"
 #include "placed_object.h"
 
+struct BaseObject;
+struct BufferedStream;
 struct CameraZone;      // camera_zone.h
 
 struct PathCurveObject;
@@ -91,5 +93,8 @@ typedef char check_SneakCurve[sizeof(SneakCurve) == 0x60 ? 1 : -1];
 typedef char check_Climbable[sizeof(Climbable) == 0x70 ? 1 : -1];
 typedef char check_Rail[sizeof(Rail) == 0x5C ? 1 : -1];
 typedef char check_PerchCurve[sizeof(PerchCurve) == 0x40 ? 1 : -1];
+
+void LoadPathCurveObject(PathCurveObject* self, BufferedStream* stream);
+void ReparentPathCurveObject(PathCurveObject* self, BaseObject* newParent);
 
 #endif

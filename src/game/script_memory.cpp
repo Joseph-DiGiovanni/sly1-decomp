@@ -8,12 +8,11 @@
 #include "script_value.h"
 #include "shapes.h"
 #include "world.h"
-#include "functions/heap.h"
-#include "functions/memory_set.h"
-#include "functions/script_machine.h"
-#include "functions/slot_pool.h"
-#include "functions/script_value.h"
-#include "functions/script_memory.h"
+#include "heap.h"
+#include "memory_set.h"
+#include "script_machine.h"
+#include "slot_pool.h"
+#include "script_memory.h"
 
 #define POOL_ENTRY_HEADER_SIZE ((s32)sizeof(PoolEntryHeader))
 

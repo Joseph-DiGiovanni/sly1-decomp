@@ -3,12 +3,10 @@
 // turns vibration on or off.
 #include "common.h"
 #include "game_progress.h"
-#include "functions/pad_pattern.h"
-#include "functions/game_clock.h"
-#include "functions/game_progress.h"
-#include "functions/pad.h"
-#include "pad_library.h"
 #include "pad_pattern.h"
+#include "game_clock.h"
+#include "pad.h"
+#include "pad_library.h"
 
 // How long the motors are held off after a pattern, in frames.
 #define PAD_PATTERN_RELEASE_FRAMES 4.0f

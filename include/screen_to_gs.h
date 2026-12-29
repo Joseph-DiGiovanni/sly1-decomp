@@ -7,7 +7,7 @@
 
 #include "common.h"
 #include "gs_registers.h"
-#include "functions/gif_writer.h"
+#include "gif_writer.h"
 
 // The GS's field in pixels, the height of a line of the screen in layout units, and the field's lines in one unit. The
 // screen has two lines for each of the field's.

@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: CC0-1.0
+// The functions and globals of memory_card_client.cpp.
+#ifndef MEMORY_CARD_CLIENT_H
+#define MEMORY_CARD_CLIENT_H
+
+#include "common.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+s32 GetCardInfo(s32 port, s32 slot, s32* outType, s32* outFreeBlocks, s32* outFormatted);
+#ifdef __cplusplus
+}
+
+s32 InitMemoryCardClient(void);
+s32 OpenCardFile(s32 port, s32 slot, const char* path, s32 openFlags);
+s32 MakeCardDirectory(s32 port, s32 slot, const char* path);
+s32 CloseCardFile(s32 fd);
+void CopyCardReadReply(void* transfer);
+s32 ReadCardFile(s32 fd, void* buffer, s32 size);
+s32 WriteCardFile(s32 fd, const void* src, s32 size);
+void WakeCardWaiter(s32 id, u16 time, s32 thread);
+void WaitCardTicks(u16 ticks);
+s32 SyncCardRequest(s32 noWait, s32* outOperation, s32* outResult);
+void CopyCardInfoReply(void* transfer);
+s32 ReadCardDirectory(s32 port, s32 slot, const char* path, s32 continueListing, s32 entryCount, void* entries);
+s32 RequestCardFormat(s32 port, s32 slot);
+s32 RequestCardSpaceForPath(s32 port, s32 slot, const char* path);
+extern char g_cardLibraryIdentification[];
+extern s32 g_cardRequestInFlight;
+extern s32 g_cardSemaphore;
+extern const char g_cardNewCardFailureMessage[];
+#endif
+
+#endif

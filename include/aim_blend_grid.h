@@ -11,6 +11,12 @@
 #include "animation.h"  // Animation, BlendAnimation
 #include "collider.h"  // CollisionMesh
 
+struct AimSpot;
+struct BufferedStream;
+struct PathCurveObject;
+struct Player;
+struct TransformObject;
+struct Vec4;
 struct PlacedObject;
 
 // A cell of the grid, a tetrahedron: its corners' indices among the grid's points.
@@ -77,5 +83,23 @@ struct AimBlendGrid : BaseObject {
 };
 
 typedef char check_AimBlendGrid[sizeof(AimBlendGrid) == 0x3F0 ? 1 : -1];
+
+void InitAimBlendGrid(AimBlendGrid* self);
+void LoadAimBlendGrid(AimBlendGrid* self, BufferedStream* stream);
+void StartAimBlendGrid(AimBlendGrid* self);
+void BlendAimGridCell(AimBlendGrid* self, AimGridCell* cell, Vec4* point);
+void ComputeAimGridWeights(AimBlendGrid* self, f32* out, f32 x, f32 y, f32 z);
+void DecodeAimGridPointIndex(AimBlendGrid* self, s32 index, f32* x, f32* y, f32* z);
+void SetAimBlendGridRestCoord(AimBlendGrid* self, f32 x, f32 y, f32 z);
+void SetAimBlendGridOriginCoord(AimBlendGrid* self, f32 x, f32 y, f32 z);
+void PredictTransformObjectPosition(AimBlendGrid* self, TransformObject* target, Vec4* out, f32 t);
+void PredictTransformObjectInGridFrame(AimBlendGrid* self, TransformObject* target, Vec4* out, f32 t);
+AimGridCell* FindAimGridCellAtPoint(AimBlendGrid* self, AimPlaneNode* node, Vec4* point);
+void LimitPointToAimGrid(AimBlendGrid* self, Vec4* target, Vec4* out, AimGridCell** cellOut, f32* distOut);
+void PoseAimGridAtSpot(Player* self, AimBlendGrid* grid, AimSpot* target);
+void PoseAimGridAtClimbable(Player* self, AimBlendGrid* grid, PathCurveObject* path, f32* curvePos);
+extern s32 g_aimBlendGridMarkers[];
+extern s32 g_aimBlendGridRangeCounts[];
+extern s32 g_aimBlendGridRangeOffsets[];
 
 #endif

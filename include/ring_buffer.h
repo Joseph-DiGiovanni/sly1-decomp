@@ -7,6 +7,9 @@
 
 #include "common.h"
 
+struct ByteSource;
+struct TransferSink;
+
 struct RingBuffer {
     u8* buf;                // the memory
     s32 size;               // its size
@@ -19,5 +22,12 @@ struct RingBuffer {
 };
 
 typedef char check_RingBuffer[sizeof(RingBuffer) == 0x20 ? 1 : -1];
+
+void InitRingBuffer(RingBuffer* self, s32 size, u8* buffer);
+void ResetRingBuffer(RingBuffer* self);
+s32 FillRingBuffer(RingBuffer* self, s32 maxBytes, ByteSource* source);
+s32 DrainRingBuffer(RingBuffer* self, s32 maxBytes, TransferSink* sink);
+s32 FillRingBufferFromMemory(RingBuffer* self, s32 count, void* src);
+void ReleaseRingBufferBytes(RingBuffer* self, s32 count);
 
 #endif

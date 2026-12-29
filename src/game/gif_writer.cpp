@@ -3,7 +3,7 @@
 #include "common.h"
 #include "float_bits.h"
 #include "packet_writer.h"
-#include "functions/gif_writer.h"
+#include "gif_writer.h"
 #include "gs_registers.h"
 
 GifWriter::GifWriter()

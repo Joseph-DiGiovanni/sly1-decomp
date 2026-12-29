@@ -2,13 +2,13 @@
 /* The base-10 logarithm of a float (log10f). */
 #include "math_error.h"
 #include "math_constants.h"
-#include "functions/errno.h"
-#include "functions/error_hook.h"
-#include "functions/error_mode.h"
-#include "functions/infinity.h"
-#include "functions/is_not_a_number.h"
-#include "functions/logarithm_base10.h"
-#include "functions/logarithm_base10_kernel.h"
+#include "errno.h"
+#include "error_hook.h"
+#include "error_mode.h"
+#include "infinity.h"
+#include "is_not_a_number.h"
+#include "logarithm_base10.h"
+#include "logarithm_base10_kernel.h"
 
 /* A singularity at zero, and a domain error below. */
 f32 LogarithmBase10(f32 x)

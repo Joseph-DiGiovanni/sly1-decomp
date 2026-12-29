@@ -12,6 +12,9 @@
 #include "placed_object.h"
 #include "pose_source.h"
 
+struct Mat3;
+struct PlacedObject;
+struct Vec4;
 struct BufferedStream;     // the level data a curve is read from
 struct Animation;
 struct BlendAnimation;
@@ -311,5 +314,78 @@ typedef char check_KeyedRotationCurve[sizeof(KeyedRotationCurve) == 0x14 ? 1 : -
 typedef char check_BlendedRotationCurve[sizeof(BlendedRotationCurve) == 0x1C ? 1 : -1];
 typedef char check_AxisScaleCurve[sizeof(AxisScaleCurve) == 0x30 ? 1 : -1];
 typedef char check_KeyedScaleCurve[sizeof(KeyedScaleCurve) == 0x10 ? 1 : -1];
+
+void FindCurveSegment(f32 time, s32 flags, s32 stride, s32 count, u8* keys, f32* outSegmentTime, f32* outSegmentLength,
+                      u8** outKey);
+void EvaluateNoPositionCurve(PositionCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                             Vec4* outPosition, Vec4* outVelocity);
+void GetNoPositionCurveTimes(PositionCurve* self, s32* outCount, f32** outTimes);
+void EvaluateNoRotationCurve(RotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                             Mat3* outRotation, Vec4* outSpin);
+void GetNoRotationCurveAngles(RotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags, Vec4* outAngles,
+                              Vec4* outRates);
+void GetNoRotationCurveTimes(RotationCurve* self, s32* outCount, f32** outTimes);
+void EvaluateNoScaleCurve(ScaleCurve* self, PlacedObject* owner, f32 time, s32 flags, Mat3* outScale);
+void GetNoScaleCurveTimes(ScaleCurve* self, s32* outCount, f32** outTimes);
+void EvaluateNoScalarCurve(ScalarCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags, f32* outValue,
+                           f32* outRate);
+void GetNoScalarCurveTimes(ScalarCurve* self, s32* outCount, f32** outTimes);
+void ReadHermiteScalarCurve(HermiteScalarCurve* self, BufferedStream* stream);
+void EvaluateHermiteScalarCurve(HermiteScalarCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                                f32* outValue, f32* outRate);
+void GetHermiteScalarCurveTimes(HermiteScalarCurve* self, s32* outCount, f32** outTimes);
+void ReadBezierScalarCurve(BezierScalarCurve* self, BufferedStream* stream);
+void EvaluateBezierScalarCurve(BezierScalarCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                               f32* outValue, f32* outRate);
+void GetBezierScalarCurveTimes(BezierScalarCurve* self, s32* outCount, f32** outTimes);
+void EvaluateLinearScalarCurve(LinearScalarCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                               f32* outValue, f32* outRate);
+void ReadLinearScalarCurve(LinearScalarCurve* self, BufferedStream* stream);
+void GetLinearScalarCurveTimes(LinearScalarCurve* self, s32* outCount, f32** outTimes);
+void EvaluateAxisCurves(ScalarCurve** curves, PlacedObject* owner, f32 time, f32 speed, s32 flags, Vec4* base,
+                        Vec4* outValue, Vec4* outRate);
+void ReadAxisCurves(ScalarCurve** curves, Vec4* base, BufferedStream* stream);
+void GatherAxisCurveTimes(ScalarCurve** curves, s32* outCount, f32** outTimes);
+void EvaluateVectorKeyCurve(s32 count, VectorKey* keys, f32 time, f32 speed, s32 flags, Vec4* outValue, Vec4* outRate);
+void ReadVectorKeys(s32* outCount, VectorKey** outKeys, BufferedStream* stream);
+void GetVectorKeyTimes(s32 count, VectorKey* keys, s32* outCount, f32** outTimes);
+void EvaluateAxisPositionCurve(AxisPositionCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                               Vec4* outPosition, Vec4* outVelocity);
+void ReadAxisPositionCurve(AxisPositionCurve* self, BufferedStream* stream);
+void GetAxisPositionCurveTimes(AxisPositionCurve* self, s32* outCount, f32** outTimes);
+void EvaluateKeyedPositionCurve(KeyedPositionCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                                Vec4* outPosition, Vec4* outVelocity);
+void ReadKeyedPositionCurve(KeyedPositionCurve* self, BufferedStream* stream);
+void GetKeyedPositionCurveTimes(KeyedPositionCurve* self, s32* outCount, f32** outTimes);
+void EvaluateAxisRotationCurve(AxisRotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                               Mat3* outRotation, Vec4* outSpin);
+void GetAxisRotationCurveAngles(AxisRotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                                Vec4* outAngles, Vec4* outRates);
+void ReadAxisRotationCurve(AxisRotationCurve* self, BufferedStream* stream);
+void GetAxisRotationCurveTimes(AxisRotationCurve* self, s32* outCount, f32** outTimes);
+void EvaluateKeyedRotationCurve(KeyedRotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                                Mat3* outRotation, Vec4* outSpin);
+void GetKeyedRotationCurveAngles(KeyedRotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                                 Vec4* outAngles, Vec4* outRates);
+void ReadKeyedRotationCurve(KeyedRotationCurve* self, BufferedStream* stream);
+void GetKeyedRotationCurveTimes(KeyedRotationCurve* self, s32* outCount, f32** outTimes);
+void EvaluateAxisScaleCurve(AxisScaleCurve* self, PlacedObject* owner, f32 time, s32 flags, Mat3* outScale);
+void ReadAxisScaleCurve(AxisScaleCurve* self, BufferedStream* stream);
+void GetAxisScaleCurveTimes(AxisScaleCurve* self, s32* outCount, f32** outTimes);
+void EvaluateKeyedScaleCurve(KeyedScaleCurve* self, PlacedObject* owner, f32 time, s32 flags, Mat3* outScale);
+void ReadKeyedScaleCurve(KeyedScaleCurve* self, BufferedStream* stream);
+void GetKeyedScaleCurveTimes(KeyedScaleCurve* self, s32* outCount, f32** outTimes);
+void EvaluateBlendedPositionCurve(BlendedPositionCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                                  Vec4* outPosition, Vec4* outVelocity);
+void EvaluateBlendedRotationCurve(BlendedRotationCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                                  Mat3* outRotation, Vec4* outSpin);
+void EvaluateAngleBlendCurve(AngleBlendScalarCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                             f32* outAngle, f32* outRate);
+void EvaluateWeightBlendCurve(WeightBlendScalarCurve* self, PlacedObject* owner, f32 time, f32 speed, s32 flags,
+                              f32* outValue, f32* outRate);
+PositionCurve* CreatePositionCurve(s32 kind);
+RotationCurve* CreateRotationCurve(s32 kind);
+ScaleCurve* CreateScaleCurve(s32 kind);
+ScalarCurve* CreateScalarCurve(u32 kind);
 
 #endif

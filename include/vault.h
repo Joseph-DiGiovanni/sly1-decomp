@@ -5,6 +5,8 @@
 
 #include "controllable.h"
 
+struct PadRecord;
+struct Trigger;
 struct StateGraph;   // state_graph.h
 struct StateWalker;  // state_walker.h
 struct StepSequence; // step_sequence.h
@@ -66,5 +68,16 @@ struct Vault : Controllable {
 
 typedef char check_VaultReactionGroup[sizeof(VaultReactionGroup) == 0x2C ? 1 : -1];
 typedef char check_Vault[sizeof(Vault) == 0x800 ? 1 : -1];
+
+void InitVault(Vault* self);
+void StartVaultDial(VaultDial* self, s32 startKey);
+void StartVault(Vault* self);
+void HandleVaultActivation(Vault* self, s32 active);
+void ControlVaultDials(Vault* self, PadRecord* pad, f32 dt);
+void HandleVaultNotification(Vault* self, s32 kind, Trigger* trigger);
+void AddVaultReactionLine(Vault* self, u32 reaction, s32 lineId);
+void OpenVault(Vault* self);
+
+extern s32 g_vaultRewardTable[VAULT_REWARD_COUNT];
 
 #endif

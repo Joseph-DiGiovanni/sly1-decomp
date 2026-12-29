@@ -8,10 +8,10 @@
 #include "placed_object.h"
 #include "collider.h"
 #include "scope_marker.h"
-#include "functions/collider_contact.h"
-#include "functions/slot_pool.h"
-#include "functions/world_contacts.h"
-#include "functions/memory_move.h"
+#include "collider_contact.h"
+#include "slot_pool.h"
+#include "world_contacts.h"
+#include "memory_move.h"
 
 // Sets and clears ContactPairFlag bits of a pair of bodies. A pair that becomes active gets its
 // contact rows. One that stops being active loses them and their contacts, and if it had any, both bodies

@@ -17,6 +17,19 @@ struct GameClock {
     s64 lastTick;           // the cycle count at the last step
 };
 
+void SetGameClockScale(f32 scale);
+void AdvanceGameClock(GameClock* self);
+void AdvanceGameClockElapsed(GameClock* self);
+void SetGameClockTime(GameClock* self, f32 time);
+void SetGameClockRunning(GameClock* self, s32 running);
+void ResetGameClockTick(void);
+s64 ReadCycleCounter(void);
+
+extern f32 g_timeScale;
+extern f32 g_stepScale;
+extern GameClock g_gameClock;
+extern u64 g_lastCycleCount;
+
 inline const f32& ClockDt(const GameClock* c) { return c->dt; }
 
 #endif

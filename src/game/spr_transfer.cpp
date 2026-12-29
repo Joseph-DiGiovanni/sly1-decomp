@@ -6,10 +6,9 @@
 #include "dma_channel.h"
 #include "ee_registers.h"
 #include "varargs.h"
-#include "functions/dma.h"
-#include "functions/memory_set.h"
-#include "functions/spr_transfer.h"
-#include "functions/packet_writer.h"
+#include "dma.h"
+#include "memory_set.h"
+#include "packet_writer.h"
 
 // Transfer `index`: its tags, written uncached, so that the DMA reads them from memory, and its half of the scratchpad.
 static inline SprTransfer MakeSprTransfer(s32 index)

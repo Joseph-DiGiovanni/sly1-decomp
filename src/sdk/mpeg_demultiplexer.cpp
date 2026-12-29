@@ -4,9 +4,7 @@
 #include "common.h"
 #include "mpeg_bit_reader.h"
 #include "mpeg_decoder.h"
-#include "functions/mpeg_decoder.h"
-#include "functions/mpeg_bit_reader.h"
-#include "functions/mpeg_demultiplexer.h"
+#include "mpeg_demultiplexer.h"
 
 // Start codes of an MPEG program stream (ISO/IEC 13818-1): the 24-bit prefix, then a code byte.
 #define MPEG_START_CODE_PREFIX 0x000001

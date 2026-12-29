@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The arcsine of a float (asinf). */
 #include "math_error.h"
-#include "functions/absolute_value.h"
-#include "functions/arcsine.h"
-#include "functions/arcsine_kernel.h"
-#include "functions/error_mode.h"
-#include "functions/is_not_a_number.h"
+#include "absolute_value.h"
+#include "arcsine.h"
+#include "arcsine_kernel.h"
+#include "error_mode.h"
+#include "is_not_a_number.h"
 
 /* In radians, -pi/2 to pi/2. A domain error outside -1 to 1. */
 f32 Arcsine(f32 x)

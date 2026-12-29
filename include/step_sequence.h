@@ -9,6 +9,8 @@
 #include "game_char.h"
 #include "placed_object.h"
 
+struct BufferedStream;
+struct Controllable;
 struct StepSequence;
 struct AnimationPlayer; // pose_source.h
 struct CaptionSpeaker;  // caption_speaker.h
@@ -126,5 +128,28 @@ struct StepSequence : PlacedObject {
 };
 
 typedef char check_StepSequence[sizeof(StepSequence) == 0x340 ? 1 : -1];
+
+void InitStepSequence(StepSequence* self);
+void LoadStepSequence(StepSequence* self, BufferedStream* stream);
+void ReadSequenceSteps(StepSequence* self, BufferedStream* stream, s32* outCount, SequenceStep** outSteps);
+void StartStepSequence(StepSequence* self);
+void SetStepSequenceFramedCaptionMode(StepSequence* self);
+void SetStepSequenceCutsceneMode(StepSequence* self);
+void GetStepSequencePlayed(StepSequence* self, s32* value);
+void SetStepSequencePlayed(StepSequence* self, s32 value);
+void SetStepSequenceState(StepSequence* self, s32 next);
+void UpdateStepSequence(StepSequence* self, f32 dt);
+void StartSequenceStep(StepSequence* self, SequenceStep* step);
+void HandleStepSequenceNotification(StepSequence* self, s32 kind, void* arg);
+s32 UpdateStepWaits(StepSequence* self);
+void SkipRemainingSteps(StepSequence* self);
+void RunStepSequence(StepSequence* self);
+void ShowStepSequenceText(StepSequence* sequence, Controllable* host);
+void TriggerStepSequence(StepSequence* self);
+void ResetStepSequence(StepSequence* self);
+void AddStepSequencePlayedSlot(StepSequence* self, s32 levelId, u32 slotId);
+extern u16 g_stepWaitButtonMasks[];
+extern u8 g_stepWaitButtonGlyphs[];
+extern s32 g_waitingSequenceCount;
 
 #endif

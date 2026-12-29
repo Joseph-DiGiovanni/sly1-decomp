@@ -2,18 +2,15 @@
 // The pose source that aims an object at a target (TargetAimPoseSource).
 #include "common.h"
 #include "controllable.h"
-#include "functions/matrix.h"
-#include "functions/placed_object.h"
-#include "functions/pose_source.h"
-#include "functions/controllable.h"
-#include "pose_source.h"
+#include "matrix.h"
 #include "placed_object.h"
+#include "pose_source.h"
 #include "value_range.h"
 #include "vu0.h"
-#include "functions/vector_math.h"
+#include "vector_math.h"
 #include "math_constants.h"
-#include "functions/global_tables.h"
-#include "functions/target_aim_pose_source.h"
+#include "global_tables.h"
+#include "target_aim_pose_source.h"
 #include "object_finder.h"
 
 PaddedQuadratic g_defaultAimYawCurve = { { 0.0f, 1.0f, 0.0f } };

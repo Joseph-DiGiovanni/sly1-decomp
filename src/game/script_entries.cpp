@@ -5,12 +5,10 @@
 #include "script_value.h"
 #include "script_builtin.h"
 #include "world.h"
-#include "functions/heap.h"
-#include "functions/buffered_stream.h"
-#include "functions/script_machine.h"
-#include "functions/script_entries.h"
-#include "functions/script_value.h"
-#include "functions/world.h"
+#include "heap.h"
+#include "buffered_stream.h"
+#include "script_machine.h"
+#include "script_entries.h"
 
 // Reads the script entries of a level that is loading, makes the world's script scope with an empty
 // list of scheduled calls, and evaluates each entry once in a scope of its own. The objects created with

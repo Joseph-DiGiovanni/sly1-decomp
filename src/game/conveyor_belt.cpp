@@ -6,11 +6,9 @@
 #include "conveyor_belt.h"
 #include "material.h"
 #include "vu0.h"
-#include "functions/buffered_stream.h"
-#include "functions/collider.h"
-#include "functions/placed_object.h"
-#include "functions/world_contacts.h"
-#include "functions/conveyor_belt.h"
+#include "buffered_stream.h"
+#include "placed_object.h"
+#include "world_contacts.h"
 
 void InitConveyorBelt(ConveyorBelt* self)
 {

@@ -5,7 +5,7 @@
 #define SOUND_EFFECT_H
 
 #include "common.h"
-#include "functions/sound_system.h"
+#include "sound_system.h"
 
 // How far a sound is heard, and up to where at full volume, unless its place asks for something else.
 #define SOUND_DEFAULT_FAR_RANGE 3000.0f

@@ -7,8 +7,8 @@
 #include "libm.h"
 #include "placed_object.h"
 #include "vu0.h"
-#include "functions/global_tables.h"
-#include "functions/math_helpers.h"
+#include "global_tables.h"
+#include "math_helpers.h"
 
 // Whether each of v's x, y and z is closer to 0 than epsilon.
 inline s32 IsVectorNegligible(u128 v, f32 epsilon)

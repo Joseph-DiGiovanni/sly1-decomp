@@ -6,7 +6,7 @@
 #include "common.h"
 #include "placed_object.h"
 #include "vu0.h"
-#include "functions/memory_copy.h"
+#include "memory_copy.h"
 
 // The matrix m times a factor, given in x (Vu0::Scalar).
 static inline Mat3 ScaleMatrix3x3(const Mat3& m, u128 factor) return out

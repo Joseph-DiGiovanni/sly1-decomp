@@ -6,11 +6,9 @@
 #include "world.h"
 #include "visibility_area_tree.h"
 #include "plane_node.h"
-#include "functions/base_object.h"
-#include "functions/heap.h"
-#include "functions/object_loading.h"
-#include "functions/buffered_stream.h"
-#include "functions/visibility_area_tree.h"
+#include "heap.h"
+#include "object_loading.h"
+#include "buffered_stream.h"
 #include "vu0.h"
 
 // A child in the tree of planes that is a leaf holds a mask of areas instead of a node's address.

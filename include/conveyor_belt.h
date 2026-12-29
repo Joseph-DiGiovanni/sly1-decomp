@@ -7,6 +7,9 @@
 
 #include "collider.h"
 
+struct BodyContact;
+struct BufferedStream;
+
 struct ConveyorBelt : Collider {
     f32 speed;              // of the surface; 100 at set-up
     f32 scrollScaleU;       // the texture's scroll speed for a belt speed of 1, against the belt
@@ -14,5 +17,12 @@ struct ConveyorBelt : Collider {
 };
 
 typedef char check_ConveyorBelt[sizeof(ConveyorBelt) == 0x560 ? 1 : -1];
+
+void InitConveyorBelt(ConveyorBelt* self);
+void LoadConveyorBelt(ConveyorBelt* self, BufferedStream* stream);
+void StartConveyorBelt(ConveyorBelt* self);
+void ResolveConveyorBeltContact(ConveyorBelt* self, BodyContact* contact, s32 end);
+void SetConveyorBeltSpeed(ConveyorBelt* self, f32 speed);
+void ApplyConveyorBeltScroll(ConveyorBelt* self);
 
 #endif

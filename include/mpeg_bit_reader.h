@@ -19,4 +19,12 @@ struct BitReader {
 
 typedef char check_BitReader[sizeof(BitReader) == 0x30 ? 1 : -1];
 
+void InitBitReader(BitReader* self, u8* data, u8* ringStart, u32 ringSize);
+s32 PeekBits(BitReader* self, s32 bitCount);
+u64 AdvanceBits(BitReader* self, s32 bitCount);
+u32 ReadBits(BitReader* self, s32 bitCount);
+s32 ReadBit(BitReader* self);
+void SkipBytes(BitReader* self, s32 bytes);
+u8* GetBitAddress(BitReader* self, s32 bitPosition);
+
 #endif

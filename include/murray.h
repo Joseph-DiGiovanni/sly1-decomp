@@ -4,7 +4,13 @@
 #define MURRAY_H
 
 #include "agent.h"
+#include "object_link.h"
 
+struct BaseObject;
+struct HitRequest;
+struct ObjectEvent;
+struct ObjectNotice;
+struct PlacedObject;
 struct Animation; // animation.h
 struct Turret;    // turret.h
 
@@ -29,5 +35,25 @@ struct Murray : Agent {
 };
 
 typedef char check_Murray[sizeof(Murray) == 0xC50 ? 1 : -1];
+
+void InitMurray(Murray* self);
+void StartMurray(Murray* self);
+void EnterMurrayState(Murray* self, s32 previousState, Animation* clip);
+void LeaveMurrayState(Murray* self, s32 nextState);
+void UpdateMurrayGoal(Murray* self, s32 onEntry);
+void UpdateMurrayState(Murray* self);
+s32 IsMurrayImmuneToHit(Murray* self, s32 hitKind);
+s32 ApplyHitToMurray(Murray* self, HitRequest* request);
+s32 HandleMurrayObjectEvent(Murray* self, ObjectEvent* event);
+s32 CanMurraySeeThreat(Murray* self);
+s32 CanMurrayAttackTarget(Murray* self);
+s32 AddMurrayThreat(Murray* self, PlacedObject* threat);
+void SetMurrayCoverSpot(Murray* self, BaseObject* spot);
+void SetMurrayWalkTarget(Murray* self, BaseObject* target);
+void StartMurrayKeyScene(Murray* self, s32 mode, PlacedObject* object);
+s32 GetMurrayHitPhase(Murray* self);
+void HandleMurrayNotification(Murray* self, s32 kind, ObjectNotice* notice);
+
+extern ObjectLink g_murrayStartLinks[];
 
 #endif

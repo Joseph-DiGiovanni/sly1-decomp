@@ -18,4 +18,9 @@ struct CameraShot : PlacedObject {
 
 typedef char check_CameraShot[sizeof(CameraShot) == 0x320 ? 1 : -1];
 
+void InitCameraShot(CameraShot* self);
+void StartCameraShot(CameraShot* self);
+void StartCameraShotView(CameraShot* self);
+void StopCameraShotView(CameraShot* self);
+
 #endif

@@ -5,10 +5,9 @@
 #include "packet_writer.h"
 #include "ee_registers.h"
 #include "dma_channel.h"
-#include "functions/heap.h"
-#include "functions/dma.h"
-#include "functions/graph.h"
-#include "functions/packet_writer.h"
+#include "heap.h"
+#include "dma.h"
+#include "graph.h"
 #include "kernel_calls.h"
 
 #define QUADWORD_SIZE 16

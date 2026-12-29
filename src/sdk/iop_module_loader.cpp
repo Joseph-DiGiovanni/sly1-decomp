@@ -4,12 +4,12 @@
 #include "remote_call_client.h"
 #include "unaligned_word.h"
 #include "kernel_calls.h"
-#include "functions/memory_compare.h"
-#include "functions/memory_copy.h"
-#include "functions/memory_set.h"
-#include "functions/remote_call.h"
-#include "functions/strncpy.h"
-#include "functions/system_calls.h"
+#include "memory_compare.h"
+#include "memory_copy.h"
+#include "memory_set.h"
+#include "remote_call.h"
+#include "strncpy.h"
+#include "system_calls.h"
 
 #define MODULE_LOADER_SERVICE_ID 0x80000006
 #define MODULE_LOADER_BIND_RETRY_SPINS 0x100000 // the spins between two tries at binding

@@ -5,7 +5,15 @@
 
 #include "controllable.h"
 #include "value_range.h"
+#include "object_link.h"
 
+struct Collider;
+struct Controllable;
+struct ObjectNotice;
+struct PadRecord;
+struct PlacedObject;
+struct SequencePermissions;
+struct StepSequence;
 struct Agent;       // agent.h
 struct ObjectPool;  // object_pool.h
 struct StateGraph;  // state_graph.h
@@ -38,5 +46,22 @@ struct Turret : Controllable {
 };
 
 typedef char check_Turret[sizeof(Turret) == 0x660 ? 1 : -1];
+
+void InitTurret(Turret* self);
+void AddTurretHighlightId(Turret* self, s32 id);
+void StartTurret(Turret* self);
+void UpdateTurret(Turret* self, f32 dt);
+void ControlTurret(Turret* self, PadRecord* pad, f32 dt);
+void HandleTurretActivation(Turret* self, s32 active);
+s32 IsTurretSightTarget(Turret* self, Collider* collider);
+void AimTurret(Turret* self);
+void FireTurret(Turret* self);
+void HandleTurretNotification(Turret* self, s32 kind, ObjectNotice* notice);
+s32 TestTurretIgnoresContact(Turret* self, Collider* other);
+void StartTurretKeyScene(Turret* self, s32 mode, PlacedObject* other);
+void GetTurretSequencePermissions(Turret* self, StepSequence* sequence, SequencePermissions* permissions);
+Controllable* GetTurretEnemyTarget(Turret* self);
+
+extern ObjectLink g_turretLinks[3];
 
 #endif

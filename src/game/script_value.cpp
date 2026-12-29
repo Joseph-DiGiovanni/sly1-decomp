@@ -8,14 +8,13 @@
 #include "script_value.h"
 #include "script_builtin.h"
 #include "shapes.h"
-#include "functions/heap.h"
-#include "functions/script_machine.h"
-#include "functions/buffered_stream.h"
-#include "functions/script_memory.h"
-#include "functions/memory_compare.h"
-#include "functions/memory_set.h"
-#include "functions/script_value.h"
-#include "functions/world.h"
+#include "heap.h"
+#include "script_machine.h"
+#include "buffered_stream.h"
+#include "script_memory.h"
+#include "memory_compare.h"
+#include "memory_set.h"
+#include "world.h"
 
 // The byte in front of each cell of a stored list (ReadScriptList).
 #define SCRIPT_STREAM_END 0xFF       // no cell: the list is empty

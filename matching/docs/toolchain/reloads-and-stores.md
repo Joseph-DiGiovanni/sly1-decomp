@@ -348,8 +348,7 @@ struct CounterCaption : ScreenElement { ... };
   callers (SetChestHuntState and PAL's SetScreenFadeMode need the object's first use in themselves, so no
   inline helper before them may touch it).
 - **A second declaration ends it.** An `extern` after the type is complete lays the object out: one
-  declaration ahead of the type, and none after it. tools/headers.py leaves out the globals a
-  header of include/ declares itself.
+  declaration ahead of the type, and none after it.
 - **It holds for the whole game.** With each of the 451 struct globals declared ahead of its type,
   only the uses of `g_threadIds` (memory_card.cpp, movie_player.cpp) and InstallScreenElements differ
   from retail in both versions. The second fills all 37 elements' `vt` with `sw`: its code comes
@@ -367,11 +366,9 @@ with an initializer. Among themselves they come in the order the file first decl
 
 binocucom.cpp ends with four: `g_binocucomTopEdge`, `g_binocucomBottomEdge`, `g_binocucomReticleEdge`
 and `g_binocucomCompassLabelWidth`, which retail has in that order, the last at 0x280 of the file's
-`.data`. The type of the first three is the file's own, so include/functions/binocucom.h declares the
-fourth alone. With that header included, or that one `extern` written, the fourth comes first, at
-0x1E8, and the file's `.data` is 4 bytes shorter. So binocucom.cpp does not include its own header, and
-writes the prototypes of the three functions it calls ahead of their definitions
-(`SetBinocucomState`, `SetBinocucomSubject`, `GetBinocucomReticleCenter`).
+`.data`. The type of the first three is the file's own, so a header could declare the fourth alone.
+With that one `extern` written, the fourth comes first, at 0x1E8, and the file's `.data` is 4 bytes
+shorter. So include/binocucom.h leaves it out, and tools/headers.py names it in `UNDECLARED`.
 
 ### A word store without the structure flag: `*(u32*)&color` (func_0016B4A0, 2026-12-24)
 

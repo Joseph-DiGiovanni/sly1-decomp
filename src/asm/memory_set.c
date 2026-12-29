@@ -4,7 +4,7 @@
 #include "dword_bytes.h"
 #include "u128.h"
 #include "unaligned_word.h"
-#include "functions/memory_set.h"
+#include "memory_set.h"
 
 // The doubleword in both halves of a quadword.
 static __inline__ u128 RepeatDword(u64 value)

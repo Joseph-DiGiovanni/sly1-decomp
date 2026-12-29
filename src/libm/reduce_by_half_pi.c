@@ -2,9 +2,9 @@
 /* The reduction of an angle by multiples of pi/2. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/absolute_value.h"
-#include "functions/reduce_by_half_pi.h"
-#include "functions/reduce_large_by_half_pi.h"
+#include "absolute_value.h"
+#include "reduce_by_half_pi.h"
+#include "reduce_large_by_half_pi.h"
 
 #define THREE_QUARTER_PI_BITS 0x4016CBE3
 #define MEDIUM_LIMIT_BITS 0x43490F80                    /* 2^7 pi/2 */

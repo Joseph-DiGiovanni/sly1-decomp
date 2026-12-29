@@ -13,7 +13,20 @@
 #include "placed_object.h"
 #include "level_data_ids.h"
 #include "value_range.h"
+#include "effect.h"
+#include "object_link.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct BufferedStream;
+struct Camera;
+struct Collider;
+struct FadedTransform;
+struct ObjectEvent;
+struct PickupCandidate;
+struct PlacedObject;
+struct Vec4;
+struct World;
 struct StateGraph;      // state_graph.h
 struct StateWalker;     // state_walker.h
 struct PointObject;     // point_object.h
@@ -115,5 +128,76 @@ typedef char check_CoinPickup[sizeof(CoinPickup) == 0x3A0 ? 1 : -1];
 typedef char check_TreasureKey[sizeof(TreasureKey) == 0x390 ? 1 : -1];
 typedef char check_SprintHourglass[sizeof(SprintHourglass) == 0x390 ? 1 : -1];
 typedef char check_NitroPickup[sizeof(NitroPickup) == 0x390 ? 1 : -1];
+
+void InitPickup(Pickup* self);
+void LoadPickup(Pickup* self, BufferedStream* stream);
+void CopyPickup(Pickup* self, PlacedObject* other);
+void StartPickup(Pickup* self);
+void MovePickup(Pickup* self, f32 dt, s32 parentMoved);
+s32 IsPickupBounceSurface(void* pickup, Collider* surface);
+void BouncePickupOffSurfaces(Pickup* self);
+void CollectPickupNearPlayer(Pickup* self);
+s32 HandlePickupObjectEvent(Pickup* self, ObjectEvent* event);
+void UpdatePickup(Pickup* self, f32 dt);
+void DrawPickupTree(Pickup* self, Camera* camera, FadedTransform* transform);
+void SetPickupState(Pickup* self, s32 state);
+void InitCoinPickup(CoinPickup* self);
+void FinishCoinVanish(CoinPickup* self);
+void HandleCoinPickupNotification(CoinPickup* self, s32 kind, void* arg);
+void UpdateCoinPickup(CoinPickup* self, f32 dt);
+void AwardLuckyCharm(World* world);
+void AwardExtraLife(void);
+void CollectCoin(CoinPickup* coin);
+void SetCoinPickupState(CoinPickup* self, s32 state);
+void InitLuckyCharmPickup(LuckyCharmPickup* self);
+void SetLuckyCharmPickupState(LuckyCharmPickup* self, s32 state);
+void InitTreasureKey(TreasureKey* self);
+void SetTreasureKeyState(TreasureKey* self, s32 state);
+void InitSprintHourglass(SprintHourglass* self);
+void StartSprintHourglass(SprintHourglass* self);
+void FinishSprintHourglassVanish(SprintHourglass* self);
+void HandleSprintHourglassNotification(SprintHourglass* self, s32 kind, void* arg);
+void UpdateSprintHourglass(SprintHourglass* self, f32 dt);
+void SetSprintHourglassState(SprintHourglass* self, s32 state);
+s32 ComparePickupCandidates(const PickupCandidate* first, const PickupCandidate* second);
+s32 GatherFreePickups(World* self, s32 classId, s32 max, Pickup** out);
+s32 ScatterPickups(World* self, s32 classId, Vec4* point, s32 n, Pickup** out);
+void RemoveLuckyCharmPickups(World* world);
+void InitExtraLifePickup(ExtraLifePickup* self);
+void FinishExtraLifeVanish(ExtraLifePickup* self);
+void HandleExtraLifePickupNotification(ExtraLifePickup* self, s32 kind, void* arg);
+void UpdateExtraLifePickup(ExtraLifePickup* self, f32 dt);
+void CollectExtraLife(ExtraLifePickup* pickup);
+void SetExtraLifePickupState(ExtraLifePickup* self, s32 state);
+void InitNitroPickup(NitroPickup* self);
+void UpdateNitroPickup(NitroPickup* self, f32 dt);
+
+extern ObjectLink g_pickupLinks[];
+extern f32 g_pickupDragRate;
+extern f32 g_pickupAimZScale;
+extern f32 g_pickupOrbitScaleTime;
+extern f32 g_pickupArriveTime;
+extern f32 g_pickupFallTimeout;
+extern Vec4 g_pickupFallAcceleration;
+extern Vec4 g_pickupOrbitTarget;
+extern RampProfile g_pickupRollRamp;
+extern RampProfile g_pickupOrbitRamps[];
+extern f32 g_pickupCollectRadius;
+extern f32 g_pickupGlintInterval;
+extern Vec4 g_pickupFacingDirection;
+extern Vec4 g_charmPushOffVelocity;
+extern QuadraticCurve g_pickupOrbitScaleCurve;
+extern QuadraticCurve g_pickupArriveScaleCurve;
+extern Vec4 g_charmOrbitStartVelocity;
+extern Vec4 g_awardedCharmScreenPoint;
+extern Vec4 g_awardedCharmOrbitVelocity;
+extern CollectFlightParams g_coinCollectEffectParams;
+extern f32 g_scatterStagger;
+extern ValueRange g_scatterSpeedRange;
+extern ValueRange g_scatterLiftRange;
+extern CollectFlightParams g_extraLifeCollectEffectParams;
+extern Vec4 g_nitroProbeOffset;
+extern f32 g_nitroPushScale;
+extern f32 g_nitroSoundPitch;
 
 #endif

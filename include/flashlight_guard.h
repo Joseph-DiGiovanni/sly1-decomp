@@ -4,7 +4,10 @@
 #define FLASHLIGHT_GUARD_H
 
 #include "agent.h"
+#include "placed_object.h"
 
+struct Animation;
+struct Collider;
 struct FlashlightBeam;  // flashlight_beam.h
 struct SoundLevelEntry; // sound_level.h
 struct ZoneShape;       // transform_object.h
@@ -39,5 +42,24 @@ enum FlashlightSightFlag {
 };
 
 typedef char check_FlashlightGuard[sizeof(FlashlightGuard) == 0xD00 ? 1 : -1];
+
+void InitFlashlightGuard(FlashlightGuard* self);
+void ResolveFlashlightGuardLinks(FlashlightGuard* self);
+void SetFlashlightGuardLookTargetId(FlashlightGuard* self, s32 state, s32 id);
+void AddFlashlightGuardSeeThroughId(FlashlightGuard* self, s32 id);
+void StartFlashlightGuard(FlashlightGuard* self);
+s32 IsFlashlightSightBlocker(FlashlightGuard* self, Collider* collider);
+s32 CanFlashlightGuardSeeTarget(FlashlightGuard* self);
+void UpdateFlashlightGuard(FlashlightGuard* self, f32 dt);
+void AimFlashlightBeam(FlashlightGuard* self);
+void EnterFlashlightGuardState(FlashlightGuard* self, s32 previousState, Animation* clip);
+s32 CanFlashlightGuardAttackTarget(FlashlightGuard* self);
+s32 AnswerFlashlightGuardSearchPoll(FlashlightGuard* self);
+void HandleFlashlightGuardNotification(FlashlightGuard* self, s32 kind, void* arg);
+void SetFlashlightGuardFrozen(FlashlightGuard* self, s32 frozen);
+
+extern Vec4 g_flashlightSightPointsAlerted[];
+extern Vec4 g_flashlightSightPointsCalm[];
+extern Vec4 g_defaultLookPoint[];
 
 #endif

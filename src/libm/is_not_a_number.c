@@ -2,7 +2,7 @@
 /* Whether a float is a NaN (isnanf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/is_not_a_number.h"
+#include "is_not_a_number.h"
 
 s32 IsNotANumber(f32 x)
 {

@@ -6,7 +6,11 @@
 
 #include "collider.h"
 #include "shapes.h"
+#include "effect_spawner.h"
+#include "ramp_profile.h"
 
+struct ColliderPose;
+struct PlacedObject;
 struct Animation;           // animation.h
 struct Controllable;
 struct Effect;              // effect.h
@@ -118,5 +122,44 @@ struct Controllable : Collider {
 
 typedef char check_Controllable[sizeof(Controllable) == 0x610 ? 1 : -1];
 typedef char check_ControllableDescriptor[sizeof(ControllableDescriptor) == 0x160 ? 1 : -1];
+
+void InitControllable(Controllable* self);
+void CopyControllable(Controllable* self, Controllable* src);
+void HandleControllableNotification(Controllable* self, s32 kind, void* arg);
+void HandleControllableActivation(Controllable* self, s32 active);
+void CaptureControllablePose(Controllable* self, f32 dt, ColliderPose* pose);
+s32 IsControllableCameraFree(Controllable* self);
+void ActivateControllableUnlessActive(Controllable* self);
+s32 IsControllableImmuneToHit(Controllable* self, s32 kind);
+s32 ApplyHitToControllable(Controllable* self, HitRequest* request);
+s32 GetControllableHitPhase(Controllable* self);
+void StoreControllableHitPhase(Controllable* self, s32* out);
+void StartControllableKeyScene(Controllable* self, s32 start, PlacedObject* other);
+void SetControllableKeySceneMode(Controllable* self, s32 mode);
+Controllable* GetActiveControllable();
+Controllable* GetCurrentControllable(void);
+s32 FindControllableIndex(Controllable* obj);
+void AddToControllableList(Controllable* self);
+void RemoveFromControllableList(Controllable* self);
+void RegisterControllable(Controllable* self);
+void UnregisterControllable(Controllable* self);
+void ActivateControllableByIndex(s32 index);
+void SetControllableEnabled(Controllable* self, s32 enabled);
+void ActivateControllable(Controllable* self);
+PickupCollector* GetActivePickupCollector();
+void GetControllableSequencePermissions(Controllable* self, StepSequence* sequence, SequencePermissions* permissions);
+void ShowSequenceOnBinocucomScreen(Controllable* self, StepSequence* sequence);
+void HandleStepSequenceSkipButtons(Controllable* self, PadRecord* pad);
+void UpdateControllable(Controllable* self, f32 dt);
+void FinishControllableHit(Controllable* self);
+void EmitControllableKeyTrail(Controllable* self);
+Controllable* GetControllableEnemyTarget(Controllable* self);
+
+extern RampProfileHead g_cameraFocusHeightRamp;
+extern s32 g_activeControllableIndex;
+extern SpawnEffectParams g_lostCharmEffectParams;
+extern SpawnMotion g_lostCharmSpawnData;
+extern s32 g_controllableCount;
+extern Controllable* g_controllables[];
 
 #endif

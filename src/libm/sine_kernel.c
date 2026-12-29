@@ -2,7 +2,7 @@
 /* The sine of an angle near zero. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/sine_kernel.h"
+#include "sine_kernel.h"
 
 #define SINE_TINY_BITS 0x32000000   /* 2^-27: below it sin x is x */
 

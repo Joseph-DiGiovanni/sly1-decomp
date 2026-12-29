@@ -7,6 +7,10 @@
 
 #include "collider.h"
 
+struct BaseObject;
+struct BodyContact;
+struct Collider;
+struct Player;
 struct HitRequest;
 struct FadedTransform;
 struct Camera;
@@ -50,5 +54,23 @@ struct HazardZone : ContactHazard {
 typedef char check_HazardReturnPoints[sizeof(HazardReturnPoints) == 0x120 ? 1 : -1];
 typedef char check_ContactHazard[sizeof(ContactHazard) == 0x860 ? 1 : -1];
 typedef char check_HazardZone[sizeof(HazardZone) == 0x860 ? 1 : -1];
+
+void InitContactHazard(ContactHazard* self);
+void StartContactHazard(ContactHazard* self);
+void UpdateContactHazard(ContactHazard* self, f32 dt);
+void CopyContactHazard(ContactHazard* self, ContactHazard* source);
+void DrawContactHazardTree(ContactHazard* self, Camera* camera, FadedTransform* transform);
+s32 PrepareContactHazardHit(ContactHazard* self, BodyContact* contact, HitRequest* hit);
+HazardReturnPoints* GetHazardReturnPoints(ContactHazard* self);
+void ClearHazardReturnPoints(ContactHazard* self);
+void InitHazardZone(HazardZone* self);
+void UpdateHazardZone(HazardZone* self, f32 dt);
+void InitHazardReturnPoints(HazardReturnPoints* self, Collider* owner);
+void FillHazardReturnPoints(HazardReturnPoints* self);
+void ReturnPlayerFromHazard(HazardReturnPoints* self, Player* player);
+void PrepareHazardHit(HazardReturnPoints* self, BodyContact* contact, HitRequest* out);
+void AddHazardReturnPointId(HazardReturnPoints* self, s32 id);
+void AddHazardReturnPoint(HazardReturnPoints* self, BaseObject* object);
+void RemoveHazardReturnPoint(HazardReturnPoints* self, BaseObject* object);
 
 #endif

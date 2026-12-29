@@ -9,7 +9,27 @@
 #include "player_state.h"
 #include "target_hit.h"
 #include "trail_ring.h"
+#include "object_link.h"
+#include "placed_object.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct ActiveSetItem;
+struct BodyContact;
+struct BufferedStream;
+struct Camera;
+struct Collider;
+struct ColliderPose;
+struct FaceTreeNode;
+struct FadedTransform;
+struct FootProbe;
+struct Mat3;
+struct ObjectEvent;
+struct PadRecord;
+struct PlacedObject;
+struct SequencePermissions;
+struct StoredPoseSource;
+struct Vec4;
 struct AimBlendGrid;       // aim_blend_grid.h
 struct AimSpot;            // aim_spot.h
 struct Animation;          // animation.h
@@ -448,5 +468,151 @@ struct Player : Character {
 };
 
 typedef char check_Player[sizeof(Player) == 0x2BF0 ? 1 : -1];
+
+void InitPlayer(Player* self);
+void LoadPlayer(Player* self, BufferedStream* stream);
+void StartPlayer(Player* self);
+void ApplyPlayerDefaultSteering(Player* self);
+void StepPlayer(Player* self, f32 dt);
+void ComputePlayerContactMaterial(Player* self, BodyContact* contact, s32 side);
+void ClampPlayerContactLimit(Player* self, s32 flags, ActiveSetItem* item);
+void ApplyPendingPlayerStateRequest(Player* self);
+void ReleasePlayerContacts(Player* self);
+s32 IsPlayerGroundContact(Player* self, BodyContact* contact, s32 side);
+void ResolvePlayerContact(Player* self, BodyContact* contact, s32 side);
+void HandlePlayerNotification(Player* self, s32 kind, void* arg);
+s32 AimPlayerAtTarget(Player* self);
+void PosePlayerBody(Player* self);
+void MeasurePlayerFootProbe(Player* self, PlacedObject* footTip, PlacedObject* ankle, StoredPoseSource* offset,
+                            f32 footLift, FootProbe* probe);
+s32 ProbePlayerFootGround(Player* self, FootProbe* probe, StoredPoseSource* offset);
+void UpdatePlayerStanding(Player* self);
+void LaunchPlayerOnArc(Player* self, Vec4* target, f32 angle, f32 steerScale);
+void DropPlayerFromHold(Player* self);
+void BuildPlayerSpinRotation(Player* self, Mat3* out, f32 frameFraction);
+void DrawPlayerTree(Player* self, Camera* camera, FadedTransform* transform);
+void RecomputePlayerFrame(Player* self);
+void DrawPlayer(Player* self, Camera* camera, FadedTransform* transform);
+void UpdatePlayerSpin(Player* self);
+void PrunePlayerContacts(Player* self);
+void SavePlayerPreviousPosition(Player* self);
+void MovePlayer(Player* self);
+void UpdatePlayerBounds(Player* self);
+Collider* FindFirstAttachedAttackVolume(Player* self, s32* slot);
+void CollidePlayerWithObject(Player* self, Collider* other, s32 count, FaceTreeNode* nodes, FaceTreeNode* last,
+                             BodyContact** contacts);
+s32 GetPlayerContactAnchorMode(Player* self);
+void CapturePlayerPose(Player* self, f32 dt, ColliderPose* pose);
+void FillPlayerSneakPose(Player* self, ColliderPose* pose);
+void HandlePlayerActivation(Player* self, s32 active);
+s32 HasFloorAtPlayerOffset(Player* self, Vec4* offset);
+void ControlPlayer(Player* self, PadRecord* pad, f32 dt);
+void UpdatePlayer(Player* self, f32 dt);
+void UpdatePlayerWhileAnimationDriven(Player* self);
+void SelectPlayerStateShape(Player* self);
+void SetPlayerPartLayers(Player* self, s32 layers);
+void SetPlayerState(Player* self, s32 state, s32 subState);
+void IgnorePlayerArgument(Player* self, s32 value);
+void SetPlayerScripted(Player* self, s32 scripted);
+void SetPlayerProbeContactsDisabled(Player* self, s32 disabled);
+PlacedObject* DeliverObjectEvent(ObjectEvent* event, s32 excludedCount, PlacedObject** excluded);
+s32 CompareEventsBySortKey(ObjectEvent* a, ObjectEvent* b);
+void ApplyPlayerAttackHits(Player* self);
+s32 IsPlayerCameraFree(Player* self);
+void StartPlayerKeyScene(Player* self, s32 start, PlacedObject* other);
+void GetPlayerSequencePermissions(Player* self, StepSequence* sequence, SequencePermissions* permissions);
+void ShowSequenceToPlayer(Player* self, StepSequence* sequence);
+void SetPlayerPosition(Player* self, const Vec4* pos);
+void RegisterPlayer(Player* self);
+void RunPlayerPendingInteractions(Player* self);
+void QueuePlayerKeyLock(Player* self, KeyLock* lock);
+void QueuePlayerTreasureKey(Player* self, Pickup* treasureKey);
+void QueuePlayerPickup(Player* self, Pickup* pickup);
+
+extern Player* g_player;
+extern f32 g_airSteerSpeed;
+extern f32 g_highJumpAirSteerScale;
+extern f32 g_ledgeJumpAirSteerScale;
+extern f32 g_circleMoveSoundVolume;
+extern f32 g_circleRefusedSoundVolume;
+extern f32 g_rollSpeed;
+extern f32 g_rollMinStartSpeed;
+extern f32 g_rollRadius;
+extern f32 g_rollContactFriction;
+extern f32 g_rollContactBounce;
+extern f32 g_rollMinDuration;
+extern ObjectLink g_playerCharacterLinks[];
+extern ObjectLink g_playerObjectLinks[];
+extern FootstepCues g_runFootstepCues;
+extern FootstepCues g_strafeFootstepCues;
+extern FootstepCues g_climbFootstepCues;
+extern FootstepCues g_sneakFootstepCues;
+extern FootstepCues g_reversedSneakFootstepCues;
+extern Vec4 g_ledgeHandOffsetInitial;
+extern f32 g_playerGravityScale;
+extern f32 g_playerMass;
+extern PaddedQuadratic g_caneTrailSpeedAlphaCurve;
+extern PaddedQuadratic g_caneTrailAgeAlphaCurve;
+extern RampProfile g_playerTiltRampProfile;
+extern RampProfile g_steeringRampProfileSlow;
+extern RampProfile g_steeringRampProfileFast;
+extern PaddedQuadratic g_steeringBlendBySpeedCurve;
+extern PaddedQuadratic g_steeringScaleByStickCurve;
+extern RampProfile g_rollEndTurnRamp;
+extern SpringGains g_rollSpinGain;
+extern SpringGains g_keySceneStopGain;
+extern f32 g_hurtContactFriction;
+extern f32 g_hurtContactBounce;
+extern f32 g_standContactFriction;
+extern f32 g_hurtContactLimitRate;
+extern f32 g_hurtContactLimitScale[];
+extern f32 g_keyEffectScale;
+extern s32 g_spinTargetRateDefault;
+extern s32 g_diveCollectionSpinRate;
+extern f32 g_motionLookaheadTime;
+extern f32 g_bodySwayRange;
+extern f32 g_bodySwayOffset;
+extern f32 g_bodySwayDrop;
+extern f32 g_bodySwayHandScale;
+extern PaddedQuadratic g_bodySwayCurve;
+extern Vec4 g_railWalkAttackBodyOffset;
+extern Vec4 g_railWalkAttackBodyAngles;
+extern Vec4 g_railSlideAttackBodyOffset;
+extern Vec4 g_railSlideAttackBodyAngles;
+extern Vec4 g_railWalkAttackBodyPivot;
+extern f32 g_railWalkAttackTiltScale;
+extern f32 g_railWalkFootSpan;
+extern RampProfile g_railLeanRamp;
+extern PaddedQuadratic g_bodySwayFootCurve;
+extern f32 g_footProbeTopOffset;
+extern f32 g_footProbeBottomOffset;
+extern RampProfileHead g_playerFadeScaleRamp;
+extern f32 g_invisibleOuterFadeScale;
+extern f32 g_invisibleInnerFadeScale;
+extern RampProfile g_spinStopRamp;
+extern s32 g_unusedCaneIds[];
+extern f32 g_focusMaxOffset;
+extern f32 g_focusMinOffset;
+extern f32 g_cameraGroundHeightMaxOffset;
+extern f32 g_cameraGroundHeightMinOffset;
+extern f32 g_hookCameraGroundHeightOffset;
+extern PaddedQuadratic g_standLookAheadCurve;
+extern RampProfile g_poseOffsetRamp;
+extern RampProfile g_focusHeightRamp;
+extern RampProfile g_sneakEndPushRamp;
+extern f32 g_hurtRecoverPressWindow[];
+extern RampProfileHead g_ledgeSlackRamp;
+extern f32 g_uprightThreshold;
+extern f32 g_rollEndSpinThreshold;
+extern s32 g_hurtShapeFallbacks[];
+extern Vec4 g_hurtTailGravity;
+extern Vec4 g_waterTailGravity;
+extern f32 g_railReverseFacingDot;
+extern f32 g_leapSoundVolume;
+extern f32 g_leapSoundPitch;
+extern f32 g_jumpAttackStrikeDuration;
+extern PaddedQuadratic g_knockedTurnCurve;
+extern f32 g_rollHeadingStartSpeed[];
+extern s32 g_freezeShockedAnimation;
 
 #endif

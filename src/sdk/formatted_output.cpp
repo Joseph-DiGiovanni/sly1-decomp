@@ -3,9 +3,9 @@
 // the debug console.
 #include "common.h"
 #include "ee_registers.h"
-#include "functions/command_channel.h"
+#include "command_channel.h"
 #include "varargs.h"
-#include "functions/formatted_output.h"
+#include "formatted_output.h"
 
 typedef void (*OutputCharFn)(s32 c);
 

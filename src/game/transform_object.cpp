@@ -4,12 +4,11 @@
 #include "common.h"
 #include "transform_object.h"
 #include "vu0.h"
-#include "functions/base_object.h"
-#include "functions/buffered_stream.h"
-#include "functions/global_tables.h"
-#include "functions/transform_object.h"
-#include "functions/placed_object.h"
-#include "functions/object_loading.h"
+#include "base_object.h"
+#include "buffered_stream.h"
+#include "global_tables.h"
+#include "placed_object.h"
+#include "object_loading.h"
 
 void InitTransformObject(TransformObject* self)
 {

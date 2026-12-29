@@ -4,7 +4,12 @@
 #define RALEIGH_BOSS_H
 
 #include "cone_guard.h"
+#include "object_link.h"
 
+struct Animation;
+struct Collider;
+struct PlacedObject;
+struct Vec4;
 struct StateGraph;  // state_graph.h
 struct StateWalker; // state_walker.h
 
@@ -27,5 +32,21 @@ struct RaleighBoss : ConeGuard {
 };
 
 typedef char check_RaleighBoss[sizeof(RaleighBoss) == 0xCA0 ? 1 : -1];
+
+void InitRaleighBoss(RaleighBoss* self);
+void StartRaleighBoss(RaleighBoss* self);
+PlacedObject* FindNearestRaleighPlatform(RaleighBoss* self, Vec4* point);
+void EnterRaleighBossState(RaleighBoss* self, s32 previousState, Animation* clip);
+s32 ChooseRaleighBossState(RaleighBoss* self);
+s32 CanRaleighBossSeeTarget(RaleighBoss* self);
+s32 CanRaleighBossAttackTarget(RaleighBoss* self);
+void LeapRaleighBossToPathPoint(RaleighBoss* self);
+void LandRaleighBossLeap(RaleighBoss* self);
+void UpdateRaleighBossGoal(RaleighBoss* self, s32 onEntry);
+void UpdateRaleighBossState(RaleighBoss* self);
+void ShowRaleighBossGauge(RaleighBoss* self);
+s32 TestRaleighBossIgnoresContact(RaleighBoss* self, Collider* other);
+
+extern ObjectLink g_raleighBossLinks[];
 
 #endif

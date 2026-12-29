@@ -4,10 +4,9 @@
 #include "common.h"
 #include "object_finder.h"
 #include "point_object.h"
-#include "functions/base_object.h"
-#include "functions/object_finder.h"
-#include "functions/object_list.h"
-#include "functions/leap_target_point.h"
+#include "base_object.h"
+#include "object_list.h"
+#include "leap_target_point.h"
 
 ObjectList g_leapTargetPointList = {NULL};
 

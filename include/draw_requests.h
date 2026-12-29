@@ -7,6 +7,12 @@
 
 #include "common.h"
 #include "deferred_request.h"
+#include "shared_buffers.h"
+
+struct Camera;
+struct DeferredRequest;
+struct GifWriter;
+struct World;
 
 // The draw groups, in the order they are drawn (DeferredRequest::group). The level data gives each model
 // part its group (ModelPart::drawGroup). While a part of one of the ordinary groups fades, it is drawn in
@@ -47,5 +53,34 @@ struct DeferredQueue {
 };
 
 typedef char check_DeferredQueue[sizeof(DeferredQueue) == 0x10 ? 1 : -1];
+
+void QueueDeferredRequest(DeferredRequest* request);
+s32 CompareRequestsByDepthDescending(void* a, void* b);
+s32 SortRequestsIntoDrawGroups(s32 count, DeferredRequest* requests, DeferredRequest** out);
+void QueueWorldDraws(World* self, Camera* camera);
+void UploadProjectionConstants(void);
+void UploadCameraOncePerFrame(void);
+void ClearFrameOnce(void);
+void PrepareTextureTargetGroup(DeferredRequest* marker);
+void PrepareBackgroundGroup(DeferredRequest* marker);
+void PreparePortraitGroup(DeferredRequest* marker);
+void PrepareStandardGroup(DeferredRequest* marker);
+void PrepareParticleOutlineGroup(DeferredRequest* marker);
+void PrepareUnzoomedGroup(DeferredRequest* marker);
+void SubmitDeferredRequests(World* world, Camera* unused);
+void WriteColoredSpritePacket(s32 red, s32 green, s32 blue, s32 alpha, f32 x0, f32 y0, f32 x1, f32 y1,
+                              GifWriter* writer);
+void InitDrawGroupMarkers(void);
+
+extern s32 g_projectionConstantsUploaded;
+extern s32 g_colorCleared;
+extern s32 g_depthCleared;
+extern s32 g_cameraUploadedThisFrame;
+extern SharedBuffers g_sharedBuffers;
+extern f32 g_projectionScale[];
+extern f32 g_projectionOffset[];
+extern DeferredQueue g_deferredQueue;
+extern s32 g_clipperGifTag[4];
+extern DeferredRequest g_drawGroupMarkers[DRAW_GROUP_COUNT];
 
 #endif

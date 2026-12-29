@@ -4,7 +4,19 @@
 #define SWAMP_SKIFF_H
 
 #include "agent.h"
+#include "object_link.h"
+#include "placed_object.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
+#include "value_range.h"
 
+struct Animation;
+struct BodyContact;
+struct BufferedStream;
+struct Collider;
+struct ObjectNotice;
+struct PadRecord;
+struct TimerElement;
 struct EffectSource;  // triggered_effect.h
 struct EffectSpawner; // effect_spawner.h
 struct LiquidVolume;  // liquid_volume.h
@@ -66,5 +78,70 @@ struct SwampSkiff : Controllable {
 
 typedef char check_Piranha[sizeof(Piranha) == 0xC20 ? 1 : -1];
 typedef char check_SwampSkiff[sizeof(SwampSkiff) == 0x6C0 ? 1 : -1];
+
+void InitSwampSkiff(SwampSkiff* self);
+void LoadSwampSkiff(SwampSkiff* self, BufferedStream* stream);
+void StartSwampSkiff(SwampSkiff* self);
+void StepSwampSkiff(SwampSkiff* self, f32 dt);
+s32 CanColliderCarrySwampSkiff(void* root, Collider* collider);
+void UpdateSwampSkiff(SwampSkiff* self, f32 dt);
+TikiTorch* FindUnlitTorchAhead(SwampSkiff* self);
+void RaiseAssistForSwampSkiffFailure(SwampSkiff* self);
+void EndSwampSkiffOnTimeout(TimerElement* timer, s32 event);
+void HandleSwampSkiffActivation(SwampSkiff* self, s32 active);
+void ControlSwampSkiff(SwampSkiff* self, PadRecord* pad, f32 dt);
+void ShowSwampSkiffDisplays(SwampSkiff* self);
+void SpawnPiranhaAtRandomPoint(SwampSkiff* self);
+void ReleasePiranhaSpawnPoint(SwampSkiff* self, Piranha* piranha);
+void ComputeSwampSkiffContactMaterial(SwampSkiff* self, BodyContact* contact);
+void ApplySwampSkiffLiquidContact(SwampSkiff* self, LiquidVolume* liquid, f32 dt);
+void HandleSwampSkiffNotification(SwampSkiff* self, s32 kind, ObjectNotice* notice);
+void StartPiranha(Piranha* self);
+void StepPiranha(Piranha* self, f32 dt);
+s32 ChoosePiranhaState(Piranha* self);
+void UpdatePiranhaGoal(Piranha* self, s32 onEntry);
+void LeavePiranhaState(Piranha* self, s32 nextState);
+void EnterPiranhaState(Piranha* self, s32 oldState, Animation* clip);
+void UpdatePiranhaState(Piranha* self);
+void HandlePiranhaNotification(Piranha* self, s32 kind, ObjectNotice* notice);
+void UpdatePiranha(Piranha* self, f32 dt);
+s32 CanPiranhaAttackTarget(Piranha* self);
+s32 CanPiranhaSeeTarget(Piranha* self);
+void StartTikiTorch(TikiTorch* self);
+
+extern f32 g_swampSkiffAfloatTopSpeed;
+extern f32 g_swampSkiffAfloatPushStrength;
+extern f32 g_swampSkiffFloorTopSpeed;
+extern f32 g_swampSkiffFloorPushStrength;
+extern s32 g_swampSkiffMaxFuelShots;
+extern ObjectLink g_swampSkiffLoadLinks[];
+extern ObjectLink g_swampSkiffStartLinks[];
+extern RampProfile g_swampSkiffTurnRamp;
+extern PaddedQuadratic g_swampSkiffDriveTurnCurve;
+extern f32 g_swampSkiffCoastTime;
+extern PaddedQuadratic g_swampSkiffCoastDriveCurve;
+extern f32 g_swampSkiffProbeTop;
+extern f32 g_swampSkiffProbeBottom;
+extern f32 g_swampSkiffTorchLookaheadTime;
+extern f32 g_swampSkiffTorchMaxAngle;
+extern f32 g_swampSkiffTorchSearchRange;
+extern f32 g_swampSkiffTorchLightDelay;
+extern f32 g_piranhaSpawnInterval;
+extern f32 g_swampSkiffContactBounce;
+extern f32 g_swampSkiffContactFriction;
+extern f32 g_swampSkiffContactNormalGainBias;
+extern SpringGains g_swampSkiffContactVelocityGain;
+extern SpringGains g_swampSkiffContactSpinGain;
+extern f32 g_piranhaMaxAcceleration;
+extern PaddedQuadratic g_piranhaAccelTurnCurve;
+extern f32 g_piranhaWanderMinDistance;
+extern PaddedQuadratic g_piranhaAnimSpeedCurve;
+extern ValueRange g_piranhaAnimSpeedRange;
+extern PaddedQuadratic g_piranhaAssistAnimSpeedCurve;
+extern ValueRange g_piranhaAssistAnimSpeedRange;
+extern f32 g_piranhaLoseSightDistance;
+extern f32 g_piranhaSightDistance;
+extern ObjectLink g_tikiTorchLinks[];
+extern SwampSkiff* g_swampSkiff;
 
 #endif

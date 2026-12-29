@@ -2,11 +2,10 @@
 // The fades of whole objects (ObjectFade, placed_object.h), in and out of the scene.
 #include "common.h"
 #include "world.h"
-#include "functions/slot_pool.h"
-#include "functions/world.h"
-#include "functions/base_object.h"
-#include "functions/object_list.h"
-#include "functions/object_fade.h"
+#include "slot_pool.h"
+#include "base_object.h"
+#include "object_list.h"
+#include "object_fade.h"
 
 // Steps an object's fade. An object that has faded out is taken out of its parent; the fade ends then,
 // once the object is fully shown, or when it is no longer in the world.

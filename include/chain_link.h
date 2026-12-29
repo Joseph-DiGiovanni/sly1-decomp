@@ -8,6 +8,8 @@
 
 #include "placed_object.h"
 
+struct PlacedObject;
+
 // The motion of one link of a chain, and one more for the tip.
 struct ChainStep {
     Vec4 pos;               // the link's position in the world
@@ -36,5 +38,12 @@ struct ChainLink : PlacedObject {
 };
 
 typedef char check_ChainLink[sizeof(ChainLink) == 0x340 ? 1 : -1];
+
+void InitChainLink(ChainLink* self);
+void StartChainLink(ChainLink* self);
+void SimulateChain(ChainLink* self);
+void CopyChainLinkFrame(ChainLink* self, PlacedObject* other);
+
+extern Vec4 g_chainLinkDefaultTipOffset;
 
 #endif

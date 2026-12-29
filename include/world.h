@@ -8,7 +8,18 @@
 #include "placed_object.h"
 #include "shapes.h"
 #include "value_range.h"
+#include "collider.h"
+#include "queued_call.h"
+#include "light.h"
 
+struct BaseObject;
+struct BufferedStream;
+struct Camera;
+struct ColliderAttachment;
+struct GsColor;
+struct PlacedObject;
+struct TouchedPartLink;
+struct Vec4;
 struct VisibilityAreaTree; // visibility_area_tree.h
 struct ScriptCell;         // script_value.h
 struct Vault;
@@ -243,5 +254,82 @@ struct World : BaseObject {
 };
 
 typedef char check_World[sizeof(World) == 0x2360 ? 1 : -1];
+
+#ifdef VERSION_EU
+#include "disc_file_key.h"
+struct DiscFileKey;
+#endif
+
+void InitWorldHashLists(World* self);
+void InitWorld(World* self);
+void ResetWorldSubsystems(World* world);
+void ReadLevelFileHeader(s32 readImageData, BufferedStream* stream);
+void ReadLevelImageData(BufferedStream* stream);
+void SetWorldGravityZ(World* self, f32 z);
+void SetWorldMusicParam(void* unused, s32 index, s32 value);
+s32 GetWorldMusicParam(void* unused, s32 index);
+void ReadBackWorldMusicParam(void* unused, s32 index, s32 value);
+s32 IsWorldBodyLimitReached(World* self, BaseObject* obj, u32 matchesId);
+ColliderAttachment* TakeColliderAttachment(World* self);
+void ReleaseColliderAttachments(World* self, ColliderAttachment* record);
+void* TakeCallRecord(World* self);
+void ReleaseCallRecords(World* self, QueuedCall* node);
+void AppendQueuedCallOnce(World* self, QueuedCallFn fn, void* arg, s32 secondArg, s32 thirdArg);
+void AppendQueuedCall(World* self, QueuedCallFn fn, void* arg, s32 secondArg, s32 thirdArg);
+void RemoveQueuedCalls(World* self, u32 mask, QueuedCallFn fn, void* arg, s32 secondArg, s32 thirdArg);
+void RunQueuedCalls(World* self);
+void RunDueDelayedScriptCalls(World* self, f32 elapsed);
+TouchedPartLink* TakeTouchedPartLink(World* self);
+void ReleaseTouchedPartLinks(World* self, TouchedPartLink* node);
+void PushCloneBatch(World* self, BaseObject* source, s32 total);
+PlacedObject* PopCloneFromBatch(World* self, s32 index);
+void GatherCollidersInBox(World* world, Collider* skip, Vec4* corner, Vec4* otherCorner, ColliderFilterFn filter,
+                          void* arg, s32* count, Collider*** out);
+void GatherCollidersInSphere(World* world, Collider* skip, f32 radius, Vec4* center, ColliderFilterFn filter, void* arg,
+                             s32* count, Collider*** out);
+void UnlinkContactTable(BodyContactTable* table, BodyContactTable** head);
+void InitContactTables(World* self);
+void PushContactTable(BodyContactTable* node, BodyContactTable** head);
+BodyContactTable* TakeContactTable(World* world, Collider* body);
+void ReleaseContactTable(World* world, BodyContactTable* table);
+void CreateDefaultLights(World* self);
+void SkipDebugStrings(BufferedStream* stream);
+void FillPickupDropPool(World* self);
+void LoadWorld(World* self, BufferedStream* stream);
+s32 ClipSegmentToPlanes(Vec4* ends);
+void DrawProjectedLine(Vec4* from, Vec4* to, GsColor color, Camera* camera, s32 depthTest);
+void DrawProjectedCurve(Vec4* start, Vec4* startTangent, Vec4* end, Vec4* endTangent, GsColor color, Camera* camera,
+                        s32 unused, f32 duration);
+
+extern s32 g_defaultLightKinds;
+extern Vec4 g_defaultLightColor;
+extern f32 g_defaultLightBrightAngle;
+extern f32 g_defaultLightMidLevel;
+extern f32 g_defaultLightMidAngle;
+extern f32 g_defaultLightDarkLevel;
+extern f32 g_defaultLightDarkAngle;
+extern Vec4 g_defaultLightDirection;
+extern Vec4 g_defaultLightPosition;
+extern LightFalloff g_defaultPointLightRange;
+extern LightFalloff g_defaultSquareSpotLightRange;
+extern LightFalloff g_defaultRoundSpotLightRange;
+extern Vec4 g_clipVolumePlanes[];
+extern World* g_currentWorld;
+extern u32 g_scriptStreamHasDebugInfo;
+extern u8* g_levelImageData;
+extern s32 g_levelImageDataWanted;
+extern s32 g_levelImageDataSize;
+extern s32 g_levelImageDataKey;
+extern s32 g_levelImageTailBytes;
+
+#ifdef VERSION_EU
+void LoadTextTable(BufferedStream* stream);
+u16* GetTextTableEntry(s32 i);
+const DiscFileKey* GetWorldVoiceKey(u32 i);
+extern u16** g_textTableEntries;
+extern DiscFileKey g_emptyVoiceKey;
+extern s32 g_textTableCount;
+extern const DiscFileKey* g_worldVoiceKeys[];
+#endif
 
 #endif

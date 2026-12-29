@@ -4,7 +4,7 @@
 #include "common.h"
 #include "object_property.h"
 #include "property_descriptor.h"
-#include "functions/object_host_functions.h"
+#include "object_host_functions.h"
 
 // One entry of a class's list.
 #define PROPERTY(id, property) { id, &g_objectPropertyDescriptors[property] }

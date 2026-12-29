@@ -2,9 +2,9 @@
 /* The arctangent of y / x for floats, without the report of errors. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/absolute_value.h"
-#include "functions/arctangent.h"
-#include "functions/arctangent_of_ratio_kernel.h"
+#include "absolute_value.h"
+#include "arctangent.h"
+#include "arctangent_of_ratio_kernel.h"
 
 static const f32 g_tenToMinus30 = 1.0e-30f;     /* too small to change what it is added to */
 static const f32 g_zero = 0.0f;

@@ -2,9 +2,9 @@
 // Perch curves (path_curve_object.h): where bees land.
 #include "path_curve_object.h"
 #include "world.h"
-#include "functions/base_object.h"
-#include "functions/object_list.h"
-#include "functions/perch_curve.h"
+#include "base_object.h"
+#include "object_list.h"
+#include "perch_curve.h"
 
 void RegisterPerchCurve(PerchCurve* self)
 {

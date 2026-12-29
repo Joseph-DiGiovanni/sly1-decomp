@@ -9,11 +9,9 @@
 #include "math_constants.h"
 #include "sound_effect_id.h"
 #include "transform_object.h"
-#include "functions/aim_spot.h"
-#include "functions/collider.h"
-#include "functions/transform_object.h"
-#include "functions/placed_object.h"
-#include "functions/hook_spot.h"
+#include "collider.h"
+#include "placed_object.h"
+#include "hook_spot.h"
 
 // Sets up a hook. None of Sly's attacks finds it, only his cane reaching out, and he can leap to it from any height.
 void InitHookSpot(HookSpot* self)

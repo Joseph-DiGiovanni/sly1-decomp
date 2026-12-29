@@ -8,6 +8,9 @@
 
 #include "base_object.h"
 
+struct BaseObject;
+struct PadRecord;
+struct Vec4;
 struct CameraZone;      // camera_zone.h
 struct Player;
 struct AnimationPlayer;
@@ -77,5 +80,37 @@ struct PlayerCommandQueue : BaseObject {
 };
 
 typedef char check_PlayerCommandQueue[sizeof(PlayerCommandQueue) == 0x6C ? 1 : -1];
+
+void InitPlayerCommandQueue(PlayerCommandQueue* self);
+void GetNodeAnchorAndHeading(PlayerCommandQueue* self, BaseObject* node, Vec4* outAnchor, f32* outHeading);
+void SetCommandQueueLookTarget(PlayerCommandQueue* self, BaseObject* target);
+void SetCommandQueueCameraZone(PlayerCommandQueue* self, CameraZone* next);
+void StartNextPlayerCommand(PlayerCommandQueue* self);
+s32 IsPlayerCommandDone(PlayerCommandQueue* self, PlayerCommand* command);
+void AdvancePlayerCommandQueue(PlayerCommandQueue* self);
+void DrivePlayerFromCommandQueue(PlayerCommandQueue* self, PadRecord* pad);
+s32 RunPlayerCommandQueue(PlayerCommandQueue* self);
+void ResetPlayerCommandQueue(PlayerCommandQueue* self);
+void BindPlayerCommandQueue(PlayerCommandQueue* self, Player* player);
+void UnbindPlayerCommandQueue(PlayerCommandQueue* self);
+PlayerCommand* AddPlayerCommand(PlayerCommandQueue* queue, s32 kind, s32 id, s32 noWait);
+PlayerCommand* AddFindObjectCommand(PlayerCommandQueue* self, s32 id);
+PlayerCommand* AddPlaceCommand(PlayerCommandQueue* self, s32 id);
+PlayerCommand* AddLookAtNodeCommand(PlayerCommandQueue* self, s32 id);
+void AddScriptEventCommand(PlayerCommandQueue* self, s32 value);
+PlayerCommand* AddForceCameraZoneCommand(PlayerCommandQueue* self, s32 id);
+void AddWaitCommand(PlayerCommandQueue* self, s32 id, f32 seconds);
+PlayerCommand* AddPlayAnimationCommand(PlayerCommandQueue* self, s32 id, s32 noWait);
+void AddJumpCommand(PlayerCommandQueue* self, s32 id, s32 jump, s32 landHard, s32 noWait);
+void AddWalkToNodeCommand(PlayerCommandQueue* self, s32 id, s32 noWait, f32 stickLevel);
+void AddFollowClimbCurveCommand(PlayerCommandQueue* self, s32 id, s32 noWait, f32 stickLevel);
+void AddMoveCommand(PlayerCommandQueue* self, s32 id, s32 move, s32 noWait);
+void AddClockScaleCommand(PlayerCommandQueue* self, f32 scale);
+PlayerCommand* AddWaitLeapEndCommand(PlayerCommandQueue* self);
+extern f32 g_commandHookGoalDrop;
+extern f32 g_commandGoalReachDistance;
+extern f32 g_commandCurveReachTolerance;
+extern f32 g_commandFallLeapDelay;
+extern f32 g_commandDoubleJumpLeapDelay;
 
 #endif

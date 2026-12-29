@@ -50,4 +50,13 @@ typedef char check_AimSpot[sizeof(AimSpot) == 0xA0 ? 1 : -1];
 typedef char check_HookSpot[sizeof(HookSpot) == 0xC0 ? 1 : -1];
 typedef char check_AimSpotList[sizeof(AimSpotList) == 0x10 ? 1 : -1];
 
+void InitAimSpotList();
+void ClearAimSpotList();
+void InitAimSpot(AimSpot* self);
+void RegisterAimSpot(AimSpot* self);
+void UnregisterAimSpot(AimSpot* self);
+void CopyAimSpot(AimSpot* self, AimSpot* src);
+
+extern AimSpotList g_aimSpotList;
+
 #endif

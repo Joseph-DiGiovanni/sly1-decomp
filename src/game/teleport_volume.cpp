@@ -5,16 +5,13 @@
 #include "vu0.h"
 #include "list_walk.h"
 #include "object_finder.h"
-#include "functions/base_object.h"
-#include "functions/collider.h"
-#include "functions/object_finder.h"
-#include "functions/world_contacts.h"
-#include "teleport_volume.h"
 #include "base_object.h"
-#include "functions/global_tables.h"
-#include "functions/placed_object.h"
-#include "functions/teleport_volume.h"
-#include "functions/object_class.h"
+#include "collider.h"
+#include "world_contacts.h"
+#include "teleport_volume.h"
+#include "global_tables.h"
+#include "placed_object.h"
+#include "object_class.h"
 
 // Sets a teleport volume up: locked in place, and with no destination object yet.
 void InitTeleportVolume(TeleportVolume* self)

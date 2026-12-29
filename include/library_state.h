@@ -29,4 +29,13 @@ typedef struct LibraryState {
 
 typedef char check_LibraryState[sizeof(LibraryState) == 0x2EC ? 1 : -1];
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern LibraryState g_libraryStateStorage;
+extern LibraryState* g_libraryState;
+#ifdef __cplusplus
+}
+#endif
+
 #endif

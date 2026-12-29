@@ -11,6 +11,7 @@
 #include "collider.h"
 #include "walker_target.h"
 
+struct AlarmBox;
 struct ScriptListBuilder; // script_list.h
 struct StateGraph;        // state_graph.h
 struct SecurityDevice;    // security_device.h
@@ -63,5 +64,24 @@ struct Alarm : Collider {
 };
 
 typedef char check_Alarm[sizeof(Alarm) == 0x6C0 ? 1 : -1];
+
+void BreakAlarmBox(AlarmBox* object);
+void SetAlarmBoxAlarm(AlarmBox* object, Alarm* alarm);
+void InitAlarm(Alarm* self);
+void StartAlarm(Alarm* self);
+void CopyAlarm(Alarm* self, Alarm* src);
+void UpdateAlarm(Alarm* self, f32 dt);
+void ResolveAlarmObjects(Alarm* self);
+void SetAlarmState(Alarm* self, s32 state);
+void SetAlarmStateFromMessage(Alarm* self, s32 message);
+void CountBrokenAlarmBox(Alarm* self);
+void ResetAlarmDevices(Alarm* self);
+void ShutDownAlarmDevices(Alarm* self);
+void SwitchAlarmDevicesToAlarm(Alarm* self);
+void AddAlarmBoxId(Alarm* self, s32 id);
+void AddAlarmDeviceId(Alarm* self, s32 id);
+void AddAlarmGuardId(Alarm* self, s32 id);
+void AddAlarmWalkerTarget(Alarm* self, s32 isOn, s32 id, s32 graphId, s32 state);
+s32 ListAlarmDevices(Alarm* self, ScriptListBuilder* list);
 
 #endif

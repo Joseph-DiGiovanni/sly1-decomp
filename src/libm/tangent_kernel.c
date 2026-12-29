@@ -2,8 +2,8 @@
 /* The tangent of an angle near zero. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/absolute_value.h"
-#include "functions/tangent_kernel.h"
+#include "absolute_value.h"
+#include "tangent_kernel.h"
 
 #define TANGENT_TINY_BITS 0x31800000    /* 2^-28: below it tan x is x */
 #define TANGENT_FOLD_BITS 0x3F2CA13F    /* about 0.6744: above it tan x comes from tan(pi/4 - x) */

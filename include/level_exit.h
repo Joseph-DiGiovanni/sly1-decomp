@@ -59,4 +59,13 @@ struct LevelExit : PlacedObject {
 
 typedef char check_LevelExit[sizeof(LevelExit) == 0x330 ? 1 : -1];
 
+LevelExit* FindDefaultLevelExit(void);
+void BeginLevelExit(s32 skipAnimations, s32 fadeStyle);
+void LoadLevelExit(LevelExit* self, BufferedStream* stream);
+void StartLevelExit(LevelExit* self);
+void SetLevelExitState(LevelExit* self, s32 state);
+void TakeLevelExit(LevelExit* self);
+void StartLevelExitFade(LevelExit* self);
+void UpdateLevelExit(LevelExit* self, f32 dt);
+
 #endif

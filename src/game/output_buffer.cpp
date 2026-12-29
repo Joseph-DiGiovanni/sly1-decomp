@@ -3,10 +3,9 @@
 #include "common.h"
 #include "output_buffer.h"
 #include "scalar_math.h"
-#include "functions/formatted_output.h"
-#include "functions/heap.h"
-#include "functions/iop_file_client.h"
-#include "functions/output_buffer.h"
+#include "formatted_output.h"
+#include "heap.h"
+#include "iop_file_client.h"
 
 // The most FlushOutputBuffer prints at once.
 #define OUTPUT_BUFFER_PRINT_PIECE 0x80

@@ -62,7 +62,7 @@ struct ValueRange {
     f32 Random() const;
 };
 
-#include "functions/math_helpers.h"
+#include "math_helpers.h"
 
 inline f32 ValueRange::Random() const { return RandomFloatInRange(lo, hi); }
 

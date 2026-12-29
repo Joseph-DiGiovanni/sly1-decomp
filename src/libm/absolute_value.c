@@ -2,7 +2,7 @@
 /* The absolute value of a float (fabsf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/absolute_value.h"
+#include "absolute_value.h"
 
 f32 AbsoluteValue(f32 x)
 {

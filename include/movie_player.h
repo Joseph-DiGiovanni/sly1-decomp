@@ -7,7 +7,11 @@
 #include "mpeg_decoder.h"
 #include "ring_buffer.h"
 #include "stream_sink.h"
+#include "movie.h"
 
+struct MpegHandle;
+struct MpegMessage;
+struct MpegStreamPacket;
 struct DiscFileKey;
 struct StreamReader;
 
@@ -93,5 +97,61 @@ struct MoviePlayer {
     u8* checksumCursor;     // the next word to check
     s32 checksumRemaining;  // the bytes left to check
 };
+
+#ifdef VERSION_EU
+struct PalMovieAudioHeader;
+#endif
+
+s32 FindMovieIndex(const DiscFileKey* key);
+#ifdef VERSION_EU
+u16* GetMovieTitle(s32 index);
+#else
+const char* GetMovieTitle(s32 index);
+#endif
+void QueueMovieByIndex(s32 movie);
+void QueueMovieWithSuccessor(s32 movie, s32 nextMovie);
+void RunMovieDisplayThread(void);
+void CreateMovieDisplayThread(void);
+void InitIopRingSink(IopRingSink* self, s32 capacity, s32 iopBase);
+void ResetIopRingSink(IopRingSink* self);
+s32 WriteIopRingBlock(IopRingSink* sink, s32 size, u8* data);
+void UpdateIopRingSink(IopRingSink* self);
+s32 StartMovieAudio(MovieAudioStream* self);
+void ResetMovieAudio(MovieAudioStream* self);
+void StopMovieAudio(MovieAudioStream* self);
+s32 FeedMovieAudio(MovieAudioStream* self, s32 size, u8* data);
+void UpdateMovieAudio(MovieAudioStream* self);
+s32 AcceptMovieVideo(MpegHandle* decoder, MpegStreamPacket* packet, void* arg);
+s32 AcceptMovieAudio(MpegHandle* decoder, MpegStreamPacket* packet, void* arg);
+s32 FlushMovieToIpu(MpegHandle* decoder, MpegMessage* message, void* arg);
+s32 FeedMovieDecoderWithoutWaiting(MpegHandle* decoder, MpegMessage* message, void* arg);
+s32 IgnoreMovieDecoderError(MpegHandle*, MpegMessage*, void*);
+void BuildMovieUploadPacket(void* packetMemory, u8* picture, s32 width, s32 height);
+void BuildMovieDrawPacket(void* packetMemory, s32 width, s32 height);
+void QueueMovie(MoviePlayer* self, const DiscFileKey* key);
+void PlayQueuedMovies(MoviePlayer* self);
+void PlayMovie(MoviePlayer* self, const DiscFileKey* key);
+void InitMoviePlayback(MoviePlayer* self, StreamReader* reader);
+void AdvanceCodeChecksum(MoviePlayer* self);
+void StepMovieFrame(MoviePlayer* self);
+void FinishMovie(MoviePlayer* self);
+s32 FeedMovieDecoder(MoviePlayer* self, s32 wait);
+
+extern u8 g_movieDisplayThreadStack[] __attribute__((aligned(16)));
+#ifdef VERSION_EU
+extern s32 g_movieTitles[MOVIE_COUNT];
+#else
+extern const char* g_movieTitles[MOVIE_COUNT];
+#endif
+extern MoviePlayer g_moviePlayer;
+extern s32 g_movieChecksumFailed;
+extern s32 g_logoMovieWatched;
+
+#ifdef VERSION_EU
+s32 InitIopRingSinkFromHeader(IopRingSink* self, PalMovieAudioHeader* header);
+void SplitMovieAudioChannels(IopRingSink* self, s32 size, u8* data);
+s32 WriteIopRingBlockByFormat(IopRingSink* self, s32 size, u8* data);
+void UpdateIopRingSinkByFormat(IopRingSink* self);
+#endif
 
 #endif

@@ -2,11 +2,9 @@
 // The checksum of the game's own code (code_checksum.h), worked out over many frames.
 #include "common.h"
 #include "crc32.h"
-#include "functions/base_object.h"
-#include "code_checksum.h"
 #include "base_object.h"
-#include "functions/placed_object.h"
-#include "functions/code_checksum.h"
+#include "code_checksum.h"
+#include "placed_object.h"
 #include "link_symbols.h"
 
 #define CODE_CHECKSUM_START (CODE_START_ADDRESS + 0x18) // the first address checksummed

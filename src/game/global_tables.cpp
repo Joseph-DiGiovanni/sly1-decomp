@@ -18,11 +18,9 @@
 #include "screen_element.h"
 #include "sprint_caption.h"
 #include "warp_page.h"
-#include "functions/class_descriptors.h"
-#include "functions/sprint_commentary.h"
-#include "functions/game_progress.h"
-#include "functions/global_tables.h"
-#include "functions/screen_element.h"
+#include "class_descriptors.h"
+#include "sprint_commentary.h"
+#include "global_tables.h"
 
 #ifdef VERSION_EU
 #include "pal_text.h"

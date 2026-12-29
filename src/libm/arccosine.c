@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The arccosine of a float (acosf). */
 #include "math_error.h"
-#include "functions/absolute_value.h"
-#include "functions/arccosine.h"
-#include "functions/arccosine_kernel.h"
-#include "functions/error_mode.h"
-#include "functions/is_not_a_number.h"
+#include "absolute_value.h"
+#include "arccosine.h"
+#include "arccosine_kernel.h"
+#include "error_mode.h"
+#include "is_not_a_number.h"
 
 /* In radians, 0 to pi. A domain error outside -1 to 1. */
 f32 Arccosine(f32 x)

@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: CC0-1.0
+// The functions and globals of system_calls.cpp.
+#ifndef SYSTEM_CALLS_H
+#define SYSTEM_CALLS_H
+
+#include "common.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+s32 DisableInterruptCause(s32 cause);
+#ifdef __cplusplus
+}
+
+s32 EnableInterruptCause(s32 cause);
+s32 DisableDmaInterrupt(s32 channel);
+s32 EnableDmaInterrupt(s32 channel);
+extern char g_kernelLibraryId[];
+#endif
+
+#endif

@@ -7,6 +7,8 @@
 
 #include "shapes.h"
 
+struct GsColor;
+
 struct LoadProgress {
     s32 active;             // whether reports are taken and the bar drawn; always 0
     s32 scale;              // what the bar's full width stands for: twice the whole
@@ -20,5 +22,12 @@ struct LoadProgress {
 };
 
 typedef char check_LoadProgress[sizeof(LoadProgress) == 0x24 ? 1 : -1];
+
+LoadProgress* InitLoadProgress(LoadProgress* self, GsColor barColor, GsColor restColor, GsColor stalledColor,
+                               GsColor longStalledColor);
+void BeginLoadProgress(LoadProgress* self);
+void UpdateLoadProgress(LoadProgress* self, s32 remaining);
+void EndLoadProgress(LoadProgress* self);
+void DrawLoadProgressBar(LoadProgress* self);
 
 #endif

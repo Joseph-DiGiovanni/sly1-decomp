@@ -5,6 +5,7 @@
 
 #include "agent.h"
 
+struct ObjectEvent;
 struct Animation; // animation.h
 
 // The Panda King, the boss of Fire in the Sky. The level's script runs his attacks and gives him the hit
@@ -20,5 +21,15 @@ struct PandaKingBoss : Agent {
 };
 
 typedef char check_PandaKingBoss[sizeof(PandaKingBoss) == 0xC30 ? 1 : -1];
+
+void StartPandaKingBoss(PandaKingBoss* self);
+s32 CanPandaKingBossSeeTarget(PandaKingBoss* self);
+void UpdatePandaKingBossGoal(PandaKingBoss* self, s32 onEntry);
+void UpdatePandaKingBossState(PandaKingBoss* self);
+void EnterPandaKingBossState(PandaKingBoss* self, s32 previousState, Animation* clip);
+void UpdatePandaKingBoss(PandaKingBoss* self, f32 dt);
+void ShowPandaKingBossGauge(PandaKingBoss* self);
+s32 HandlePandaKingBossObjectEvent(PandaKingBoss* self, ObjectEvent* event);
+void SetPandaKingBossHitAnimations(PandaKingBoss* self, Animation* hit, Animation* backhand, Animation* jumpAttack);
 
 #endif

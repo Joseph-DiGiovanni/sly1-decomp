@@ -8,10 +8,24 @@
 
 #include "base_object.h"
 #include "attack_kind.h"     // ATTACK_EVENT_SLOT_COUNT
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
+#include "value_range.h"
 
+struct AimSpot;
+struct AnimationPlayer;
+struct BaseObject;
+struct BufferedStream;
+struct Mat4A;
+struct ObjectLink;
+struct PaddedQuadratic;
+struct PortraitWindow;
+struct ScriptListBuilder;
+struct StateWalker;
+struct StoredPoseSource;
+struct ValueRange;
 struct ModelPartState;  // model_part.h
 struct ModelPart;       // model_part.h
-
 struct PlacedObject;
 struct PoseSource;          // pose_source.h
 struct MaterialAnimator;    // material.h
@@ -454,5 +468,233 @@ struct MoveNotice {
     PlacedObject* object;   // the object that moved
     Vec4 before;
 };
+
+s32 IsVelocityNegligible(const Vec4* velocity);
+s32 IsSpinNegligible(const Vec4* spin);
+s32 IsAccelerationNegligible(const Vec4* acceleration);
+s32 IsSpinAccelerationNegligible(const Vec4* acceleration);
+void InitPlacedObject(PlacedObject* self);
+void AttachPlacedObject(PlacedObject* self);
+void RegisterPlacedObject(PlacedObject* self);
+void DetachPlacedObject(PlacedObject* self);
+void UnregisterPlacedObject(PlacedObject* self);
+void SavePlacedObjectInitialFrame(PlacedObject* self);
+void ReparentPlacedObject(PlacedObject* self, BaseObject* parent);
+void ReframePlacedObject(PlacedObject* self, PlacedObject* frame);
+void PostLoadPlacedObject(PlacedObject* self);
+void StartPlacedObject(PlacedObject* self);
+void PlayStartAnimation(PlacedObject* self);
+void ResolveObjectLinks(BaseObject* self, s32 count, ObjectLink* links);
+void UpdateObjectTree(PlacedObject* self, f32 dt);
+void UpdatePlacedObject(PlacedObject* self, f32 dt);
+void InvalidateObjectLighting(PlacedObject* self);
+void RecomputePlacedObjectFrame(PlacedObject* self);
+void ComputePlacedObjectWorldFrame(PlacedObject* self);
+void BeginPlacedObjectMove(PlacedObject* self, f32 dt);
+void MovePlacedObject(PlacedObject* self, f32 dt, s32 parentMoved);
+void ComputeObjectFrameAhead(PlacedObject* self, PlacedObject* top, f32 lead, Vec4* pos, Mat3* rot, Vec4* vel,
+                             Vec4* spin);
+void TransformStateAhead(PlacedObject* self, PlacedObject* top, f32 lead, Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin);
+void BuildPlacedObjectTransform(PlacedObject* self, FadedTransform* src, FadedTransform* dst);
+void QueueObjectShadow(PlacedObject* self, Camera* camera, FadedTransform* transform);
+void DrawPlacedObjectTree(PlacedObject* self, Camera* camera, FadedTransform* transform);
+void DrawPlacedObject(PlacedObject* self, Camera* camera, FadedTransform* transform);
+void QueuePlacedObjectModelParts(PlacedObject* self, Camera* camera, FadedTransform* src);
+void DrawBeamBetweenPoints(PlacedObject* self, Camera* camera, Vec4* from, Vec4* to, f32 width, f32 fade);
+void SetObjectTreeOutlineColor(PlacedObject* self, u32 rgba);
+void SetObjectOutlineColor(PlacedObject* self, u32 rgba);
+void UpdateOutlinePulse(PlacedObject* self, f32 dt);
+void SetObjectTreePortraitWindow(PlacedObject* self, PortraitWindow* window);
+void EnsureObjectFade(PlacedObject* self);
+void FadeInPlacedObject(PlacedObject* self, f32 time);
+void FadeOutPlacedObject(PlacedObject* self, f32 time);
+void BuildCameraFacingMatrix(PlacedObject* object, Camera* camera, s32 facing, const Vec4* pos, Mat4A* matrix);
+void ClonePlacedObject(PlacedObject* self, PlacedObject* src);
+void CopyPlacedObject(PlacedObject* self, PlacedObject* src);
+void HandlePlacedObjectNotification(PlacedObject* self, s32 kind, void* arg);
+void SetPlacedObjectPosition(PlacedObject* self, const Vec4* pos);
+void SetPlacedObjectRotation(PlacedObject* self, const Mat3* rot);
+void SetPlacedObjectVelocity(PlacedObject* self, const Vec4* velocity);
+void SetPlacedObjectVelocityFromFloats(PlacedObject* self, f32 x, f32 y, f32 z);
+void SetPlacedObjectSpin(PlacedObject* self, const Vec4* spin);
+void SetPlacedObjectSpinFromFloats(PlacedObject* self, f32 x, f32 y, f32 z);
+void SetPlacedObjectLocalVelocity(PlacedObject* self, const Vec4* localVel);
+void GetPlacedObjectLocalVelocity(PlacedObject* self, Vec4* out);
+void CopyPlacedObjectFrame(PlacedObject* self, PlacedObject* other);
+void ComputeObjectMotionInFrame(PlacedObject* self, PlacedObject* top, Vec4* point, Vec4* vel, Vec4* spin, Vec4* accel,
+                                Vec4* spinAccel);
+void AccumulateFrameChain(PlacedObject* self, PlacedObject* top, s32 depthCount, Vec4* pos, Mat3* rot, Vec4* vel,
+                          Vec4* spin);
+void TransformStateToAncestorFrame(PlacedObject* self, PlacedObject* top, Vec4* pos, Mat3* rot, Vec4* vel, Vec4* spin);
+void TransformPointBetweenFrames(PlacedObject* from, PlacedObject* to, const Vec4* in, Vec4* out);
+void TransformDirectionBetweenFrames(PlacedObject* from, PlacedObject* to, const Vec4* in, Vec4* out);
+void TransformRotationBetweenFrames(PlacedObject* from, PlacedObject* to, Mat3* in, Mat3* out);
+s32 HasSelfDrivenPoseSource(PlacedObject* self);
+void ReleaseSelfDrivenPoseSources(PlacedObject* self);
+void ConvertMotionBetweenObjectFrames(PlacedObject* from, PlacedObject* to, Vec4* point, Vec4* inVel, Vec4* inSpin,
+                                      Vec4* inAccel, Vec4* inSpinAccel, Vec4* outVel, Vec4* outSpin, Vec4* outAccel,
+                                      Vec4* outSpinAccel);
+void ComputeFollowSteering(f32 dt, f32 currentHeading, PlacedObject* self, PaddedQuadratic* curve, ValueRange* limits,
+                           f32* heading, f32* pitch, f32* speed);
+s32 ListObjectChildren(PlacedObject* self, ScriptListBuilder* builder);
+PoseSource* CreateTrackPoseSource(BaseObject* owner);
+void LoadPlacedObject(PlacedObject* self, BufferedStream* stream);
+void LoadLinkRecord(PlacedObject* self, BufferedStream* stream);
+void ResolveLinkRecordObjects(PlacedObject* self);
+void ApplyObjectFrameOffsetToPose(PlacedObject* self, Mat3* rotation, Vec4* spin);
+void RemoveObjectFrameOffsetFromPose(PlacedObject* self, Mat3* rotation);
+void StorePlacedObjectLocalVelocity(PlacedObject* self, const Vec4* localVel);
+void StorePlacedObjectLocalSpin(PlacedObject* self, const Vec4* localSpin);
+AnimationStart* EnsureAnimationStart(PlacedObject* self);
+void SetObjectShadowRadius(PlacedObject* self, f32 radius);
+void GetObjectShadowRadius(PlacedObject* self, f32* out);
+void SetObjectShadowDepth(PlacedObject* self, f32 depth);
+void GetObjectShadowDepth(PlacedObject* self, f32* out);
+TextureProjector* EnsureProjector(PlacedObject* self);
+void SetProjectorPresent(PlacedObject* self, s32 present);
+void SetProjectorImage(PlacedObject* self, s32 key);
+void SetProjectorNearHalfWidth(PlacedObject* self, f32 halfWidth);
+void SetProjectorFarHalfWidth(PlacedObject* self, f32 halfWidth);
+void SetProjectorNearDistance(PlacedObject* self, f32 distance);
+void SetProjectorFarDistance(PlacedObject* self, f32 distance);
+void SetProjectorAngle(PlacedObject* self, f32 degrees);
+void SetProjectorUp(PlacedObject* self, Vec4* up);
+void SetProjectorShadowCasterId(PlacedObject* self, s32 shadowCasterId);
+TextureProjector* GetProjector(PlacedObject* self);
+void GetProjectorPresent(PlacedObject* self, s32* out);
+void GetProjectorImage(PlacedObject* self, s32* out);
+void GetProjectorNearHalfWidth(PlacedObject* self, f32* out);
+void GetProjectorFarHalfWidth(PlacedObject* self, f32* out);
+void GetProjectorNearDistance(PlacedObject* self, f32* out);
+void GetProjectorFarDistance(PlacedObject* self, f32* out);
+void GetProjectorAngle(PlacedObject* self, f32* out);
+void GetProjectorUp(PlacedObject* self, Vec4* out);
+void GetRotationDegrees(PlacedObject* self, f32* out);
+void SetRotationDegrees(PlacedObject* self, f32* degrees);
+void EnsureRestPoseSource(PlacedObject* self);
+void EnsureTargetAimSource(PlacedObject* self);
+void ChooseActivePoseSources(PlacedObject* self);
+void InsertPoseSource(PlacedObject* self, PoseSource* source);
+void SortPoseSources(PlacedObject* self);
+AnimationPlayer* FindObjectAnimationPlayer(PlacedObject* self, s32 animationId);
+StateWalker* FindObjectStateWalker(PlacedObject* self, s32 graphId);
+AnimationPlayer* FindDrivingAnimationPlayer(PlacedObject* object);
+void AddOffsetPoseSource(PlacedObject* self, s32 key, StoredPoseSource** out);
+s32 IsObjectTreeAtRest(PlacedObject* self);
+void ResetRootRestFrames(PlacedObject* self);
+void SetScaledPositionSpring(PlacedObject* self, f32 scale);
+void SetPositionSpring(PlacedObject* self, SpringGains* gains);
+void SetScaledVelocitySpring(PlacedObject* self, f32 scale);
+void SetVelocitySpring(PlacedObject* self, SpringGains* gains);
+void SetScaledRotationSpring(PlacedObject* self, f32 scale);
+void SetRotationSpring(PlacedObject* self, SpringGains* gains);
+void SetScaledSpinSpring(PlacedObject* self, f32 scale);
+void SetSpinSpring(PlacedObject* self, SpringGains* gains);
+void SetScaledPositionRamp(PlacedObject* self, f32 scale);
+void SetPositionRampAccelScale(PlacedObject* self, f32 scale);
+void SetPositionRamp(PlacedObject* self, RampProfile* profile);
+void SetScaledRotationRamp(PlacedObject* self, f32 scale);
+void SetRotationRampAccelScale(PlacedObject* self, f32 scale);
+void SetRotationRamp(PlacedObject* self, RampProfile* profile);
+void SetDefaultPositionMode(PlacedObject* self, s8 mode);
+void SetDefaultRotationMode(PlacedObject* self, s8 mode);
+void SetRestPositionEnabled(PlacedObject* self, s32 enabled);
+void SetGroupAlwaysActive(PlacedObject* self, s32 enabled);
+void SetGroupActivityMode(PlacedObject* self, u32 mode);
+void GetGroupActivityMode(PlacedObject* self, u32* out);
+void SetRestPositionMode(PlacedObject* self, s32 mode);
+void SetRestRotationEnabled(PlacedObject* self, s32 enabled);
+void SetRestRotationMode(PlacedObject* self, s32 mode);
+void SetRestPoseSourceKey(PlacedObject* self, s32 key);
+void SetAimRotationMode(PlacedObject* self, s32 mode);
+void SetAimRange(PlacedObject* self, f32 range);
+void GetAimRange(PlacedObject* self, f32* out);
+void SetAimYawCurve(PlacedObject* self, PaddedQuadratic* curve);
+void GetAimYawCurve(PlacedObject* self, PaddedQuadratic* out);
+void SetAimYawLimits(PlacedObject* self, ValueRange* limits);
+void GetAimYawLimits(PlacedObject* self, ValueRange* out);
+void SetAimPitchCurve(PlacedObject* self, PaddedQuadratic* curve);
+void GetAimPitchCurve(PlacedObject* self, PaddedQuadratic* out);
+void SetAimPitchLimits(PlacedObject* self, ValueRange* limits);
+void GetAimPitchLimits(PlacedObject* self, ValueRange* out);
+void SetAimNearKey(PlacedObject* self, s32 key);
+void GetAimNearKey(PlacedObject* self, s32* out);
+void SetAimFarKey(PlacedObject* self, s32 key);
+void GetAimFarKey(PlacedObject* self, s32* out);
+void SetAimTargetId(PlacedObject* self, s32 id);
+void GetAimTargetId(PlacedObject* self, s32* out);
+void SetAimTarget(PlacedObject* self, BaseObject* target);
+void GetAimTarget(PlacedObject* self, BaseObject** out);
+void ClearAimHold(PlacedObject* self);
+void SetAimHold(PlacedObject* self);
+void SetVelocityAim(PlacedObject* self, s32 rotationMode, f32 tiltScale, f32 sampleTime);
+AimSpot* FindOrCreateAimSpot(PlacedObject* self);
+void SetAimSpotAttackMask(PlacedObject* self, s32 mask);
+void SetAimSpotRadius(PlacedObject* self, f32 radius);
+void SetAimSpotEnabled(PlacedObject* self, s32 enabled);
+void SetObjectScrollScale(PlacedObject* self, f32 scaleU, f32 scaleV);
+void SetObjectTreeCrossfadeRatio(PlacedObject* self, f32 ratio);
+void EnsureSoundParams(PlacedObject* self);
+void SetObjectSoundId(PlacedObject* self, s32 soundId);
+void ChangeObjectSound(PlacedObject* self, s32 soundId);
+void GetObjectSoundId(PlacedObject* self, s32* out);
+void SetObjectSoundFarRange(PlacedObject* self, f32 range);
+void GetObjectSoundFarRange(PlacedObject* self, f32* out);
+void SetObjectSoundNearRange(PlacedObject* self, f32 range);
+void SetObjectSoundInterval(PlacedObject* self, ValueRange* interval);
+void GetObjectSoundNearRange(PlacedObject* self, f32* out);
+void SetObjectSoundVolume(PlacedObject* self, f32 volume);
+void SetObjectSoundDopplerScale(PlacedObject* self, f32 scale);
+void GetObjectSoundDopplerScale(PlacedObject* self, f32* out);
+void SetObjectPlayingSoundVolume(PlacedObject* self, f32 volume);
+void GetObjectSoundVolume(PlacedObject* self, f32* out);
+void SetObjectSoundPitch(PlacedObject* self, f32 pitch);
+void SetObjectPlayingSoundPitch(PlacedObject* self, f32 pitch);
+void GetObjectSoundPitch(PlacedObject* self, f32* out);
+void GetObjectSoundInterval(PlacedObject* self, ValueRange* out);
+void PlayObjectSound(PlacedObject* self, s32 soundId, ValueRange* interval, f32 farRange, f32 nearRange, f32 volume);
+void StopObjectSound(PlacedObject* self);
+void EnsureOutlinePulse(PlacedObject* self);
+void SetOutlinePulsePreset(PlacedObject* self, s32 preset);
+void GetOutlinePulsePreset(PlacedObject* self, s32* out);
+void SetOutlinePulseHighColor(PlacedObject* self, Vec4* hsv);
+void GetOutlinePulseHighColor(PlacedObject* self, Vec4* out);
+void SetOutlinePulseLowColor(PlacedObject* self, Vec4* hsv);
+void GetOutlinePulseLowColor(PlacedObject* self, Vec4* out);
+void SetOutlinePulsePeriod(PlacedObject* self, f32 period);
+void GetOutlinePulsePeriod(PlacedObject* self, f32* out);
+void SetMeleeEventFlags(PlacedObject* self, s32 flags);
+void GetMeleeEventFlags(PlacedObject* self, s32* out);
+void SetCaneEventFlags(PlacedObject* self, s32 flags);
+void GetCaneEventFlags(PlacedObject* self, s32* out);
+void SetDiveEventFlags(PlacedObject* self, s32 flags);
+void GetDiveEventFlags(PlacedObject* self, s32* out);
+void SetJumpAttackEventFlags(PlacedObject* self, s32 flags);
+void GetJumpAttackEventFlags(PlacedObject* self, s32* out);
+void SetProjectileEventFlags(PlacedObject* self, s32 flags);
+void GetProjectileEventFlags(PlacedObject* self, s32* out);
+void SetDiveLandingEventFlags(PlacedObject* self, s32 flags);
+void GetDiveLandingEventFlags(PlacedObject* self, s32* out);
+s32 HasObjectEventFlags(PlacedObject* self, ObjectEvent* event);
+void SelectMorphPreset(PlacedObject* self, s32 key);
+void SetObjectCameraTracked(PlacedObject* self, s32 tracked);
+void SetPlacedObjectFrameStepClock(PlacedObject* self, s32 on);
+void SetPlacedObjectHidden(PlacedObject* self, s32 hidden);
+void GetPlacedObjectHidden(PlacedObject* self, s32* out);
+void SetFollowObjects(PlacedObject* self, PlacedObject* positionTarget, PlacedObject* rotationTarget);
+
+#include "texture_projector.h"
+
+extern TextureProjector g_defaultProjector;
+extern SpringGains g_defaultPositionSpring;
+extern SpringGains g_defaultVelocitySpring;
+extern SpringGains g_defaultRotationSpring;
+extern SpringGains g_defaultSpinSpring;
+extern RampProfile g_defaultPositionRamp;
+extern RampProfile g_defaultRotationRamp;
+extern RampProfile g_fadeRampProfile;
+extern PaddedQuadratic g_defaultFollowSpeedCurve;
+extern ValueRange g_defaultFollowSpeedLimits;
+extern OutlinePulse g_outlinePulsePresets[OUTLINE_PULSE_PRESET_COUNT];
 
 #endif

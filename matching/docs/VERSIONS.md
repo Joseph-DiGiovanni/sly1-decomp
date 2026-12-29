@@ -75,7 +75,7 @@ the difference:
    a cast that the folded types make a cast to the expression's own type
    (`((PauseMenu*)&g_pauseMenuElement)->page`, `(LocationCaption*)&g_locationCaption`) is
    dropped as the text moves. A function PAL defines for itself is declared in its file's header
-   (`tools/headers.py`, include/functions/<file>.h): one only PAL has under `#ifdef VERSION_EU`,
+   (include/<file>.h; `tools/headers.py` checks it): one only PAL has under `#ifdef VERSION_EU`,
    and one both have whose PAL definition takes other types with PAL's prototype under
    `#ifdef VERSION_EU` and US's under `#else`, so a PAL unit sees PAL's signature alone. PAL's
    callers include that header, as US's do, and pass what the definition takes (a cast at the call
@@ -83,8 +83,7 @@ the difference:
    written per version, as DrawReplayPromptElement's `(u8*)"L"`). A file declares such a function
    itself only where the header cannot be included or its declaration used. `OWN_DECLARATIONS` in
    tools/headers.py lists these, and the reasons are here: script_builtins.cpp calls CopyBytes as
-   giving no result, where the definition gives one; binocucom.cpp's own header would move one of
-   its globals (matching/docs/toolchain/reloads-and-stores.md, "Globals without an initializer").
+   giving no result, where the definition gives one.
 5. **One version only.** A function or global only PAL has (`func_eu_X`, `D_eu_X`) is written
    under `#ifdef VERSION_EU` where PAL has it among the file's code, one only US has under
    `#ifndef VERSION_EU`. Where PAL's code still calls a function it lacks by its US name (the

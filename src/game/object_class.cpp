@@ -3,9 +3,9 @@
 // custom properties.
 #include "common.h"
 #include "base_object.h"
-#include "functions/script_machine.h"
-#include "functions/object_class.h"
-#include "functions/script_value.h"
+#include "script_machine.h"
+#include "object_class.h"
+#include "script_value.h"
 
 // Whether the object is of the class or of one under it.
 s32 IsObjectOfKind(BaseObject* object, s32 classId)

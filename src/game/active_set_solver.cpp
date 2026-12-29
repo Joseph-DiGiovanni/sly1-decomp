@@ -7,11 +7,10 @@
 #include "active_set_solver.h"
 #include "vu0.h"
 #include "fpu.h"
-#include "functions/collider.h"
-#include "functions/heap.h"
-#include "functions/object_list.h"
-#include "functions/lu_solve.h"
-#include "functions/memory_set.h"
+#include "heap.h"
+#include "object_list.h"
+#include "lu_solve.h"
+#include "memory_set.h"
 
 // What cut a pivot step short.
 enum ActiveSetStepStop {

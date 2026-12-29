@@ -6,9 +6,8 @@
 #include "common.h"
 #include "dma_channel.h"
 #include "spr_transfer.h"
-#include "functions/dma.h"
-#include "functions/packet_writer.h"
-#include "functions/spr_transfer.h"
+#include "dma.h"
+#include "packet_writer.h"
 
 // The scratchpad address of one of its blocks.
 inline u32 CurrentSprTransferAddress(s32 block)

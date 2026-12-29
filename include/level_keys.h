@@ -5,8 +5,8 @@
 #define LEVEL_KEYS_H
 
 #include "common.h"
-#include "functions/game_progress.h"
-#include "functions/global_tables.h"
+#include "game_progress.h"
+#include "global_tables.h"
 
 inline const DiscFileKey* GetHideoutLevelKey()
 {

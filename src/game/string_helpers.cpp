@@ -2,8 +2,8 @@
 // The string functions: length, copy, append, search and case, and PAL's for 16-bit characters.
 #include "common.h"
 #include "glyph_char.h"
-#include "functions/heap.h"
-#include "functions/string_helpers.h"
+#include "heap.h"
+#include "string_helpers.h"
 #include "char_class.h"
 
 // Returns a character in upper case.

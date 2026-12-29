@@ -4,6 +4,16 @@
 #ifndef POWER_UP_H
 #define POWER_UP_H
 
+#include "object_link.h"
+#include "ramp_profile.h"
+
+struct Decoy;
+struct ObjectEvent;
+struct ObjectNotice;
+struct PadRecord;
+struct PlacedObject;
+struct Player;
+
 enum PowerUp {
     POWER_UP_NONE = -1,
     POWER_UP_DIVE = 0,
@@ -15,5 +25,30 @@ enum PowerUp {
     POWER_UP_STUN = 6,      // every guard stands still
     POWER_UP_COUNT = 7,
 };
+
+void SelectPowerUp(s32 powerUp);
+void UpdatePowerUps(Player* self, PadRecord* pad);
+s32 FindNextUsablePowerUp(PadRecord* pad, s32 start, s32 count, s32* rewards);
+void SetStunActive(Player* self, s32 active);
+void StartDecoy(Decoy* self);
+void TakeDecoyHit(Decoy* self, PlacedObject* hitter, s32 forced);
+void UpdateDecoy(Decoy* self, f32 dt);
+void StepDecoy(Decoy* self, f32 dt);
+void CollectDecoyContacts(Decoy* self);
+s32 HandleDecoyObjectEvent(Decoy* self, ObjectEvent* ev);
+void ComputeDecoyWorldFrame(Decoy* self);
+void HandleDecoyNotification(Decoy* self, s32 kind, ObjectNotice* notice);
+
+extern s32 g_powerUpRewards[];
+#ifdef VERSION_EU
+extern s32 g_powerUpLabels[];
+#else
+extern const char* g_powerUpLabels[];
+#endif
+extern s32 g_selectedPowerUp;
+extern RampProfileHead g_fastTimeRamp;
+extern f32 g_fastTimeScale;
+extern f32 g_slowTimeScale[];
+extern ObjectLink g_decoyLinks[];
 
 #endif

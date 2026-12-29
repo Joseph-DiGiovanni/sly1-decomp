@@ -2,7 +2,7 @@
 /* A float rounded down to an integer (floorf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/round_down.h"
+#include "round_down.h"
 
 static const f32 g_tenTo30 = 1.0e30f;
 

@@ -3,7 +3,6 @@
 #include "common.h"
 #include "kernel_calls.h"
 #include "screen_owner.h"
-#include "functions/screen_owner.h"
 
 s32 g_screenOwner = SCREEN_OWNER_NONE;
 

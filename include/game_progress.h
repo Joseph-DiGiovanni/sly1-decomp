@@ -7,6 +7,9 @@
 #include "bit_array.h"
 #include "common.h"
 
+struct DiscFileKey;
+struct LevelDefinition;
+
 // The goals a level has (LevelDefinition::goalFlags), and what has been done in it (LevelProgress::flags).
 enum LevelFlag {
     LEVEL_FLAG_VISITED = 0x1,   // never a goal
@@ -233,5 +236,112 @@ struct Counter {
 typedef char check_LevelProgress[sizeof(LevelProgress) == 0x78 ? 1 : -1];
 typedef char check_EpisodeProgress[sizeof(EpisodeProgress) == 0x44C ? 1 : -1];
 typedef char check_GameProgress[sizeof(GameProgress) == 0x1A00 ? 1 : -1];
+
+#ifdef VERSION_EU
+#include "pal_language.h"
+#endif
+
+void InitGameSession();
+const LevelDefinition* FindLevelDefinitionByKey(const DiscFileKey* worldKey);
+const LevelDefinition* FindLevelDefinition(s32 id);
+#ifdef VERSION_EU
+u16* GetLevelName(s32 id);
+#else
+const char* GetLevelName(s32 id);
+#endif
+const DiscFileKey* GetLevelFileKey(s32 id);
+s32 GetLevelIdByKey(const DiscFileKey* worldKey);
+u32 GetLevelGoals(s32 id);
+void CountEpisodeGoals(s32 episode, s32* keys, s32* vaults, s32* sprints);
+s32 ComputeCompletedGoals(void);
+void UnlockEpisodeMovie(s32 episode);
+void MarkBossBeaten(s32 episode);
+void UnlockGoalRewards(s32 goal);
+void FadeOutToGoalMovie(s32 goal);
+void ResetGameProgress(GameProgress* self);
+s32 ChecksumGameProgress(GameProgress* progress);
+void EnterLevel(const DiscFileKey* worldKey, s32 flags);
+void AddElapsedTime(f32 seconds);
+LevelProgress* GetLevelProgress(s32 id);
+s32 GetLevelProgressFlags(s32 id);
+void ResetGameSession(void);
+void ResetLivesAndCharms(void);
+void ResetGameSessionAndFade(void);
+void ResumeAtSavedLevel(void);
+s32 ComputeCompletionPercent(GameProgress* progress);
+void SetLuckyCharms(s32 charms);
+s32 HasLuckyCharm();
+s32* GetSequencePlayedSlot(LevelProgress* self, s32 id);
+void ClearCounter(Counter* counter);
+void ResetCounter(Counter* counter);
+s32 IncrementCounter(Counter* counter);
+void DecrementCounter(Counter* counter);
+s32 GetUsableVaultRewards();
+void GetEpisodeBlueprintsReward(s32* out);
+s32 GetMaxLuckyCharms(void);
+void LoseLife(void);
+
+extern GameProgress g_saveDataBlock;
+extern GameProgress* g_saveData;
+extern EpisodeProgress* g_currentEpisode;
+extern LevelProgress* g_currentLevel;
+extern s32 g_previousEpisodeIndex;
+extern char g_missingLevelName[];
+extern Counter g_sprintSpeedUpCounter;
+extern const char g_levelNameSplash[];
+extern const char g_levelNameParisFrance[];
+extern const char g_levelNameTheHideout[];
+extern const char g_levelNameAStealthyApproach[];
+extern const char g_levelNameProwlingTheGrounds[];
+extern const char g_levelNameHighClassHeist[];
+extern const char g_levelNameIntoTheMachine[];
+extern const char g_levelNameACunningDisguise[];
+extern const char g_levelNameTheFireDownBelow[];
+extern const char g_levelNameTreasureInTheDepths[];
+extern const char g_levelNameTheGunboatGraveyard[];
+extern const char g_levelNameTheEyeOfTheStorm[];
+extern const char g_levelNameARockyStart[];
+extern const char g_levelNameMuggshotsTurf[];
+extern const char g_levelNameBoneyardCasino[];
+extern const char g_levelNameMurraysBigGamble[];
+extern const char g_levelNameAtTheDogTrack[];
+extern const char g_levelNameTwoToTango[];
+extern const char g_levelNameStraightToTheTop[];
+extern const char g_levelNameBackAlleyHeist[];
+extern const char g_levelNameLastCall[];
+extern const char g_levelNameTheDreadSwampPath[];
+extern const char g_levelNameTheSwampsDarkCenter[];
+extern const char g_levelNameTheLairOfTheBeast[];
+extern const char g_levelNameAGraveUndertaking[];
+extern const char g_levelNamePiranhaLake[];
+extern const char g_levelNameDescentIntoDanger[];
+extern const char g_levelNameAGhastlyVoyage[];
+extern const char g_levelNameDownHomeCooking[];
+extern const char g_levelNameADeadlyDance[];
+extern const char g_levelNameAPerilousAscent[];
+extern const char g_levelNameInsideTheStronghold[];
+extern const char g_levelNameFlamingTempleOfFlame[];
+extern const char g_levelNameTheUnseenFoe[];
+extern const char g_levelNameTheKingOfTheHill[];
+extern const char g_levelNameRapidFireAssault[];
+extern const char g_levelNameDuelByTheDragon[];
+extern const char g_levelNameADesperateRace[];
+extern const char g_levelNameFlameFu[];
+extern const char g_levelNameAHazardousPath[];
+extern const char g_levelNameBurningRubber[];
+extern const char g_levelNameADaringRescue[];
+extern const char g_levelNameBentleyComesThrough[];
+extern const char g_levelNameATemporaryTruce[];
+extern const char g_levelNameSinkingPeril[];
+extern const char g_levelNameAStrangeReunion[];
+
+#ifdef VERSION_EU
+void SelectLanguageFromSystem(s32 systemLanguage);
+void SelectLanguage(s32 languageId);
+const LevelDefinition* FindLevelDefinitionByAnyKey(const DiscFileKey* worldKey);
+extern s32 g_languageIds[PAL_LANGUAGE_COUNT];
+extern s32 g_languageCount;
+extern s32 g_languageIndex;
+#endif
 
 #endif

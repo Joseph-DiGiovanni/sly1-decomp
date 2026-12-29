@@ -19,4 +19,13 @@ struct OpeningCredits : ScreenElement {
     FramedCaption lineCaptions[OPENING_CREDITS_LINE_COUNT];
 };
 
+void InitOpeningCredits(OpeningCredits* self, s32 index);
+void SetupOpeningCredits(OpeningCredits* self);
+void SetOpeningCreditsClock(OpeningCredits* self, f32* clock);
+void UpdateOpeningCredits(OpeningCredits* self);
+void DrawOpeningCredits(OpeningCredits* self);
+void ShowOpeningCredits(OpeningCredits* self, s32 lineCount, f32 x, f32 y);
+void HideOpeningCredits(OpeningCredits* self);
+void PostOpeningCreditsLine(OpeningCredits* self, s32 index, CreditsLineText text, f32 showTime);
+
 #endif

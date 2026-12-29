@@ -2,10 +2,9 @@
 /* The C library's signals. */
 #include "common.h"
 #include "library_state.h"
-#include "functions/heap.h"
-#include "functions/library_state.h"
-#include "functions/signal.h"
-#include "functions/signal_calls.h"
+#include "heap.h"
+#include "signal.h"
+#include "signal_calls.h"
 
 #define SIGNAL_COUNT 32
 

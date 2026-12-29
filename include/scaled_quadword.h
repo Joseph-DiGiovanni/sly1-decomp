@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "shapes.h"
-#include "functions/script_builtins.h"
+#include "script_builtins.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 

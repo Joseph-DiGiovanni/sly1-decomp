@@ -8,6 +8,19 @@
 #include "placed_object.h"
 #include "common.h"
 #include "mesh_feature.h"
+#include "vu0.h"
+
+struct BaseObject;
+struct BufferedStream;
+struct Camera;
+struct FadedTransform;
+struct Mat3;
+struct ObjectEvent;
+struct PlacedObject;
+struct RampProfileHead;
+struct ScriptListBuilder;
+struct Vec4;
+struct World;
 
 // The motion of a deforming collision mesh (InitColliderMeshMotion).
 struct MeshMotion {
@@ -501,5 +514,109 @@ inline void CallHandleContact(Collider* self, BodyContact* contact, s32 end)
 
 typedef char check_BodyContactTable[sizeof(BodyContactTable) == 0x10 ? 1 : -1];
 typedef char check_ObjectIdList[sizeof(ObjectIdList) == 0x14 ? 1 : -1];
+
+void InitCollider(Collider* self);
+void RegisterCollider(Collider* self);
+void UnregisterCollider(Collider* self);
+void SetColliderPartListed(Collider* self, s32 listed);
+void ApplyColliderPendingMove(Collider* self, s32 parentMoved);
+void ApplyColliderPendingImpulse(Collider* self, s32 parentMoved);
+void ApplyColliderPendingImpulseHalfStep(Collider* self, s32 parentMoved);
+void ExpandColliderBoundsBySphere(Collider* self, Vec4* center, f32 radius);
+void UpdateColliderBounds(Collider* self);
+void TransformMeshToWorld(CollisionMesh* mesh, CollisionMesh* out, Vu0::Vec position, Mat3* rotation);
+void ComputeColliderWorldFrame(Collider* self);
+void RecomputeColliderFrame(Collider* self);
+s32 TestCollidersIgnoreContact(Collider* self, Collider* other);
+void NotifyContactHandlers(Collider* self);
+f32 ComputeSegmentParameter(const Vec4* start, const Vec4* end, const Vec4* point);
+void AddContactVertexBlendVelocity(Collider* self, BodyContact* contact, s32 endIndex);
+void ApplyColliderInverseInertia(Collider* self, Vec4* in, Vec4* out);
+void SteerColliderTowardPosition(Collider* self, const Vec4* target, f32* positionGains, const Vec4* targetVelocity,
+                                 f32* velocityGains, f32 dt);
+void SteerColliderTowardRotation(Collider* self, Mat3* target, f32* rotationGains, const Vec4* targetSpin,
+                                 f32* spinGains, f32 dt);
+void StepCollider(Collider* self, f32 dt);
+void DrawCollider(Collider* self, Camera* camera, FadedTransform* transform);
+void UpdateCollider(Collider* self, f32 dt);
+void SetColliderMass(Collider* self, f32 mass);
+void ScaleColliderInertia(Collider* self, f32 scale);
+void DropColliderContacts(Collider* self, s32 mode);
+void SaveColliderPreviousPosition(Collider* self);
+void SetColliderPosition(Collider* self, const Vec4* pos);
+void SetColliderRotation(Collider* self, const Mat3* rotation);
+void PlaceColliderClearOfContacts(Collider* self, const Vec4* start, const Vec4* step);
+void SetColliderVelocity(Collider* self, const Vec4* velocity);
+void SetColliderSpin(Collider* self, const Vec4* spin);
+void AddColliderForce(Collider* self, Vec4* force);
+void AddColliderTorque(Collider* self, Vec4* torque);
+void SetColliderAnchors(Collider* self, s32 linearMode, const Vec4* linearAxis, s32 angularMode,
+                        const Vec4* angularAxis);
+void ReparentCollider(Collider* self, BaseObject* parent);
+void ReframeCollider(Collider* self, PlacedObject* frame);
+void TurnColliderTowardRotation(Collider* self, f32 dt, Mat3* target, const RampProfileHead* ramp);
+void CaptureColliderPose(Collider* self, f32 dt, ColliderPose* out);
+s32 AreCollidersTouching(Collider* self, Collider* other);
+Collider* FindContactingPart(Collider* self);
+void CopyCollider(Collider* self, Collider* other);
+void ConstrainColliderWorldVector(Collider* self, VectorConstraint* anchor, Vec4* in, Vec4* out, Vec4* removed);
+void ConstrainVectorByAnchor(VectorConstraint* anchor, Vec4* in, Vec4* out, Vec4* removed);
+void ConstrainColliderVector(Collider* self, VectorConstraint* anchor, Vec4* in, Vec4* out, Vec4* removed);
+void AddColliderAttachment(Collider* self, ColliderAttachment* node);
+void RemoveColliderAttachment(Collider* self, ColliderAttachment* node);
+void ApplyColliderLiquidContact(Collider* self, LiquidVolume* liquid, f32 dt);
+void IgnoreColliderAttachmentStep(Collider* self, ColliderAttachment* node, f32 dt);
+void LoadCollider(Collider* self, BufferedStream* in);
+void SetColliderSphereRadius(Collider* self, f32 radius);
+void LockColliderAnchors(Collider* self);
+void GetAnchorPreset(s32 index, s32* mode, Vec4* axis);
+void SetColliderLinearAnchorPreset(Collider* self, s32 index);
+void SetColliderAngularAnchorPreset(Collider* self, s32 index);
+void SetColliderCameraClass(Collider* self, u32 cameraClass);
+void SetColliderIgnoresLocked(Collider* self, u32 ignores);
+void SetColliderUnusedFlag(Collider* self, s32 value);
+void SetColliderSurfaceKind(Collider* self, s32 kind);
+void SetColliderLedgeClass(Collider* self, u32 ledgeClass);
+void SendColliderNotification(Collider* self, s32 kind, void* arg);
+BodyContact* FindColliderFloorContact(Collider* self, Collider* part, s32* outEnd);
+void SetColliderGravityDisabled(Collider* self, s32 disabled);
+void SetColliderBodyUntouchable(Collider* self, s32 untouchable);
+void SetColliderPartUntouchable(Collider* self, s32 untouchable);
+void SetColliderSweepDisabled(Collider* self, s32 disabled);
+void ResolveContactHandler(Collider* self);
+Collider* FindContactHandler(Collider* part, s32 methodOffset);
+void UpdateAnchorModeFlags(Collider* self);
+s32 CollectContactingPartsToScriptList(Collider* self, ScriptListBuilder* list);
+s32 CollectContactingParts(Collider* self, s32* outCount, Collider*** outParts);
+s32 IsInTouchingList(TouchedPartLink* list, Collider* part);
+void UpdateTouchingParts(Collider* self);
+s32 PrepareColliderHit(Collider* self, BodyContact* contact, HitRequest* hit);
+void InitColliderMeshMotion(Collider* self);
+void AdvanceColliderMeshMotion(Collider* self, f32 dt);
+void MoveCollider(Collider* self, f32 dt, s32 parentMoved);
+void KnockCollider(Collider* self, f32 strength, Vec4* position, Vec4* velocity);
+void ComputeColliderJumpVelocity(Collider* self, Vec4* target, Vec4* velocity, f32 rise);
+s32 HandleColliderObjectEvent(Collider* self, ObjectEvent* event);
+void CopyColliderMeshesInFrame(Collider* self, Collider* src, s32 extraVerts);
+void ExtractContactsByPartMode(Collider* self, BodyContact** out);
+s32 IsPointInsideCollider(Collider* self, Vec4* point);
+void SetColliderUnsafePlace(Collider* self, u32 unsafe);
+void GetColliderUnsafePlace(Collider* self, u32* out);
+void NumberColliderParts(Collider* self, s32* count, Collider** parts);
+void ComputeColliderPointVelocity(Collider* part, Vec4* point, ImpulseRow* row, Vec4* out);
+void ComputeColliderImpulseResponse(Collider* self, s32 passFlags, BodyContact* contact, s32 endIndex,
+                                    ActiveSetItem* item, ImpulseRow* rows);
+void AddParentVelocityToChildRows(Collider* self, s32 passFlags, s32 partCount, Collider** parts, ImpulseRow* rows);
+void SolveContacts(World* world, s32 bodyCount, Collider** bodies, s32 contactCount, BodyContact** contacts, f32 dt,
+                   s32 flags);
+s32 CollectGroupContacts(s32 count, Collider** bodies, s32 cap, BodyContact** out);
+void CollectConnectedColliders(Collider* self, s32* outGroupCount, Collider** group, s32* outFixedCount,
+                               Collider** fixed);
+void SetColliderHeldStill(Collider* self, s32 held);
+void SortCollidersByContactCount(s32 n, Collider** bodies);
+void SolveColliderGroup(World* world, s32 count, Collider** bodies, f32 dt, s32 flags);
+void SolveColliderGroups(World* self, s32 flags, f32 dt);
+extern f32 g_liquidVelocityGains[];
+extern f32 g_liquidSpinGains[];
 
 #endif

@@ -7,7 +7,10 @@
 
 #include "base_object.h"
 #include "placed_object.h"
+#include "value_range.h"
 
+struct PlacedObject;
+struct World;
 struct Alarm;           // alarm.h
 struct Agent;           // agent.h
 struct SoundLevelEntry; // sound_level.h
@@ -46,5 +49,31 @@ struct GuardSquad : BaseObject {
 };
 
 typedef char check_GuardSquad[sizeof(GuardSquad) == 0x190 ? 1 : -1];
+
+GuardSquad* CreateGuardSquad(World* world);
+void InitGuardSquad(GuardSquad* self);
+void AddGuardSquadMember(GuardSquad* self, Agent* member);
+void AddGuardSquadMemberId(GuardSquad* self, s32 id);
+void AddGuardSquadSearchSpotId(GuardSquad* self, s32 id);
+void RemoveGuardSquadMember(GuardSquad* self, Agent* member);
+void ResolveGuardSquadIds(GuardSquad* self);
+void GroupGuardSquadPatrolStops(GuardSquad* self);
+void QueueGuardSquadUpdate(GuardSquad* self);
+PlacedObject* GetGuardSquadTarget(GuardSquad* self);
+void UpdateGuardSquad(GuardSquad* self);
+s32 ChooseGuardSquadState(GuardSquad* self);
+s32 DoesAnyGuardSquadMemberSeeTarget(GuardSquad* self);
+s32 AreGuardSquadMembersDoneSearching(GuardSquad* self);
+void AddGuardSquadAlarm(GuardSquad* self, Alarm* alarm);
+void SetGuardSquadAlarmStates(GuardSquad* self, s32 message);
+void SetGuardSquadState(GuardSquad* self, s32 newState);
+void AssignGuardSquadSearchSpots(GuardSquad* self);
+
+extern ValueRange g_guardSearchTimeRange;
+extern ValueRange g_guardAlertReactDelayRange;
+extern ValueRange g_guardLoseTargetDelayRange;
+extern f32 g_guardSquadSearchSpacing[];
+extern ValueRange g_guardSquadSearchAngleJitter;
+extern ValueRange g_guardSquadSearchRadiusScale[];
 
 #endif

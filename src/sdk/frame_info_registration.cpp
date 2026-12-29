@@ -3,7 +3,7 @@
 // functions are the first global constructor to run and the last destructor.
 #include "common.h"
 #include "frame_table.h"
-#include "functions/unwind.h"
+#include "unwind.h"
 
 // The frame tables of the program's objects.
 extern u8 g_frameInfoList[];

@@ -7,9 +7,8 @@
 #include "collider.h"
 #include "oscillator.h"
 #include "vu0.h"
-#include "functions/global_tables.h"
-#include "functions/oscillator.h"
-#include "functions/vector_math.h"
+#include "global_tables.h"
+#include "vector_math.h"
 
 // Turns the normal of a surface at a point the way its waves slope there. The surface's model must have oscillatedParts.
 static inline void TurnNormalByWaves(Vec4* normal, Collider* surface, Vec4* point)

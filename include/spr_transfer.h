@@ -27,4 +27,12 @@ struct SprTransfer {
     s32 state;              // a SprTransferState
 };
 
+void StartToSprChain(s32 size, ...);
+void StartFromSprChain(void* firstDst, ...);
+
+extern SprTransfer g_sprTransfers[];
+extern s32 g_sprTransferIndex;
+extern DmaTag g_sprChainTagsA[SPR_TRANSFER_BLOCK_CAPACITY] __attribute__((aligned(64)));
+extern DmaTag g_sprChainTagsB[SPR_TRANSFER_BLOCK_CAPACITY] __attribute__((aligned(64)));
+
 #endif

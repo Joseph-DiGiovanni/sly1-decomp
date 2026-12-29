@@ -8,6 +8,7 @@
 
 #include "placed_object.h"
 
+struct BufferedStream;
 struct ObjectGroup;
 
 // A member of a group (ObjectGroup::members): the record the member's groupRecord points to, and its links.
@@ -28,5 +29,10 @@ struct ObjectGroup : PlacedObject {
 };
 
 typedef char check_ObjectGroup[sizeof(ObjectGroup) == 0x2F0 ? 1 : -1];
+
+void InitObjectGroup(ObjectGroup* self);
+void LoadObjectGroup(ObjectGroup* self, BufferedStream* stream);
+void CopyObjectGroup(ObjectGroup* self, ObjectGroup* src);
+void StartObjectGroup(ObjectGroup* self);
 
 #endif

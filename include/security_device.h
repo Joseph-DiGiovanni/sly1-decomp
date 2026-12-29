@@ -10,9 +10,14 @@
 #define SECURITY_DEVICE_H
 
 #include "collider.h"
+#include "object_link.h"
+
+struct BaseObject;
+struct Camera;
+struct Collider;
+struct FadedTransform;
 struct BufferedStream;
 struct PlayingSound; // playing_sound.h
-
 struct SecurityDevice;
 struct Alarm;
 struct MaterialAnimator;
@@ -184,5 +189,60 @@ typedef char check_Laser[sizeof(Laser) == 0xB10 ? 1 : -1];
 typedef char check_Searchlight[sizeof(Searchlight) == 0x5F0 ? 1 : -1];
 typedef char check_FrameRange[sizeof(FrameRange) == 0x10 ? 1 : -1];
 typedef char check_FloorSensor[sizeof(FloorSensor) == 0x620 ? 1 : -1];
+
+void InitSecurityDevice(SecurityDevice* self);
+void SetSecurityDeviceAlarm(SecurityDevice* self, Alarm* alarm);
+void EnterSecurityDeviceState(SecurityDevice* self, s32 state);
+s32 DoesSecurityDeviceAcceptObject(SecurityDevice* self, BaseObject* object);
+s32 DoesSecurityDeviceIgnoreObject(SecurityDevice* self, BaseObject* object);
+s32 IsSoleAcceptedObject(SecurityDevice* self, BaseObject* object);
+void HoldSecurityDeviceTrack(SecurityDevice* self);
+void UpdateSecurityDevice(SecurityDevice* self, f32 dt);
+void AddSecurityDeviceAcceptedObjectId(SecurityDevice* self, s32 id);
+void AddSecurityDeviceExcludedObjectId(SecurityDevice* self, s32 id);
+void AddSecurityDeviceAcceptedClassId(SecurityDevice* self, s32 classId);
+void AddSecurityDeviceExcludedClassId(SecurityDevice* self, s32 classId);
+void InitLaser(Laser* self);
+void LoadLaser(Laser* self, BufferedStream* stream);
+void PostLoadLaser(Laser* self);
+void StartLaser(Laser* self);
+void StaggerLaserTraces();
+void UpdateLaser(Laser* self, f32 dt);
+void SetLaserFrozen(Laser* self, s32 frozen);
+void DrawLaser(Laser* self, Camera* camera, FadedTransform* transform);
+s32 CanColliderCutLaser(SecurityDevice* self, Collider* collider);
+void TraceLaserBeams(Laser* self, s32* state);
+void SetLaserAlarmMode(Laser* self, s32 alarmMode);
+void ShutDownLaser(Laser* self);
+void SwitchLaserToAlarm(Laser* self);
+void EnterLaserState(Laser* self, s32 state);
+f32 ComputeLaserBeamReach(Laser* self, LaserBeam* beam);
+void SetLaserFadeOutTime(Laser* self, f32 seconds);
+void SetLaserFadeInTime(Laser* self, f32 seconds);
+void InitSearchlight(Searchlight* self);
+void StartSearchlight(Searchlight* self);
+void UpdateSearchlight(Searchlight* self, f32 dt);
+void DrawSearchlight(Searchlight* self, Camera* camera, FadedTransform* transform);
+s32 TestSearchlightIgnoresContact();
+s32 CanColliderBlockSearchlight(SecurityDevice* self, Collider* collider);
+void SpotPlayerInSearchlight(SecurityDevice* self, s32* state);
+void SetSearchlightAlarmMode(Searchlight* self, s32 alarmMode);
+void ShutDownSearchlight(Searchlight* self);
+void SwitchSearchlightToAlarm(Searchlight* self);
+void EnterSearchlightState(Searchlight* self, s32 state);
+void EnterSearchlightZapStep(Searchlight* self, s32 step);
+void InitFloorSensor(FloorSensor* self);
+void StartFloorSensor(FloorSensor* self);
+void UpdateFloorSensor(FloorSensor* self, f32 dt);
+void DetectFloorSensorTouch(FloorSensor* self, s32* state);
+void SetFloorSensorAlarmMode(FloorSensor* self, s32 alarmMode);
+void ShutDownFloorSensor(FloorSensor* self);
+void SwitchFloorSensorToAlarm(FloorSensor* self);
+void EnterFloorSensorState(FloorSensor* self, s32 state);
+void SetFloorSensorFrame(FloorSensor* self);
+
+extern ObjectLink g_laserLinks[];
+extern s32 g_laserStaggerDirty;
+extern ObjectLink g_searchlightLinks[];
 
 #endif

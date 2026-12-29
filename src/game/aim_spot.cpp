@@ -4,10 +4,9 @@
 #include "common.h"
 #include "attack_kind.h"
 #include "aim_spot.h"
-#include "functions/aim_spot.h"
-#include "functions/base_object.h"
-#include "functions/object_list.h"
-#include "functions/transform_object.h"
+#include "base_object.h"
+#include "object_list.h"
+#include "transform_object.h"
 
 #define AIM_SPOT_DEFAULT_RADIUS 25.0f
 

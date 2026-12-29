@@ -5,9 +5,8 @@
 #include "collider.h"
 #include "buffered_stream.h"
 #include "vu0.h"
-#include "functions/heap.h"
-#include "functions/volume_tree.h"
-#include "functions/buffered_stream.h"
+#include "heap.h"
+#include "volume_tree.h"
 
 // Links one of a node's two children, 0 for the back and 1 for the front, by its index in the table, -1 for none.
 static inline void SetChild(FaceTreeNode* node, s32 child, FaceTreeNode* nodes, s32 index)

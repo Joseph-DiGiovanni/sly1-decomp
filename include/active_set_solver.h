@@ -9,6 +9,7 @@
 #include "base_object.h"
 #include "placed_object.h"
 
+struct Collider;
 struct BodyContact;
 struct ImpulseRow;      // collider.h
 
@@ -57,6 +58,20 @@ struct ActiveSetSolver {
 };
 
 typedef char check_ActiveSetSolver[sizeof(ActiveSetSolver) == 0x50 ? 1 : -1];
+
+void InitActiveSetSolver(ActiveSetSolver* self, s32 count);
+void ResetActiveSetSolver(ActiveSetSolver* self);
+void AddActiveSetItem(ActiveSetSolver* self, ActiveSetItem* item);
+void BuildContactItemRows(ActiveSetSolver* self, s32 passFlags, ActiveSetItem* item, s32 contactCount,
+                          BodyContact** contacts, s32* partCounts, Collider*** parts);
+void PivotActiveSet(ActiveSetSolver* self, ActiveSetItem* entering);
+void RunActiveSetSolver(ActiveSetSolver* self, s32 passFlags, s32 contactCount, BodyContact** contacts, s32* partCounts,
+                        Collider*** parts);
+void AddFrictionItemsAndSolve(ActiveSetSolver* self, s32 passFlags, s32 contactCount, BodyContact** contacts,
+                              s32* partCounts, Collider*** parts, f32 dt);
+void ApplySolvedImpulsesToParts(ActiveSetSolver* self, s32 bodyCount, s32* partCounts, Collider*** parts, f32 maxLinear,
+                                f32 maxAngular);
+void SolveActiveSetSystem(s32 count, f32* matrix, f32* values, f32* out);
 
 // The solver's item at index.
 inline ActiveSetItem* GetSolverItem(ActiveSetSolver* self, s32 index)

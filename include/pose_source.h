@@ -19,10 +19,14 @@
 #include "placed_object.h"
 #include "shapes.h"   // Mat4A
 #include "value_range.h"
-#include "functions/animation.h"
+#include "ramp_profile.h"
+
+struct Mat3;
+struct PlacedObject;
+struct Vec4;
+struct World;
 struct PlayingSound;    // playing_sound.h
 struct TransformObject; // transform_object.h
-
 struct Animation;     // an animation (animation.h)
 struct AnimEvent;     // an animation event (animation.h)
 struct PoseSource;
@@ -297,6 +301,56 @@ typedef char check_TargetAimPoseSource[sizeof(TargetAimPoseSource) == 0x90 ? 1 :
 typedef char check_LinkRecord[sizeof(LinkRecord) == 0xC0 ? 1 : -1];
 typedef char check_AnimationPlayer[sizeof(AnimationPlayer) == 0xEC ? 1 : -1];
 
+PoseSource* CreatePoseSource(World* world, PlacedObject* owner, const PoseSourceMethods* methods);
+PoseSource* ClonePoseSource(PoseSource* self, World* world, PlacedObject* owner);
+void CopyPoseSource(PoseSource* self, PoseSource* src);
+void InitPoseSource(PoseSource* self, PlacedObject* owner);
+void ReleasePoseSource(PoseSource* self, s32 flags);
+void GetRestPosition(PoseSource* self, f32 lead, Vec4* outPosition, Vec4* outVelocity);
+void GetRestRotation(PoseSource* self, f32 lead, Mat3* outRotation, Vec4* outSpin);
+void GetRestChainTwist(PoseSource* self, f32* outTwist, f32* outRate);
+void GetIdentityScaleMatrix(PoseSource* self, Mat3* out);
+f32 GetRestMorphWeight(PoseSource* self, s32 channel);
+void ChoosePoseSourceModes(PoseSource* self);
+void ApplyPoseSource(PoseSource* self, s32 force);
+void ComputePositionSpringAcceleration(PlacedObject* self, f32 dt, Vec4* targetPos, Vec4* targetVelocity, Vec4* out);
+void ApplyPoseSourcePosition(PoseSource* self);
+void ComputeRotationSpringAcceleration(PlacedObject* self, f32 dt, Mat3* targetRot, Vec4* targetSpin, Vec4* out);
+void ApplyPoseSourceRotation(PoseSource* self);
+void ApplyPoseSourceMorphWeight(PoseSource* self, s32 channel);
+void GetPlacedObjectPositionAhead(PlacedObject* self, f32 lead, Vec4* outPosition, Vec4* outVelocity);
+void GetPlacedObjectRotationAhead(PlacedObject* self, f32 lead, Mat3* outRotation, Vec4* outSpin);
+void UnsettlePoseSource(PoseSource* self);
+void InitStoredPoseSource(StoredPoseSource* self, PlacedObject* owner);
+void GetStoredPosition(StoredPoseSource* self, f32 lead, Vec4* outPosition, Vec4* outVelocity);
+void GetStoredRotation(StoredPoseSource* self, f32 lead, Mat3* outRotation, Vec4* outSpin);
+void GetStoredChainTwist(StoredPoseSource* self, f32* outTwist, f32* outRate);
+void GetStoredScaleMatrix(StoredPoseSource* self, Mat3* out);
+f32 GetStoredMorphWeight(StoredPoseSource* self, s32 channel);
+void InitLinkedPoseSource(LinkedPoseSource* self, PlacedObject* owner);
+void GetLinkedPosition(LinkedPoseSource* self, f32 lead, Vec4* outPosition, Vec4* outVelocity);
+void GetLinkedRotation(LinkedPoseSource* self, f32 lead, Mat3* outRotation, Vec4* outSpin);
+void GetLinkedChainTwist(LinkedPoseSource* self, f32* outTwist, f32* outRate);
+void GetLinkedScaleMatrix(LinkedPoseSource* self, Mat3* out);
+f32 GetLinkedMorphWeight(LinkedPoseSource* self, s32 channel);
+void InitOffsetPoseSource(StoredPoseSource* self, PlacedObject* owner);
+void GetOffsetPosition(StoredPoseSource* self, f32 lead, Vec4* outPosition, Vec4* outVelocity);
+void GetOffsetRotation(StoredPoseSource* self, f32 lead, Mat3* outRotation, Vec4* outSpin);
+void GetOffsetChainTwist(PoseSource* self, f32* outTwist, f32* outRate);
+void GetOffsetScaleMatrix(StoredPoseSource* self, Mat3* out);
+f32 GetOffsetMorphWeight(PoseSource* self, s32 channel);
+void InitVelocityAimPoseSource(VelocityAimPoseSource* self, PlacedObject* owner);
+void GetVelocityAimRotation(VelocityAimPoseSource* self, f32 lead, Mat3* outRotation, Vec4* outSpin);
+void ReleaseTrackPoseSource(TrackPoseSource* self, s32 flags);
+void CopyTrackPoseSource(TrackPoseSource* self, PoseSource* src);
+void GetTrackPosition(TrackPoseSource* self, f32 lead, Vec4* outPosition, Vec4* outVelocity);
+void GetTrackRotation(TrackPoseSource* self, f32 lead, Mat3* outRotation, Vec4* outSpin);
+void GetTrackChainTwist(TrackPoseSource* self, f32* outTwist, f32* outRate);
+void GetTrackScaleMatrix(TrackPoseSource* self, Mat3* out);
+f32 GetTrackMorphWeight(TrackPoseSource* self, s32 channel);
+
+extern RampProfile g_morphRampProfile;
+
 // Returns the object whose frame an object's position (LINK_FOLLOW_POSITION in flags) or rotation (LINK_FOLLOW_ROTATION) is
 // in: the one it follows, or else its parent. With both flags, the one it follows for either.
 inline PlacedObject* GetFrameObject(const PlacedObject* self, s32 flags)
@@ -306,24 +360,6 @@ inline PlacedObject* GetFrameObject(const PlacedObject* self, s32 flags)
         return link->followed;
     }
     return self->parent;
-}
-
-// Stops the player in *player, if there is one, and clears it.
-static inline void StopAndClearAnimationPlayer(AnimationPlayer** player)
-{
-    if (*player) {
-        StopAnimationPlayer(*player);
-        *player = NULL;
-    }
-}
-
-// The same, but only once the player's speed is 0, as it is when its animation has ended.
-static inline void StopAndClearFinishedAnimationPlayer(AnimationPlayer** player)
-{
-    if (*player && (*player)->speed == 0.0f) {
-        StopAnimationPlayer(*player);
-        *player = NULL;
-    }
 }
 
 #endif

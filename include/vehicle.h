@@ -8,7 +8,11 @@
 #include "scalar_math.h"
 #include "shapes.h"
 #include "value_range.h"
+#include "object_link.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct ValueRange;
 struct Agent;            // agent.h
 struct EffectSpawner;    // effect_spawner.h
 struct PathCurveObject;  // path_curve_object.h
@@ -186,6 +190,66 @@ typedef char check_PathMarker[sizeof(PathMarker) == 0x28 ? 1 : -1];
 typedef char check_VehicleWheel[sizeof(VehicleWheel) == 0x60 ? 1 : -1];
 typedef char check_VehiclePace[sizeof(VehiclePace) == 0x20 ? 1 : -1];
 typedef char check_Vehicle[sizeof(Vehicle) == 0xBB0 ? 1 : -1];
+
+void InitVehicle(Vehicle* self);
+void StartVehicle(Vehicle* self);
+void StepVehicle(Vehicle* self, f32 dt);
+f32 FindNearestValueOutsideSpans(s32 count, ValueRange* spans, f32 x);
+void UpdateVehiclePace(Vehicle* self);
+f32 GetWrappedDifference(f32 loopLength, f32 to, f32 from);
+s32 IsVehicleAhead(Vehicle* self, Vehicle* other);
+void ChooseVehicleSideOffset(Vehicle* self, s32* aheadCount);
+void AimVehicleAlongPath(Vehicle* self);
+void SteerVehicle(Vehicle* self);
+
+extern f32 g_pathLookAhead;
+extern s32 g_vehicleTallyGoal;
+extern f32 g_nitroBoostTime;
+extern f32 g_nitroCooldown;
+extern PaddedQuadratic g_nitroSpeedCurve;
+extern ValueRange g_nitroSpeedRange;
+extern PaddedQuadratic g_nitroGripCurve;
+extern ValueRange g_nitroGripRange;
+extern PaddedQuadratic g_nitroAccelCurve;
+extern ValueRange g_nitroAccelRange;
+extern PaddedQuadratic g_nitroEffectFadeCurve;
+extern VehicleBasePaces g_vehicleDefaultPaces;
+extern PaddedQuadratic g_vehicleDefaultAssistCurve;
+extern ObjectLink g_vehicleLinks[];
+extern f32 g_uprightSteerDelay;
+extern f32 g_pushRecoveryTime;
+extern PaddedQuadratic g_uprightGains;
+extern PaddedQuadratic g_wheelTrailCurve;
+extern ValueRange g_wheelTrailRange;
+extern f32 g_suspensionDampingGain;
+extern f32 g_suspensionSpringGain;
+extern PaddedQuadratic g_suspensionDampingCurve;
+extern PaddedQuadratic g_suspensionSpringCurve;
+extern PaddedQuadratic g_airSpinDampingCurve;
+extern PaddedQuadratic g_airSpinDampingGains;
+extern f32 g_fullWheelLoad;
+extern f32 g_gripLimitCap;
+extern f32 g_steerRateGain;
+extern f32 g_steerSpeedCap;
+extern PaddedQuadratic g_steerSpeedCurve;
+extern PaddedQuadratic g_headingAlignCurve;
+extern ValueRange g_headingAlignRange;
+extern RampProfile g_speedRampBelow;
+extern RampProfile g_speedRampAbove;
+extern PaddedQuadratic g_wheelSpinCurve;
+extern ValueRange g_wheelSpinRange;
+extern f32 g_forceLeverDrop;
+extern RampProfile g_paceRamp;
+extern ValueRange g_paceChangeInterval;
+extern PaddedQuadratic g_avoidSpanCurve;
+extern ValueRange g_avoidSpanRange;
+extern ValueRange g_sideOffsetRange;
+extern RampProfileHead g_sideOffsetRamp;
+extern f32 g_turnProbeLength;
+extern f32 g_cornerSpeedFactor[];
+extern RampProfileHead g_steerAngleRamp;
+extern f32 g_steerAngleLimit;
+extern f32 g_steerAngleGain;
 
 // Returns how far a vehicle is through its race, from 0 to 1, by the lap markers it has passed.
 inline f32 GetRaceProgress(const Vehicle* self)

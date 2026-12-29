@@ -9,6 +9,14 @@
 #include "transform_object.h"
 #include "value_range.h"
 
+struct BaseObject;
+struct BufferedStream;
+struct Mat3;
+struct ObjectMessage;
+struct PlacedObject;
+struct SpawnSettings;
+struct Vec4;
+struct World;
 struct EffectSystem;   // effect_system.h
 struct ParticleSystem; // particle_system.h
 struct SoundParams;    // sound_params.h
@@ -76,5 +84,34 @@ typedef char check_TriggeredEffect[sizeof(TriggeredEffect) == 0x90 ? 1 : -1];
 typedef char check_TriggeredEffectGroup[sizeof(TriggeredEffectGroup) == 0xC0 ? 1 : -1];
 typedef char check_EffectSource[sizeof(EffectSource) == 0xA0 ? 1 : -1];
 typedef char check_EffectBurst[sizeof(EffectBurst) == 0xD0 ? 1 : -1];
+
+void StartTriggeredEffect(TriggeredEffect* self);
+void ComputeTriggeredEffectFrame(TriggeredEffect* self, Vec4* pos, Mat3* rot);
+void TriggerEffect(TriggeredEffect* self);
+void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* owner, Vec4* direction, Vec4* point,
+                              f32 scale, f32 percent);
+void ReceiveTriggeredEffectMessage(TriggeredEffect* self, ObjectMessage* message);
+void LoadTriggeredEffectGroup(TriggeredEffectGroup* self, BufferedStream* stream);
+void CopyTriggeredEffectGroup(TriggeredEffectGroup* self, TriggeredEffectGroup* src);
+void ResolveTriggeredEffectGroupLinks(TriggeredEffectGroup* self);
+void ReceiveTriggeredEffectGroupMessage(TriggeredEffectGroup* self, ObjectMessage* message);
+void InitEffectSource(EffectSource* self);
+void LoadEffectSource(EffectSource* self, BufferedStream* stream);
+void CopyEffectSource(EffectSource* self, EffectSource* src);
+void ResolveEffectSourceLinks(EffectSource* self);
+void ReceiveEffectSourceMessage(EffectSource* self, ObjectMessage* message);
+void AddEffectSourceSegment(EffectSource* self, s32 fromId, s32 toId, f32 radiusStart, f32 densityStart, f32 radiusEnd,
+                            f32 densityEnd);
+SpawnSettings* GetEffectSourceSettings(EffectSource* self, s32 forWrite);
+void InitEffectBurst(EffectBurst* self);
+void ResolveEffectBurstLinks(EffectBurst* self);
+void HandleEffectBurstNotification(EffectBurst* self, s32 kind, BaseObject* other);
+void ReceiveEffectBurstMessage(EffectBurst* self, ObjectMessage* message);
+SoundParams* EnsureEffectBurstSound(EffectBurst* self);
+void SpawnEffectBurst(EffectBurst* self, ObjectMessage* message);
+void FindOrGroupTriggeredEffects(TriggeredEffect** out, PlacedObject* owner);
+void DispatchDelayedEffectBursts(World* self);
+
+extern ValueRange g_burstSpeedScaleRange;
 
 #endif

@@ -2,8 +2,7 @@
 /* The C library's error number. */
 #include "common.h"
 #include "library_state.h"
-#include "functions/errno.h"
-#include "functions/library_state.h"
+#include "errno.h"
 
 /* Where the last error's number is (errno). */
 s32* GetErrorNumberAddress(void)

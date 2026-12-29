@@ -41,36 +41,24 @@
 #include "vu0.h"
 #include "world.h"
 #include "element_frame.h"
-#include "functions/arctangent_of_ratio.h"
-#include "functions/base_object.h"
-#include "functions/camera.h"
-#include "functions/point_object.h"
-#include "functions/collectible.h"
-#include "functions/heap_sort.h"
-#include "functions/cosine.h"
-#include "functions/effect.h"
-#include "functions/object_finder.h"
-#include "functions/element_stack.h"
-#include "functions/font.h"
-#include "functions/game_clock.h"
-#include "functions/game_progress.h"
-#include "functions/gif_writer.h"
-#include "functions/heap.h"
-#include "functions/math_helpers.h"
-#include "functions/memory_set.h"
-#include "functions/object_list.h"
-#include "functions/packet_writer.h"
-#include "functions/pad_input.h"
-#include "functions/animation.h"
-#include "functions/render_frame.h"
-#include "functions/screen_element.h"
-#include "functions/screen_element_set.h"
-#include "functions/sort.h"
-#include "functions/sound_system.h"
-#include "functions/step_sequence.h"
-#include "functions/text_format.h"
-#include "functions/string_helpers.h"
-#include "functions/world.h"
+#include "arctangent_of_ratio.h"
+#include "base_object.h"
+#include "collectible.h"
+#include "heap_sort.h"
+#include "cosine.h"
+#include "element_stack.h"
+#include "gif_writer.h"
+#include "heap.h"
+#include "math_helpers.h"
+#include "memory_set.h"
+#include "object_list.h"
+#include "pad_input.h"
+#include "render_frame.h"
+#include "screen_element_set.h"
+#include "sort.h"
+#include "sound_system.h"
+#include "text_format.h"
+#include "string_helpers.h"
 #ifdef VERSION_EU
 #include "debug_assert.h"
 #include "pal_text.h"
@@ -97,10 +85,6 @@ struct MarkerCandidate {
     f32 radius;
     Vec4 position;
 };
-
-void SetBinocucomState(BinocucomScreen* self, s32 state);
-void SetBinocucomSubject(BinocucomScreen* self, PlacedObject* subject);
-void GetBinocucomReticleCenter(BinocucomScreen* self, f32* x, f32* y);
 
 // Returns the share of the bright color at an angle of the color wave.
 static inline f32 GetColorWaveShare(f32 angle)

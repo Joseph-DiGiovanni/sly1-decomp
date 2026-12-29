@@ -13,4 +13,7 @@ struct SkyDome : PlacedObject {
 
 typedef char check_SkyDome[sizeof(SkyDome) == 0x2E0 ? 1 : -1];
 
+void StartSkyDome(SkyDome* self);
+void UpdateSkyDome(SkyDome* self, f32 dt);
+
 #endif

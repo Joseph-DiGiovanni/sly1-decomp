@@ -9,8 +9,15 @@
 #define BUFFERED_STREAM_H
 
 #include "common.h"
-#include "functions/load_progress.h"
+#include "load_progress.h"
 
+struct CollisionMesh;
+struct DiscFileKey;
+struct DiscFileRange;
+struct Mat3;
+struct Mat4A;
+struct MeshTree;
+struct PlaneNode;
 struct LoadProgress;    // load_progress.h
 
 // What a stream reads from (BufferedStream::mode).
@@ -71,5 +78,38 @@ struct BufferedStream {
         }
     }
 };
+
+s32 OpenBufferedSectorStream(BufferedStream* self, s32 sector, s32 size);
+void OpenBufferedMemoryStream(BufferedStream* self, s32 size, u8* data);
+s32 OpenBufferedDiscFileStream(BufferedStream* self, DiscFileRange* range);
+void CloseBufferedStream(BufferedStream* self);
+s32 ReduceBufferedStreamBytesLeft(BufferedStream* self, s32 count);
+void RefillBufferedStreamFromSectors(BufferedStream* self);
+void RefillBufferedStreamFromFile(BufferedStream* self);
+void RefillBufferedStream(BufferedStream* self);
+void UnpackBufferedStream(BufferedStream* self);
+void ReadStreamBytes(BufferedStream* self, s32 bytes, void* out);
+void AlignStreamPosition(BufferedStream* self, s32 alignment);
+s32 ReadStreamU8(BufferedStream* self);
+s32 ReadStreamU16(BufferedStream* self);
+u32 ReadStreamU32(BufferedStream* self);
+s32 ReadStreamS8(BufferedStream* self);
+s32 ReadStreamS16(BufferedStream* self);
+s32 ReadStreamS32(BufferedStream* self);
+f32 ReadStreamFloat(BufferedStream* self);
+void ReadStreamVector3(BufferedStream* self, void* out);
+void ReadStreamVector4(BufferedStream* self, void* out);
+void ReadStreamRotation(BufferedStream* self, Mat3* out);
+void ReadStreamMatrix4(BufferedStream* self, Mat4A* out);
+void ReadCollisionMesh(BufferedStream* self, CollisionMesh* mesh);
+void ReadFaceTree(BufferedStream* self, CollisionMesh* mesh, MeshTree* out);
+void ReadPlaneTree(BufferedStream* self, s32* count, PlaneNode** out);
+void ReadStreamString(BufferedStream* self, char** out);
+void SkipStreamString(BufferedStream* self);
+void ReadOptionalDiscFileKey(BufferedStream* self, const DiscFileKey** out);
+
+#ifdef VERSION_EU
+void ReadStreamWideString(BufferedStream* self, u16** out);
+#endif
 
 #endif

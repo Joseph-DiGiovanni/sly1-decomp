@@ -12,7 +12,15 @@
 #include "transform_object.h"
 #include "collider.h"
 #include "value_range.h"
+#include "object_link.h"
+#include "placed_object.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct Collider;
+struct FadedTransform;
+struct ObjectEvent;
+struct Vec4;
 struct BufferedStream;  // buffered_stream.h
 struct Camera;          // camera.h
 struct PlayingSound;    // playing_sound.h
@@ -87,5 +95,39 @@ struct Bee : Collider {
 };
 
 typedef char check_Bee[sizeof(Bee) == 0x6A0 ? 1 : -1];
+
+void InitBee(Bee* self);
+void LoadBee(Bee* self, BufferedStream* stream);
+void CopyBee(Bee* self, Bee* src);
+void SetBeeFrozen(Bee* self, s32 frozen);
+void StartBee(Bee* self);
+void StepBee(Bee* self, f32 dt);
+void UpdateBee(Bee* self, f32 dt);
+void DrawBee(Bee* self, Camera* camera, FadedTransform* transform);
+s32 HandleBeeObjectEvent(Bee* self, ObjectEvent* event);
+void SetBeeState(Bee* self, s32 state);
+void EmitBeeEffect(Bee* self);
+s32 FindBeeLandingPoint(Bee* self, Vec4* landingPoint);
+s32 ChooseBeeStateAfterLanding(Bee* self);
+s32 IsBeeScared(Bee* self);
+s32 IsBeeGroundCandidate(Bee* self, Collider* candidate);
+s32 IsBeeUnsupported(Bee* self);
+
+extern ValueRange g_beeTargetRadiusRange;
+extern ValueRange g_beeTargetHeightRange;
+extern ValueRange g_beeTargetSpeedRange;
+extern ValueRange g_beeTargetClimbSpeedRange;
+extern ValueRange g_beeLandingCheckDelayRange;
+extern ValueRange g_beePerchTimeRange;
+extern ValueRange g_beePerchFrameDelayRange;
+extern ValueRange g_beePerchRestDelayRange;
+extern ValueRange g_beeSpawnIntervalRange;
+extern ObjectLink g_beeLoadLinks[2];
+extern ObjectLink g_beeStartLinks[2];
+extern RampProfile g_beeTurnRamp;
+extern SpringGains g_beeFallVelocityGains;
+extern SpringGains g_beeFallSpinGains;
+extern PaddedQuadratic g_beeFadeOutCurve;
+extern PaddedQuadratic g_beeFadeInCurve;
 
 #endif

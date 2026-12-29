@@ -6,12 +6,10 @@
 #include "screen_element.h"
 #include "element_stack.h"
 #include "font.h"
-#include "functions/world.h"
-#include "functions/class_descriptors.h"
-#include "functions/element_stack.h"
-#include "functions/game_clock.h"
-#include "functions/screen_element.h"
-#include "functions/screen_element_set.h"
+#include "world.h"
+#include "class_descriptors.h"
+#include "game_clock.h"
+#include "screen_element_set.h"
 #include "scalar_math.h"
 
 // The shortest time a line holds, one frame, and the scale of the lines' text.

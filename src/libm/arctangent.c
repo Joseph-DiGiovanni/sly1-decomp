@@ -2,8 +2,8 @@
 /* The arctangent of a float (atanf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/absolute_value.h"
-#include "functions/arctangent.h"
+#include "absolute_value.h"
+#include "arctangent.h"
 
 /* The angles of 1/2, 1, 3/2 and infinity, each in two parts. */
 static const f32 g_atanAnchorHead[] = { 0.4636476f, 0.7853981f, 0.9827937f, 1.5707963f };

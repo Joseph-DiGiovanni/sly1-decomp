@@ -5,7 +5,6 @@
 
 #include "common.h"
 #include "game_progress.h"
-#include "functions/game_progress.h"
 
 // Returns the LevelId of the level being played.
 inline s32 GetCurrentLevelId()

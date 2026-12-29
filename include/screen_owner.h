@@ -3,6 +3,8 @@
 #ifndef SCREEN_OWNER_H
 #define SCREEN_OWNER_H
 
+#include "common.h"
+
 enum ScreenOwner {
     SCREEN_OWNER_NONE = 0,
     SCREEN_OWNER_STARTUP = 1,       // the start-up (RunStartupInitializers)
@@ -10,5 +12,9 @@ enum ScreenOwner {
     SCREEN_OWNER_RENDER_FRAMES = 3, // the game's own frames
     SCREEN_OWNER_MOVIE = 4,
 };
+
+void SetScreenOwner(s32 owner);
+void ClearScreenOwner(s32 owner);
+extern s32 g_screenOwner;
 
 #endif

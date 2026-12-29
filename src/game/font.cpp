@@ -10,15 +10,12 @@
 #include "render_frame.h"
 #include "text_reader.h"
 #include "text_box_layout.h"
-#include "functions/buffered_stream.h"
-#include "functions/heap.h"
-#include "functions/packet_writer.h"
-#include "functions/texture_upload.h"
-#include "functions/gif_writer.h"
-#include "functions/material.h"
-#include "functions/font.h"
-#include "functions/memory_set.h"
-#include "functions/render_frame.h"
+#include "buffered_stream.h"
+#include "heap.h"
+#include "texture_upload.h"
+#include "gif_writer.h"
+#include "material.h"
+#include "memory_set.h"
 #include "font_frame.h"
 #include "gs_registers.h"
 #include "bump_allocator.h"
@@ -29,8 +26,8 @@
 #ifdef VERSION_EU
 #include "pal_text_reader.h"
 #include "pal_text_lines.h"
-#include "functions/string_helpers.h"
-#include "functions/world.h"
+#include "string_helpers.h"
+#include "world.h"
 #endif
 
 // What a font's data starts with; its glyphs follow.

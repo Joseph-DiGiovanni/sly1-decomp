@@ -50,13 +50,13 @@ typedef struct EhThreadContext {
 /* What a code address points to. */
 typedef struct CodeAddress CodeAddress;
 
-#include "functions/abort.h"
-#include "functions/heap.h"
-#include "functions/memory_copy.h"
-#include "functions/memory_set.h"
-#include "functions/string_compare.h"
-#include "functions/unwind.h"
-#include "functions/throw.h"
+#include "abort.h"
+#include "heap.h"
+#include "memory_copy.h"
+#include "memory_set.h"
+#include "string_compare.h"
+#include "unwind.h"
+#include "throw.h"
 
 void ThrowToTopHandler(void) __attribute__((noreturn));
 

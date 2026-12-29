@@ -4,7 +4,19 @@
 #define TURRET_VAN_H
 
 #include "vehicle.h"
+#include "object_link.h"
+#include "placed_object.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct Camera;
+struct ColliderPose;
+struct FadedTransform;
+struct HitRequest;
+struct ObjectNotice;
+struct PadRecord;
+struct PlacedObject;
+struct Player;
 struct StateGraph;       // state_graph.h
 struct StateWalker;      // state_walker.h
 struct StoredPoseSource; // pose_source.h
@@ -33,5 +45,34 @@ struct TurretVan : Vehicle {
 };
 
 typedef char check_TurretVan[sizeof(TurretVan) == 0xC10 ? 1 : -1];
+
+void InitTurretVan(TurretVan* self);
+void StartTurretVan(TurretVan* self);
+void ControlTurretVan(TurretVan* self, PadRecord* pad, f32 dt);
+void UpdateTurretVan(TurretVan* self, f32 dt);
+void RecomputeTurretVanFrame(TurretVan* self);
+void HandleTurretVanActivation(TurretVan* self, s32 active);
+void DrawTurretVanTree(TurretVan* self, Camera* camera, FadedTransform* transform);
+void CaptureTurretVanPose(TurretVan* self, f32 dt, ColliderPose* pose);
+s32 IsTurretVanImmuneToHit(TurretVan* self);
+s32 GetTurretVanHitPhase(TurretVan* self);
+void FinishTurretVanHit(TurretVan* self);
+void ThrowPlayerFromTurretVan(PlacedObject* van, Player* player);
+s32 ApplyHitToTurretVan(TurretVan* self, HitRequest* request);
+void HandleTurretVanNotification(TurretVan* self, s32 kind, ObjectNotice* notice);
+void ExtractTurretVanContacts(TurretVan* self);
+void SetTurretVanMode(TurretVan* self, s32 mode);
+
+extern ObjectLink g_turretVanLinks[];
+extern f32 g_turretVanRecoverPressWindow;
+extern RampProfileHead g_turretVanRotationRamp;
+extern f32 g_turretVanAimShare;
+extern PaddedQuadratic g_turretVanSpringRampCurve;
+extern f32 g_turretVanPositionSpring;
+extern f32 g_turretVanRotationSpring;
+extern PaddedQuadratic g_turretVanTintFadeCurve;
+extern PaddedQuadratic g_turretVanTintPulseCurve;
+extern Vec4 g_turretVanThrowPoint;
+extern f32 g_turretVanThrowApexHeight;
 
 #endif

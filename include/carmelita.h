@@ -8,6 +8,7 @@
 #include "collider.h"
 #include "ramp_profile.h"
 #include "sound_level.h"
+#include "object_link.h"
 
 struct BufferedStream;
 struct ObjectPool;             // object_pool.h
@@ -64,5 +65,35 @@ struct Carmelita : Collider {
 };
 
 typedef char check_Carmelita[sizeof(Carmelita) == 0x5E0 ? 1 : -1];
+
+void InitCarmelita(Carmelita* self);
+void LoadCarmelita(Carmelita* self, BufferedStream* stream);
+void StartCarmelita(Carmelita* self);
+void PutCarmelitaInPerchZone(Carmelita* self, s32 zoneId);
+void StepCarmelita(Carmelita* self, f32 dt);
+void UpdateCarmelita(Carmelita* self, f32 dt);
+s32 ChooseCarmelitaMode(Carmelita* self);
+void SetCarmelitaPerchZone(Carmelita* self, CarmelitaPerchZone* zone);
+void FireCarmelitaShot(Carmelita* self);
+void PlaceCarmelitaOnPerch(Carmelita* self);
+void LeapCarmelitaToPerch(Carmelita* self);
+void StartCarmelitaBark(Carmelita* self);
+void PlaceCarmelitaBark(Carmelita* self);
+void HandleCarmelitaNotification(Carmelita* self, s32 kind, ObjectNotice* notice);
+void SetCarmelitaMode(Carmelita* self, s32 mode);
+void SetCurrentCarmelita(Carmelita* self);
+void ClearCurrentCarmelita(Carmelita* self);
+void InitCarmelitaAttackPattern(CarmelitaAttackPattern* self);
+void LoadCarmelitaAttackPattern(CarmelitaAttackPattern* self, BufferedStream* stream);
+void StartCarmelitaAttackPattern(CarmelitaAttackPattern* self);
+TransformObject* ChooseAttackPatternTarget(CarmelitaAttackPattern* self);
+void InitCarmelitaPerchZone(CarmelitaPerchZone* self);
+void PostLoadCarmelitaPerchZone(CarmelitaPerchZone* self);
+void HandleCarmelitaPerchZoneNotification(CarmelitaPerchZone* self, s32 kind, void* arg);
+
+extern Carmelita* g_currentCarmelita;
+extern ObjectLink g_carmelitaLoadLinks[];
+extern ObjectLink g_carmelitaStartLinks[];
+extern f32 g_carmelitaShotLifetimeScale[];
 
 #endif

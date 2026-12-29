@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: CC0-1.0
+// The functions and globals of player_aim.cpp.
+#ifndef PLAYER_AIM_H
+#define PLAYER_AIM_H
+
+#include "common.h"
+#include "placed_object.h"
+
+struct AimSpot;
+struct BlendAnimation;
+struct BlendItemSlot;
+struct PadRecord;
+struct Player;
+struct Vec4;
+
+void SetPlayerCaneMode(Player* self, s32 mode);
+void UpdatePlayerAimTarget(Player* self);
+void HandlePlayerSquareButton(Player* self, PadRecord* pad);
+void FindNearestAimSpotAhead(Player* self, s32 attackMask, Vec4* offset, AimSpot** outSpot, Vec4* outDir, f32 leadTime,
+                             f32 maxAngle);
+void AimPlayerCaneAttackAhead(Player* self, BlendItemSlot* clips, BlendAnimation* blend);
+void AimPlayerDiveAhead(Player* self);
+void AimPlayerJumpAttackAhead(Player* self);
+
+extern f32 g_attackPoseDelay;
+extern f32 g_forehandDuration;
+extern f32 g_backhandDuration;
+extern f32 g_characterAimBias;
+extern f32 g_aimBlendOverride;
+extern Vec4 g_caneAttackAimOffset;
+extern Vec4 g_diveAimOffset;
+extern Vec4 g_jumpAttackAimOffset;
+extern s32 g_forceForehand;
+extern s32 g_forceBackhand;
+
+#endif

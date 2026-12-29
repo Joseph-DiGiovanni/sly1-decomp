@@ -3,7 +3,7 @@
 // (player_swing.cpp).
 #include "common.h"
 #include "libm.h"
-#include "functions/lu_solve.h"
+#include "lu_solve.h"
 
 // Element (row, col) of a row-major matrix, n by n for the n of the function that uses it.
 #define AT(m, row, col) (m)[(row) * n + (col)]

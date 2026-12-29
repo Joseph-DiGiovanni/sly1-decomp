@@ -12,6 +12,7 @@
 #define SCRIPT_VALUE_H
 
 #include "common.h"
+#include "entry_pool.h"
 
 struct ScriptCell;
 struct ScriptScope;
@@ -153,5 +154,47 @@ struct ScriptClosure {
 };
 
 typedef char check_ScriptClosure[sizeof(ScriptClosure) == 0x14 ? 1 : -1];
+
+ScriptBoundMethod* NewScriptBoundMethod(void);
+void CopyScriptList(ScriptCell* src, ScriptCell* dst, ScriptScope* scope);
+ScriptCell* NewScriptCell(void);
+void DestroyScriptCell(ScriptCell* cell);
+void CopyScriptClosure(ScriptClosure* src, ScriptClosure* dst, ScriptScope* scope);
+ScriptClosure* NewScriptClosure(void);
+s32 AreScriptValuesEqual(const ScriptValue* a, const ScriptValue* b);
+void CloneScriptValue(const ScriptValue* src, ScriptValue* dst, ScriptScope* scope);
+void ReleaseScriptValuePayload(ScriptValue* self);
+void AddRefScriptValuePayload(const ScriptValue* self);
+void SetScriptValueTag(ScriptValue* self, s32 tag);
+void SetScriptValueInt(ScriptValue* self, s32 value);
+void SetScriptValueFloat(ScriptValue* self, f32 value);
+void SetScriptValueBool(ScriptValue* self, s32 value);
+void SetScriptValueSymbol(ScriptValue* self, s32 key);
+void SetScriptValueBuiltin(ScriptValue* self, s32 index);
+void SetScriptValueList(ScriptValue* self, ScriptCell* list);
+void SetScriptValueClosure(ScriptValue* self, ScriptClosure* closure);
+void SetScriptValueVector(ScriptValue* self, Vec4* vector);
+void SetScriptValueMatrix(ScriptValue* self, Mat4A* matrix);
+void SetScriptValueQuadratic(ScriptValue* self, PaddedQuadratic* quadratic);
+void SetScriptValuePair(ScriptValue* self, ScriptFloatPair* pair);
+void SetScriptValueTriple(ScriptValue* self, ScriptFloatTriple* triple);
+void SetScriptValueObject(ScriptValue* self, void* object);
+void SetScriptValueMethod(ScriptValue* self, ScriptBoundMethod* method);
+ScriptValue ConvertScriptValueToInt(const ScriptValue* value);
+ScriptValue ConvertScriptValueToFloat(const ScriptValue* value);
+ScriptCell* ReadScriptList(BufferedStream* stream);
+ScriptValue AddScriptBinding(ScriptBindingList* list, s32 key, const ScriptValue* value);
+ScriptValue UpdateScriptBinding(ScriptBindingList* list, s32 key, const ScriptValue* value);
+s32 LookupScriptBinding(ScriptBindingList* list, s32 key, ScriptValue* out);
+void CopyScriptBindingList(ScriptBindingList* src, ScriptBindingList* dst);
+ScriptBindingList* NewScriptBindingList(void);
+void InitScriptValuePools(void);
+void ShutDownScriptValuePools(void);
+
+extern EntryPool g_scriptCellPool;
+extern EntryPool g_scriptScopePool;
+extern EntryPool g_scriptBindingPool;
+extern EntryPool g_scriptClosurePool;
+extern EntryPool g_scriptMethodPool;
 
 #endif

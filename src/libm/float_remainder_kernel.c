@@ -2,7 +2,7 @@
 /* The remainder of x / y for floats, without the report of errors. */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/float_remainder_kernel.h"
+#include "float_remainder_kernel.h"
 
 static const f32 g_one = 1.0f;      /* not used */
 static const f32 g_signedZeros[] = { 0.0f, -0.0f };

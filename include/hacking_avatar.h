@@ -5,7 +5,16 @@
 
 #include "controllable.h"
 #include "effect_spawner.h"
+#include "object_link.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
+#include "value_range.h"
 
+struct BaseObject;
+struct BodyContact;
+struct HitRequest;
+struct PadRecord;
+struct PlacedObject;
 struct Animation;       // animation.h
 struct AnimationPlayer; // pose_source.h
 struct StateGraph;      // state_graph.h
@@ -52,5 +61,39 @@ struct HackingAvatar : Controllable {
 };
 
 typedef char check_HackingAvatar[sizeof(HackingAvatar) == 0x760 ? 1 : -1];
+
+void InitHackingAvatar(HackingAvatar* self);
+void StartHackingAvatar(HackingAvatar* self);
+void UpdateHackingAvatar(HackingAvatar* self, f32 dt);
+void ShowHackingAvatarCounters();
+void ControlHackingAvatar(HackingAvatar* self, PadRecord* pad, f32 dt);
+void StepHackingAvatar(HackingAvatar* self, f32 dt);
+void NoteHackingAvatarContact(HackingAvatar* self, BodyContact* contact, s32 end);
+void ResolveHackingAvatarContact(HackingAvatar* self, BodyContact* contact, s32 end);
+s32 IsHackingAvatarImmuneToHit(HackingAvatar* self, s32 kind);
+s32 ApplyHitToHackingAvatar(HackingAvatar* self, HitRequest* request);
+s32 GetHackingAvatarHitPhase(HackingAvatar* self);
+void FinishHackingAvatarHit(HackingAvatar* self);
+void PushHackingAvatarAway(void* hitter, void* avatar);
+void KnockBackHackingAvatar(HackingAvatar* self, BaseObject* hitter);
+void SetHackingAvatarState(HackingAvatar* self, s32 state);
+void AddHackingAvatarPlacePoint(HackingAvatar* self, BaseObject* point);
+void PlaceHackingAvatarItem(HackingAvatar* self, PlacedObject* item);
+
+extern ObjectLink g_hackingAvatarLinks[];
+extern s32 g_hackingCodeTotal;
+extern f32 g_hackingAvatarHitRadius;
+extern PaddedQuadratic g_hackingAvatarStepScaleCurve;
+extern RampProfileHead g_hackingAvatarAimRamp;
+extern PaddedQuadratic g_hackingAvatarHitFadeCurve;
+extern PaddedQuadratic g_hackingAvatarHitPulseCurve;
+extern f32 g_hackingAvatarTopSpeed[];
+extern f32 g_hackingAvatarMinAccelScale;
+extern f32 g_hackingAvatarMaxAcceleration;
+extern f32 g_hackingAvatarMinExhaustScale;
+extern RampProfileHead g_hackingAvatarTurnRamp;
+extern f32 g_hackingAvatarPushSpeed;
+extern ValueRange g_hackingAvatarItemSpeedRange;
+extern ValueRange g_hackingAvatarItemSpinRange[];
 
 #endif

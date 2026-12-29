@@ -12,10 +12,19 @@
 #include "transform_object.h"
 #include "shapes.h"
 #include "value_range.h"
-#include "functions/math_helpers.h"
-#include "functions/memory_set.h"
-#include "functions/object_class.h"
+#include "math_helpers.h"
+#include "memory_set.h"
+#include "object_class.h"
 
+struct BaseObject;
+struct LiquidVolume;
+struct Mat4A;
+struct PlacedObject;
+struct SpawnPoints;
+struct SpawnRing;
+struct ValueRange;
+struct Vec4;
+struct VelocityStep;
 struct BufferedStream;  // buffered_stream.h
 struct Collider;        // collider.h
 struct EffectSource;    // triggered_effect.h
@@ -297,6 +306,66 @@ struct EffectSpawner : PlacedObject {
 };
 
 typedef char check_EffectSpawner[sizeof(EffectSpawner) == 0x350 ? 1 : -1];
+
+void InitSpawnSettings(SpawnSettings* self);
+void InitEffectSpawner(EffectSpawner* self);
+void ReadSpawnMesh(SpawnMesh* mesh, BufferedStream* stream);
+void ReadParticleColors(SpawnParticleParams* self, s32 count, BaseObject* owner, BufferedStream* stream);
+void LoadEffectSpawner(EffectSpawner* self, BufferedStream* stream);
+void CopyEffectSpawner(EffectSpawner* self, EffectSpawner* src);
+void ReparentEffectSpawnerToTarget(EffectSpawner* self);
+void ResolveEffectSpawnerLinks(EffectSpawner* self);
+void StartEffectSpawner(EffectSpawner* self);
+void HandleEffectSpawnerNotification(EffectSpawner* self, s32 kind, BaseObject* other);
+SpawnSettings* UnshareSpawnSettings(SpawnSettings* self);
+SpawnSettings* GetEffectSpawnerSettings(EffectSpawner* self, s32 forWrite);
+EffectSpawner* MarkEffectSpawnerChanged(EffectSpawner* self, s32 forWrite);
+void AddEffectSpawnerSegment(EffectSpawner* self, s32 fromId, s32 toId, f32 radiusStart, f32 densityStart,
+                             f32 radiusEnd, f32 densityEnd);
+void WrapSpawnerParticlesIntoBox(EffectSpawner* self);
+void UpdateEffectSpawner(EffectSpawner* self, f32 dt);
+void InheritAreaVisibilityMask(EffectSpawner* self);
+void HoldEffectSpawnerFor(EffectSpawner* self, f32 duration);
+void StopEffectSpawner(EffectSpawner* self);
+void ResumeEffectSpawner(EffectSpawner* self);
+s32 IsEffectSpawnerHeld(EffectSpawner* self);
+void SetEffectSpawnerEnabled(EffectSpawner* self, s32 enabled);
+void GetEffectSpawnerEnabled(EffectSpawner* self, s32* out);
+void GetEffectSpawnerHeld(EffectSpawner* self, s32* out);
+void ApplyEffectSpawnerChanges(EffectSpawner* self);
+void SetEffectSpawnerLimit(EffectSpawner* self, s32 limit);
+void SetEffectSpawnerTriggered(EffectSpawner* self, s32 triggered);
+void SetSpawnEffectKind(SpawnSettings* self, s32 kind);
+void SetEffectSpawnerEffectKind(EffectSpawner* self, s32 kind);
+void SetEffectSourceEffectKind(EffectSource* self, s32 kind);
+void SpawnLiquidSplashes(PlacedObject* self, LiquidVolume* liquid, Vec4* flowVelocity, f32 dt, Vec4* contactPoint,
+                         f32 fastestPeriod, f32 effectScale);
+void SpawnSmokePuff(Vec4* point, f32 percent);
+void ChooseSpawnPosition(SpawnShape* shape, s32 index, s32 count, Vec4* pos, Vec4* axis);
+void ConvertSpawnToWorld(SpawnShape* self, Vec4* pos, Vec4* velocity);
+void InitSpawnRing(s32 ringSize, ValueRange* span, s32 spawnCount, SpawnRing* out);
+void ComputeSpawnRingVelocity(SpawnRing* ring, ValueRange* speed, Vec4* axis, s32 index, Vec4* velocity, f32 jitter,
+                              f32 flatten);
+void ChooseSpawnVelocityAndLifetime(SpawnMotion* self, SpawnRing* ring, SpawnShape* shape, s32 index, Vec4* pos,
+                                    Vec4* axis, Vec4* velocity, f32* start, f32* end);
+void SpawnEffects(SpawnSettings* settings, SpawnSystems* systems, s32 count, Vec4* positions, Vec4* velocities,
+                  f32* starts, f32* ends);
+void SpawnParticles(SpawnSettings* settings, SpawnSystems* systems, s32 count, Vec4* positions, Vec4* velocities,
+                    f32* starts, f32* ends, Vec4* secondPositions, Vec4* secondVelocities);
+void GenerateSpawnPoints(s32 count, SpawnSettings* settings, SpawnPoints* out);
+void GenerateSpawnEndPoints(s32 count, SpawnSettings* settings, SpawnPoints* first, SpawnPoints* second);
+void SpawnFromSettings(s32 count, SpawnSettings* settings, SpawnSystems* systems);
+void SpawnEffectsAt(const Vec4* point, const Vec4* direction, s32 count, SpawnEffectParams* effects,
+                    SpawnMotion* motion, EffectSystem** effectSystemCache, BaseObject* listener);
+void SpawnSplashAtPoint(const Vec4* point, LiquidVolume* liquid, f32 rippleSize);
+void SpawnRippleEffect(const Vec4* pos, PlacedObject* source, f32 size);
+void AddSpawnSegment(SpawnShape* self, s32 fromId, s32 toId, f32 radiusStart, f32 densityStart, f32 radiusEnd,
+                     f32 densityEnd, BaseObject* owner);
+void ResolveSpawnSettingsLinks(SpawnSettings* settings, BaseObject* owner);
+void FillVelocityStep(VelocityStep* step, SpawnSettings* settings);
+void BuildVelocityStepMatrix(VelocityStep* step, f32 dt, Mat4A* out);
+
+extern SpawnOutput g_defaultSpawnOutput;
 
 // Lets go of the effect or particle system a spawner or burst keeps when it ends.
 template <class Holder>

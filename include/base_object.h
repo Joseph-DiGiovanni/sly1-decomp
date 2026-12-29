@@ -5,9 +5,13 @@
 
 #include "common.h"
 
+struct PaddedQuadratic;
+struct ScriptCell;
+struct ScriptFloatPair;
+struct ValueRange;
+struct Vec4;
 struct ScriptBindingList; // script_value.h
 struct ScriptScope;       // script_builtin.h
-
 struct BaseObject;
 struct PlacedObject;    // placed_object.h: the class with children, so every parent is one
 struct World;           // world.h: the level every object lives in
@@ -204,5 +208,46 @@ enum ObjectNotification {
     OBJECT_NOTIFY_STATE_CHANGED = 0x16, // a listened-to object changed state (an ObjectNotice: the stop, its old and new state)
     OBJECT_NOTIFY_HIT = 0x17,           // a hit was taken, to the listeners (a HitNotice)
 };
+
+void InitObject(BaseObject* self);
+void StartObject(BaseObject* self);
+void AddObjectToParentList(BaseObject* self);
+void AttachObject(BaseObject* self);
+void RegisterObject(BaseObject* self);
+void RemoveObjectFromParentList(BaseObject* self);
+void QueueObjectRemovalAtStart(BaseObject* self);
+void QueueObjectRemovalIfAssistInRange(BaseObject* self, ValueRange* levelRange);
+void DetachObject(BaseObject* self);
+void UnregisterObject(BaseObject* self);
+void StartAndDetachObject(BaseObject* self);
+s32 IsObjectDescendantOf(BaseObject* node, BaseObject* target);
+void ReparentObject(BaseObject* self, BaseObject* parent);
+s32 IsObjectAttached(BaseObject* self);
+void GetObjectAttached(BaseObject* self, s32* attached);
+BaseObject* CreateObjectCopy(BaseObject* self, World* world, PlacedObject* parent);
+void CloneObject(BaseObject* self, BaseObject* src);
+void CopyObjectData(BaseObject* self, BaseObject* src);
+void AddCallbackNode(World* world, ObjectCallback** head, NotificationFn fn, void* ctx);
+void RemoveCallbackNode(World* world, ObjectCallback** link, NotificationFn fn, void* ctx);
+void AddObjectCallback(BaseObject* self, NotificationFn fn, void* ctx);
+void RemoveObjectCallback(BaseObject* self, NotificationFn fn, void* ctx);
+void AddObjectListener(BaseObject* self, BaseObject* listener);
+void RemoveObjectListener(BaseObject* self, BaseObject* listener);
+void SendObjectNotification(BaseObject* self, s32 kind, void* arg);
+void LoadObjectProperties(BaseObject* self, BufferedStream* stream);
+s32 MatchesObjectId(BaseObject* self, s32 id);
+s32 GetGroupIdOrNone(BaseObject* self);
+s32 GetEffectiveObjectId(BaseObject* self);
+void GetObjectGroupId(BaseObject* self, s32* out);
+void RunScriptEventHandler(BaseObject* self, s32 event, ScriptCell* args);
+s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args);
+void TriggerScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args);
+void SetCustomObjectPropertyBool(BaseObject* self, s32 key, s32 flag);
+void SetCustomObjectPropertyInt(BaseObject* self, s32 key, s32 n);
+void SetCustomObjectPropertyFloat(BaseObject* self, s32 key, f32 number);
+void SetCustomObjectPropertyQuadratic(BaseObject* self, s32 key, const PaddedQuadratic* src);
+void SetCustomObjectPropertyPair(BaseObject* self, s32 key, const ScriptFloatPair* src);
+void SetCustomObjectPropertyId(BaseObject* self, s32 key, s32 n);
+void SetCustomObjectPropertyVector(BaseObject* self, s32 key, const Vec4* src);
 
 #endif

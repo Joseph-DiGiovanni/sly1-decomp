@@ -7,6 +7,10 @@
 #include "shapes.h"
 #include "point2.h"
 
+struct GsColor;
+struct Mat3;
+struct Point2;
+struct Vec4;
 struct Material;      // material.h
 struct Light;
 
@@ -62,5 +66,17 @@ struct VertexBatch {
     VertexBatch();
     ~VertexBatch();
 };
+
+void SetVertexBatchTransform(VertexBatch* batch, const Vec4* pos, const Mat3* rot);
+void SelectVertexBatchLights(VertexBatch* batch, const Vec4* center, f32 radius);
+void ResetVertexBatch(VertexBatch* batch);
+void SetVertexBatchMaterial(VertexBatch* batch, Material* material);
+void BuildUnlitVertexPacket(VertexBatch* batch);
+void BuildLitVertexPacket(VertexBatch* batch);
+void FlushVertexBatch(VertexBatch* batch);
+void SetVertexPosition(VertexBatch* batch, const Vec4* position);
+void SetVertexColor(VertexBatch* batch, GsColor color);
+void SetVertexTexCoord(VertexBatch* batch, Point2* texCoord);
+void AddVertex(VertexBatch* batch, s32 noDraw);
 
 #endif

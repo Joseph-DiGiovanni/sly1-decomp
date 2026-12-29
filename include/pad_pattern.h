@@ -6,6 +6,8 @@
 
 #include "common.h"
 
+struct GameProgress;
+
 // A step of a pattern: what the pad's two motors do, and for how long in seconds.
 struct PadStep {
     u8 motors[2];           // the small motor on (1) or off, the large one's strength
@@ -51,5 +53,19 @@ struct PadPatternPlayer {
 
 typedef char check_PadPattern[sizeof(PadPattern) == 0x104 ? 1 : -1];
 typedef char check_PadPatternPlayer[sizeof(PadPatternPlayer) == 0x20 ? 1 : -1];
+
+void ClaimPadPatternPlayer(PadPatternPlayer* self, s32 port, s32 slot);
+void UpdatePadPatternPlayer(PadPatternPlayer* self);
+void StartPadPatternFromTable(PadPatternPlayer* self, s32 index, f32 duration);
+void StartPadPattern(PadPatternPlayer* self, PadPattern* pattern, f32 duration);
+void SetPadPatternState(PadPatternPlayer* self, s32 state);
+void StopPadPatternOutput(PadPatternPlayer* self);
+void InitVibrationSetting(void);
+void ApplyVibrationSetting(GameProgress* progress);
+s32 IsVibrationEnabled(GameProgress* progress);
+void ToggleVibration(GameProgress* progress);
+
+extern PadPattern g_padPatterns[];
+extern s32 g_vibrationSetting;
 
 #endif

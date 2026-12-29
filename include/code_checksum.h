@@ -17,4 +17,8 @@ struct CodeChecksum : PlacedObject {
 
 typedef char check_CodeChecksum[sizeof(CodeChecksum) == 0x6E0 ? 1 : -1];
 
+void InitCodeChecksum(CodeChecksum* self);
+void UpdateCodeChecksum(CodeChecksum* self, f32 dt);
+extern s32 g_checksumMismatch[4];
+
 #endif

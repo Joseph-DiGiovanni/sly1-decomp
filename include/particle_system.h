@@ -6,7 +6,19 @@
 #include "placed_object.h"
 #include "shapes.h"
 #include "velocity_step.h"
+#include "u128.h"
 
+struct BaseObject;
+struct Camera;
+struct DeferredRequest;
+struct FadedTransform;
+struct Mat4A;
+struct ParticleChunk;
+struct ParticleLook;
+struct Quadratic16;
+struct SpawnSettings;
+struct Vec4;
+struct World;
 struct EffectSpawner;   // effect_spawner.h
 struct Material;        // material.h
 
@@ -68,5 +80,28 @@ struct ParticleSystem : PlacedObject {
 };
 
 typedef char check_ParticleSystem[sizeof(ParticleSystem) == 0x640 ? 1 : -1];
+
+void BuildParticleStatePacket(s32 subtracted, u8** outPacket);
+void InitParticleStatePackets(void);
+ParticleChunk* AcquireParticleChunk(ParticleSystem* self);
+void DetachParticleChunk(ParticleChunk* chunk);
+ParticleSystem* AcquireParticleSystem(World* world);
+void InitParticleSystem(ParticleSystem* self);
+void RegisterParticleSystem(ParticleSystem* self);
+void UnregisterParticleSystem(ParticleSystem* self);
+void SetParticleMaterial(ParticleSystem* self, s32 key);
+void BuildParticleTextureFrames(ParticleSystem* self);
+void SetParticleSystemLook(ParticleSystem* self, SpawnSettings* settings);
+void UpdateParticleSystem(ParticleSystem* self, f32 dt);
+void AddParticleSystemListener(ParticleSystem* self, BaseObject* listener);
+s32 StepParticlesVu0(const Mat4A* stepMatrix, u128 timeStep, Vec4* pos, Vec4* vel, ParticleLook* looks, s32 count,
+                     s32 spriteKind, Quadratic16& lo, Quadratic16& hi);
+void StepMovingParticles(ParticleSystem* self, f32 dt);
+void MoveParticleSystem(ParticleSystem* self, f32 dt);
+void QueueParticleSystemDraw(ParticleSystem* self, Camera* camera, FadedTransform* transform);
+void DrawParticleSystem(DeferredRequest* request);
+void RebuildParticleTexturesInAreas(s32 areaMask);
+extern u8* g_blendedParticleStatePacket;
+extern u8* g_additiveParticleStatePacket;
 
 #endif

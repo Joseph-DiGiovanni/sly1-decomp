@@ -8,16 +8,15 @@
 #include "base_object.h"
 #include "shapes.h"
 #include "property_descriptor.h"
-#include "functions/matrix.h"
-#include "functions/object_class.h"
-#include "functions/script_memory.h"
+#include "matrix.h"
+#include "object_class.h"
+#include "script_memory.h"
 #include "script_list.h"
 #include "script_collector.h"
 #include "varargs.h"
-#include "functions/memory_set.h"
-#include "functions/object_properties.h"
-#include "functions/property_registry.h"
-#include "functions/script_value.h"
+#include "memory_set.h"
+#include "object_properties.h"
+#include "property_registry.h"
 
 // The case labels of the ScriptArgKinds that are read and written as an int.
 #define CASE_INT_ARG_KINDS \

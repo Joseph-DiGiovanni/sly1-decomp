@@ -10,15 +10,15 @@
 #include "placed_object.h"
 #include "level_data_ids.h"
 #include "vu0.h"
-#include "functions/blend_animation.h"
-#include "functions/heap.h"
-#include "functions/vector_math.h"
-#include "functions/world.h"
-#include "functions/collider_span.h"
-#include "functions/animation.h"
+#include "blend_animation.h"
+#include "heap.h"
+#include "vector_math.h"
+#include "world.h"
+#include "collider_span.h"
+#include "animation.h"
 #include "scalar_math.h"
 #include "varargs.h"
-#include "functions/player_blend.h"
+#include "player_blend.h"
 
 // The markers that start the two phases of a foot's cycle (FootPhase).
 s32 g_leftFootStepMarkers[] = {GAIT_MARKER_LEFT_FOOT_DOWN, GAIT_MARKER_LEFT_FOOT_UP};

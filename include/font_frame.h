@@ -6,7 +6,7 @@
 
 #include "common.h"
 #include "shapes.h"
-#include "functions/memory_set.h"
+#include "memory_set.h"
 
 struct Font;
 

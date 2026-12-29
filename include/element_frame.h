@@ -9,8 +9,8 @@
 #include "gs_color.h"
 #include "layout_builder.h"
 #include "screen_element.h"
-#include "functions/font.h"
-#include "functions/render_frame.h"
+#include "font.h"
+#include "render_frame.h"
 
 // Gives an element a frame style, and the style its font (SCREEN_ELEMENT_FRAME_FONT). The caller first tests for the font.
 static inline void SetElementFrame(ScreenElement* self, FrameStyle* style)

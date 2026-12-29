@@ -8,6 +8,10 @@
 #include "placed_object.h"
 #include "ramp_profile.h"
 
+struct BufferedStream;
+struct Camera;
+struct FadedTransform;
+struct Vec4;
 struct FaceTreePlane;   // collider.h
 struct FaceTreeNode;    // collider.h
 
@@ -23,5 +27,11 @@ struct FlashlightBeam : PlacedObject {
 };
 
 typedef char check_FlashlightBeam[sizeof(FlashlightBeam) == 0x300 ? 1 : -1];
+
+void InitFlashlightBeam(FlashlightBeam* self);
+void LoadFlashlightBeam(FlashlightBeam* self, BufferedStream* stream);
+void UpdateFlashlightBeam(FlashlightBeam* self, f32 dt);
+void DrawFlashlightBeam(FlashlightBeam* self, Camera* camera, FadedTransform* transform);
+s32 IsPointInFlashlightBeam(FlashlightBeam* self, const Vec4* point);
 
 #endif

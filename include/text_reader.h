@@ -43,4 +43,10 @@ typedef PalTextReader GameTextReader;
 typedef TextReader GameTextReader;
 #endif
 
+void RewindTextReader(GameTextReader* self);
+void SetTextDefaultColor(GameTextReader* self, GsColor color);
+s32 CountTextChars(GameTextReader* self);
+void TruncateReaderText(GameTextReader* self, s32 count);
+f32 SumTextWidth(GameTextReader* self);
+
 #endif

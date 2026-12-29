@@ -7,7 +7,12 @@
 #define DART_H
 
 #include "collider.h"
+#include "object_link.h"
 
+struct BaseObject;
+struct Collider;
+struct PlacedObject;
+struct Rat;
 struct DartShooter;     // breakable.h
 struct TriggeredEffect; // triggered_effect.h
 struct AnimationPlayer; // pose_source.h
@@ -43,5 +48,39 @@ struct Dart : Collider {
 };
 
 typedef char check_Dart[sizeof(Dart) == 0x590 ? 1 : -1];
+
+void InitDart(Dart* self);
+void RegisterDart(Dart* self);
+void ReturnDartToQueue(Dart* self);
+void CopyDart(Dart* self, Dart* src);
+void LoadDart(Dart* self, BufferedStream* stream);
+void HandleDartNotification(Dart* self, s32 kind, void* arg);
+void StartDart(Dart* self);
+void UpdateDart(Dart* self, f32 dt);
+void SetDartState(Dart* self, s32 state);
+void KnockBackFromDart(PlacedObject* dart, PlacedObject* receiver);
+void UpdateFlyingDart(Dart* self, f32 dt);
+void InitDartShooter(DartShooter* self);
+void HandleDartShooterNotification(DartShooter* self, s32 kind, void* arg);
+void PostLoadDartShooter(DartShooter* self);
+void TargetPlayerWithDartShooter(DartShooter* self);
+void StartDartShooter(DartShooter* self);
+void UpdateDartShooter(DartShooter* self, f32 dt);
+s32 TestDartShooterIgnoresContact(DartShooter* self, Collider* other);
+void BreakDartShooter(DartShooter* self);
+void SetDartShooterKey(DartShooter* self, s32 key);
+void UpdateDartShooterAim(DartShooter* self, s32* key);
+s32 AcquireDart(DartShooter* self);
+void FireHeldDart(DartShooter* self);
+void FreeEarliestStuckDart(DartShooter* self);
+Rat* FindRatInRange(DartShooter* self);
+void AddDartShooterRatId(DartShooter* self, s32 ratId);
+void ClearDartShooterRange(DartShooter* self);
+void NoteObjectInDartShooterRange(DartShooter* self, BaseObject* object);
+
+extern ObjectLink g_dartLinks[1];
+extern f32 g_dartKnockbackSpeed;
+extern f32 g_dartKnockbackLift;
+extern ObjectLink g_dartShooterLinks[3];
 
 #endif

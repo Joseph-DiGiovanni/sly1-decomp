@@ -4,7 +4,7 @@
 #define MOVE_ITEMS_H
 
 #include "common.h"
-#include "functions/memory_move.h"
+#include "memory_move.h"
 
 // Moves count items of an array to another place in it; the two places may overlap.
 template <class T> static inline void MoveItems(T* dst, const T* src, s32 count)

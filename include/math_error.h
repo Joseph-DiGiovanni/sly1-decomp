@@ -6,9 +6,9 @@
 #define MATH_ERROR_H
 
 #include "common.h"
-#include "functions/errno.h"
-#include "functions/error_hook.h"
-#include "functions/error_mode.h"
+#include "errno.h"
+#include "error_hook.h"
+#include "error_mode.h"
 
 /* MathError.kind */
 #define MATH_ERROR_DOMAIN 1      /* an argument the function is not defined for */

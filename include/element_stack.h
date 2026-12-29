@@ -38,4 +38,20 @@ struct ElementStack {
     s32 resumeState;        // the state entered in place of play (such as the title's), or ELEMENT_STACK_NONE
 };
 
+void InitGlobalElementStack(void);
+void InitElementStack(ElementStack* self);
+void ResumeElementStackState(ElementStack* self);
+void UpdateElementStack(ElementStack* self);
+void PushStackElement(ElementStack* self, ScreenElement* element);
+void PopStackElement(ElementStack* self);
+void DrawAllScreenElements(ElementStack* stack);
+void QueueScreenElementDraws(ElementStack* stack);
+void ResetElementStack(ElementStack* self);
+void SetElementStackState(ElementStack* self, s32 state);
+void ApplyStackTimeScale(ElementStack* self, f32 scale);
+s32 AreMenusAndFadeClear(void);
+s32 AreMenusClosed(void);
+s32 IsPortraitWindowDrawAllowed(void);
+s32 AreMenusClosedForPortraits(void);
+
 #endif

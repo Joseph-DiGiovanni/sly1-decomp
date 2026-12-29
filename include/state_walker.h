@@ -11,6 +11,7 @@
 
 #include "common.h"
 
+struct BufferedStream;
 struct StateGraph;
 struct StateEdge;
 struct AnimationPlayer;
@@ -45,7 +46,28 @@ typedef char check_StateWalker[sizeof(StateWalker) == 0x40 ? 1 : -1];
 // The index of no state (nextState, targetState).
 #define STATE_WALKER_STATE_NONE (-1)
 
-#include "functions/state_walker.h"
+void LoadStateGraph(StateGraph* self, BufferedStream* stream);
+void StartStateGraph(StateGraph* self);
+void CreateInitialStateWalker(StateGraph* self);
+StateWalker* CreateStateWalker(StateGraph* self, BaseObject* object, s32 startKey, s32 playFlags);
+StateWalker* FindStateWalkerForObject(StateGraph* self, BaseObject* object);
+s32 FindGraphStateIndex(StateGraph* self, s32 key);
+s32 FindGraphStateIndexOrZero(StateGraph* self, s32 key);
+s32 GetGraphStateKey(StateGraph* self, s32 index);
+void DestroyStateWalker(StateWalker* self);
+void SetStateWalkerTarget(StateWalker* self, s32 key);
+void GetStateWalkerTargetKey(StateWalker* self, s32* out);
+void GetStateWalkerCurrentKey(StateWalker* self, s32* out);
+void GetStateWalkerNextKey(StateWalker* self, s32* out);
+void SetStateWalkerSpeed(StateWalker* self, f32 speed);
+void TeleportStateWalker(StateWalker* self, s32 key);
+void StartNextStateWalkerEdge(StateWalker* self);
+void CommitStateWalkerArrival(StateWalker* self);
+void HandleStateWalkerAnimationEnd(StateWalker* self, s32 kind, AnimationPlayer* player);
+void AdvanceStateWalkerTime(StateWalker* self, f32 dt);
+void CallStateWalkerListeners(StateWalker* self, s32 kind, void* arg);
+void AddStateWalkerListener(StateWalker* self, BaseObject* listener);
+void NotifyStateWalkerChange(StateWalker* self, s32 from, s32 to);
 
 // Sets *out to the key of the state the walker heads for, or of the one it is in when it heads for none.
 static inline void GetStateWalkerDestinationKey(StateWalker* walker, s32* out)

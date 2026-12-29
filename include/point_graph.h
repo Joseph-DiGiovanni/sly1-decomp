@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: CC0-1.0
+// The functions and globals of point_graph.cpp.
+#ifndef POINT_GRAPH_H
+#define POINT_GRAPH_H
+
+#include "common.h"
+
+struct BufferedStream;
+struct ColliderSpan;
+struct GraphPoint;
+struct GraphTri;
+struct PlaneNode;
+struct PointGraph;
+struct PointGraphObject;
+struct Vec4;
+
+PlaneNode* GetChildNode(sptr child);
+GraphTri* GetChildTriangle(sptr child);
+GraphTri* FindPointGraphTriangle(PlaneNode* node, Vec4* point);
+GraphTri* FindPointGraphTriangleNear(PlaneNode* node, Vec4* point);
+s32 ClassifyPlaneSide(f32 height);
+s32 CollectSegmentSpansInPlaneTree(PlaneNode* root, Vec4* a, Vec4* b, s32 max, ColliderSpan* spans);
+s32 IsPointPathShortcutBlocked(PlaneNode* tree, Vec4* from, Vec4* to);
+s32 GetGraphPointIndex(PointGraph* graph, GraphPoint* point);
+void SearchPointGraph(PointGraph* graph, GraphPoint* from, GraphPoint* goal, s32 maxPath, s32* outCount,
+                      GraphPoint** outPath);
+void SimplifyPointPath(PlaneNode* tree, s32* pathLength, GraphPoint** path);
+s32 FindPointGraphPath(PointGraph* graph, Vec4* start, Vec4* goal, s32 maxOut, Vec4* out);
+void SnapPointToPointGraph(PointGraph* self, Vec4* p, Vec4* out);
+void LoadPointGraph(PointGraphObject* self, BufferedStream* stream);
+void MeasurePointGraphLinks(PointGraph* graph);
+s32 FindPointGraphObjectPath(PointGraphObject* self, Vec4* start, Vec4* goal, s32 maxOut, Vec4* out);
+void SnapPointToPointGraphObject(PointGraphObject* self, Vec4* p, Vec4* out);
+s32 CollectPointGraphObjectSpans(PointGraphObject* self, Vec4* from, Vec4* to, s32 max, ColliderSpan* out);
+void FitStepToPointGraph(PointGraphObject* self, f32 scale, Vec4* pos, Vec4* step);
+void PickRandomPointOnPointGraph(PointGraphObject* self, Vec4* out);
+extern f32 g_turnAngleSearchOrder[];
+
+#endif

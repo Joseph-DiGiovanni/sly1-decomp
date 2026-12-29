@@ -2,7 +2,7 @@
 /* A float with the sign of another (copysignf). */
 #include "common.h"
 #include "float_bits.h"
-#include "functions/copy_sign.h"
+#include "copy_sign.h"
 
 /* The magnitude of x with the sign of y. */
 f32 CopySign(f32 x, f32 y)

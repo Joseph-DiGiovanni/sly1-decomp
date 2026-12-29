@@ -9,9 +9,9 @@
 #include "button_code.h"
 #include "controllable.h"
 #include "hit_kind.h"
-#include "functions/explosive_hat.h"
-#include "functions/pad_input.h"
-#include "functions/world_builtins.h"
+#include "explosive_hat.h"
+#include "pad_input.h"
+#include "world_builtins.h"
 
 struct Player;
 

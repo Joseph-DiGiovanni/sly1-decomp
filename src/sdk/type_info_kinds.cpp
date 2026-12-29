@@ -4,8 +4,8 @@
 #include "common.h"
 #include "new.h"
 #include "typeinfo.h"
-#include "functions/string_compare.h"
-#include "functions/type_info_kinds.h"
+#include "string_compare.h"
+#include "type_info_kinds.h"
 
 class __pointer_type_info : public type_info {
 public:

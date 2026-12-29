@@ -5,9 +5,9 @@
 #include "heading_direction.h"
 #include "chicken_hunt.h"
 #include "world.h"
-#include "functions/agent.h"
-#include "functions/object_list.h"
-#include "functions/math_helpers.h"
+#include "agent.h"
+#include "object_list.h"
+#include "math_helpers.h"
 
 // The number of the next chicken to start, set back to 0 as one is set up.
 static s32 g_chickenCounter;

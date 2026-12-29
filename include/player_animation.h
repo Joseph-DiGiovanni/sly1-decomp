@@ -6,8 +6,8 @@
 #include "common.h"
 #include "animation.h"
 #include "player.h"
-#include "functions/character.h"
-#include "functions/math_helpers.h"
+#include "character.h"
+#include "math_helpers.h"
 
 // Returns how far through its clip the animation of the player's state is, 0 to 1, read g_phaseTimeOffset ahead.
 inline f32 GetStateAnimationPhase(Player* self)

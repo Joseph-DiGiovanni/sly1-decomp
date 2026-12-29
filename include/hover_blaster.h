@@ -4,7 +4,17 @@
 #define HOVER_BLASTER_H
 
 #include "character.h"
+#include "object_link.h"
+#include "quadratic_curve.h"
+#include "value_range.h"
 
+struct BodyContact;
+struct Camera;
+struct FadedTransform;
+struct HitRequest;
+struct ObjectNotice;
+struct PadRecord;
+struct Player;
 struct StateGraph;  // state_graph.h
 struct StateWalker; // state_walker.h
 
@@ -39,5 +49,51 @@ struct HoverBlaster : Character {
 };
 
 typedef char check_HoverBlaster[sizeof(HoverBlaster) == 0x760 ? 1 : -1];
+
+void InitHoverBlaster(HoverBlaster* self);
+void StartHoverBlaster(HoverBlaster* self);
+void UpdateHoverBlaster(HoverBlaster* self, f32 dt);
+void AlignHoverBlasterToMotion(HoverBlaster* self);
+void FinishHoverBlasterHit(HoverBlaster* self);
+void ControlHoverBlaster(HoverBlaster* self, PadRecord* pad, f32 dt);
+void HandleHoverBlasterActivation(HoverBlaster* self, s32 active);
+void DrawHoverBlasterTree(HoverBlaster* self, Camera* camera, FadedTransform* transform);
+void ApplyHoverBlasterPendingImpulse(HoverBlaster* self, s32 parentMoved);
+s32 IsHoverBlasterImmuneToHit(HoverBlaster* self, s32 kind);
+void ThrowPlayerFromHoverBlaster(HoverBlaster* self, Player* player);
+s32 ApplyHitToHoverBlaster(HoverBlaster* self, HitRequest* request);
+void CollectHoverBlasterContacts(HoverBlaster* self);
+void ComputeHoverBlasterContactMaterial(HoverBlaster* self, BodyContact* contact, s32 end);
+void HandleHoverBlasterNotification(HoverBlaster* self, s32 kind, ObjectNotice* notice);
+s32 GetHoverBlasterHitPhase(HoverBlaster* self);
+void SetHoverBlasterState(HoverBlaster* self, s32 state);
+
+extern PaddedQuadratic g_hoverBlasterHeadingWeightCurve;
+extern ObjectLink g_hoverBlasterLinks[];
+extern PaddedQuadratic g_hoverBlasterHitRecoveryCurve;
+extern f32 g_hoverBlasterPositionSpringScale;
+extern f32 g_hoverBlasterRotationSpringScale;
+extern PaddedQuadratic g_hoverBlasterStickSpeedCurve;
+extern ValueRange g_hoverBlasterStickSpeedRange;
+extern PaddedQuadratic g_hoverBlasterLeanCurve;
+extern f32 g_hoverBlasterLeanAngle;
+extern PaddedQuadratic g_hoverBlasterRiderLeanCurve;
+extern f32 g_hoverBlasterRiderLeanAngle;
+extern PaddedQuadratic g_hoverBlasterSpeedSwayCurve;
+extern PaddedQuadratic g_hoverBlasterStickSwayCurve;
+extern f32 g_hoverBlasterSpeedSway;
+extern f32 g_hoverBlasterStickSway;
+extern PaddedQuadratic g_hoverBlasterHitFadeCurve;
+extern PaddedQuadratic g_hoverBlasterHitPulseCurve;
+extern f32 g_hoverBlasterRiderImpulseScale;
+extern f32 g_hoverBlasterLaunchSpeed;
+extern f32 g_hoverBlasterLaunchLift;
+extern f32 g_hoverBlasterPushSpeedWithCharm;
+extern f32 g_hoverBlasterPushSpeed;
+extern f32 g_hoverBlasterRiderPushSpeed;
+extern f32 g_hoverBlasterRiderPushLift;
+extern f32 g_hoverBlasterRiderSpinSpeed;
+extern f32 g_hoverBlasterGripScale;
+extern PaddedQuadratic g_hoverBlasterGripCurve;
 
 #endif

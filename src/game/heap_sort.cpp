@@ -2,7 +2,7 @@
 // Heap sort of a table of records, by an order the caller gives (HeapSortRecords).
 #include "common.h"
 #include "sort_compare_fn.h"
-#include "functions/heap_sort.h"
+#include "heap_sort.h"
 
 // Swaps two records of a table of records of stride bytes (a multiple of 4).
 void SwapSortRecords(u8* base, s32 stride, s32 rowA, s32 rowB)

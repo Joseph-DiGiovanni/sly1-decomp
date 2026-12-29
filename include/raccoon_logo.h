@@ -50,4 +50,13 @@ struct RaccoonLogo : BaseObject {
 typedef char check_RaccoonLogo[sizeof(RaccoonLogo) == 0xA0 ? 1 : -1];
 typedef char check_LogoTriangleList[sizeof(LogoTriangleList) == 0x0C ? 1 : -1];
 
+void InitRaccoonLogo(RaccoonLogo* self);
+void LoadRaccoonLogo(RaccoonLogo* self, BufferedStream* reader);
+void DrawRaccoonLogo(RaccoonLogo* self, f32 screenX, f32 screenY, f32 scale, f32 alpha);
+void DrawRaccoonLogoWipe(RaccoonLogo* self, f32 progress);
+
+extern GsColor g_logoGray;
+extern GsColor g_logoBlue;
+extern RaccoonLogo* g_raccoonLogo;
+
 #endif

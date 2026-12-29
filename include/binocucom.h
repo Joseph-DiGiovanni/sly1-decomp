@@ -6,7 +6,18 @@
 
 #include "gs_color.h"
 #include "screen_element.h"
+#include "game_char.h"
+#include "font_frame.h"
+#include "placed_object.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
 
+struct GifWriter;
+struct MarkerCandidate;
+struct NotchedEdge;
+struct PadRecord;
+struct PaddedQuadratic;
+struct Vec4;
 struct Collider;     // collider.h
 struct Effect;       // effect.h
 struct PlacedObject; // placed_object.h
@@ -127,5 +138,77 @@ typedef char check_BinocucomScreen[sizeof(BinocucomScreen) == 0x458 ? 1 : -1];
 // The two blues of the Binocucom, which the portrait windows use too.
 extern GsColor g_binocucomBlueColor;
 extern GsColor g_binocucomDarkBlueColor;
+
+void InitNotchedEdge(NotchedEdge* edge, const PaddedQuadratic* parabola, f32 notchWidth, f32 notchDepth, s32 steps);
+f32 EvaluateNotchedEdge(const NotchedEdge* edge, s32 step);
+void InitBinocucomScreen(BinocucomScreen* self, s32 index);
+void ClearBinocucomScreen(BinocucomScreen* self);
+void SetupBinocucomScreen(BinocucomScreen* self);
+void DrawBinocucomCompass(BinocucomScreen* self, GifWriter* gs);
+void DrawBinocucomZoomGaugeAndStickHints(BinocucomScreen* self, GifWriter* gs);
+void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs);
+void DrawBinocucomRim(BinocucomScreen* self, GifWriter* gs);
+s32 CompareObjectsFarthestFirst(const void* first, const void* second);
+void DrawBinocucomLabels(BinocucomScreen* self, GifWriter* gs);
+void DrawBinocucomRewardOverlays(BinocucomScreen* self, GifWriter* gs);
+void SetBinocucomScreenMode(BinocucomScreen* self, s32 mode);
+void SetBinocucomState(BinocucomScreen* self, s32 state);
+s32 CompareMarkerCandidates(MarkerCandidate* a, MarkerCandidate* b);
+s32 CompareClueBottleCandidates(MarkerCandidate* a, MarkerCandidate* b);
+void GetMarkerTargetPosition(PlacedObject* target, Vec4* position, f32* radius);
+s32 GetMarkerEffectPoints(void* source, s32 maxPoints, void* points);
+void SetBinocucomMarkersOn(BinocucomScreen* self, s32 markersOn, s32 removeNow);
+void UpdateBinocucomMarkers(BinocucomScreen* self, PadRecord* pad);
+void HandleBinocucomInput(BinocucomScreen* self, PadRecord* pad);
+void SetBinocucomScreenOpen(BinocucomScreen* self, s32 open);
+void ResetBinocucomScreen(BinocucomScreen* self);
+void SetBinocucomText(BinocucomScreen* self, const GameChar* text);
+s32 IsBinocucomTextTyped(BinocucomScreen* self);
+void SetBinocucomSubject(BinocucomScreen* self, PlacedObject* subject);
+void SetBinocucomTargetZoomPercent(BinocucomScreen* self, f32 percent);
+f32 GetBinocucomSlideInTime(BinocucomScreen* self);
+f32 GetBinocucomSlideOutTime(BinocucomScreen* self);
+void DrawBinocucomScreen(BinocucomScreen* self);
+void GetBinocucomReticleCenter(BinocucomScreen* self, f32* x, f32* y);
+void StartBinocucomScreen(BinocucomScreen* self);
+void EndBinocucomScreen(BinocucomScreen* self);
+
+extern s32 g_binocucomStickHintOffset;
+extern PaddedQuadratic g_binocucomTopEdgeParabola;
+extern PaddedQuadratic g_binocucomBottomEdgeParabola;
+extern PaddedQuadratic g_binocucomReticleParabola;
+extern GsColor g_binocucomMaskColor;
+extern GsColor g_binocucomReticleOrange;
+extern GsColor g_binocucomReticleDarkRed;
+extern GsColor g_binocucomReticleYellow;
+extern GsColor g_binocucomReticleDarkYellow;
+extern GsColor g_binocucomReticleWhite;
+extern GsColor g_binocucomReticleLightGray;
+extern GsColor g_binocucomGreen;
+extern s32 g_binocucomMarkerRewardMasks[];
+#ifdef VERSION_EU
+extern s32 g_binocucomCompassPoints[];
+#else
+extern const char* g_binocucomCompassPoints[];
+#endif
+extern BuiltFrameStyle g_binocucomTextBoxStyle;
+extern BuiltFrameStyle g_binocucomLabelStyle;
+extern f32 g_binocucomLabelFocusedScale;
+extern f32 g_binocucomLabelUnfocusedScale;
+extern Vec4 g_binocucomLabelFocusPoint;
+extern PaddedQuadratic g_binocucomLabelAlphaCurve;
+extern RampProfileHead g_binocucomLabelAlphaRamp;
+extern f32 g_binocucomLabelUnfocusedAlpha;
+extern RampProfileHead g_binocucomLabelScaleRamp;
+extern f32 g_binocucomLabelWidth;
+extern f32 g_binocucomLabelOffsetX;
+extern f32 g_binocucomLabelOffsetY;
+extern f32 g_binocucomLabelLeaderOffsetX;
+extern f32 g_binocucomLabelLeaderOffsetY;
+extern f32 g_binocucomArrowCornersX[BINOCUCOM_ARROW_COUNT][4];
+extern f32 g_binocucomArrowCornersY[BINOCUCOM_ARROW_COUNT][4];
+extern f32 g_binocucomArrowPulseRate;
+extern RampProfileHead g_binocucomArrowGlowRamp;
+extern f32 g_binocucomMarkerInterval;
 
 #endif

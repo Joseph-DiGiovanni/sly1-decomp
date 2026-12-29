@@ -7,6 +7,9 @@
 #include "collider.h"
 #include "point_object.h"
 
+struct BodyContact;
+struct Collider;
+
 struct TeleportVolume : Collider {
     s32 ignoresListed;      // 1: the objects of the lists pass through it; 0: only they are moved
     ObjectIdList objectIds;
@@ -31,5 +34,14 @@ enum TeleportVolumeMode {
     TELEPORT_TO_POSITION = 1,  // where its only child was at the start
     TELEPORT_TO_POINT_OBJECT = 2, // at the point object destinationId names
 };
+
+void InitTeleportVolume(TeleportVolume* self);
+void CopyTeleportVolume(TeleportVolume* self, TeleportVolume* src);
+void StartTeleportVolume(TeleportVolume* self);
+void UpdateTeleportVolume(TeleportVolume* self, f32 dt);
+s32 TestTeleportVolumeIgnoresContact(TeleportVolume* self, Collider* other);
+void HandleTeleportVolumeContact(TeleportVolume* self, BodyContact* contact, s32 end);
+void AddTeleportVolumeObjectId(TeleportVolume* self, s32 id);
+void AddTeleportVolumeClassId(TeleportVolume* self, s32 classId);
 
 #endif

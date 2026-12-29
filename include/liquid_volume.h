@@ -10,6 +10,14 @@
 #include "collider.h"
 #include "contact_hazard.h"
 
+struct BodyContact;
+struct Collider;
+struct ColliderAttachment;
+struct HazardReturnPoints;
+struct HitRequest;
+struct Vec4;
+struct World;
+
 struct LiquidVolume : Collider {
     ColliderAttachment* floaters; // the colliders in it, linked by ColliderAttachment::nextOwn
     ObjectSet group;        // what the world updates together (RegisterActivationGroup): the volume, then its floaters
@@ -22,5 +30,19 @@ struct LiquidVolume : Collider {
 };
 
 typedef char check_LiquidVolume[sizeof(LiquidVolume) == 0x6B0 ? 1 : -1];
+
+void InitLiquidVolume(LiquidVolume* self);
+void StartLiquidVolume(LiquidVolume* self);
+void GetLiquidFlowAtPoint(LiquidVolume* self, Vec4* point, Vec4* outVelocity, Vec4* outSpin);
+void SettleLiquidFloaters(World* world, ColliderAttachment** head);
+void UpdateLiquidVolume(LiquidVolume* self, f32 dt);
+void ApplyLiquidToFloater(LiquidVolume* self, ColliderAttachment* link, f32 dt);
+void HandleLiquidVolumeNotification(LiquidVolume* self, s32 kind, void* arg);
+void RegisterLiquidVolumeGroup(LiquidVolume* self);
+f32 MeasureLiquidImmersion(LiquidVolume* self, Collider* collider, Vec4* outPoint, Vec4* outNormal);
+void UpdateLiquidVolumeBounds(LiquidVolume* self);
+s32 PrepareLiquidVolumeHit(LiquidVolume* self, BodyContact* contact, HitRequest* hit);
+HazardReturnPoints* GetLiquidVolumeReturnPoints(LiquidVolume* self);
+void ClearLiquidVolumeReturnPoints(LiquidVolume* self);
 
 #endif

@@ -3,9 +3,9 @@
 #include "common.h"
 #include "world.h"
 #include "point_object.h"
-#include "functions/base_object.h"
-#include "functions/object_list.h"
-#include "functions/spire_point.h"
+#include "base_object.h"
+#include "object_list.h"
+#include "spire_point.h"
 #include "math_constants.h"
 
 // Sets up a spire point, which Sly can leap to from any height.

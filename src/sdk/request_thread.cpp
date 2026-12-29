@@ -5,8 +5,8 @@
 #include "system.h"
 #include "semaphore_params.h"
 #include "thread_params.h"
-#include "functions/formatted_output.h"
-#include "functions/request_thread.h"
+#include "formatted_output.h"
+#include "request_thread.h"
 #include "kernel_calls.h"
 #include "link_symbols.h"
 

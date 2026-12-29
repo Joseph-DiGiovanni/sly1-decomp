@@ -28,6 +28,13 @@
 #include "screen_to_gs.h"
 #include "shapes.h"
 #include "text_reader.h"       // TEXT_COLOR_NO_TINT, TEXT_GOLD
+#include "glyph_char.h"
+#include "font_frame.h"
+#include "quadratic_curve.h"
+#include "ramp_profile.h"
+
+struct GsColor;
+struct LevelProgress;
 #ifdef VERSION_EU
 #include "pal_text_lines.h"
 #endif
@@ -416,6 +423,133 @@ struct SavingIconElement : ScreenElement {
 typedef char check_ScreenElement[sizeof(ScreenElement) == 0x570 ? 1 : -1];
 #else
 typedef char check_ScreenElement[sizeof(ScreenElement) == 0x260 ? 1 : -1];
+#endif
+
+void SetupScreenElementText(ScreenElement* self);
+void UpdateScreenElementSlide(ScreenElement* self);
+void SetScreenElementText(ScreenElement* self, const char* text);
+#ifdef VERSION_EU
+void ApplyCounterTextCodes(ScreenElement* self, u8* src);
+#else
+void ApplyCounterTextCodes(ScreenElement* self);
+#endif
+void SetScreenElementScale(ScreenElement* self, f32 scale);
+void DrawScreenElementText(ScreenElement* self);
+f32 GetScreenElementSlideInTime(ScreenElement* self);
+f32 GetScreenElementHoldTime(ScreenElement* self);
+f32 GetScreenElementSlideOutTime(ScreenElement* self);
+void SetScreenElementSlideInTime(ScreenElement* self, f32 seconds);
+void SetScreenElementHoldTime(ScreenElement* self, f32 seconds);
+void SetScreenElementSlideOutTime(ScreenElement* self, f32 seconds);
+void ResetScreenElement(ScreenElement* self);
+void ShowScreenElement(ScreenElement* self);
+void HideScreenElement(ScreenElement* self);
+void SetScreenElementMode(ScreenElement* self, s32 mode);
+s32 AreScreenElementsTogether(ScreenElement* self, ScreenElement* other);
+void SetScreenElementSize(ScreenElement* self, f32 width, f32 height);
+void PlaceScreenElement(ScreenElement* self);
+void PlaceAnchoredScreenElements(ScreenElement* moved);
+void SetScreenElementClock(ScreenElement* self, f32* clock);
+void InitCounterCaption(CounterCaption* self);
+void UpdateCounterCaption(CounterCaption* self);
+void DrawCounterCaption(CounterCaption* self);
+void FormatCounterCaption(CounterCaption* self);
+f32 GetCounterCaptionHoldTime(ScreenElement* self);
+void InitTimerElement(TimerElement* self);
+void UpdateTimerElement(TimerElement* self);
+void DrawTimerElement(TimerElement* self);
+void ShowTimer(TimerElement* self, f32 startTime);
+void SetTimerRate(TimerElement* self, f32 rate);
+void SetTimerLimit(TimerElement* self, f32 limit, TimerElementFn onEnd);
+void StartTimerCounting(TimerElement* self);
+void StopTimer(TimerElement* self);
+void StepTimer(TimerElement* self, f32 dt);
+void SetTimerState(TimerElement* self, s32 state);
+f32 GetChestCountCaptionHoldTime(ScreenElement* self);
+f32 GetMinigameCountCaptionHoldTime(ScreenElement* self);
+f32 GetPiranhaCountCaptionHoldTime(ScreenElement* self);
+void InitBossGauge(BossGauge* self);
+void DecrementBossGauge(BossGauge* self);
+void DrawBossGauge(BossGauge* self);
+void InitFramedCaption(FramedCaption* self);
+void SetFramedCaptionText(FramedCaption* self, const GameChar* text);
+void DrawFramedCaption(FramedCaption* self);
+void InitSlidingCaption(SlidingCaption* self);
+void SetSlidingCaptionText(SlidingCaption* self, const GameChar* text);
+void SetSlidingCaptionMode(SlidingCaption* self, s32 mode);
+s32 IsSlidingCaptionOnScreenWith(SlidingCaption* self, ScreenElement* other);
+void ShowSlidingCaption(SlidingCaption* self);
+void HideSlidingCaption(SlidingCaption* self);
+void DrawSlidingCaption(SlidingCaption* self);
+void InitLocationCaption(LocationCaption* self);
+void SetLocationCaptionText(LocationCaption* self, const GameChar* text);
+void FormatLevelGoalIcons(char* text, const LevelProgress* progress, u32 goals);
+void SetElementTextToLevelId(ScreenElement* self, s32 levelId);
+void SetElementTextToLevel(ScreenElement* self, s32 episode, s32 level);
+void SetEpisodeSummaryText(ScreenElement* self, s32 episode);
+void SetLocationCaptionMode(LocationCaption* self, s32 mode);
+void ShowLocationCaption(LocationCaption* self);
+void HideLocationCaption(LocationCaption* self);
+void DrawLocationCaption(LocationCaption* self);
+void InitReplayPromptElement(ReplayPromptElement* self);
+void UpdateReplayPromptElement(ReplayPromptElement* self);
+void DrawReplayPromptElement(ReplayPromptElement* self);
+void InitLetterboxElement(LetterboxElement* self);
+void SetLetterboxElementMode(LetterboxElement* self, s32 mode);
+void DrawLetterboxElement(LetterboxElement* self);
+void InitTitleElement(TitleElement* self);
+void DrawTitleElement(TitleElement* self);
+void InitTitlePromptElement(TitlePromptElement* self);
+void RebuildTitlePromptText(TitlePromptElement* self);
+void SetTitlePromptElementMode(TitlePromptElement* self, s32 mode);
+void UpdateTitlePromptElement(TitlePromptElement* self);
+void DrawTitlePromptElement(TitlePromptElement* self);
+void DrawLineSegment(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, GsColor color, s32 depthTest);
+void InitBeatGlyphElement(BeatGlyphElement* self);
+void DrawBeatGlyphElement(ScreenElement* self);
+void InitSavingIconElement(SavingIconElement* self);
+void SetSavingIconElementMode(SavingIconElement* self, s32 mode);
+void DrawSavingIconElement(SavingIconElement* self);
+GlyphChar GetSavingIconGlyph(void);
+
+extern ElementPlace g_elementPlaces[SCREEN_ELEMENT_COUNT];
+extern PaddedQuadratic g_slideEaseOutCoefficients;
+extern f32 g_bossGaugeBarX;
+extern f32 g_bossGaugeBarY;
+extern f32 g_bossGaugeBarWidth;
+extern f32 g_bossGaugeBarHeight;
+extern RampProfile g_bossGaugeFillRamp;
+extern BuiltFrameStyle g_framedCaptionStyle;
+extern BuiltFrameStyle g_slidingCaptionStyle;
+extern BuiltFrameStyle g_locationCaptionStyle;
+#ifdef VERSION_EU
+extern s32 g_episodeTitles[];
+#else
+extern const char* g_episodeTitles[];
+#endif
+extern f32 g_titleFontScaleX;
+extern f32 g_titleFontScaleY;
+extern BuiltFrameStyle g_titleStyle;
+extern f32 g_titlePromptFontScaleX;
+extern f32 g_titlePromptFontScaleY;
+#ifdef VERSION_EU
+extern s32 g_titlePromptLines[];
+#else
+extern const char* g_titlePromptLines[];
+#endif
+extern const char* g_noControllerText;
+extern BuiltFrameStyle g_titlePromptStyle;
+extern f32 g_beatGlyphSettleTime;
+extern f32 g_beatGlyphPeakScale;
+extern f32 g_savingIconScale;
+extern const char* g_savingIconGlyphs;
+
+#ifdef VERSION_EU
+void SetScreenElementByteText(ScreenElement* self, const char* text);
+void SetScreenElementWideText(ScreenElement* self, const u16* text);
+void SetElementWideTextToLevel(ScreenElement* self, s32 episode, s32 level);
+void SetEpisodeSummaryWideText(ScreenElement* self, s32 episode);
+void RebuildTitlePromptWideText(TitlePromptElement* self);
 #endif
 
 #endif

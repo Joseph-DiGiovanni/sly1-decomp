@@ -8,7 +8,7 @@
 #include "common.h"
 #include "base_object.h"
 #include "list_iter.h"
-#include "functions/object_list.h"
+#include "object_list.h"
 
 inline void BeginListWalk(ListFrame* it, ObjectList* list)
 {
