@@ -49,13 +49,12 @@ f32 SplitVectorAlongAxis(const Vec4* v, const Vec4* axis, Vec4* along, Vec4* acr
     u128 direction = Vu0::Q(*axis);
     u128 vector = Vu0::Q(*v);
     u128 length = Vu0::Dot(vector, direction);
-    Vu0::Vec part;
-    part = Vu0::MulX(Vu0::Vec::Of(direction), Vu0::Vec::Of(length));
+    Vu0::Vec part = Vu0::Vec::Of(Vu0::MulX(direction, length));
     if (along) {
-        Vu0::Q(*along) = part.q;
+        Vu0::V(*along) = part;
     }
     if (across) {
-        Vu0::Q(*across) = Vu0::Sub(vector, part.q);
+        Vu0::V(*across) = Vu0::Sub(Vu0::Vec::Of(vector), part);
     }
     return Vu0::ToFpuFloat(length);
 }
@@ -189,7 +188,7 @@ void FindClosestPointsOnSegments(const Vec4* p0, const Vec4* p1, const Vec4* q0,
     Vu0::Vec pointQ0 = Vu0::Vec::Of(*q0);
     Vu0::Vec weightQ1 = Vu0::Vec::Scalar(outParams[1]);
     Vu0::Vec pointQ1 = Vu0::Vec::Of(*q1);
-    Vu0::Q(*dir) = Vu0::MulXSum4(pointP0, weightP0, pointP1, weightP1, pointQ0, weightQ0, pointQ1, weightQ1).q;
+    Vu0::V(*dir) = Vu0::MulXSum4(pointP0, weightP0, pointP1, weightP1, pointQ0, weightQ0, pointQ1, weightQ1);
     NormalizeWithLength(*dir, g_unitXVector, dist);
 }
 
