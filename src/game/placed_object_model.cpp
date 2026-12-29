@@ -141,7 +141,6 @@ s32 g_unusedOutlineWord = 1; // unused
 #define OUTLINE_VU_SECOND_LINES_ADDR 0x23
 #define OUTLINE_VU_VERTICES_ADDR 0x2B
 #define OUTLINE_LINE_QWORDS 4
-#define MODEL_ALPHA_HALF 0x40
 
 // StripUnpackHeader::litScale for a strip's greatest, 255.
 #define STRIP_LIT_SCALE_MAX 0x7FA6
@@ -1532,14 +1531,17 @@ struct PartBatchHeader {
 #define PART_LIGHT_CAPACITY 128
 #define PART_PROJECTOR_CAPACITY 16
 
-// The alpha a model's outline is drawn with: at most half, but for full.
+// Half of full alpha, which an outline is held to unless it is opaque.
+#define OUTLINE_ALPHA_LIMIT (GS_ALPHA_ONE / 2)
+
+// Returns the alpha to draw an outline with: at most half, unless it is full.
 static inline u8 LimitOutlineAlpha(u8 a)
 {
-    if (a <= MODEL_ALPHA_HALF) {
+    if (a <= OUTLINE_ALPHA_LIMIT) {
         return a;
     }
     if (a < GS_ALPHA_ONE) {
-        return MODEL_ALPHA_HALF;
+        return OUTLINE_ALPHA_LIMIT;
     }
     return GS_ALPHA_ONE;
 }
