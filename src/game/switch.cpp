@@ -108,8 +108,8 @@ void InitTrigger(Trigger* self)
     self->sequenceId = OBJECT_ID_NONE;
 }
 
-// Loads the trigger of a collider: the clips among the collider's children that neither side lists
-// play on turning on.
+// Loads a collider's trigger. The clips among the collider's children that neither side lists are played when it
+// turns on.
 void LoadTrigger(Trigger* self, Collider* collider)
 {
     ListWalk walk(&collider->children);
@@ -122,8 +122,7 @@ void LoadTrigger(Trigger* self, Collider* collider)
     }
 }
 
-// Starts a trigger: finds the clips of both sides, and turns a persistent one that was on before a
-// reload on again.
+// Starts a trigger: finds the clips of both sides. A persistent one that was on before a reload is turned on again.
 void StartTrigger(Trigger* self)
 {
     self->mode = TRIGGER_MODE_UNSET;
@@ -814,7 +813,8 @@ void LoadTriggerVolume(TriggerVolume* self, BufferedStream* stream)
     }
 }
 
-// Starts a trigger volume, off, and finds the objects it watches; it watches what the player controls when it lists none.
+// Starts a trigger volume, off, and finds the objects it watches. One that lists none watches whatever the player
+// controls.
 void StartTriggerVolume(TriggerVolume* self)
 {
     StartPlacedObject(self);

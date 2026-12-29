@@ -2,8 +2,8 @@
 // Switch: a collider that turns on and off by its kind (SwitchKind) and drives other
 // objects through its trigger: a door opens, a guard's walker changes state, a scene starts.
 //
-// Trigger, which the trigger volume (trigger_volume.h) holds too, is the on and off state and what
-// each change of it does.
+// Trigger is the on and off state, with what turning on and off does. The trigger volume (trigger_volume.h) has one
+// too.
 #ifndef SWITCH_H
 #define SWITCH_H
 
