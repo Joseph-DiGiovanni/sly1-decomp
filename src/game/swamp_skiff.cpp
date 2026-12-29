@@ -696,10 +696,10 @@ s32 ChoosePiranhaState(Piranha* self)
 // point of the lake to another.
 void UpdatePiranhaGoal(Piranha* self, s32 onEntry)
 {
-    Vec4 step;
     switch (self->state) {
     case AGENT_STATE_CHASE:
     case AGENT_STATE_FACE_TARGET: {
+        Vec4 step;
         Vec4 goal;
         Vu0::Q(step) = Vu0::Sub(Vu0::Q(self->worldPos), Vu0::Q(GetActiveControllable()->worldPos));
         step.z = 0.0f;
@@ -710,22 +710,22 @@ void UpdatePiranhaGoal(Piranha* self, s32 onEntry)
         break;
     }
     case AGENT_STATE_RETURN:
-        if (onEntry == 0) {
-            break;
+        if (onEntry) {
+            Vec4 point;
+            s32 farEnough;
+            do {
+                PickRandomPointOnPointGraph(self->pathGraph, &point);
+                farEnough = Vu0::DistanceXY(point, self->worldPos) > g_piranhaWanderMinDistance;
+            } while (!farEnough);
+            SetAgentGoalPoint(self, &point);
         }
-        s32 farEnough;
-        do {
-            PickRandomPointOnPointGraph(self->pathGraph, &step);
-            farEnough = Vu0::DistanceXY(step, self->worldPos) > g_piranhaWanderMinDistance;
-        } while (!farEnough);
-        SetAgentGoalPoint(self, &step);
         break;
     case PIRANHA_STATE_ENTERING:
-        if (onEntry == 0) {
-            break;
+        if (onEntry) {
+            Vec4 point;
+            SnapPointToPointGraphObject(self->pathGraph, &self->worldPos, &point);
+            SetAgentGoalPoint(self, &point);
         }
-        SnapPointToPointGraphObject(self->pathGraph, &self->worldPos, &step);
-        SetAgentGoalPoint(self, &step);
         break;
     default:
         UpdateAgentGoal(self, onEntry);
