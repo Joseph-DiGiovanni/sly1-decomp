@@ -56,6 +56,12 @@ u8 g_defaultNonIntraQuantizer[] = {
     16, 16, 16, 16, 16, 16, 16, 16,
 };
 
+// The address of memory in the uncached segment.
+static inline u32 UncachedAddress(u32 address)
+{
+    return (address & EE_PHYSICAL_MASK) | EE_UNCACHED;
+}
+
 // Initializes the MPEG library: stops the IPU's DMA channels and resets the IPU.
 void InitMpegLibrary(void)
 {
@@ -166,7 +172,7 @@ s32 DecodeMpegPicture(MpegHandle* self, void* picture, s32 macroblocks)
 {
     MpegDecoder* decoder = self->decoder;
     decoder->convertColors = 1;
-    decoder->outputBuffer = ((u32)picture & EE_PHYSICAL_MASK) | EE_UNCACHED;
+    decoder->outputBuffer = UncachedAddress((u32)picture);
     decoder->outputMacroblocks = macroblocks;
     decoder->outputHeight = 0;
     decoder->outputWidth = 0;
@@ -640,24 +646,16 @@ void SetUpPictureBufferAddresses(u32* frame0, u32* frame1, u32* frame2, u32* top
                                  u32* topField2, u32* bottomField0, u32* bottomField1, u32* bottomField2,
                                  u32 buffer0, u32 buffer1, u32 buffer2, s32 width, s32 height)
 {
-    u32 mask = EE_PHYSICAL_MASK;
-    u32 bits = EE_UNCACHED;
+    *frame0 = UncachedAddress(buffer0);
+    *frame1 = UncachedAddress(buffer1);
+    *frame2 = UncachedAddress(buffer2);
+    *topField0 = UncachedAddress(buffer0);
+    *topField1 = UncachedAddress(buffer1);
+    *topField2 = UncachedAddress(buffer2);
     s32 fieldMacroblocks = (width * height) / (2 * 16 * 16);
-    *frame0 = (buffer0 & mask) | bits;
-    *frame1 = (buffer1 & mask) | bits;
-    *frame2 = (buffer2 & mask) | bits;
-    *topField0 = (buffer0 & mask) | bits;
-    *topField1 = (buffer1 & mask) | bits;
-    *topField2 = (buffer2 & mask) | bits;
-    u32 bottom0 = fieldMacroblocks * MPEG_MACROBLOCK_BYTES;
-    bottom0 = ((bottom0 + buffer0) & mask) | bits;
-    u32 bottom1 = fieldMacroblocks * MPEG_MACROBLOCK_BYTES;
-    bottom1 = ((bottom1 + buffer1) & mask) | bits;
-    u32 bottom2 = fieldMacroblocks * MPEG_MACROBLOCK_BYTES;
-    bottom2 = ((bottom2 + buffer2) & mask) | bits;
-    *bottomField0 = bottom0;
-    *bottomField1 = bottom1;
-    *bottomField2 = bottom2;
+    *bottomField0 = UncachedAddress(buffer0 + fieldMacroblocks * MPEG_MACROBLOCK_BYTES);
+    *bottomField1 = UncachedAddress(buffer1 + fieldMacroblocks * MPEG_MACROBLOCK_BYTES);
+    *bottomField2 = UncachedAddress(buffer2 + fieldMacroblocks * MPEG_MACROBLOCK_BYTES);
 }
 
 // Loads a quantizer matrix into the IPU with the given SETIQ command.
