@@ -609,10 +609,10 @@ ScriptValue StopAnimationPlayerFromScript(AnimationPlayer* obj, s32 count, Scrip
 ScriptValue ApplyAnimationPlayerPoseSourcesFromScript(AnimationPlayer* obj, s32 count, ScriptValue* args)
 {
     ScriptValue result;
-    s32 settle;
+    s32 force;
     s32 kinds[] = { ARG_INT };
-    result = StoreScriptArgumentsVa(1, args, kinds, &settle);
-    ApplyAnimationPlayerPoseSources(obj, settle);
+    result = StoreScriptArgumentsVa(1, args, kinds, &force);
+    ApplyAnimationPlayerPoseSources(obj, force);
     SetScriptValueTag(&result, SCRIPT_TAG_NOTHING);
     return result;
 }
