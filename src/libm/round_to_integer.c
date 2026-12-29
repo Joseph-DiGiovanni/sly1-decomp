@@ -7,7 +7,7 @@
 /* 2^52, and for a negative number -2^52. */
 static const double g_twoTo52[] = { 4503599627370496.0, -4503599627370496.0 };
 
-/* Rounds to the nearest, ties to even, in the current rounding direction. */
+/* Rounds to the nearest integer, and a tie to the even one. */
 double RoundToInteger(double value)
 {
     s32 high, low, exponent, sign;
