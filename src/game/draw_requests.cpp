@@ -260,8 +260,8 @@ void PrepareParticleOutlineGroup(DeferredRequest* marker)
     AddDmaRefTagIfChanged(&g_vifPacketWriter, g_particleOutlineMicroprogram, g_particleOutlineMicroprogramEnd);
 }
 
-// The group drawn at a fixed field of view, whatever the camera's. When a level has a map it also uploads
-// the map's mask image.
+// The group drawn at a fixed field of view, whatever the camera's. When the warp menu has a current page, that page's
+// images are uploaded too.
 void PrepareUnzoomedGroup(DeferredRequest* marker)
 {
     AddDmaRefTagIfChanged(&g_vifPacketWriter, g_meshMicroprogram, g_meshMicroprogramEnd);
@@ -269,9 +269,9 @@ void PrepareUnzoomedGroup(DeferredRequest* marker)
     UploadCameraOncePerFrame();
 
     if (g_warpMenu.current) {
-        void* maskUpload = g_warpPageImageUploads[g_warpMenu.current->episode];
-        if (maskUpload) {
-            VifPacketWriter::Call(&g_vifPacketWriter, maskUpload);
+        void* imageUploads = g_warpPageImageUploads[g_warpMenu.current->episode];
+        if (imageUploads) {
+            VifPacketWriter::Call(&g_vifPacketWriter, imageUploads);
         }
     }
 
