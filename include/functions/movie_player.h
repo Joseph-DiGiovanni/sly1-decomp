@@ -26,7 +26,7 @@ u16* GetMovieTitle(s32 index);
 const char* GetMovieTitle(s32 index);
 #endif
 void QueueMovieByIndex(s32 movie);
-void QueueMovieWithSuccessor(s32 movie, u32 nextMovie);
+void QueueMovieWithSuccessor(s32 movie, s32 nextMovie);
 void RunMovieDisplayThread(void);
 void CreateMovieDisplayThread(void);
 void InitIopRingSink(IopRingSink* self, s32 capacity, s32 iopBase);

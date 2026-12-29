@@ -262,7 +262,7 @@ void QueueMovieByIndex(s32 movie)
 }
 
 // Queues two movies to play one after the other, and unlocks both for the hideout's movie selector.
-void QueueMovieWithSuccessor(s32 movie, u32 nextMovie)
+void QueueMovieWithSuccessor(s32 movie, s32 nextMovie)
 {
     QueueMovieByIndex(movie);
     g_moviePlayer.queuedNext = &g_movieKeys[nextMovie];
