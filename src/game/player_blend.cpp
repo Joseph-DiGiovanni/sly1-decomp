@@ -421,8 +421,9 @@ static inline void MixStrafeVelocity(Player* self, const StrafeClip* clips, s32 
 // Sets headingVelocity by the stick while he strafes, which does not turn him: the motion of the clips of the side the
 // stick points to, each direction by the stick's part along it. While he strafes to one side, a push to the other is
 // meant not to count.
-// Bug: STRAFE_SIDE_MIN_SPEED is a speed, but the caller passes the stick's level (0 to 1), which never reaches it. So a
-// push to the other side does count, and while no side is held the right one's clips are used whichever way it points.
+// Bug: STRAFE_SIDE_MIN_SPEED is a speed, but the caller passes the stick's level (0 to 1), which never reaches it, so
+// the stick never chooses the side here. UpdateStrafeBlendWeights makes up for it: it chooses the side, and gives no
+// weight to a push to the other one.
 void SetStrafeVelocityFromStick(Player* self, const StrafeClip* clips, BlendAnimation* blend, f32 stickHeading,
                                 f32 stickLevel)
 {
