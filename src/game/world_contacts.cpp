@@ -162,7 +162,7 @@ void SortSweepAxes(World* self)
         entry++;
         for (s32 left = self->bodyCount * 2; --left > 0; entry++) {
             f32 bound = *entry->bound;
-            if (highest <= bound) {
+            if (bound >= highest) {
                 highest = bound;
             } else {
                 // Out of order: walk it back past the larger bounds.

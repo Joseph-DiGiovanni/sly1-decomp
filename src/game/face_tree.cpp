@@ -171,7 +171,7 @@ s32 ClassifySphereInFaceTree(FaceTreeNode* node, Vec4* center, f32 radius, FaceT
     s32 answer;
     while (node) {
         distance = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(*center), Vu0::Q(node->face->normal))) - node->face->dist;
-        if (radius < distance) {
+        if (distance > radius) {
             node = node->front;
             continue;
         }
@@ -204,7 +204,7 @@ s32 ClassifySphereInFaceTree(FaceTreeNode* node, Vec4* center, f32 radius, FaceT
         goto done;
     }
     // A leaf: the side of the last plane it is on.
-    answer = radius < distance ? FACE_TREE_OUTSIDE : FACE_TREE_INSIDE;
+    answer = distance > radius ? FACE_TREE_OUTSIDE : FACE_TREE_INSIDE;
 done:
     return answer;
 }

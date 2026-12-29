@@ -289,7 +289,7 @@ void ComputeBlendedDuration(s32 stride, s32 count, void* items, s32 rangeOffset,
     ranges[0].start = WrapModulo(phase, 1.0f) * total;
     for (rangeIndex = 1; rangeIndex < rangeCount; rangeIndex++) {
         ranges[rangeIndex].start = ranges[rangeIndex - 1].start + ranges[rangeIndex - 1].length;
-        if (total <= ranges[rangeIndex].start) {
+        if (ranges[rangeIndex].start >= total) {
             ranges[rangeIndex].start -= total;
         }
     }

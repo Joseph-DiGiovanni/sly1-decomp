@@ -338,7 +338,7 @@ void AddFrictionItemsAndSolve(ActiveSetSolver* self, s32 passFlags, s32 contactC
             // Its part along the surface (the normal component removed)
             Vu0::Q(velocity) = Vu0::PartAcross(Vu0::Q(velocity), Vu0::Q(contact->normal));
             f32 slideSq = Vu0::ToFloat(Vu0::Dot(Vu0::Q(velocity), Vu0::Q(velocity)));
-            if (bestSlideSq < slideSq) {
+            if (slideSq > bestSlideSq) {
                 bestVelocity = velocity;
                 bestSlideSq = slideSq;
                 bestIndex = i;
@@ -376,7 +376,7 @@ void AddFrictionItemsAndSolve(ActiveSetSolver* self, s32 passFlags, s32 contactC
 static inline void AddClampedVector(Vec4* sum, Vec4* v, f32 limitSq, f32 limit)
 {
     f32 lengthSq = Vu0::ToFloat(Vu0::Dot(Vu0::Vec::Of(*v), Vu0::Vec::Of(*v)));
-    if (limitSq < lengthSq) {
+    if (lengthSq > limitSq) {
         Vu0::Vec start = Vu0::Vec::Of(*sum);
         Vu0::Vec scale = Vu0::Vec::Scalar(limit / Fpu::Sqrt(lengthSq));
         Vu0::Set(*sum, Vu0::MulAddX(start, Vu0::Vec::Of(*v), scale));

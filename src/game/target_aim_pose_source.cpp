@@ -68,7 +68,7 @@ void SwitchAimByTargetDistance(TargetAimPoseSource* self, f32 dt)
     if (target) {
         u128 offset = Vu0::Sub(Vu0::Q(owner->worldPos), Vu0::Q(target->worldPos));
         s32 key;
-        if (self->aimRange * self->aimRange < Vu0::ToFpuFloat(Vu0::Dot(offset, offset))) {
+        if (Vu0::ToFpuFloat(Vu0::Dot(offset, offset)) > self->aimRange * self->aimRange) {
             key = self->farKey;
         } else {
             key = self->nearKey;
@@ -102,7 +102,7 @@ void GetAimRotation(TargetAimPoseSource* self, f32 dt, Mat3* rot, Vec4* spin)
     Vu0::Q(pos) = Vu0::Add(Vu0::Rotate(targetRot, Vu0::Q(self->point)), Vu0::Q(pos));
     TransformPointBetweenFrames(NULL, self->owner->parent, &pos, &pos);
     Vu0::Set(toTarget, Vu0::Sub(Vu0::Vec::Of(pos), Vu0::Vec::Of(self->owner->pos)));
-    if (self->aimRange < Vu0::ToFloat(Vu0::Length(Vu0::Vec::Of(toTarget)))) {
+    if (Vu0::ToFloat(Vu0::Length(Vu0::Vec::Of(toTarget))) > self->aimRange) {
         *rot = owner->initialRot;
         return;
     }

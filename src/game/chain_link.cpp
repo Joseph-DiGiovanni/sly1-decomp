@@ -147,7 +147,7 @@ void SimulateChain(ChainLink* self)
             Vu0::Set(segment, Vu0::Sub(Vec::Of(step->pos), Vec::Of(prev->pos)));
             Vu0::Set(relVel, Vu0::Sub(Vec::Of(step->vel), Vec::Of(prev->vel)));
             f32 angle = ComputeAngleBetweenVectors(&segment, &bendFrom, &axis);
-            if (self->maxBend < angle) {
+            if (angle > self->maxBend) {
                 Mat3 unbend;
                 BuildAxisAngleMatrix(&axis, angle - self->maxBend, &unbend);
                 Vu0::Set(segment, Vu0::Rotate(unbend, Vec::Of(segment)));

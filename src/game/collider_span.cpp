@@ -248,7 +248,7 @@ s32 IntersectSegmentWithCylinder(Vec4* a, Vec4* b, Vec4* c, Vec4* d, f32 radius,
     Vu0::Set(normal, Vu0::NormalizeOr(Vu0::Q(normal), Vu0::Q(g_unitZVector)));
     // Lines further apart than the radius miss.
     f32 gap = Vu0::ToFloat(Vu0::Dot(Vu0::Q(offset), Vu0::Q(normal)));
-    if (radius < gap) {
+    if (gap > radius) {
         return 0;
     }
     // The unit direction square to both the normal and a-b.
