@@ -477,9 +477,9 @@ void UpdateVehiclePace(Vehicle* self)
 f32 GetWrappedDifference(f32 loopLength, f32 to, f32 from)
 {
     f32 difference = to - from;
-    if (loopLength * 0.5f < difference) {
+    if (difference > 0.5f * loopLength) {
         difference -= loopLength;
-    } else if (difference < loopLength * -0.5f) {
+    } else if (difference < -0.5f * loopLength) {
         difference += loopLength;
     }
     return difference;
@@ -519,7 +519,7 @@ static inline f32 FindClearSideOffset(Vehicle* self, f32 wanted, s32 spanCount, 
             ValueRange* blocker = &spans[i];
             if (self->sideOffset < best && self->sideOffset < blocker->lo && blocker->lo < best) {
                 best = blocker->lo;
-            } else if (best < self->sideOffset && blocker->hi < self->sideOffset && best < blocker->lo) {
+            } else if (self->sideOffset > best && self->sideOffset > blocker->hi && blocker->lo > best) {
                 best = blocker->hi;
             }
         }

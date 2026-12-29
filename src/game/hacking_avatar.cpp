@@ -472,7 +472,7 @@ void PlaceHackingAvatarItem(HackingAvatar* self, PlacedObject* item)
                     nearest = MinF(Vu0::DistanceXY(point, other->pos), nearest);
                 }
             }
-            if (bestDistance < nearest) {
+            if (nearest > bestDistance) {
                 bestDistance = nearest;
                 best = point;
             }

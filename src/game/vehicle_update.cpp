@@ -154,7 +154,7 @@ static inline void DoVehicleSquareAction(Vehicle* self)
     switch (self->kind) {
     case VEHICLE_KIND_RACE:
         // A nitro, or a refusal sound with none left or too soon after the last.
-        if (self->nitros > 0 && g_nitroCooldown < g_gameClock.time - self->nitroTime) {
+        if (self->nitros > 0 && g_gameClock.time - self->nitroTime > g_nitroCooldown) {
             UseNitro(self);
             StartSoundEffect(SOUND_EFFECT_NITRO_BOOST, NULL, NULL, NULL, 0.0f, 0.0f, 2.0f, -0.25f, 0.0f, NULL, NULL);
         } else {

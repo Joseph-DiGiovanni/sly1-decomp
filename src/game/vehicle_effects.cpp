@@ -240,7 +240,7 @@ void UpdateVehicleMarkers(Vehicle* self, s32 aheadCount)
                 self->currentMarker = marker;
                 if (marker == self->firstMarker) {
                     self->lap++;
-                    if (self->lapCount < self->lap) {
+                    if (self->lap > self->lapCount) {
                         FinishRace(self);
                     }
                 }

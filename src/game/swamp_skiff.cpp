@@ -441,7 +441,7 @@ void ControlSwampSkiff(SwampSkiff* self, PadRecord* pad, f32 dt)
     if (pad->pressed & SWAMP_SKIFF_FIRE_BUTTONS) {
         FireFlamethrower(self);
     }
-    if (self->targetTorch && self->fireTime + g_swampSkiffTorchLightDelay < g_gameClock.time) {
+    if (self->targetTorch && g_gameClock.time > self->fireTime + g_swampSkiffTorchLightDelay) {
         LightTargetTorch(self);
     }
     AimFlamethrower(self);
@@ -832,7 +832,7 @@ s32 CanPiranhaSeeTarget(Piranha* self)
     }
     f32 distance = Vu0::DistanceXY(skiff->worldPos, self->worldPos);
     if (self->skiffNear != 0) {
-        if (g_piranhaLoseSightDistance < distance) {
+        if (distance > g_piranhaLoseSightDistance) {
             self->skiffNear = 0;
         }
     } else if (distance < g_piranhaSightDistance) {
