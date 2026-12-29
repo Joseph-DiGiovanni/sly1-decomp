@@ -48,14 +48,14 @@
 // The pitch of a throw for which the heading record gives neither a pitch nor a speed.
 #define OBJECT_POOL_DEFAULT_PITCH 0.5f
 
-// Makes a launch record an empty one.
+// Empties a launch record.
 static inline void ClearLaunchRecord(ObjectPoolLaunch* launch)
 {
     FillMemory(launch, 0, sizeof(ObjectPoolLaunch));
     launch->rot = g_identityMatrix;
 }
 
-// Makes a target record an empty one: throws reach as far as the target is.
+// Empties a target record: throws reach as far as the target is.
 static inline void ClearTargetRecord(ObjectPoolTarget* target)
 {
     FillMemory(target, 0, sizeof(ObjectPoolTarget));
@@ -81,7 +81,7 @@ void InitObjectPool(ObjectPool* self)
     AppendQueuedCall(self->world, (QueuedCallFn)SpawnObjectPoolCopies, self, 0, 0);
 }
 
-// The pool's unregister method, run as it leaves the world: drops its choice.
+// Drops the pool's choice as the pool leaves the world.
 void UnregisterObjectPool(ObjectPool* self)
 {
     UnregisterObject(self);
@@ -256,7 +256,7 @@ void StartObjectPool(ObjectPool* self)
     }
 }
 
-// Freezing the pool drops its choice.
+// Drops the pool's choice when the pool is frozen.
 void SetObjectPoolFrozen(ObjectPool* self, s32 frozen)
 {
     if (frozen) {
@@ -277,7 +277,7 @@ ObjectPoolEntry* FindObjectPoolEntry(ObjectPool* self, s32 id)
     return NULL;
 }
 
-// Lets objects be chosen from an entry.
+// Allows objects to be chosen from an entry.
 void EnableObjectPoolEntry(ObjectPool* self, s32 id)
 {
     ObjectPoolEntry* entry = FindObjectPoolEntry(self, id);
@@ -286,7 +286,7 @@ void EnableObjectPoolEntry(ObjectPool* self, s32 id)
     }
 }
 
-// Keeps objects from being chosen from an entry.
+// Stops objects from being chosen from an entry.
 void DisableObjectPoolEntry(ObjectPool* self, s32 id)
 {
     ObjectPoolEntry* entry = FindObjectPoolEntry(self, id);
@@ -322,8 +322,8 @@ s32 IsObjectInPool(ObjectPool* self, BaseObject* object)
     return 0;
 }
 
-// Whether an object can be launched: it is not in the level already, it is neither an explosive that cannot be
-// chosen nor a broken object, and no other pool that shares it has chosen it.
+// Whether an object can be launched: it is not in the level already, no other pool that shares it has chosen it, and it
+// is neither an explosive marked as not selectable nor a broken breakable.
 s32 IsPoolObjectFree(ObjectPool* self, Collider* object)
 {
     ObjectPoolShare* share = self->share;
@@ -617,20 +617,20 @@ void ClearObjectPoolChoice(ObjectPool* self)
     }
 }
 
-// Sets the launch record back to an empty one.
+// Empties the pool's launch record.
 void ResetObjectPoolLaunch(ObjectPool* self)
 {
     ClearLaunchRecord(&self->launch);
 }
 
-// Sets the target record back to an empty one.
+// Empties the pool's target record.
 // Bug: unlike InitObjectPool it leaves the lead time limited to 0.
 void ResetObjectPoolTarget(ObjectPool* self)
 {
     ClearTargetRecord(&self->target);
 }
 
-// Sets the heading record back to an empty one.
+// Empties the pool's heading record.
 void ClearObjectPoolHeading(ObjectPool* self)
 {
     FillMemory(&self->heading, 0, sizeof(ObjectPoolHeading));
