@@ -164,7 +164,7 @@ void HandleMzRubyDodgeColliderActivation(MzRubyDodgeCollider* self, s32 active)
         self->boss = boss;
     } else {
         SetStateWalkerTarget(self->walker, MZ_RUBY_DODGE_KEY_IDLE);
-        g_player->pulseFadeDuration = 2.0f;
+        g_player->pulseFadeDuration = CHARM_PULSE_FADE_DURATION;
     }
 }
 
@@ -261,7 +261,7 @@ static inline void SpendCharmOnMissedNote(MzRubyDodgeCollider* self)
     g_player->pulseActive = 1;
     g_player->pulseStartTime = g_player->pulseFadeStart = g_gameClock.time;
     MzRubyTimeline* timeline = self->boss->timeline;
-    g_player->pulseFadeDuration = 2.0f;
+    g_player->pulseFadeDuration = CHARM_PULSE_FADE_DURATION;
     if (timeline) {
         s32 i;
         for (i = timeline->nextEntry; i < timeline->entryCount; i++) {

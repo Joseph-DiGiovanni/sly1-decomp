@@ -489,7 +489,7 @@ void InitPlayer(Player* self)
     self->innerFadeScale = 1.0f;
     self->outerFadeScale = 1.0f;
     self->stunTime = -F32_MAX;
-    self->pulseFadeDuration = 2.0f;
+    self->pulseFadeDuration = CHARM_PULSE_FADE_DURATION;
 }
 
 // Loads Sly from the level and makes him the current player (g_player).

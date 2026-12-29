@@ -186,6 +186,9 @@ enum FootstepGait {
 #define PLAYER_SPLASH_EMITTER_COUNT 8
 #define PLAYER_SAFE_PLACE_CAPACITY 32
 
+// Player::pulseFadeDuration, unless Mz. Ruby's fight sets another.
+#define CHARM_PULSE_FADE_DURATION 2.0f
+
 // How far below Sly's position his feet are.
 #define PLAYER_FOOT_DEPTH 75.0f
 
