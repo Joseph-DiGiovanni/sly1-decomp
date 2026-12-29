@@ -762,8 +762,7 @@ void RunCompletedButtonCode(void)
     }
     ButtonCode* longest = NULL;
     ButtonCode** link = &g_buttonCodes;
-    ButtonCode* code;
-    while ((code = *link)) {
+    while (ButtonCode* code = *link) {
         if (code->drop != 0) {
             *link = code->next;
             code->pos = 0;

@@ -76,14 +76,13 @@ void SolveTransposedLU(s32 n, f32* factor, f32* rhs, f32* x)
 {
     s32 i;
     s32 k;
-    f32 sum;
 
     // U^T y = rhs
     for (i = 0; i < n; i++) {
         if (AT(factor, i, i) == 0.0f) {
             x[i] = 0.0f;
         } else {
-            sum = 0.0f;
+            f32 sum = 0.0f;
             for (k = 0; k < i; k++) {
                 sum += AT(factor, k, i) * x[k];
             }
@@ -94,7 +93,7 @@ void SolveTransposedLU(s32 n, f32* factor, f32* rhs, f32* x)
     // L^T x = y
     for (i = n - 2; i >= 0; i--) {
         if (AT(factor, i, i) != 0.0f) {
-            sum = 0.0f;
+            f32 sum = 0.0f;
             for (k = i + 1; k < n; k++) {
                 sum += AT(factor, k, i) * x[k];
             }

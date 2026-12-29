@@ -120,9 +120,9 @@ void SolveTwoBoneChain(PlacedObject* self)
     Mat3 bend;
     BuildAxisAngleMatrix(&axis, Arccosine(cosine) - angle, &bend);
     Vec4 bent;
-    Vec4 reachVec;
     Vu0::V(bent) = Vu0::Rotate(bend, Vec::Of(lowerSeg));
     lowerSeg = bent;
+    Vec4 reachVec;
     Vu0::V(reachVec) = Vu0::Add(Vec::Of(upperSeg), Vec::Of(bent));
     // Swing the bent chain onto the target and twist it by the record's angle
     Mat3 swing;

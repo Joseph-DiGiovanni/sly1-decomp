@@ -86,11 +86,12 @@ void FlushOutputBuffer(OutputBuffer* self)
     }
     if (self->file < 0) {
         u8* read = self->buf;
-        s32 chunk;
-        for (s32 done = 0; done < self->pending; done += chunk) {
-            chunk = MinInt(self->pending - done, OUTPUT_BUFFER_PRINT_PIECE);
+        s32 done = 0;
+        while (done < self->pending) {
+            s32 chunk = MinInt(self->pending - done, OUTPUT_BUFFER_PRINT_PIECE);
             CopyMemory(piece, read, chunk);
             read += chunk;
+            done += chunk;
             piece[chunk] = 0;
             PrintBuffered("%s", piece);
         }
