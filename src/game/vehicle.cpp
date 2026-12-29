@@ -185,8 +185,8 @@ static inline void StartVehicleSounds(Vehicle* self)
         RandomFloatInRange(-0.1f, 0.1f);
 }
 
-// Finds its parts and its driver, starts its engine and tires sounding and, for the tally contest, listens
-// for what is hit and starts both counts from 0.
+// Finds its parts and its driver and starts the sounds of its engine and tires. For the tally contest it also
+// listens for the computers that break, and starts both counts from 0.
 void StartVehicle(Vehicle* self)
 {
     BaseObject* tallyColliders[16];
@@ -224,7 +224,7 @@ void StartVehicle(Vehicle* self)
     ResetVehicle(self);
 }
 
-// Stores v made unit length in out. Returns its length.
+// Stores v at length 1 in out. Returns the length it had.
 static inline f32 NormalizeInto(Vec4& out, Vec4 v)
 {
     u128 len = Vu0::Length(Vu0::Q(v));
@@ -242,7 +242,7 @@ static inline void TurnVehicleUpright(Vehicle* self, f32 dt)
     }
 }
 
-// Lets the spin of a vehicle in the air die out, the faster the longer ago it was pushed.
+// Damps the spin of a vehicle in the air, more strongly the longer ago it was pushed.
 static inline void DampVehicleSpin(Vehicle* self, f32 dt)
 {
     f32 pushRecovery = (g_gameClock.time - self->pushedTime) / g_pushRecoveryTime;
@@ -293,8 +293,8 @@ static inline f32 GetGripScale(Vehicle* self, f32 boostFraction)
     return scale;
 }
 
-// Adds the particles that a wheel on the ground throws up in dt: the more, the faster the body moves over the ground.
-// motion is the body's velocity at the contact.
+// Adds the particles that a wheel on the ground throws up in dt, more of them the faster the body moves over the
+// ground. motion is the body's velocity at the contact.
 static inline void AccrueTrailParticles(VehicleWheel* wheel, const Vec4& motion, f32 dt)
 {
     u128 side = Vu0::PartAcross(Vu0::Q(motion), Vu0::Q(wheel->contactNormal));
@@ -460,7 +460,8 @@ f32 FindNearestValueOutsideSpans(s32 count, ValueRange* spans, f32 x)
     return best;
 }
 
-// Varies the pace of a rival a little every few seconds, around that of racePace for its progress in the race.
+// Every few seconds gives a rival a new pace to ease to: racePace's for its progress in the race, a little more or
+// less.
 void UpdateVehiclePace(Vehicle* self)
 {
     if (self == GetActiveControllable()) {
@@ -507,16 +508,16 @@ s32 IsVehicleAhead(Vehicle* self, Vehicle* other)
     return GetWrappedDifference(self->pathLength, self->pathDistance, other->pathDistance) > 0.0f;
 }
 
-// Returns the side offset nearest the wanted one that is clear of the spans, as far toward it as the vehicle gets
-// without crossing one. Returns the wanted one when the nearest clear one is off the track.
+// Returns the side offset nearest the wanted one that is clear of the spans. When a span lies between the vehicle and
+// that offset, returns the near end of the span. When the offset is off the track, returns the wanted one.
 // Bug: a vehicle beyond the high end of a span does cross it when the offset nearest the wanted one is its low end.
 static inline f32 FindClearSideOffset(Vehicle* self, f32 wanted, s32 spanCount, ValueRange* spans)
 {
     f32 best = FindNearestValueOutsideSpans(spanCount, spans, wanted);
-    // It stays on this side of a span between where it is and where it wants to be
     if (!IsInsideRange(&g_sideOffsetRange, best)) {
         best = wanted;
     } else {
+        // Stay on this side of a span between here and there
         for (s32 i = 0; i < spanCount; i++) {
             ValueRange* blocker = &spans[i];
             if (self->sideOffset < best && self->sideOffset < blocker->lo && blocker->lo < best) {
@@ -529,8 +530,8 @@ static inline f32 FindClearSideOffset(Vehicle* self, f32 wanted, s32 spanCount, 
     return best;
 }
 
-// Chooses how far to the side of the path the vehicle drives: on the racing line, or as near to it as it gets
-// clear of the vehicles ahead of it, which it counts, without leaving the track.
+// Chooses how far to the side of the path the vehicle drives: on the racing line, or as near to it as it can without
+// leaving the track or running into a vehicle ahead. Also counts the vehicles ahead of it.
 void ChooseVehicleSideOffset(Vehicle* self, s32* aheadCount)
 {
     Vehicle* vehicles[16];
@@ -617,7 +618,7 @@ void AimVehicleAlongPath(Vehicle* self)
     }
 }
 
-// Turns the front wheels toward the target heading, and all of them at the target speed.
+// Steers the front wheels toward the target heading, and spins all four at the target speed.
 void SteerVehicle(Vehicle* self)
 {
     f32 heading = GetRotationHeading(self->rot);

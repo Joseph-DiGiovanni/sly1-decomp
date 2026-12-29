@@ -67,8 +67,9 @@ f32 g_vehicleGripMinSpeed = 800.0f;
 // Eases a wheel that has left the ground back to its rest position.
 RampProfile g_wheelReturnRamp = { 2000.0f, 0.0f, 0.15f, 0.0f };
 
-// Pushes each body the vehicle's bumper touches, once for the first VEHICLE_PUSHED_CAPACITY, and gives the
-// contacts back to the world. A pushed vehicle notes the time, a pushed guard is hurt.
+// Knocks away the bodies the vehicle's bumper touches, and gives the contacts back to the world. The first
+// VEHICLE_PUSHED_CAPACITY are remembered and not pushed again until the next attack. A pushed vehicle notes the time,
+// a pushed guard is hurt.
 void PushVehicleContacts(Vehicle* self)
 {
     if (!self->ramContacts) {
@@ -317,7 +318,8 @@ void UpdateVehicleScreenElements(Vehicle* self)
     }
 }
 
-// Releases the wheels' contacts: those stamped with an older number no longer count.
+// Ends a contact pass for the wheels: those stamped during it touch the ground from now on, and older contacts no
+// longer count.
 void ReleaseVehicleContacts(Vehicle* self)
 {
     self->contactStamp++;
@@ -329,7 +331,8 @@ static inline s32 IsLowerAlong(const Vec4& a, const Vec4& b, const Vec4& axis)
     return Vu0::ToFloat(Vu0::Dot(Vu0::Q(a), Vu0::Q(axis))) < Vu0::ToFloat(Vu0::Dot(Vu0::Q(b), Vu0::Q(axis)));
 }
 
-// Keeps a wheel's contact with the ground, the highest of the contact pass, and the ground's motion there.
+// Notes where a wheel touches the ground and how the ground moves there, unless the contact pass already found a higher
+// point.
 static inline void KeepWheelContact(Vehicle* self, VehicleWheel* wheel, Collider* other, const ColliderSpan& hit)
 {
     if (wheel->contactStamp != self->contactStamp + 1
@@ -361,8 +364,7 @@ static inline void DriveOverObject(Vehicle* self, Collider* other)
 // Collides the vehicle with another collider. On ground (what is fixed, or breaks when struck), each wheel
 // sweeps a segment down its suspension, from its start point to its rest position at the bottom of the wheel,
 // and keeps its highest hit of the contact pass. Anything else meets the bumper.
-void CollideVehicleWithObject(Vehicle* self, Collider* other, s32 nodeCount, FaceTreeNode* nodes,
-                                   FaceTreeNode* cut)
+void CollideVehicleWithObject(Vehicle* self, Collider* other, s32 nodeCount, FaceTreeNode* nodes, FaceTreeNode* cut)
 {
     if (other->treeLocked || (other->desc->flags & CLASS_FLAG_STRIKE_BREAKABLE)) {
         for (u32 i = 0; i < VEHICLE_WHEEL_COUNT; i++) {
@@ -390,8 +392,8 @@ void CollideVehicleWithObject(Vehicle* self, Collider* other, s32 nodeCount, Fac
                 DriveOverObject(self, other);
             }
         }
-    // Anything else meets the bumper: a sphere against its mesh, or mesh against mesh.
     } else if (self->bumper && IsObjectAttached(self->bumper)) {
+        // Anything else meets the bumper: a sphere against its mesh, or mesh against mesh.
         if (other->isSphere) {
             Collider* mesh = self->bumper;
             AddSphereMeshContacts(other, other->sphereRadius, &other->worldPos, mesh, mesh->tree.count,
@@ -552,8 +554,8 @@ void CaptureVehiclePose(Vehicle* self, f32 dt, ColliderPose* pose)
     CaptureColliderPose(self, dt, pose);
 }
 
-// The player gets into the vehicle or leaves it: the race captions then show its nitros, lap and
-// place; left while driven by the pad, it goes idle.
+// When the player gets into the vehicle, points the race captions at its nitros, lap and place. When he leaves it while
+// driving, it goes idle.
 void HandleVehicleActivation(Vehicle* self, s32 active)
 {
     HandleControllableActivation(self, active);
@@ -569,8 +571,8 @@ void HandleVehicleActivation(Vehicle* self, s32 active)
     }
 }
 
-// A tally collider that breaks scores for the first tally when this vehicle broke it, else for the
-// second, until either reaches the goal.
+// Scores a computer that breaks: for the van when this vehicle broke it, else for the fire slugs. Both tallies stop
+// when either reaches the goal.
 void HandleVehicleNotification(Vehicle* self, s32 kind, void* arg)
 {
     HandleControllableNotification(self, kind, arg);
