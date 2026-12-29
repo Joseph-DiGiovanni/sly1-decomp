@@ -3803,7 +3803,7 @@ void SetPlayerState(Player* self, s32 state, s32 subState)
     Animation* stateAnim = NULL;
     f32 animStart = 0.0f;
     f32 animSpeed = 1.0f;
-    s32 animFlags = 1;
+    s32 animFlags = ANIMATION_PLAYER_FOLLOW_CURVES;
     s32 entrySound = SOUND_EFFECT_NONE;
     s32 partLayers = 0;
     StateGraph* walkerGraph = NULL;
