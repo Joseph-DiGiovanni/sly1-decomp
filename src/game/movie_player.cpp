@@ -331,11 +331,11 @@ s32 InitIopRingSinkFromHeader(IopRingSink* self, PalMovieAudioHeader* header)
         self->capacity = MOVIE_IOP_RING_SIZE;
         self->iopBase = OpenIopRing(MOVIE_IOP_RING_SIZE, 0, MOVIE_RING_VOLUME, 0, VOLUME_CHANNEL_VOICE, MOVIE_RING_PCM);
     }
-    if (self->iopBase >= 0) {
-        ResetIopRingSink(self);
-        return 1;
+    if (self->iopBase < 0) {
+        return 0;
     }
-    return 0;
+    ResetIopRingSink(self);
+    return 1;
 }
 #else
 // Sets the sink's capacity and IOP base address, and resets it.
@@ -362,10 +362,7 @@ void ResetIopRingSink(IopRingSink* self)
 // channels' interleaved runs to one block of each channel.
 void SplitMovieAudioChannels(IopRingSink* self, s32 size, u8* data)
 {
-    if (self->format != MOVIE_AUDIO_FORMAT_CHANNEL_BLOCKS) {
-        return;
-    }
-    if (self->channels == 1) {
+    if (self->format != MOVIE_AUDIO_FORMAT_CHANNEL_BLOCKS || self->channels == 1) {
         return;
     }
     PushBackMemoryMark();
@@ -519,7 +516,7 @@ static inline void SyncRingSinkWithIop(IopRingSink* self)
 // at the ring's base, and the IOP is told where they go: a slot of the channel's four.
 s32 WriteIopRingBlockByFormat(IopRingSink* self, s32 size, u8* data)
 {
-    s32 position = self->format != MOVIE_AUDIO_FORMAT_CHANNEL_BLOCKS ? self->writePosition : 0;
+    s32 position = self->format == MOVIE_AUDIO_FORMAT_CHANNEL_BLOCKS ? 0 : self->writePosition;
     CopyToIopAndWait(self->iopBase + position, data, size);
     if (self->format == MOVIE_AUDIO_FORMAT_CHANNEL_BLOCKS) {
         s32 blocks = self->totalWritten / MOVIE_AUDIO_CHANNEL_BLOCK;
