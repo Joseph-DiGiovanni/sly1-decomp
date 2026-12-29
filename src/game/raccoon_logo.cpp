@@ -33,7 +33,7 @@
 // The logo's width on the screen at the wipe's start and at its end.
 #define LOGO_WIPE_START_WIDTH 1280.0f
 #define LOGO_WIPE_END_WIDTH 4.0f
-// How far inside the screen's edges the wipe ends, when it closes on Sly.
+// The least distance from the screen's edges to the point the wipe closes on, when that is Sly.
 #define LOGO_WIPE_MARGIN_X 10.0f
 #define LOGO_WIPE_MARGIN_Y 16.0f
 
