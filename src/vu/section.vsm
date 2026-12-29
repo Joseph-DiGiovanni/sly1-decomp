@@ -1,10 +1,9 @@
 ; SPDX-License-Identifier: CC0-1.0
 ;
-; The .vutext section: the VU microprograms as the EE sends them (docs/VU_MICROCODE.md, "The
-; section"). Two DMA chains the startup initializers send once, with the tag's upper half sent as
-; VIF codes, then two blocks of VIF codes a draw group sends by reference. The programs come from
-; the files included below; tools/vu.py assembles this file and the build links the result,
-; giving the EE's names for the programs the values of these labels.
+; The .vutext section: the VU microprograms as the EE sends them (docs/VU_MICROCODE.md, "The section").
+; Two DMA chains, sent once at startup with the tags' upper halves as VIF codes, then two blocks of VIF
+; codes, which a draw group sends by reference. tools/vu.py assembles this file, with the ones it
+; includes, and gives the EE's names for the programs the values of these labels.
 
 ; What the clipper multiplies clip-space x and y by so that the screen's edges are at -w and w. The clip
 ; space's own edges are those of the GS's drawing range, 4096 pixels across, of which the projection
@@ -18,8 +17,7 @@ SCREEN_SCALE_Y = 18.1
 
 .include "constants.vsm"
 
-; The images. Each part file holds only pairs, labels and constants; the group program is one
-; image of both its parts, part A first.
+; The images. The group program's two parts make one.
 .vu0
 .micro vu0_main, 0
 .include "vu0.vsm"
@@ -39,8 +37,8 @@ SCREEN_SCALE_Y = 18.1
 .include "particle_outline.vsm"
 .endmicro
 
-; The VU1 entries the EE starts with MSCAL or MSCALF. VU0's entries are
-; fixed by the `vcallms` immediates in the C (include/vu0.h) and need no names here.
+; The VU1 entries the EE starts with MSCAL or MSCALF (include/vu_programs.h). VU0's are fixed by the
+; `vcallms` immediates in the C and need no names here.
 .global g_batchTransformProgram, g_batchHeaderCopyProgram, g_texCoordOffsetProgram
 .global g_skinWeightProgram, g_litSkinWeightProgram
 .global g_positionMorphProgram, g_normalMorphProgram, g_normalizeNormalsProgram
@@ -59,8 +57,8 @@ SCREEN_SCALE_Y = 18.1
 .global g_meshMicroprogram, g_meshMicroprogramEnd
 .global g_particleOutlineMicroprogram, g_particleOutlineMicroprogramEnd
 
-; VIF0's chain: upload the VU0 program and start it at 0, then end. Each tag's data and the end
-; tag's VIF half are padded with zeros (VIF NOPs) to a quadword.
+; VIF0's chain: uploads the VU0 program and starts it at 0. Each tag's data and the end tag's VIF half are
+; padded to a quadword with zeros, VIF NOPs.
 g_vu0ProgramChain:
 .dma cnt
 .mpg vu0_main
@@ -80,8 +78,8 @@ g_vu1ProgramChain:
 .align 16
 .enddma
 
-; The blocks a draw sends with a DMA ref tag of whole quadwords from each start: each starts on a
-; quadword, and the zeros after its end are what that rounding sends too.
+; The blocks a draw sends by a DMA ref tag, in whole quadwords from each start. So each starts on a
+; quadword, and the zeros after its end are sent too.
 g_meshMicroprogram:
 .mpg vu1_group
 g_meshMicroprogramEnd:

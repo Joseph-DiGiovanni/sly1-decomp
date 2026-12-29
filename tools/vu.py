@@ -1096,7 +1096,7 @@ def assemble(source, filename="<source>", defines=None):
 
 ENTRIES_VU0 = {0x00: "startup", 0x10: "ParticleStep (StepParticlesVu0)",
                0x60: "point-light test (CollectLightsForSphere)",
-               0x168: "volume-light test (CollectLightsForSphere)"}
+               0x168: "spot-light test (CollectLightsForSphere)"}
 
 # The entries of each image (docs/VU_MICROCODE.md): the EE's MSCAL and vcallms addresses.
 ENTRY_IMAGES = {

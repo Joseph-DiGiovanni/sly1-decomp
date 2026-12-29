@@ -1,9 +1,8 @@
 ; SPDX-License-Identifier: CC0-1.0
 ;
-; The VU1 startup program, a fragment of the image vu1_init (section.vsm wraps it): run once by
-; the startup chain's MSCAL 0. It leaves vf1 = (1, 1, 1, 1), which the group program reads
-; without setting (g_finishLightingProgram) and no program overwrites: every field of vf0 raised
-; to at least vf0.w, which is 1.
+; The VU1 startup program, which section.vsm includes as an image of its own. The startup chain runs it
+; once. It leaves vf1 = (1, 1, 1, 1), the larger of vf0's w, which is 1, and each field of vf0; the group
+; program and the particle and outline program read it, and no program writes it.
 S_vu1Startup:
         maxw.xyzw vf1, vf0, vf0
         nop[e]
