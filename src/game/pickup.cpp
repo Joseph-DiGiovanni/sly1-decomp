@@ -770,9 +770,9 @@ void UpdateCoinPickup(CoinPickup* self, f32 dt)
 // counter and counts when it reaches him. With none free it counts at once.
 void AwardLuckyCharm(World* world)
 {
-    LuckyCharmPickup* charm;
+    Pickup* charm;
     Vec4 launchPoint;
-    if (GatherFreePickups(world, CLASS_LUCKY_CHARM_PICKUP, 1, (Pickup**)&charm) == 0) {
+    if (GatherFreePickups(world, CLASS_LUCKY_CHARM_PICKUP, 1, &charm) == 0) {
         g_saveData->luckyCharms = MinInt(g_saveData->luckyCharms + 1, GetMaxLuckyCharms());
     } else {
         charm->desc->addToParent(charm);
