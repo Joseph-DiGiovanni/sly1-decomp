@@ -526,29 +526,28 @@ void ReadFieldMotionVector(MpegDecoder* self, MpegMotionVector* vectors, s32* du
     }
 }
 
+// Reads the bits that refine a motion code, none for a code of 0.
+static inline s32 ReadMotionResidual(MpegDecoder* self, s32 code, s32 rsize)
+{
+    if (rsize != 0 && code != 0) {
+        return ReadIpuBits(self, rsize);
+    }
+    return 0;
+}
+
 // Reads a motion vector, coded as the difference from the last one, and a dual prime vector's own
 // difference. A field vector of a frame picture (fieldInFrame) counts field lines, half the frame's.
 void ReadMotionVector(MpegDecoder* self, MpegMotionVector* vector, s32* dualPrime, s32 rsizeX, s32 rsizeY,
                       s32 isDualPrime, s32 fieldInFrame, s32 fullPel)
 {
-    s32 residual;
-
     s32 code = DecodeIpuVariableLength(self, IPU_VDEC_MOTION_CODE);
-    if (rsizeX != 0 && code != 0) {
-        residual = ReadIpuBits(self, rsizeX);
-    } else {
-        residual = 0;
-    }
+    s32 residual = ReadMotionResidual(self, code, rsizeX);
     ApplyMotionVectorDelta(&vector->x, rsizeX, code, residual, fullPel);
     if (isDualPrime != 0) {
         dualPrime[0] = DecodeIpuDmvector(self);
     }
     code = DecodeIpuVariableLength(self, IPU_VDEC_MOTION_CODE);
-    if (rsizeY != 0 && code != 0) {
-        residual = ReadIpuBits(self, rsizeY);
-    } else {
-        residual = 0;
-    }
+    residual = ReadMotionResidual(self, code, rsizeY);
     if (fieldInFrame != 0) {
         vector->y >>= 1;
     }
