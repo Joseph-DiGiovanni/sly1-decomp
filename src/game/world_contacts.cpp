@@ -14,8 +14,8 @@
 #include "functions/memory_move.h"
 
 // Sets and clears ContactPairFlag bits of a pair of bodies. A pair that becomes active gets its
-// contact rows; one that no longer is loses them and their contacts, and, if it had any, those of the two
-// bodies that are not fixed wake.
+// contact rows. One that stops being active loses them and their contacts, and if it had any, both bodies
+// wake, unless they are fixed.
 void SetContactPairFlags(World* self, BodyContactTable* a, BodyContactTable* b, u8 set, u8 clear)
 {
     ContactRow* rowA;
@@ -202,8 +202,9 @@ void InvalidateContactState(World* unused, Collider* collider, u32 bits)
 // The world's contact pass, before the bodies are moved (sweep 0) and after (sweep 1, which also
 // sweeps the bodies along their motion). For each awake body that has changed, and each pair it has
 // contact rows for, finds the pair's contacts again when either body has moved, else only works out
-// the velocities at the ones they have. Then the parts of the bodies let go of contacts out of date
-// and collect their new ones, and every body is settled until it changes again.
+// the velocities at the ones they have. Then the parts of the changed bodies drop or remake the contacts
+// their classes add (releaseContacts), and the parts of every body gone over look through its contacts
+// (collectContacts). Every body is then settled until it changes again.
 void UpdateWorldContacts(World* self, s32 sweep)
 {
     Collider* pair[2];
