@@ -221,12 +221,12 @@ void UpdateGaitBlendWeights(Character* self, GaitClip* clips, BlendAnimation* bl
     if (!clips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_FAST)].anim) {
         fastWeight = 0.0f;
     } else {
+        // The weight at which SumGaitVelocities gives his own velocity.
+        f32 slowPlanted = clips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_SLOW)].leftFoot[FOOT_PHASE_PLANTED].length;
+        f32 fastPlanted = clips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_FAST)].leftFoot[FOOT_PHASE_PLANTED].length;
         f32 aboveSlow = self->headingVelocity.x - clips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_SLOW)].velocity.x;
         f32 aboveFast = self->headingVelocity.x - clips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_FAST)].velocity.x;
-        f32 slowPart = clips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_SLOW)].leftFoot[FOOT_PHASE_PLANTED].length * aboveSlow;
-        fastWeight =
-            slowPart / (slowPart - clips[GAIT_CLIP(GAIT_SLOPE_LEVEL, GAIT_SPEED_FAST)].leftFoot[FOOT_PHASE_PLANTED].length
-                        * aboveFast);
+        fastWeight = slowPlanted * aboveSlow / (slowPlanted * aboveSlow - fastPlanted * aboveFast);
         fastWeight = ClampBetween(fastWeight, 0.0f, 1.0f);
     }
     f32 downWeight;
@@ -295,14 +295,14 @@ void SetGaitBlendFromStick(f32 stickHeading, f32 stickLevel, Character* self, Ga
 // Builds the blend of a strafe's clips, standing still at first.
 void CreateStrafeBlend(Character* self, StrafeClip* clips, BlendAnimation** out)
 {
-    Vec4 startPos;
-    Vec4 endPos;
-    Vec4 delta;
     clips[STRAFE_CLIP(STRAFE_STILL, STRAFE_SIDE_RIGHT)].weight = 1.0f;
     for (s32 i = 0; i < STRAFE_CLIP_COUNT; i++) {
         StrafeClip* clip = &clips[i];
         Animation* anim = clip->anim;
         if (anim->rootMotionTrack && anim->rootMotionTrack->pos) {
+            Vec4 startPos;
+            Vec4 endPos;
+            Vec4 delta;
             anim->rootMotionTrack->pos->vt->evaluate(anim->rootMotionTrack->pos, self, 0.0f, 1.0f, 0, &startPos, NULL);
             anim->rootMotionTrack->pos->vt->evaluate(anim->rootMotionTrack->pos, self, anim->length, 1.0f, 0, &endPos, NULL);
             Vu0::Q(delta) = Vu0::Sub(Vu0::Q(endPos), Vu0::Q(startPos));
@@ -371,9 +371,8 @@ void UpdateStrafeBlendWeights(Player* self, StrafeClip* clips, BlendAnimation* b
     Vec4 sum;
     f32 rate = self->stateAnimPlayer->speed;
     if (self->strafeSide == STRAFE_SIDE_NONE) {
-        if (Vu0::ToFloat(Vu0::Dot(Vu0::Q(self->headingVelocity),
-                                  Vu0::Q(clips[STRAFE_CLIP(STRAFE_SIDEWAYS,
-                                                           STRAFE_SIDE_RIGHT)].velocity))) < 0.0f) {
+        StrafeClip* rightClip = &clips[STRAFE_CLIP(STRAFE_SIDEWAYS, STRAFE_SIDE_RIGHT)];
+        if (Vu0::ToFloat(Vu0::Dot(Vu0::Q(self->headingVelocity), Vu0::Q(rightClip->velocity))) < 0.0f) {
             self->strafeSide = STRAFE_SIDE_LEFT;
         } else {
             self->strafeSide = STRAFE_SIDE_RIGHT;
