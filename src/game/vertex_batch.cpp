@@ -109,10 +109,10 @@ void SetVertexBatchMaterial(VertexBatch* batch, Material* material)
     SetVertexColor(batch, GsColor(0xFFFFFFFF));
 }
 
-// Returns the product of two color levels of 0 to 255, rounded: 255 by 255 gives 128 (full).
+// Returns the product of two color levels of 0 to 255 as a GS level, rounded: 255 by 255 gives 128 (full).
 static inline s32 MultiplyColorLevels(s32 a, s32 b)
 {
-    return (a * b + 0x100) / 0x1FE;
+    return (a * b + 256) / (2 * 255);
 }
 
 // Returns the frame a material's animator is at, 0 for a material without one.
