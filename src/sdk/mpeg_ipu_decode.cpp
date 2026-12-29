@@ -1388,12 +1388,11 @@ s32 ContinueColorConversionOutput(s32, void* context)
         transfer->error = 1;
         return 0;
     }
-    s32 last = transfer->total - 1;
-    if (transfer->done < last) {
+    if (transfer->done < transfer->total - 1) {
         START_DMA_FROM_IPU(transfer->addr, IPU_CSC_CHUNK_MACROBLOCKS * MPEG_MACROBLOCK_RGBA32_QWC);
         EE_REGISTER(IPU_CMD) = IPU_COMMAND_CSC | IPU_CSC_CHUNK_MACROBLOCKS;
         transfer->addr = (transfer->addr + IPU_CSC_CHUNK_MACROBLOCKS * MPEG_MACROBLOCK_RGBA32_BYTES) & EE_PHYSICAL_MASK;
-    } else if (transfer->done == last) {
+    } else if (transfer->done == transfer->total - 1) {
         transfer->size -= transfer->done * IPU_CSC_CHUNK_MACROBLOCKS;
         START_DMA_FROM_IPU(transfer->addr, transfer->size * MPEG_MACROBLOCK_RGBA32_QWC);
         EE_REGISTER(IPU_CMD) = transfer->size | IPU_COMMAND_CSC;
@@ -1463,13 +1462,11 @@ void ConvertPictureColors(MpegDecoder* self, MpegPicture* picture)
     if ((EE_REGISTER(IPU_CTRL) & IPU_CTRL_ECD) != 0) {
         EE_REGISTER(IPU_CTRL) = IPU_CTRL_RST;
     }
-    s32 small = macroblocks <= IPU_CSC_CHUNK_MACROBLOCKS;
     WaitIpuIdle();
     SendIpuCommand(self, IPU_COMMAND_BCLR);
-    u32 address = picture->address;
     WaitIpuIdle();
     input.size = macroblocks * MPEG_MACROBLOCK_QWC;
-    input.addr = address & EE_PHYSICAL_MASK;
+    input.addr = picture->address & EE_PHYSICAL_MASK;
     if (input.size > DMA_MAX_QWC) {
         s32 handlerId = AddDmaHandlerWithArgument(DMA_CHANNEL_TO_IPU, ContinueColorConversionInput, 0, &input);
         EE_REGISTER(DMA_STAT) = 1 << DMA_CHANNEL_TO_IPU;
@@ -1477,7 +1474,7 @@ void ConvertPictureColors(MpegDecoder* self, MpegPicture* picture)
         START_DMA_TO_IPU(input.addr, DMA_MAX_QWC);
         input.addr = (input.addr + DMA_MAX_QWC * 16) & EE_PHYSICAL_MASK;
         input.size -= DMA_MAX_QWC;
-        if (small) {
+        if (macroblocks <= IPU_CSC_CHUNK_MACROBLOCKS) {
             ConvertSmallPictureColors(self, self->outputBuffer, macroblocks);
         } else {
             ConvertLargePictureColors(self, self->outputBuffer, macroblocks);
@@ -1487,7 +1484,7 @@ void ConvertPictureColors(MpegDecoder* self, MpegPicture* picture)
     } else {
         START_DMA_TO_IPU(picture->address & EE_PHYSICAL_MASK, input.size);
         input.size = 0;
-        if (small) {
+        if (macroblocks <= IPU_CSC_CHUNK_MACROBLOCKS) {
             ConvertSmallPictureColors(self, self->outputBuffer, macroblocks);
         } else {
             ConvertLargePictureColors(self, self->outputBuffer, macroblocks);
