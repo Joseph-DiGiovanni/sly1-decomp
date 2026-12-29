@@ -578,20 +578,14 @@ void StepSwitch(Switch* self, f32 dt)
     switch (self->kind) {
     case SWITCH_KIND_SLIDER:
         if (self->slidePointCount != 0) {
-            Vec4* target = self->slidePoints;
-            if (self->trigger.mode != TRIGGER_MODE_RESETTING) {
-                target += self->targetIndex;
-            }
+            Vec4* target = &self->slidePoints[self->trigger.mode == TRIGGER_MODE_RESETTING ? 0 : self->targetIndex];
             SteerColliderTowardPosition(self, target, self->positionSpring->gains, &g_zeroVector,
                                         self->velocitySpring->gains, dt);
         }
         break;
     case SWITCH_KIND_LEVER:
         if (self->leverRotationCount != 0) {
-            Mat3* target = self->leverRotations;
-            if (self->trigger.mode != TRIGGER_MODE_RESETTING) {
-                target += self->targetIndex;
-            }
+            Mat3* target = &self->leverRotations[self->trigger.mode == TRIGGER_MODE_RESETTING ? 0 : self->targetIndex];
             SteerColliderTowardRotation(self, target, self->rotationSpring->gains, &g_zeroVector,
                                         self->spinSpring->gains, dt);
         }
