@@ -9,7 +9,7 @@
 
 struct WorldLoadRequest {
     s32 queued;             // 1 while a load is queued
-    const DiscFileKey* key; // the level to load, or 0 to stay in this one
+    const DiscFileKey* key; // the level to load; null to stay in this one
     s32 arrivalPointId;     // the object Sly arrives at, or OBJECT_ID_NONE for the level's start
     s32 arrivalScopeId;     // the object it is searched for in, or OBJECT_ID_NONE for the whole level
     s32 flags;              // WorldLoadFlag bits, most of them for EnterLevel

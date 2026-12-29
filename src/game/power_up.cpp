@@ -181,7 +181,7 @@ static inline s32 IsSelectedPowerUpIdle()
     return idle;
 }
 
-// The game runs fast while Triangle is held, and then slows down again.
+// The game runs fast while Triangle is held, and then eases back to its normal speed.
 static inline void UpdateFastPowerUp(Player* self, PadRecord* pad)
 {
     if (g_binocucomScreen.state == BINOCUCOM_STATE_FRAMED_CAPTION) {

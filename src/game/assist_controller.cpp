@@ -173,11 +173,11 @@ static inline void ShortenLifeCountdown(AssistController* self)
     }
 }
 
-// Drops what a defeated guard or a broken object leaves at a point, while the world's coins are
-// enabled: coinCount coins when it is above 0, or for COIN_DROP_ASSISTED an extra life when one is due and the
-// extra-life meter is not empty (this takes some off the meter), else a bonus of coins when one is due, else
-// a few. Unless keepCountdowns is set the drop counts toward both and wears the meter down a little, the meter
-// even when nothing is dropped.
+// Drops what a defeated enemy or a broken object leaves at a point, while the world's coins are enabled. A coinCount
+// above 0 is the number of coins. COIN_DROP_ASSISTED gives an extra life when one is due and the extra-life meter is
+// not empty, which takes some off the meter; else a bonus of coins when that is due; else a few coins. Unless
+// keepCountdowns is set, the drop brings the next life and the next bonus nearer and wears the meter down a little.
+// The meter wears down even when nothing is dropped.
 void DropRewardPickups(AssistController* self, Vec4* point, s32 coinCount, s32 keepCountdowns)
 {
     s32 dropLife = 0;
