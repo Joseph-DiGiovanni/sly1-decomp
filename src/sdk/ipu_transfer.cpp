@@ -51,13 +51,12 @@ void SaveIpuDmaChannels(IpuDmaState* out)
 // left.
 void RestoreIpuDmaChannels(IpuDmaState* state)
 {
+    u32 bitOffset = state->bitPosition & IPU_BP_BP;
     // The quadwords the IPU had queued but not read are sent again.
-    u32 bitPosition = state->bitPosition;
-    u32 bitOffset = bitPosition & IPU_BP_BP;
-    u32 queued = ((bitPosition >> IPU_BP_FP_SHIFT) & IPU_BP_FP_MASK) +
-                 ((bitPosition >> IPU_BP_IFC_SHIFT) & IPU_BP_IFC_MASK);
-    s32 inAddress = state->inAddress - (s32)(queued * 16);
-    s32 inCount = state->inCount + (s32)queued;
+    u32 queued = ((state->bitPosition >> IPU_BP_FP_SHIFT) & IPU_BP_FP_MASK) +
+                 ((state->bitPosition >> IPU_BP_IFC_SHIFT) & IPU_BP_IFC_MASK);
+    s32 inAddress = state->inAddress - queued * 16;
+    s32 inCount = state->inCount + queued;
 
     if (state->outAddress != 0 && state->outCount != 0) {
         EE_REGISTER(DMA_FROM_IPU_MADR) = state->outAddress;

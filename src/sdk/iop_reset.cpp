@@ -178,7 +178,7 @@ s32 FindSystemCallTable(void)
 {
     SetSystemCallHandlerForWordSearch(g_kernelWordSearchCall.number, g_kernelWordSearchCall.handler);
     s32 entry = RunKernelWordSearchSyscall(FindKernelWord);
-    return entry - KERNEL_WORD_SEARCH_SYSCALL * (s32)sizeof(s32*);
+    return entry - KERNEL_WORD_SEARCH_SYSCALL * sizeof(s32*);
 }
 
 // Sets up the kernel library, before the program's main loop.
