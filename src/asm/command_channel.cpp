@@ -9,7 +9,8 @@
 #define DATA_CACHE_GROUP_SIZE (8 * DATA_CACHE_LINE_SIZE)
 
 // If the line at the address plus a constant offset is in the data cache, writes it back to memory when
-// it was changed and drops it from the cache. The clobber completes every store to the buffer first.
+// it was changed and drops it from the cache. The memory clobber keeps the stores to the buffer ahead of
+// it, and the caller's Sync completes them.
 static __inline__ void WriteBackInvalidateDataLine(u32 address, s32 offset)
 {
     __asm__ volatile("cache 0x18, %1(%0)" : : "r"(address), "i"(offset) : "memory");
