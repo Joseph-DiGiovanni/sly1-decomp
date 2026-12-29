@@ -52,15 +52,16 @@ SyscallPatchSlot g_launchPatchCalls[] = {
 // Installs the patch on a console that needs it.
 void InstallLaunchPatch(void)
 {
-    if (IsLaunchPatchNeeded()) {
-        SetSystemCallHandlerForLaunchPatch(g_launchPatchCalls[0].number, g_launchPatchCalls[0].handler);
-        CopyIntoKernelForLaunchPatch(LAUNCH_PATCH_CODE_ADDRESS, g_launchPatchCode, LAUNCH_PATCH_CODE_SIZE);
-        SyncCache(CACHE_WRITE_BACK_DATA);
-        SyncCache(CACHE_INVALIDATE_INSTRUCTIONS);
-        SetSystemCallHandlerForLaunchPatch(g_launchPatchCalls[1].number, g_launchPatchCalls[1].handler);
-        for (u32 i = 2; i < ARRAY_COUNT(g_launchPatchCalls); i++) {
-            SetSystemCallHandlerForLaunchPatch(g_launchPatchCalls[i].number,
-                                               FindHandlerForLaunchPatch(g_launchPatchCalls[i].number));
-        }
+    if (!IsLaunchPatchNeeded()) {
+        return;
+    }
+    SetSystemCallHandlerForLaunchPatch(g_launchPatchCalls[0].number, g_launchPatchCalls[0].handler);
+    CopyIntoKernelForLaunchPatch(LAUNCH_PATCH_CODE_ADDRESS, g_launchPatchCode, LAUNCH_PATCH_CODE_SIZE);
+    SyncCache(CACHE_WRITE_BACK_DATA);
+    SyncCache(CACHE_INVALIDATE_INSTRUCTIONS);
+    SetSystemCallHandlerForLaunchPatch(g_launchPatchCalls[1].number, g_launchPatchCalls[1].handler);
+    for (u32 i = 2; i < ARRAY_COUNT(g_launchPatchCalls); i++) {
+        SetSystemCallHandlerForLaunchPatch(g_launchPatchCalls[i].number,
+                                           FindHandlerForLaunchPatch(g_launchPatchCalls[i].number));
     }
 }
