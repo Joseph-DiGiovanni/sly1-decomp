@@ -215,24 +215,25 @@ void WalkToNearestPolylineSegment(Vec4* pos, VectorConstraint* anchor, s32 count
             steppedBack = 1;
             continue;
         }
-        if (!(length < along)) {
-            fraction = along / length;
-            break;
+        if (length < along) {
+            // Past the segment: step forward, likewise.
+            if (steppedBack != 0) {
+                fraction = 1.0f;
+                break;
+            }
+            if (segment < count - 2) {
+                segment++;
+            } else if (wrap != 0) {
+                segment = 0;
+            } else {
+                fraction = 1.0f;
+                break;
+            }
+            steppedForward = 1;
+            continue;
         }
-        // Past the segment: step forward, likewise.
-        if (steppedBack != 0) {
-            fraction = 1.0f;
-            break;
-        }
-        if (segment < count - 2) {
-            segment++;
-        } else if (wrap != 0) {
-            segment = 0;
-        } else {
-            fraction = 1.0f;
-            break;
-        }
-        steppedForward = 1;
+        fraction = along / length;
+        break;
     }
     if (outSegment) {
         *outSegment = segment;
