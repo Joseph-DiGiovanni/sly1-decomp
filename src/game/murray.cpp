@@ -178,13 +178,14 @@ void UpdateMurrayState(Murray* self)
         if (self->hitByTurretShot == 0) {
             break;
         }
-        f32 angle = GetHeadingBetween(self->turret->worldPos, self->worldPos);
+        f32 awayFromTurret = GetHeadingBetween(self->turret->worldPos, self->worldPos);
+        f32 heading;
         if (self->state == AGENT_STATE_HURT) {
-            angle = WrapAngle(angle + MURRAY_SHOT_HURT_TURN);
+            heading = WrapAngle(awayFromTurret + MURRAY_SHOT_HURT_TURN);
         } else {
-            angle = WrapAngle(angle + MURRAY_SHOT_DEFEAT_TURN);
+            heading = WrapAngle(awayFromTurret + MURRAY_SHOT_DEFEAT_TURN);
         }
-        SetAgentFacingAngles(self, angle, 0.0f);
+        SetAgentFacingAngles(self, heading, 0.0f);
         break;
     }
     default:
