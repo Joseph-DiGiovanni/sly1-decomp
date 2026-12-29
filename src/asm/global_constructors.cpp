@@ -10,8 +10,9 @@
 
 extern void* g_constructorList[];
 
-// Calls the program's global constructors, from the last to the first. The list (tools/constructors.py)
-// starts with their count, or with -1 when it ends with a null entry instead.
+// Calls the program's global constructors, from the last to the first. g_constructorList[0] is their
+// count, which tools/constructors.py writes. A count of -1, which it never writes, would mean a list that
+// only ends with a null entry.
 extern "C" void RunConstructorList(void)
 {
     s32 count = (s32)g_constructorList[0];
