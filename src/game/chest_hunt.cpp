@@ -495,11 +495,10 @@ void SetChestHuntState(ChestHuntManager* self, s32 state)
     }
 }
 
-// Whether two spots are nearer to each other on the ground than the outer radii of two colliders add up to. Which
-// collider goes with which spot makes no difference.
-static inline s32 AreSpotsWithinReach(const Vec4& spotA, const Vec4& spotB, const Collider* a, const Collider* b)
+// Whether two spots are nearer to each other on the ground than two radii add up to.
+static inline s32 AreSpotsWithinReach(const Vec4& spotA, const Vec4& spotB, const f32& radiusA, const f32& radiusB)
 {
-    return Vu0::DistanceXY(spotA, spotB) < a->outerRadius + b->outerRadius;
+    return Vu0::DistanceXY(spotA, spotB) < radiusA + radiusB;
 }
 
 // Lists a waiting chest as claimed by a crab.
@@ -575,14 +574,14 @@ void DropTreasureChest(ChestHuntManager* self)
         ComputePolarOffset(&spot, angle, radius, 0.0f);
         spot.y *= self->arenaStretchY;
         Vu0::Q(spot) = Vu0::Add(Vu0::Q(self->arenaCenter), Vu0::Q(spot));
-        if (submarine && AreSpotsWithinReach(spot, submarine->worldPos, chest, submarine)) {
+        if (submarine && AreSpotsWithinReach(spot, submarine->worldPos, chest->outerRadius, submarine->outerRadius)) {
             continue;
         }
         {
             SimpleListWalk<Crab> walk;
             Crab* crab;
             for (crab = walk.First(&self->activeCrabs); crab; crab = walk.Next(crab->crabLink.next)) {
-                if (AreSpotsWithinReach(spot, crab->worldPos, crab, chest)) {
+                if (AreSpotsWithinReach(spot, crab->worldPos, crab->outerRadius, chest->outerRadius)) {
                     break;
                 }
             }
@@ -594,7 +593,7 @@ void DropTreasureChest(ChestHuntManager* self)
         SimpleListWalk<TreasureChest> walk;
         TreasureChest* other;
         for (other = walk.First(&self->claimedChests); other; other = walk.Next(other->chestLink.next)) {
-            if (!other->parent && AreSpotsWithinReach(spot, other->worldPos, chest, other)) {
+            if (!other->parent && AreSpotsWithinReach(spot, other->worldPos, chest->outerRadius, other->outerRadius)) {
                 break;
             }
         }
@@ -602,7 +601,7 @@ void DropTreasureChest(ChestHuntManager* self)
             continue;
         }
         for (other = walk.First(&self->waitingChests); other; other = walk.Next(other->chestLink.next)) {
-            if (other != chest && AreSpotsWithinReach(spot, other->worldPos, chest, other)) {
+            if (other != chest && AreSpotsWithinReach(spot, other->worldPos, chest->outerRadius, other->outerRadius)) {
                 break;
             }
         }
