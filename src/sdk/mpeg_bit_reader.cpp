@@ -31,11 +31,9 @@ u64 AdvanceBits(BitReader* self, s32 bitCount)
     u32 loaded = self->loaded -= bitCount;
     // Load bytes while one still fits in the window.
     while (loaded <= 64 - 8) {
-        u8* cursor = self->next;
-        u8 byte = *cursor++;
+        u8 byte = *self->next++;
         self->window |= (u64)byte << (64 - 8 - self->loaded);
-        self->next = cursor;
-        if (cursor >= self->bufEnd) {
+        if (self->next >= self->bufEnd) {
             self->next = self->bufStart;
         }
         loaded = self->loaded += 8;
@@ -43,7 +41,8 @@ u64 AdvanceBits(BitReader* self, s32 bitCount)
     return self->consumed += bitCount;
 }
 
-// Returns the next bitCount bits (1 to 32) and consumes them.
+// Returns the next bitCount bits and consumes them. More than 32, up to 57, can only be skipped: the
+// result holds the last 32.
 u32 ReadBits(BitReader* self, s32 bitCount)
 {
     u32 value = PeekBits(self, bitCount);
@@ -64,8 +63,8 @@ void SkipBytes(BitReader* self, s32 bytes)
 {
     self->window = 0;
     self->loaded = 0;
-    self->consumed += bytes << 3;
-    self->next = self->origin + (s32)(self->consumed >> 3);
+    self->consumed += bytes * 8;
+    self->next = self->origin + self->consumed / 8;
     if (self->next >= self->bufEnd) {
         self->next -= self->bufSize;
     }
