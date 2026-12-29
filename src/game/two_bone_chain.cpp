@@ -74,9 +74,9 @@ static inline void RestLowerBone(PlacedObject* lowerBone)
 }
 
 // Poses the chain of an arm or a leg, given in the link record of the hand or ankle: turns the upper bone at
-// the shoulder and the lower one at the elbow so that the chain's end is at chainTarget. The elbow bends as
-// the law of cosines has it for the distance; the whole chain is then swung toward the target and twisted
-// about the line to it.
+// the shoulder and the lower one at the elbow so that the chain's end is at chainTarget. The law of cosines gives
+// the elbow's bend for the target's distance; the whole chain is then swung toward the target and twisted about
+// the line to it.
 void SolveTwoBoneChain(PlacedObject* self)
 {
     typedef Vu0::Vec Vec;

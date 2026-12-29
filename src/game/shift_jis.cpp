@@ -38,8 +38,8 @@ extern const char g_unusedKanjiTag[] = ".Kanji.";
 // Returns the Shift-JIS code of a printable ASCII character, or 0 for any other.
 u16 MapAsciiToShiftJis(u8 ch)
 {
-    // For punctuation, 1 + the digits and letters that come before its run in ASCII (so
-    // ch - ' ' - (punctuationSkip - 1) is its index in g_shiftJisPunctuation); 0 for a range.
+    // For punctuation, 1 + how many digits and letters come before it in ASCII, so that
+    // ch - ' ' - (punctuationSkip - 1) is its index in g_shiftJisPunctuation. 0 for a digit or a letter.
     s32 punctuationSkip = 0;
     s32 range;                  // a ShiftJisRange, for a digit or a letter
     if (ch >= ' ' && ch < '0') {

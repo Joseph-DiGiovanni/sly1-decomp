@@ -85,7 +85,7 @@ static inline void PlayMoviesUnlessFadingOut()
     }
 }
 
-// The program: startup, then one pass a frame, for good. The frame's world update and drawing are
+// The program: startup, then one pass a frame, forever. The frame's world update and drawing are
 // skipped while no world is loaded; BeginRenderFrame waits for a free render frame and so keeps the
 // loop to the display's rate.
 extern "C" void RunMainLoop(s32 argumentCount, char** arguments)
@@ -139,8 +139,8 @@ static inline void OpenGameDisc()
 }
 
 // Restarts the IOP with the disc's own image and loads the game's modules there. The remote calls and
-// the disc have to be set up both before the reset, to read the image, and after it. It hangs if the disc
-// in the drive is not a PS2 DVD.
+// the disc have to be set up both before the reset, to read the image, and after it. Hangs if the disc in
+// the drive is not a PS2 DVD.
 void LoadIopModules()
 {
     char path[256];

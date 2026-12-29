@@ -84,7 +84,7 @@ void SetGameClockRunning(GameClock* self, s32 running)
     self->running = running;
 }
 
-// Restarts the measuring of the frame's time from now.
+// Starts measuring the next frame's time from now.
 void ResetGameClockTick(void)
 {
     // Bug: the count is not cut to 32 bits, so with its top bit set the read below counts a wrap too many. It does no

@@ -34,7 +34,7 @@ void* AppendString(char* dst, const char* src)
     return dst;
 }
 
-// Returns where a character first is in a string, or null.
+// Returns the first place in a string that holds a character, or null when none does.
 char* FindCharInString(const char* s, s32 ch)
 {
     while (*(const GlyphChar*)s != 0) {

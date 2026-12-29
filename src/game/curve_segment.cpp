@@ -34,7 +34,7 @@ static inline f32 EvaluateParabola(const f32* c, f32 u)
 
 // Evaluates a cubic Bezier segment of a value curve, time into a segment of the given duration. The start
 // handle's time is an offset from the segment's start, the end handle's an offset back from its end.
-// Writes the value and the slope (scaled by rateScale), each when given; no acceleration is worked out.
+// Writes the value and the slope (scaled by rateScale), each optional; the acceleration is not worked out.
 void EvaluateBezierSegment(f32 duration, f32 time, f32 rateScale, f32 startValue, f32 startHandleTime, f32 startHandleValue,
                            f32 endValue, f32 endHandleTime, f32 endHandleValue, f32* outValue, f32* outSlope, f32* outAccel)
 {
@@ -97,7 +97,7 @@ void EvaluateBezierSegment(f32 duration, f32 time, f32 rateScale, f32 startValue
 }
 
 // Evaluates a cubic Hermite segment of a value curve, time into a segment of the given duration. Writes the
-// value, the slope (scaled by rateScale) and the acceleration (by rateScale squared), each when given.
+// value, the slope (scaled by rateScale) and the acceleration (by rateScale squared), each optional.
 void EvaluateHermiteSegment(f32 duration, f32 time, f32 rateScale, f32 startValue, f32 startSlope, f32 endValue,
                             f32 endSlope, f32* outValue, f32* outSlope, f32* outAccel)
 {
@@ -166,8 +166,8 @@ void EvaluateHermiteVectorSegment(f32 duration, f32 time, f32 rateScale, const V
 }
 
 // Blends from rotation `from` to rotation `to`, with the angular velocities fromSpin and toSpin at the ends,
-// time into a blend of the given duration: the rotation, and its angular velocity scaled by rateScale, each
-// when given; no angular acceleration is worked out. Each end is turned about its own spin axis by its
+// time into a blend of the given duration. Writes the rotation, and its angular velocity scaled by rateScale, each
+// optional; the angular acceleration is not worked out. Each end is turned about its own spin axis by its
 // tangent's Hermite weight, and then the turn left between the two is taken by the end's weight.
 void BlendRotationsWithSpin(f32 duration, f32 time, f32 rateScale, Mat3* from, const Vec4* fromSpin, Mat3* to,
                             const Vec4* toSpin, Mat3* outRotation, Vec4* outSpin, Vec4* outSpinAccel)
