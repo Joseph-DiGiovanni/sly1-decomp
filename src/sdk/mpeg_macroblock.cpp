@@ -104,8 +104,9 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 type, s32 m
 {
     s32 dual[4];
     MpegPicture* refs[2][2];  // [older or newer reference][top or bottom field]
-    // Which reference a field picture is predicted from: the newer one holds the frame's own first field.
-    s32 reference = MPEG_SLOT_NEWER_REFERENCE;
+    // The reference a field picture's prediction comes from. For a second field, the newer one holds the first
+    // field of the same frame.
+    s32 reference = MPEG_SLOT_NEWER_REFERENCE;  // not used: set again below
     s32 average = 0;
     s32 forward = type & MPEG_MB_FORWARD;
 
@@ -114,7 +115,7 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 type, s32 m
     // reference.
     if (forward || self->pictureType == MPEG_PICTURE_P) {
         if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
-            s32 fieldRows = 1;  // for the predictions of one field
+            s32 fieldRows = 1;  // a prediction of one field takes every other row
             // Field motion predicts each field from the reference field it selects; dual prime averages
             // each field's predictions from both reference fields.
             if (motionType == MPEG_MOTION_FRAME || !forward) {
@@ -183,7 +184,7 @@ void QueueMacroblockPredictions(MpegDecoder* self, s32 x, s32 y, s32 type, s32 m
     // Backward, averaged with the forward one when there are both.
     if (type & MPEG_MB_BACKWARD) {
         if (self->pictureStructure == MPEG_STRUCTURE_FRAME) {
-            s32 fieldRows = 1;
+            s32 fieldRows = 1;  // a prediction of one field takes every other row
             if (motionType == MPEG_MOTION_FRAME) {
                 QueuePrediction(self, self->pictures[MPEG_SLOT_FRAME + MPEG_SLOT_NEWER_REFERENCE], 0, 0, 0, 16,
                                 x, y, vectors[1].x, vectors[1].y, 0, average);
@@ -221,7 +222,8 @@ void QueuePrediction(MpegDecoder* self, MpegPicture* src, s32 srcField, s32 dstF
     MpegBlockPart* chroma = &self->macroblock[self->currentMacroblock].chromaPart[part];
 
     // The luma: the reference macroblock the source is in, and how many rows come from it before the
-    // rest come from the one below. A row is 16 bytes there and 32 in the scratchpad.
+    // rest come from the one below. A luma row is 16 bytes in a picture and 32 in the scratchpad, whose
+    // samples have 16 bits.
     s32 sourceX = (dx >> 1) + x;
     if (fieldRows) {
         sourceY = ((dy >> 1) << 1) + srcField + dstY + y;
