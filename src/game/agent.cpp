@@ -377,11 +377,8 @@ void SettleAgentState(Agent* self)
     if (self->stateLocked || self->stateForced || (g_player && g_player->stunActive)) {
         return;
     }
-    for (;;) {
-        s32 chosen = self->descriptor()->chooseState(self);
-        if (chosen == self->state) {
-            break;
-        }
+    s32 chosen;
+    while ((chosen = self->descriptor()->chooseState(self)) != self->state) {
         ChangeAgentState(self, chosen, NULL);
     }
 }
