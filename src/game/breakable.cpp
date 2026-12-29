@@ -48,7 +48,7 @@
 
 #define BREAKABLE_HIT_PAD_SECONDS 0.3f      // how long the pad shakes at a strike by Sly
 
-// Sets a breakable up to break at the first strike; every attack but the hook's strikes it.
+// Sets a breakable up to break at the first strike; every kind of attack strikes it.
 void InitBreakable(Breakable* self)
 {
     InitCollider(self);
@@ -431,7 +431,7 @@ void AddBreakerKind(Breakable* self, s32 kind)
     }
 }
 
-// Makes the attacks of the objects of a class always count.
+// Makes attacks by the objects of a class count whatever the breakers say.
 void AddBreakableAttackerKind(Breakable* self, s32 kind)
 {
     if (self->attackerKindCount < ARRAY_COUNT(self->attackerKinds)) {

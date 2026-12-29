@@ -192,7 +192,7 @@ struct ContactBreakable : Breakable {
 
 typedef char check_ContactBreakable[sizeof(ContactBreakable) == 0x6D0 ? 1 : -1];
 
-// Has a contact breakable that is touched change its anchors and mass, and break on its next update.
+// Handles a touch of a contact breakable: changes its anchors and mass, and breaks it on its next update.
 inline void TouchContactBreakable(ContactBreakable* self, Collider* toucher)
 {
     if (self->linearAnchorPreset != ANCHOR_PRESET_NONE) {
