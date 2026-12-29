@@ -42,11 +42,17 @@ GraphTri* GetChildTriangle(sptr child)
     return NULL;
 }
 
+// Returns how high a point is above a node's plane, negative below it.
+static inline f32 GetHeightAbovePlane(PlaneNode* node, Vec4* point)
+{
+    return Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(*point), Vu0::Q(node->normal))) - node->offset;
+}
+
 // Returns the triangle of the plane tree that a point lies in, or null.
 GraphTri* FindPointGraphTriangle(PlaneNode* node, Vec4* point)
 {
     while (node) {
-        f32 height = Vu0::ToFloat(Vu0::Dot(Vu0::Q(*point), Vu0::Q(node->normal))) - node->offset;
+        f32 height = GetHeightAbovePlane(node, point);
         if (height > 1e-4f) {
             GraphTri* triangle = GetChildTriangle(node->above);
             if (triangle) {
@@ -68,7 +74,7 @@ GraphTri* FindPointGraphTriangle(PlaneNode* node, Vec4* point)
 GraphTri* FindPointGraphTriangleNear(PlaneNode* node, Vec4* point)
 {
     while (node) {
-        f32 height = Vu0::ToFloat(Vu0::Dot(Vu0::Q(*point), Vu0::Q(node->normal))) - node->offset;
+        f32 height = GetHeightAbovePlane(node, point);
         if (height < -GRAPH_PLANE_TOLERANCE) {
             GraphTri* triangle = GetChildTriangle(node->below);
             if (triangle) {
@@ -197,8 +203,8 @@ s32 CollectSegmentSpansInPlaneTree(PlaneNode* root, Vec4* a, Vec4* b, s32 max, C
             top--;
         }
         // Where both ends lie against this node's plane.
-        f32 heightA = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(*a), Vu0::Q(cur.node->normal))) - cur.node->offset;
-        f32 heightB = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(*b), Vu0::Q(cur.node->normal))) - cur.node->offset;
+        f32 heightA = GetHeightAbovePlane(cur.node, a);
+        f32 heightB = GetHeightAbovePlane(cur.node, b);
         s32 sideA = ClassifyPlaneSide(heightA);
         s32 sideB = ClassifyPlaneSide(heightB);
         // Wholly below (or touching): the below side.
