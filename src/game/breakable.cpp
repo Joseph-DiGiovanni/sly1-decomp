@@ -102,8 +102,6 @@ void StartBreakable(Breakable* self)
 // that stays there.
 static inline void TakeBreakableChild(Breakable* self, PlacedObject* child)
 {
-    s32 i;
-    BreakableContent* content;
     if (self->breakPending) {
         if (!IsObjectOfKind(child, CLASS_CLUE_BOTTLE)) {
             return;
@@ -121,6 +119,8 @@ static inline void TakeBreakableChild(Breakable* self, PlacedObject* child)
     if (IsObjectOfKind(child, CLASS_DEBRIS)) {
         ((Debris*)child)->holder = self;
     }
+    s32 i;
+    BreakableContent* content;
     for (i = 0; i < self->contentCount; i++) {
         content = &self->contents[i];
         if (MatchesObjectId(child, content->id)) {
