@@ -79,7 +79,7 @@ void ShowPandaKingBossGauge(PandaKingBoss* self)
     SetBossGaugeShown(AreMenusAndFadeClear());
 }
 
-// Returns what he plays for a blow by the way it falls.
+// Returns the animation he plays for a blow, by the kind of attack.
 static inline Animation* ChoosePandaKingHitAnimation(PandaKingBoss* self, const ObjectEvent* event)
 {
     if ((event->attackMask & ATTACK_KIND_CANE) != 0) {
@@ -93,8 +93,8 @@ static inline Animation* ChoosePandaKingHitAnimation(PandaKingBoss* self, const 
     return self->hitAnimation;
 }
 
-// While he has his hit animations a blow only counts and shakes him, the way it falls. Without them it
-// hurts or defeats him as it does any agent.
+// While he has his hit animations a blow is counted, takes a cell off his gauge and shakes him, but does not hurt
+// him. Without them it hurts or defeats him as it does any agent.
 s32 HandlePandaKingBossObjectEvent(PandaKingBoss* self, ObjectEvent* event)
 {
     if (self->hitAnimation && (event->eventFlags & OBJECT_EVENT_FLAG_DAMAGE) != 0) {

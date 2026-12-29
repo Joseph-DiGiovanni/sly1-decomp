@@ -199,7 +199,7 @@ static inline s32 GetPerchMode(CarmelitaPerchZone* zone)
     return CARMELITA_MODE_IDLE;
 }
 
-// Chooses her next mode. On a perch she sets off for that of the zone Sly entered last, or fires when a
+// Chooses her next mode. On a perch she leaves for the perch of the zone Sly entered last, or fires when a
 // shot is ready.
 s32 ChooseCarmelitaMode(Carmelita* self)
 {

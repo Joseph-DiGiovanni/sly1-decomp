@@ -139,12 +139,13 @@ void UpdateMurrayGoal(Murray* self, s32 onEntry)
     }
 }
 
-// How far from straight away from the turret he faces after one of its shots hits him, in radians.
+// How far he turns from facing straight away from the turret after one of its shots hits him, in radians.
 #define MURRAY_SHOT_HURT_TURN 4.0f
 #define MURRAY_SHOT_DEFEAT_TURN 4.7f
 
-// Turns him: to what startles him, the way his place faces or, idle without one, to whom the player controls, to the
-// camera as he shows the key, and to a set angle from straight away from the turret when its shot has hit him.
+// Turns him: to what startles him, the way his walk target or cover spot faces, to whom the player controls while he
+// idles without a place to go, to the camera as he shows the key, and to a set angle from the turret when its shot
+// has hit him.
 void UpdateMurrayState(Murray* self)
 {
     switch (self->state) {
@@ -223,9 +224,9 @@ s32 HandleMurrayObjectEvent(Murray* self, ObjectEvent* event)
     if (HandleAgentObjectEvent(self, event) == 0) {
         return 0;
     }
-    SendHitNotice(self, event->source);
     // HandleAgentObjectEvent already sends this notice for a hit that hurts him. The second only has the guards who
     // hear it choose the time of their taunt again.
+    SendHitNotice(self, event->source);
     return 1;
 }
 

@@ -39,7 +39,8 @@ ObjectLink g_raleighBossLinks[] = {
     { RALEIGH_PLATFORM_LINK_FLAGS, RALEIGH_PLATFORM5_ID, offsetof(RaleighBoss, platforms[5]) },
 };
 
-// His bounces of a chase: more when it starts near where the level placed him, except in the third phase.
+// How many bounces he gets for a chase: more when it starts near where the level placed him, except in the third
+// phase.
 #define RALEIGH_BOUNCES 5
 #define RALEIGH_BOUNCES_FROM_START 8
 #define RALEIGH_START_RADIUS 300.0f

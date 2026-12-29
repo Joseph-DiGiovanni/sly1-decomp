@@ -48,7 +48,7 @@ struct Bee : Collider {
     f32 stateEnd;           // the time it ends
     s32 startState;         // the BeeState it starts in, a level property
     s32 flyFrameCount;
-    s32 frame;              // the frame shown, of flyFrames or perched of perchFrames
+    s32 frame;              // the index of the frame shown, in flyFrames or, while perched, in perchFrames
     PlacedObject* flyFrames[BEE_FLY_FRAME_CAPACITY];
     s32 perchFrameCount;
     PlacedObject* perchFrames[BEE_PERCH_FRAME_CAPACITY];
