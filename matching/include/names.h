@@ -6422,7 +6422,7 @@
 #define ResolveSavedRegisterSlot                    func_001FDFF8
 #define CopySavedRegister                           func_001FE080
 #define UnwindOneFrame                              func_001FE100
-#define StopBeforeUncaughtException                 func_001FE190
+#define DoNothingWhenUncaught                       func_001FE190
 #define FindHandlerAndRestoreRegisters              func_001FE198
 #define ThrowActiveException                        func_001FE4C8
 #define ResumeThrow                                 func_001FE6A8

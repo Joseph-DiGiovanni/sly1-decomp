@@ -357,8 +357,8 @@ UnwindState* UnwindOneFrame(CodeAddress* pc, UnwindState* inner, UnwindState* bu
     return frame;
 }
 
-/* Called when no handler takes an exception and only cleanups will run: a place for a debugger to stop. */
-void StopBeforeUncaughtException(void) {}
+/* Does nothing. Called when no handler takes an exception and only cleanups will run. */
+void DoNothingWhenUncaught(void) {}
 
 /* The address a frame returns to. */
 static inline CodeAddress* FrameReturnAddress(UnwindState* frame, UnwindState* unused)
@@ -440,7 +440,7 @@ void* FindHandlerAndRestoreRegisters(EhContext* context, void* startAddress, Unw
         handler = cleanupHandler;
         pc = cleanupPc;
         if (onlyCleanups != 0) {
-            StopBeforeUncaughtException();
+            DoNothingWhenUncaught();
         }
     }
     if (handler == 0) {

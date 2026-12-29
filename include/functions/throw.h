@@ -35,7 +35,7 @@ s32 FindInnermostRangeHandler(u32 pc, struct HandlerRange* ranges);
 s32 FindHandlerInSpanTable(void* where, struct HandlerSpanTable* table, struct ExceptionRecordHeader* exception, s32 resuming, s32* cleanupOnly);
 u8* ResolveSavedRegisterSlot(u32 reg, struct UnwindState* frame, struct UnwindState* unused);
 void* CopySavedRegister(s32 reg, struct UnwindState* fromFrame, struct UnwindState* toFrame);
-void StopBeforeUncaughtException(void);
+void DoNothingWhenUncaught(void);
 void* FindHandlerAndRestoreRegisters(struct EhContext* context, void* startAddress, struct UnwindState* registerFrame, struct UnwindState** frameSlot);
 void ThrowActiveException(void);
 void ResumeThrow(void* span);
