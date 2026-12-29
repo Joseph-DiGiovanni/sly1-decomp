@@ -237,10 +237,8 @@ s32 CanMurraySeeThreat(Murray* self)
             PlacedObject* threat = self->threats[i];
             if (IsObjectOfKind(threat, CLASS_AGENT)) {
                 s32 threatState = ((Agent*)threat)->state;
-                if (threatState == AGENT_STATE_DEFEATED) {
-                    continue;
-                }
-                if (!IsObjectOfKind(threat, CLASS_FLASHLIGHT_GUARD) && threatState == AGENT_STATE_TAUNT) {
+                if (threatState == AGENT_STATE_DEFEATED
+                    || (!IsObjectOfKind(threat, CLASS_FLASHLIGHT_GUARD) && threatState == AGENT_STATE_TAUNT)) {
                     continue;
                 }
             }
