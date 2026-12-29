@@ -21,32 +21,31 @@
 ; Particles
 ; =============================================================================================
 ;
-; A record's layout, from TOP (particle_system.cpp):
-;   +0          x: first point, y: end of the points (both from TOP), z: the point count
-;   +1..+4      four curves of the age, (k0, k1, k2) each: k0 + k1 age + k2 age^2. They give the
-;               opacity (clamped to 0..1), the size, the texture frame added to the point's
-;               texture base (truncated, then masked to the entry count) and the weight
-;               between two colors (clamped to 0..1)
-;   +5          the view: x, y the sprite's extent per unit of size, z the stretch per second,
-;               w the current time
-;   +6          x: flags (bit 0: blend two colors), z: the number of texture entries (a power
-;               of two), w: the frame's time step
-;   +7..+10     the record's matrix (rows; the fourth is the translation)
-;   +11         x: the fade
-;   +15..       the texture entries (one quadword each, A+D data)
-;   ..+47       the color table, indexed down from +47 by the point's color index
-;   +48         the GS state packet that starts the record's GIF packet; its last quadword,
-;               just before the first point, is the points' tag (NLOOP written here)
-;   points      ten quadwords each:
-;                 +0 texture entry, +1 ST, +2 RGBAQ, +3 XYZF2, +4 ST, +5 XYZF2, +6 ST,
-;                 +7 XYZF2, +8 ST, +9 XYZF2: a strip of four corners
-;               on input: +1 the velocity (stretched sprites), +2 x the color index, y the
-;               texture base, w the spin angle (spinning sprites), +3 the position (w: the
-;               time it was born)
+; What DrawParticleSystem sends, from TOP (ParticleVuAddress in particle_system.cpp):
+PARTICLE_LAYOUT = 0             ; x: the first point, y: the end of the points, z: how many there are
+PARTICLE_CURVES = 1             ; four curves of a point's age, (k0, k1, k2) each: k0 + k1 age + k2 age^2.
+                                ;   The opacity (clamped to 0..1), the size, the texture frame (added to the
+                                ;   point's first, then masked to the frame count) and the weight between
+                                ;   two colors (clamped to 0..1)
+PARTICLE_VIEW = 5               ; x, y: a sprite's extent for a size of 1, z: the stretch a second, w: the time
+PARTICLE_DRAW = 6               ; x: flags (bit 0: blend two colors), z: the texture frames, a power of two,
+                                ;   w: the time step
+PARTICLE_MATRIX = 7             ; four rows, the last the translation
+PARTICLE_FADE = 11              ; x
+PARTICLE_TEXTURES = 15          ; a quadword a texture frame, A+D data
+PARTICLE_LAST_COLOR = 47        ; the colors, down from here by the point's color index
+PARTICLE_GS_STATE = 48          ; the state packet, which starts the GIF packet. Its last quadword, just
+                                ;   before the points, is their tag; NLOOP is written here
 ;
-; The first two corners of every strip carry the ADC bit, so each sprite starts its own strip.
-; A sprite with any corner outside the view's clip volume is dropped by giving all four
-; corners the ADC bit.
+; A point has ten quadwords, which become a strip of four corners:
+;   +0 the texture, +1 ST, +2 RGBAQ, +3 XYZF2, +4 ST, +5 XYZF2, +6 ST, +7 XYZF2, +8 ST, +9 XYZF2
+; It comes with
+;   +1 the velocity (stretched sprites)
+;   +2 x: the color index, y: the first texture frame, w: the spin angle (spinning sprites)
+;   +3 the position, w: the time it was born
+;
+; The first two corners of every strip have VERTEX_NOT_DRAWN in w, so each sprite starts its own strip. A
+; sprite with a corner outside the view's clip volume is left out by giving it to all four.
 ;
 ; All three programs share P_ParticleSetup and these registers:
 ;   vi4 TOP, vi5 VERTEX_NOT_DRAWN, vi6 the point, vi7 the end, vi8 the flags, vi9 the texture index
@@ -63,34 +62,34 @@
 P_ParticleSetup:
         nop                             | xtop vi4
         nop                             | iaddiu vi5, vi0, VERTEX_NOT_DRAWN / 2
-        nop                             | lq.xyzw vf17, 1(vi4)
-        nop                             | lq.xyzw vf18, 2(vi4)
-        nop                             | lq.xyzw vf19, 3(vi4)
-        nop                             | lq.xyzw vf20, 4(vi4)
-        nop                             | ilw.x vi6, 0(vi4)
-        nop                             | ilw.y vi7, 0(vi4)
-        nop                             | ilw.z vi1, 0(vi4)
+        nop                             | lq.xyzw vf17, PARTICLE_CURVES(vi4)
+        nop                             | lq.xyzw vf18, PARTICLE_CURVES + 1(vi4)
+        nop                             | lq.xyzw vf19, PARTICLE_CURVES + 2(vi4)
+        nop                             | lq.xyzw vf20, PARTICLE_CURVES + 3(vi4)
+        nop                             | ilw.x vi6, PARTICLE_LAYOUT(vi4)
+        nop                             | ilw.y vi7, PARTICLE_LAYOUT(vi4)
+        nop                             | ilw.z vi1, PARTICLE_LAYOUT(vi4)
         nop                             | iadd vi5, vi5, vi5
         ; the curves turned on their side: each coefficient times 1, exactly
         mulx.x vf5, vf1, vf17           | iadd vi6, vi6, vi4
         mulx.y vf5, vf1, vf18           | iadd vi7, vi7, vi4
         mulx.z vf5, vf1, vf19           | iadd vi1, vi1, vi5
         mulx.w vf5, vf1, vf20           | isw.x vi1, -1(vi6)          ; NLOOP = count, EOP
-        muly.x vf6, vf1, vf17           | ilw.x vi8, 6(vi4)
-        muly.y vf6, vf1, vf18           | ilw.z vi9, 6(vi4)
-        muly.z vf6, vf1, vf19           | lq.xyzw vf4, 5(vi4)
-        muly.w vf6, vf1, vf20           | lq.xyzw vf2, 0(vi0)
-        mulz.x vf7, vf1, vf17           | lq.xyzw vf3, 1(vi0)
-        mulz.y vf7, vf1, vf18           | lq.xyzw vf9, 4(vi0)
-        mulz.z vf7, vf1, vf19           | lq.xyzw vf10, 5(vi0)
-        mulz.w vf7, vf1, vf20           | lq.xyzw vf11, 6(vi0)
-        nop                             | lq.xyzw vf12, 7(vi0)
-        nop                             | lq.xyzw vf13, 7(vi4)
-        nop                             | lq.xyzw vf14, 8(vi4)
-        nop                             | lq.xyzw vf15, 9(vi4)
-        nop                             | lq.xyzw vf16, 10(vi4)
-        nop                             | lq.x vf8, 11(vi4)
-        nop                             | lq.w vf8, 6(vi4)
+        muly.x vf6, vf1, vf17           | ilw.x vi8, PARTICLE_DRAW(vi4)
+        muly.y vf6, vf1, vf18           | ilw.z vi9, PARTICLE_DRAW(vi4)
+        muly.z vf6, vf1, vf19           | lq.xyzw vf4, PARTICLE_VIEW(vi4)
+        muly.w vf6, vf1, vf20           | lq.xyzw vf2, VU1_PROJECTION_SCALE(vi0)
+        mulz.x vf7, vf1, vf17           | lq.xyzw vf3, VU1_PROJECTION_OFFSET(vi0)
+        mulz.y vf7, vf1, vf18           | lq.xyzw vf9, VU1_VIEW_PROJECTION(vi0)
+        mulz.z vf7, vf1, vf19           | lq.xyzw vf10, VU1_VIEW_PROJECTION + 1(vi0)
+        mulz.w vf7, vf1, vf20           | lq.xyzw vf11, VU1_VIEW_PROJECTION + 2(vi0)
+        nop                             | lq.xyzw vf12, VU1_VIEW_PROJECTION + 3(vi0)
+        nop                             | lq.xyzw vf13, PARTICLE_MATRIX(vi4)
+        nop                             | lq.xyzw vf14, PARTICLE_MATRIX + 1(vi4)
+        nop                             | lq.xyzw vf15, PARTICLE_MATRIX + 2(vi4)
+        nop                             | lq.xyzw vf16, PARTICLE_MATRIX + 3(vi4)
+        nop                             | lq.x vf8, PARTICLE_FADE(vi4)
+        nop                             | lq.w vf8, PARTICLE_DRAW(vi4)
         nop                             | iaddi vi9, vi9, -1
         mulw.z vf8, vf4, vf8            | jr vi15
         nop                             | iaddiu vi13, vi0, MAC_X_NEGATIVE
@@ -122,7 +121,7 @@ P_plainPoint:
         mulax.xyzw acc, vf13, vf17      | isub vi1, vi4, vi11
         madday.xyzw acc, vf14, vf17     | isub vi1, vi1, vi2          ; blending: one entry down
         maddaz.xyzw acc, vf15, vf17     | sq.xyzw vf28, 1(vi6)
-        maddw.xyzw vf17, vf16, vf0      | lq.xyzw vf26, 47(vi1)
+        maddw.xyzw vf17, vf16, vf0      | lq.xyzw vf26, PARTICLE_LAST_COLOR(vi1)
         addw.y vf18, vf0, vf18          | sq.xyzw vf1, 4(vi6)
         mul.w vf18, vf18, vf18          | sq.xyzw vf29, 6(vi6)
         ; the curves at this age: k0 + k1 age + k2 age^2, the weight's as k0 + k2 age^2 + k1 age
@@ -144,7 +143,7 @@ P_plainPoint:
         nop                             | iadd vi10, vi12, vi3
         nop                             | iand vi10, vi10, vi9
         nop                             | iadd vi10, vi10, vi4
-        sub.xyz vf21, vf17, vf20        | lq.xyzw vf27, 15(vi10)
+        sub.xyz vf21, vf17, vf20        | lq.xyzw vf27, PARTICLE_TEXTURES(vi10)
         add.x vf22, vf17, vf20          | ibeq vi2, vi0, P_plainAlpha
         sub.yz vf22, vf17, vf20
         itof0.xyzw vf26, vf26
@@ -191,7 +190,7 @@ P_plainHidden:
 P_particleKick:
         ; at least four cycles after the last store into the packet, on every path here (a store
         ; lands through the FMAC pipeline; the GIF must not read the quadword before it)
-        nop                             | iaddiu vi1, vi4, 48
+        nop                             | iaddiu vi1, vi4, PARTICLE_GS_STATE
         nop
         nop
         nop                             | xgkick vi1
@@ -243,7 +242,7 @@ P_stretchedPoint:
         mulax.xyzw acc, vf13, vf17      | iand vi2, vi2, vi8          ; the blend flag
         madday.xyzw acc, vf14, vf17     | isub vi1, vi4, vi11
         maddaz.xyzw acc, vf15, vf17     | sq.xyzw vf28, 1(vi6)
-        maddw.xyzw vf17, vf16, vf0      | lq.xyzw vf27, 47(vi1)
+        maddw.xyzw vf17, vf16, vf0      | lq.xyzw vf27, PARTICLE_LAST_COLOR(vi1)
         mulax.xyzw acc, vf13, vf20      | sq.xyzw vf1, 4(vi6)
         madday.xyzw acc, vf14, vf20     | sq.xyzw vf29, 6(vi6)
         maddz.xyzw vf20, vf15, vf20     | sq.xyzw vf30, 8(vi6)
@@ -261,7 +260,7 @@ P_stretchedPoint:
         opmula.xyz acc, vf20, vf31      | iadd vi10, vi12, vi3
         opmsub.xyz vf21, vf31, vf20     | iand vi10, vi10, vi9
         addy.x vf22, vf22, vf22         | iadd vi10, vi10, vi4
-        add.yz vf23, vf23, vf23         | lq.xyzw vf18, 15(vi10)
+        add.yz vf23, vf23, vf23         | lq.xyzw vf18, PARTICLE_TEXTURES(vi10)
         miniw.xw vf19, vf19, vf0
         addz.x vf22, vf22, vf22
         mul.z vf23, vf23, vf23
@@ -270,7 +269,7 @@ P_stretchedPoint:
         subz.x vf22, vf22, vf23         ; |stretch|^4 - (2 size)^2
         nop                             | ibeq vi2, vi0, P_stretchedSolid
         nop                             | nop
-        itof0.xyzw vf27, vf27           | lq.xyzw vf18, 46(vi1)
+        itof0.xyzw vf27, vf27           | lq.xyzw vf18, PARTICLE_LAST_COLOR - 1(vi1)
 P_stretchedSolid:
         nop
         nop                             | fmand vi1, vi13
@@ -400,7 +399,7 @@ P_spinningPoint:
         addw.xyz vf25, vf8, vf30        | iaddiu vi2, vi0, 1
         nop                             | iand vi2, vi2, vi8          ; the blend flag
         nop                             | isub vi1, vi4, vi11
-        nop                             | lq.xyzw vf24, 47(vi1)
+        nop                             | lq.xyzw vf24, PARTICLE_LAST_COLOR(vi1)
         sub.w vf22, vf4, vf21           | fmand vi3, vi13             ; age; the angle's signs
         mulax.xyzw acc, vf13, vf21
         madday.xyzw acc, vf14, vf21
@@ -448,14 +447,14 @@ P_spinningTurned:
         nop                             | iadd vi10, vi12, vi3
         mul.z vf31, vf31, vf31          | iand vi10, vi10, vi9
         muly.y vf30, vf31, vf23         | iadd vi10, vi10, vi4
-        suby.x vf31, vf0, vf31          | lq.xyzw vf22, 15(vi10)
+        suby.x vf31, vf0, vf31          | lq.xyzw vf22, PARTICLE_TEXTURES(vi10)
         nop                             | div q, vf0.w, vf21.w
         sub.z vf31, vf1, vf31
         muly.x vf31, vf31, vf23         | sq.xyzw vf22, 0(vi6)
         nop                             | esqrt p, vf31.z
         nop                             | ibeq vi2, vi0, P_spinningAlpha
         nop                             | nop
-        sub.w vf25, vf1, vf23           | lq.xyzw vf22, 46(vi1)       ; blending
+        sub.w vf25, vf1, vf23           | lq.xyzw vf22, PARTICLE_LAST_COLOR - 1(vi1)  ; blending
         itof0.xyzw vf24, vf24
         itof0.xyzw vf22, vf22
         mulaw.xyzw acc, vf24, vf25
@@ -530,18 +529,17 @@ P_spinningHidden:
 ; Outlines
 ; =============================================================================================
 ;
-; BuildOutlinePacket's layout, from TOP:
-;   +0..+3      the part's transform (rows), +0..+10 the part's header (batch_header)
-;   +14..+17    the transform combined with the camera (written by the prologue)
-;   +22         V4-16: x the first vector, y the end of the vectors, z the first index
-;               quadword, w the end of the index quadwords (all from TOP)
-;   +23         V4-16: x the bone matrices (0: none), y the weights, z the deltas
-;   +24..       GIF data: a state packet at +24, then two buffers at +27 and +35, each a tag
-;               of three loops of (A+D, XYZF2, XYZF2) whose XYZF2 at +2, +3, +6, +7 this program
-;               fills
-;   +29.x       during a blend, the index of its weight
-;   vectors     one quadword each (xyz)
-;   indices     four bytes per quadword: a run of four vectors a, b, c, d
+; What BuildOutlinePacket sends, from TOP. The part's header and its combined transform are where a batch's
+; are (constants.vsm); the addresses here are from TOP too.
+OUTLINE_ARRAYS = 22             ; x: the vertices, a quadword each, y: their end, z: the edges, w: their end
+OUTLINE_SKIN = 23               ; x: the bone matrices, 0 for none, y: the bones' or the morphs' weights,
+                                ;   z: the morph deltas
+OUTLINE_GS_STATE = 24           ; the state packet
+OUTLINE_FIRST_LINES = 27        ; two buffers for the lines of an edge, used by turns. Each has two tags, and
+OUTLINE_SECOND_LINES = 35       ;   after a tag a TEST write and the line's two ends, which are written here
+OUTLINE_MORPH_INDEX = 29        ; x: the index of the morph weight at hand, where a line's end goes later
+; An edge is a quadword of four vertex indices a, b, c, d: the edge b-c, and the far corners a and d of its
+; two faces.
 
 ; ---------------------------------------------------------------------------------------------
 ; g_outlineTransformProgram: TOP+14..17 = the part's transform times the camera: row k is
@@ -549,32 +547,32 @@ P_spinningHidden:
 ; ---------------------------------------------------------------------------------------------
 g_outlineTransformProgram:
         nop                             | xtop vi4
-        nop                             | lq.xyzw vf2, 4(vi0)
-        nop                             | lq.xyzw vf3, 5(vi0)
-        nop                             | lq.xyzw vf6, 0(vi4)
-        nop                             | lq.xyzw vf4, 6(vi0)
-        nop                             | lq.xyzw vf5, 7(vi0)
-        nop                             | lq.xyzw vf7, 1(vi4)
-        mulax.xyzw acc, vf2, vf6        | lq.xyzw vf8, 2(vi4)
-        madday.xyzw acc, vf3, vf6       | lq.xyzw vf9, 3(vi4)
+        nop                             | lq.xyzw vf2, VU1_VIEW_PROJECTION(vi0)
+        nop                             | lq.xyzw vf3, VU1_VIEW_PROJECTION + 1(vi0)
+        nop                             | lq.xyzw vf6, BATCH_TRANSFORM(vi4)
+        nop                             | lq.xyzw vf4, VU1_VIEW_PROJECTION + 2(vi0)
+        nop                             | lq.xyzw vf5, VU1_VIEW_PROJECTION + 3(vi0)
+        nop                             | lq.xyzw vf7, BATCH_TRANSFORM + 1(vi4)
+        mulax.xyzw acc, vf2, vf6        | lq.xyzw vf8, BATCH_TRANSFORM + 2(vi4)
+        madday.xyzw acc, vf3, vf6       | lq.xyzw vf9, BATCH_TRANSFORM + 3(vi4)
         maddaz.xyzw acc, vf4, vf6
         maddw.xyzw vf6, vf5, vf6
         mulax.xyzw acc, vf2, vf7
         madday.xyzw acc, vf3, vf7
         maddaz.xyzw acc, vf4, vf7
-        maddw.xyzw vf7, vf5, vf7        | sq.xyzw vf6, 14(vi4)
+        maddw.xyzw vf7, vf5, vf7        | sq.xyzw vf6, BATCH_COMBINED(vi4)
         mulax.xyzw acc, vf2, vf8
         madday.xyzw acc, vf3, vf8
         maddaz.xyzw acc, vf4, vf8
-        maddw.xyzw vf8, vf5, vf8        | sq.xyzw vf7, 15(vi4)
+        maddw.xyzw vf8, vf5, vf8        | sq.xyzw vf7, BATCH_COMBINED + 1(vi4)
         mulax.xyzw acc, vf2, vf9
         madday.xyzw acc, vf3, vf9
         maddaz.xyzw acc, vf4, vf9
-        maddw.xyzw vf9, vf5, vf9        | sq.xyzw vf8, 16(vi4)
+        maddw.xyzw vf9, vf5, vf9        | sq.xyzw vf8, BATCH_COMBINED + 2(vi4)
         nop
         nop
         nop
-        nop                             | sq.xyzw vf9, 17(vi4)
+        nop                             | sq.xyzw vf9, BATCH_COMBINED + 3(vi4)
         nop[e]
         nop
 
@@ -589,7 +587,7 @@ g_outlineEndProgram:
 ; ---------------------------------------------------------------------------------------------
 g_outlineHeaderCopyProgram:
         nop                             | xtop vi4
-        nop                             | iaddiu vi5, vi0, 0x23C
+        nop                             | iaddiu vi5, vi0, VU1_BUFFER_BASE_SUM
         nop                             | isub vi5, vi5, vi4
         nop                             | lq.xyzw vf2, 0(vi5)
         nop                             | lq.xyzw vf3, 1(vi5)
@@ -639,11 +637,11 @@ g_outlineHeaderCopyProgram:
 ; ---------------------------------------------------------------------------------------------
 g_outlineMorphProgram:
         nop                             | xtop vi4
-        nop                             | ilw.x vi10, 29(vi4)        ; this weight's index
-        nop                             | ilw.y vi11, 23(vi4)        ; the weights
-        nop                             | ilw.z vi9, 23(vi4)         ; the deltas
-        nop                             | ilw.x vi6, 22(vi4)         ; the vectors
-        nop                             | ilw.y vi7, 22(vi4)         ; their end
+        nop                             | ilw.x vi10, OUTLINE_MORPH_INDEX(vi4)
+        nop                             | ilw.y vi11, OUTLINE_SKIN(vi4)
+        nop                             | ilw.z vi9, OUTLINE_SKIN(vi4)
+        nop                             | ilw.x vi6, OUTLINE_ARRAYS(vi4)
+        nop                             | ilw.y vi7, OUTLINE_ARRAYS(vi4)
         nop                             | iadd vi11, vi11, vi4
         nop                             | iadd vi11, vi11, vi10
         nop                             | iadd vi9, vi9, vi4
@@ -708,10 +706,10 @@ P_morphDone:
 ; ---------------------------------------------------------------------------------------------
 g_outlineEdgeProgram:
         nop                             | xtop vi4
-        nop                             | ilw.x vi8, 23(vi4)         ; the bones (0: none)
-        nop                             | ilw.x vi5, 22(vi4)
-        nop                             | ilw.y vi6, 22(vi4)
-        nop                             | ilw.y vi7, 23(vi4)         ; the weights
+        nop                             | ilw.x vi8, OUTLINE_SKIN(vi4)
+        nop                             | ilw.x vi5, OUTLINE_ARRAYS(vi4)
+        nop                             | ilw.y vi6, OUTLINE_ARRAYS(vi4)
+        nop                             | ilw.y vi7, OUTLINE_SKIN(vi4)
         nop                             | iadd vi5, vi5, vi4
         nop                             | ibeq vi8, vi0, P_edgeProject
         nop                             | iadd vi6, vi6, vi4
@@ -767,10 +765,10 @@ P_edgeSkin:
         nop
         nop                             | sq.xyz vf28, 0(vi14)
 P_edgeProject:
-        nop                             | lq.xyzw vf4, 14(vi4)
-        nop                             | lq.xyzw vf5, 15(vi4)
-        nop                             | lq.xyzw vf6, 16(vi4)
-        nop                             | lq.xyzw vf7, 17(vi4)
+        nop                             | lq.xyzw vf4, BATCH_COMBINED(vi4)
+        nop                             | lq.xyzw vf5, BATCH_COMBINED + 1(vi4)
+        nop                             | lq.xyzw vf6, BATCH_COMBINED + 2(vi4)
+        nop                             | lq.xyzw vf7, BATCH_COMBINED + 3(vi4)
         nop                             | lq.xyzw vf8, 0(vi5)
         nop                             | lq.xyzw vf9, 1(vi5)
         sub.xyzw vf20, vf0, vf0         | lq.xyzw vf10, 2(vi5)
@@ -810,17 +808,17 @@ P_edgeProjectNext:
         nop                             | ibne vi7, vi6, P_edgeProjectNext
         nop
 P_edgeStart:
-        nop                             | ilw.z vi8, 22(vi4)
-        nop                             | ilw.w vi9, 22(vi4)
-        nop                             | lq.xyzw vf2, 0(vi0)
-        nop                             | lq.xyzw vf3, 1(vi0)
+        nop                             | ilw.z vi8, OUTLINE_ARRAYS(vi4)
+        nop                             | ilw.w vi9, OUTLINE_ARRAYS(vi4)
+        nop                             | lq.xyzw vf2, VU1_PROJECTION_SCALE(vi0)
+        nop                             | lq.xyzw vf3, VU1_PROJECTION_OFFSET(vi0)
         nop                             | iadd vi8, vi8, vi4
         nop                             | iadd vi9, vi9, vi4
         nop                             | ilw.x vi6, 0(vi8)          ; the first run's indices
         nop                             | ilw.y vi7, 0(vi8)
         nop                             | ilw.z vi14, 0(vi8)
         nop                             | ilw.w vi15, 0(vi8)
-        nop                             | iaddiu vi10, vi4, 27
+        nop                             | iaddiu vi10, vi4, OUTLINE_FIRST_LINES
         nop                             | iadd vi12, vi4, vi4
         nop                             | iadd vi6, vi6, vi5
         nop                             | iadd vi7, vi7, vi5
@@ -830,9 +828,9 @@ P_edgeStart:
         nop                             | lq.xyzw vf9, 0(vi7)         ; b
         nop                             | lq.xyzw vf10, 0(vi14)       ; c
         nop                             | lq.xyzw vf11, 0(vi15)       ; d
-        nop                             | iaddiu vi12, vi12, 62       ; the two buffers add up to this
+        nop                             | iaddiu vi12, vi12, OUTLINE_FIRST_LINES + OUTLINE_SECOND_LINES
         nop                             | iaddiu vi13, vi0, MAC_Z_NEGATIVE
-        nop                             | iaddiu vi1, vi4, 24
+        nop                             | iaddiu vi1, vi4, OUTLINE_GS_STATE
         nop                             | xgkick vi1
         ; One run per pass, the next run's indices and vectors fetched while this one is tested
         ; (into vf8..vf11 once this run's are used; b and c are kept in vf25 and vf26 for the
