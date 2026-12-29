@@ -191,9 +191,8 @@ void ReadParticleColors(SpawnParticleParams* self, s32 count, BaseObject* owner,
 // the particles' colors.
 void LoadEffectSpawner(EffectSpawner* self, BufferedStream* stream)
 {
-    SpawnSettings* settings = (SpawnSettings*)AllocateFrontMemory(sizeof(SpawnSettings));
-    self->settings = settings;
-    InitSpawnSettings(settings);
+    self->settings = (SpawnSettings*)AllocateFrontMemory(sizeof(SpawnSettings));
+    InitSpawnSettings(self->settings);
     LoadPlacedObject(self, stream);
     s32 curveKind = ReadStreamS8(stream);
     if (curveKind != PATH_CURVE_KIND_NONE) {
@@ -235,9 +234,8 @@ void ResolveEffectSpawnerLinks(EffectSpawner* self)
             && self->settings->output.particles.endSourceId != OBJECT_ID_NONE)) {
         SpawnSettings* own = GetEffectSpawnerSettings(self, 1);
         if (self->targetId != OBJECT_ID_NONE) {
-            BaseObject* target = FindNearestObjectEvenUnattached(self, self->targetId);
-            own->shape.target = (PlacedObject*)target;
-            if (target) {
+            own->shape.target = (PlacedObject*)FindNearestObjectEvenUnattached(self, self->targetId);
+            if (own->shape.target) {
                 AppendQueuedCall(self->world, (QueuedCallFn)ReparentEffectSpawnerToTarget, self, 0, 0);
             }
         }

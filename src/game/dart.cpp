@@ -191,9 +191,8 @@ static inline void StickDartInBarrel(Dart* self, Barrel* barrel)
 static inline void RemoveStruckDart(Dart* self)
 {
     PlaySoundEffect(SOUND_EFFECT_DART_LAND);
-    TriggeredEffect* effect = self->landEffect;
-    if (effect) {
-        TriggerEffectAtPoint(effect, &self->worldPos);
+    if (self->landEffect) {
+        TriggerEffectAtPoint(self->landEffect, &self->worldPos);
     } else {
         SpawnSmokePuff(&self->worldPos, self->landEffectPercent);
     }
