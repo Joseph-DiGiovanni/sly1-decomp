@@ -144,8 +144,8 @@ void UpdateMurrayGoal(Murray* self, s32 onEntry)
 #define MURRAY_SHOT_DEFEAT_TURN 4.7f
 
 // Turns him: to what startles him, the way his walk target or cover spot faces, to whom the player controls while he
-// idles without a place to go, to the camera as he shows the key, and to a set angle from the turret when its shot
-// has hit him.
+// idles without a place to go, to the camera as he shows the key, and to a set angle from straight away from the turret
+// when its shot has hit him.
 void UpdateMurrayState(Murray* self)
 {
     switch (self->state) {
@@ -224,8 +224,9 @@ s32 HandleMurrayObjectEvent(Murray* self, ObjectEvent* event)
     if (HandleAgentObjectEvent(self, event) == 0) {
         return 0;
     }
-    // HandleAgentObjectEvent already sends this notice for a hit that hurts him. The second only has the guards who
-    // hear it choose the time of their taunt again.
+    // For a hit that hurts or defeats him HandleAgentObjectEvent has already sent this notice, and the guards who hear
+    // it only choose the time of their taunt again. For any other, such as one while he is immune, this is the only
+    // notice.
     SendHitNotice(self, event->source);
     return 1;
 }
