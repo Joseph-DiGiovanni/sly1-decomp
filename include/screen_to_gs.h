@@ -15,11 +15,11 @@
 #ifdef VERSION_EU
 #define GS_FIELD_HEIGHT 256
 #define SCREEN_LINE_HEIGHT 0.91525424f
-#define GS_LINES_PER_UNIT 0.5462963f
+#define GS_LINES_PER_UNIT 0.5462963f    // 1 / (2 * SCREEN_LINE_HEIGHT)
 #else
 #define GS_FIELD_HEIGHT 224
 #define SCREEN_LINE_HEIGHT 1.1f
-#define GS_LINES_PER_UNIT 0.45454547f
+#define GS_LINES_PER_UNIT 0.45454547f   // 1 / (2 * SCREEN_LINE_HEIGHT)
 #endif
 
 // The screen in layout units.
