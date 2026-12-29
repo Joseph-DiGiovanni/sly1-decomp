@@ -167,12 +167,16 @@ void InitSprintCaption(SprintCaption* self)
     self->hourglass = NULL;
 }
 
-// Has the timer count down, twice as fast for each alarm set off (SetAlarmState).
+// Has the timer count down. Each alarm set off doubles its speed, until the alarm is disabled while it sounds
+// (SetAlarmState).
 static inline void UpdateSprintTimerRate()
 {
     SetTimerRate(&g_timerElement, -Power(2.0f, (f32)g_sprintSpeedUpCounter.count));
 }
 
+// Updates the caption each frame. Outside a sprint it runs the commentary's prompt: L1 plays the commentary and shows
+// the level's credits. During one it shows the timer, and the best time while it can still be beaten, whenever nothing
+// covers the game, and ends the sprint once the timer has stopped.
 void UpdateSprintCaption(SprintCaption* self)
 {
     UpdateScreenElementSlide(self);
@@ -259,6 +263,8 @@ static inline s32 ScoreSprint()
     return page;
 }
 
+// Switches the sprint's state (a SprintCaptionState). RUNNING takes Sly's lucky charms away, starts the timer and shows
+// the best time or that the sprint begins. FINISHED scores the sprint and opens the pause menu's page for the outcome.
 void SetSprintCaptionState(SprintCaption* self, s32 newState)
 {
     if (self->state == newState) {
@@ -328,6 +334,7 @@ void SetSprintCaptionState(SprintCaption* self, s32 newState)
     self->active = self->state != SPRINT_CAPTION_STATE_OFF;
 }
 
+// Draws the caption in its frame, faded in place by its blend and moved up by the letterbox's bar.
 void DrawSprintCaption(SprintCaption* self)
 {
     if (self->text[0] != 0) {
@@ -344,6 +351,7 @@ void DrawSprintCaption(SprintCaption* self)
     }
 }
 
+// Ends the sprint at a finishing exit (TakeLevelExit).
 void FinishSprint(SprintCaption* self)
 {
     SetSprintCaptionState(self, SPRINT_CAPTION_STATE_FINISHED);
