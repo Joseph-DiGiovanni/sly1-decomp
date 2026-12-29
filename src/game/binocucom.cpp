@@ -902,8 +902,7 @@ void DrawBinocucomLabels(BinocucomScreen* self, GifWriter* gs)
         const PaddedQuadratic* alphaCurve = &g_binocucomLabelAlphaCurve;
         const ValueRange* unitRange = &g_unitRange;
         ProjectPointToCamera(g_camera, &position, &projected);
-        u128 fromCenter = Vu0::Q(projected);
-        f32 distance = Vu0::ToFpuFloat(Vu0::LengthXY(fromCenter));
+        f32 distance = Vu0::ToFpuFloat(Vu0::LengthXY(Vu0::Q(projected)));     // from the screen's center
         f32 alpha = unitRange->Limit(alphaCurve->Eval(distance));
         if (label != focused) {
             alpha *= g_binocucomLabelUnfocusedAlpha;
