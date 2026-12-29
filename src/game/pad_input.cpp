@@ -535,11 +535,10 @@ s32 PollPadInput(PadRecord* self)
             self->rightStick.x = self->rightStick.y = self->rightStick.magnitude =
                 self->leftStick.x = self->leftStick.y = self->leftStick.magnitude = 0.0f;
         }
-        if (!(g_camera && g_camera->controllerCount != 0 && g_camera->controllers[0].controller == &g_camera->idleController)) {
-            if ((self->buttons & PAD_BUTTONS_DPAD) != 0) {
-                self->leftStick.x = self->leftStick.y = self->leftStick.magnitude = 0.0f;
-                PushStickByDpad(self);
-            }
+        if (!(g_camera && g_camera->controllerCount != 0 && g_camera->controllers[0].controller == &g_camera->idleController)
+            && (self->buttons & PAD_BUTTONS_DPAD) != 0) {
+            self->leftStick.x = self->leftStick.y = self->leftStick.magnitude = 0.0f;
+            PushStickByDpad(self);
         }
         AdvanceButtonCodes(self, previous);
         self->lastReadTime = g_gameClock.elapsed;
