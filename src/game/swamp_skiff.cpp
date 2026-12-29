@@ -130,9 +130,9 @@ f32 g_piranhaWanderMinDistance = 500.0f;
 // A fleeing piranha's animation speed by its distance from the skiff, at no assist and at full
 // assist.
 PaddedQuadratic g_piranhaAnimSpeedCurve = { { 1.8f, -0.00024999998f, 0.0f } };
-f32 g_piranhaAnimSpeedRange[] = { 1.1f, 1.6f };
+ValueRange g_piranhaAnimSpeedRange = { 1.1f, 1.6f };
 PaddedQuadratic g_piranhaAssistAnimSpeedCurve = { { 1.4f, -0.005f, 0.0f } };
-f32 g_piranhaAssistAnimSpeedRange[] = { 0.9f, 1.2f };
+ValueRange g_piranhaAssistAnimSpeedRange = { 0.9f, 1.2f };
 f32 g_piranhaLoseSightDistance = 2000.0f;
 f32 g_piranhaSightDistance = 1100.0f;
 ObjectLink g_tikiTorchLinks[] = {
@@ -763,7 +763,7 @@ static inline f32 BlendByAssist(f32 full, f32 none)
 void UpdatePiranhaState(Piranha* self)
 {
     QuadraticCurve curve;
-    f32 range[2];
+    ValueRange range;
     UpdateAgentState(self);
     if (self->state != AGENT_STATE_CHASE) {
         return;
@@ -772,12 +772,12 @@ void UpdatePiranhaState(Piranha* self)
         curve.c[i] = BlendByAssist(g_piranhaAssistAnimSpeedCurve.c[i], g_piranhaAnimSpeedCurve.c[i]);
     }
     for (s32 i = 0; i < 2; i++) {
-        range[i] = BlendByAssist(g_piranhaAssistAnimSpeedRange[i], g_piranhaAnimSpeedRange[i]);
+        range.bounds[i] = BlendByAssist(g_piranhaAssistAnimSpeedRange.bounds[i], g_piranhaAnimSpeedRange.bounds[i]);
     }
     u128 pos = Vu0::Q(self->worldPos);
     Controllable* skiff = GetActiveControllable();
     f32 distance = Vu0::DistanceXY(pos, Vu0::Q(skiff->worldPos));
-    SetAnimationPlayerSpeed(self->statePlayer, ClampBetween(curve.Eval(distance), range[0], range[1]));
+    SetAnimationPlayerSpeed(self->statePlayer, range.Limit(curve.Eval(distance)));
 }
 
 void HandlePiranhaNotification(Piranha* self, s32 kind, ObjectNotice* notice)

@@ -52,6 +52,7 @@ void StartTikiTorch(TikiTorch* self);
 #include <placed_object.h>
 #include <quadratic_curve.h>
 #include <ramp_profile.h>
+#include <value_range.h>
 
 extern f32 g_swampSkiffAfloatTopSpeed;
 extern f32 g_swampSkiffAfloatPushStrength;
@@ -80,9 +81,9 @@ extern f32 g_piranhaMaxAcceleration;
 extern PaddedQuadratic g_piranhaAccelTurnCurve;
 extern f32 g_piranhaWanderMinDistance;
 extern PaddedQuadratic g_piranhaAnimSpeedCurve;
-extern f32 g_piranhaAnimSpeedRange[];
+extern ValueRange g_piranhaAnimSpeedRange;
 extern PaddedQuadratic g_piranhaAssistAnimSpeedCurve;
-extern f32 g_piranhaAssistAnimSpeedRange[];
+extern ValueRange g_piranhaAssistAnimSpeedRange;
 extern f32 g_piranhaLoseSightDistance;
 extern f32 g_piranhaSightDistance;
 extern ObjectLink g_tikiTorchLinks[];
