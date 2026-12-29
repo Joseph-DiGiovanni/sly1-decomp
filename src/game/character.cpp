@@ -107,7 +107,7 @@ void SetCharacterArmReachLimit(Character* self, s32 limit)
     if (self->rightHand) {
         LinkRecord* record = self->rightHand->linkRecord;
         if (record && (record->flags & LINK_TWO_SEGMENT_CHAIN)) {
-            if (limit != 0) {
+            if (limit) {
                 record->chainFlags |= LINK_CHAIN_LIMIT_REACH;
             } else {
                 record->chainFlags &= ~LINK_CHAIN_LIMIT_REACH;
@@ -117,7 +117,7 @@ void SetCharacterArmReachLimit(Character* self, s32 limit)
     if (self->leftHand) {
         LinkRecord* record = self->leftHand->linkRecord;
         if (record && (record->flags & LINK_TWO_SEGMENT_CHAIN)) {
-            if (limit != 0) {
+            if (limit) {
                 record->chainFlags |= LINK_CHAIN_LIMIT_REACH;
             } else {
                 // Bug: clears the right hand's flag, not the left's.
@@ -156,7 +156,7 @@ void BuildFootProbe(Character*, PlacedObject* foot, PlacedObject*, PlacedObject*
 void KeepNearestFootProbeHit(Character*, Collider* collider, FaceTreeNode* node, FootProbe* probe)
 {
     ColliderSpan spans[2];
-    if (probe->valid == 0) {
+    if (!probe->valid) {
         return;
     }
     s32 count = CollectColliderSpansInCut(collider, node, &probe->hipEnd, &probe->footEnd, ARRAY_COUNT(spans), spans);

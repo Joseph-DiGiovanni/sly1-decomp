@@ -283,7 +283,7 @@ void ReadLevelFileHeader(s32 readImageData, BufferedStream* stream)
     s32 size;
     s32 key;
     if (stream->mode == BUFFERED_STREAM_MODE_SECTORS) {
-        if (readImageData == 0) {
+        if (!readImageData) {
             ReduceBufferedStreamBytesLeft(stream, g_levelImageTailBytes);
             stream->bytesToRead -= g_levelImageTailBytes;
         }
@@ -295,7 +295,7 @@ void ReadLevelFileHeader(s32 readImageData, BufferedStream* stream)
         if (key != g_levelImageDataKey) {
             readImageData = 1;
         }
-        if (readImageData == 0) {
+        if (!readImageData) {
             stream->bytesToRead = MaxInt(0, stream->bytesToRead - g_levelImageTailBytes);
         }
     }
@@ -311,7 +311,7 @@ void ReadLevelFileHeader(s32 readImageData, BufferedStream* stream)
 // the same level to skip.
 void ReadLevelImageData(BufferedStream* stream)
 {
-    if (g_levelImageDataWanted != 0) {
+    if (g_levelImageDataWanted) {
         g_levelImageTailBytes = stream->bytesToRead;
         AlignStreamPosition(stream, 16);
         ReadStreamBytes(stream, g_levelImageDataSize, g_levelImageData);
@@ -346,7 +346,7 @@ void ReadBackMusicParamBuiltin(void* unused, s32 index, s32 value)
 // with the id it always releases (matchesId) comes out all the same.
 s32 IsWorldBodyLimitReached(World* self, BaseObject* obj, u32 matchesId)
 {
-    return (obj->desc->flags & CLASS_FLAG_COLLIDER) && self->bodyCount >= WORLD_BODY_LIMIT && matchesId == 0;
+    return (obj->desc->flags & CLASS_FLAG_COLLIDER) && self->bodyCount >= WORLD_BODY_LIMIT && !matchesId;
 }
 
 // PopZeroedFreeSlot for a pool of T, zeroing the T alone and not the whole slot.
@@ -616,7 +616,7 @@ void GatherCollidersInBox(World* world, Collider* skip, Vec4* corner, Vec4* othe
             }
             for (Collider* part = body->firstPart(); part; part = part->nextPart()) {
                 if (filter) {
-                    if (filter(arg, part) == 0) {
+                    if (!filter(arg, part)) {
                         continue;
                     }
                 } else if (part->partUntouchable) {
@@ -655,7 +655,7 @@ void GatherCollidersInSphere(World* world, Collider* skip, f32 radius, Vec4* cen
             }
             for (Collider* part = body->firstPart(); part; part = part->nextPart()) {
                 if (filter) {
-                    if (filter(arg, part) == 0) {
+                    if (!filter(arg, part)) {
                         continue;
                     }
                 } else if (part->partUntouchable) {
@@ -836,7 +836,7 @@ void FillPickupDropPool(World* self)
     for (u32 i = 0; i < ARRAY_COUNT(copyCounts); i++) {
         Pickup* source;
         for (source = (Pickup*)self->pickups.head; source; source = source->link.next) {
-            if (source->notPooled == 0 && source->desc->head.id == copyCounts[i].classId) {
+            if (!source->notPooled && source->desc->head.id == copyCounts[i].classId) {
                 break;
             }
         }
@@ -921,7 +921,7 @@ void LoadWorld(World* self, BufferedStream* stream)
     if (self->soundBank >= 0) {
         EnsureSoundBankLoaded(self->soundBank);
     }
-    if (self->musicOn == 0) {
+    if (!self->musicOn) {
         SilenceLevelMusic();
     }
     LoadLevelMusic(self->levelMusicKey);
@@ -1008,7 +1008,7 @@ void DrawProjectedLine(Vec4* from, Vec4* to, GsColor color, Camera* camera, s32 
     for (k = 0; k < 2; k++) {
         Vu0::Q(clip[k]) = TransformVector4(&camera->viewProjection, Vu0::Q(world[k]));
     }
-    if (ClipSegmentToPlanes(clip) != 0) {
+    if (ClipSegmentToPlanes(clip)) {
         // Divide by w and map to the screen. The projection's scale and offset leave the GS's
         // coordinates in the low bits of the floats, which DrawLineSegment takes as words.
         for (k = 0; k < 2; k++) {
