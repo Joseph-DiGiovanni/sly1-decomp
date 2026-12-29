@@ -630,9 +630,7 @@ static inline s32 StepPadAxis(PadRecord* self, s32 vertical)
             ClearPadPressedBits(self, AxisPositiveButton(vertical));
             AxisStep(self, vertical) = 1;
         } else if (self->leftStick.magnitude >= STEP_START_REACH) {
-            f32 alongReach = fabsf(AxisAlong(self, vertical));
-            f32 acrossReach = fabsf(AxisAcross(self, vertical));
-            if (acrossReach < alongReach) {
+            if (fabsf(AxisAlong(self, vertical)) > fabsf(AxisAcross(self, vertical))) {
                 if (vertical ? (self->leftStick.y > 0.0f) : (self->leftStick.x < 0.0f)) {
                     AxisStep(self, vertical) = -1;
                 } else {
@@ -650,20 +648,14 @@ static inline s32 StepPadAxis(PadRecord* self, s32 vertical)
             if (self->buttons & AxisNegativeButton(vertical)) {
                 held = 1;
             } else if (self->leftStick.magnitude >= STEP_HOLD_REACH) {
-                f32 alongReach = fabsf(AxisAlong(self, vertical));
-                f32 acrossReach = fabsf(AxisAcross(self, vertical));
-                if (acrossReach < alongReach && (vertical ? (self->leftStick.y > 0.0f) : (self->leftStick.x < 0.0f))) {
-                    held = 1;
-                }
+                held = fabsf(AxisAlong(self, vertical)) > fabsf(AxisAcross(self, vertical))
+                    && (vertical ? (self->leftStick.y > 0.0f) : (self->leftStick.x < 0.0f));
             }
         } else if (self->buttons & AxisPositiveButton(vertical)) {
             held = 1;
         } else if (self->leftStick.magnitude >= STEP_HOLD_REACH) {
-            f32 alongReach = fabsf(AxisAlong(self, vertical));
-            f32 acrossReach = fabsf(AxisAcross(self, vertical));
-            if (acrossReach < alongReach && (vertical ? (self->leftStick.y < 0.0f) : (self->leftStick.x > 0.0f))) {
-                held = 1;
-            }
+            held = fabsf(AxisAlong(self, vertical)) > fabsf(AxisAcross(self, vertical))
+                && (vertical ? (self->leftStick.y < 0.0f) : (self->leftStick.x > 0.0f));
         }
         if (held == 0) {
             AxisStep(self, vertical) = 0;
