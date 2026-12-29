@@ -6,8 +6,7 @@
 
 #include "common.h"
 
-// The low halfword of value in each halfword of a doubleword. With it 0x01 in every byte takes two
-// instructions, where the compiler builds the constant in six.
+// The low halfword of value in each halfword of a doubleword: 0x0101 gives 0x01 in every byte.
 static __inline__ u64 RepeatHalfword(u32 value)
 {
     u64 r;
