@@ -378,6 +378,8 @@ void ResolveSubmarineContact(Submarine* self, BodyContact* contact, s32 index)
 }
 
 // Makes the ground grip the submarine hard, so that it follows its drive.
+// Bug: does not turn the normal to the submarine's side of the contact. When the submarine is end 1, it gets this grip
+// on what lies on top of it, and not on the ground.
 void ComputeSubmarineContactMaterial(Submarine* self, BodyContact* contact)
 {
     if (!HasSelfDrivenPoseSource(self) && contact->normal.z > FLOOR_MIN_NORMAL_Z) {
