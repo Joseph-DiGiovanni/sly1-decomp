@@ -27,16 +27,14 @@ f32 TangentKernel(f32 x, f32 y, s32 sign)
 
     FLOAT_TO_BITS(bits, x);
     magnitude = bits & FLOAT_ABS_MASK;
-    if (magnitude < TANGENT_TINY_BITS) {
-        if ((s32)x == 0) {
-            if ((magnitude | (sign + 1)) == 0) {
-                return g_one / AbsoluteValue(x);
-            }
-            if (sign != 1) {
-                return -g_one / x;
-            }
-            return x;
+    if (magnitude < TANGENT_TINY_BITS && (s32)x == 0) {
+        if ((magnitude | (sign + 1)) == 0) {
+            return g_one / AbsoluteValue(x);
         }
+        if (sign != 1) {
+            return -g_one / x;
+        }
+        return x;
     }
     if (magnitude > TANGENT_FOLD_BITS) {
         if (bits < 0) {

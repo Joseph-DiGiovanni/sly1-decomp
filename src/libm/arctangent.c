@@ -51,10 +51,9 @@ f32 Arctangent(f32 x)
         return -g_atanAnchorHead[ATAN_ANCHOR_HALF_PI] - g_atanAnchorTail[ATAN_ANCHOR_HALF_PI];
     }
     if (magnitude < ATAN_SERIES_ONLY_BITS) {
-        if (magnitude < ATAN_TINY_BITS) {
-            if (g_tenTo30 + x > g_one) {
-                return x;
-            }
+        /* The sum is always larger. */
+        if (magnitude < ATAN_TINY_BITS && g_tenTo30 + x > g_one) {
+            return x;
         }
         anchor = ATAN_ANCHOR_NONE;
     } else {

@@ -24,5 +24,5 @@ f32 Tangent(f32 x)
         return x - x;
     }
     quadrant = ReduceByHalfPi(x, parts);
-    return TangentKernel(parts[0], parts[1], 1 - ((quadrant & 1) << 1));
+    return TangentKernel(parts[0], parts[1], 1 - 2 * (quadrant & 1));
 }
