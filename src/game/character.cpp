@@ -161,10 +161,7 @@ void KeepNearestFootProbeHit(Character*, Collider* collider, FaceTreeNode* node,
     }
     s32 count = CollectColliderSpansInCut(collider, node, &probe->hipEnd, &probe->footEnd, ARRAY_COUNT(spans), spans);
     // Skip a surface the probe's end by the hip is already inside
-    s32 first = 0;
-    if (count > 0 && spans[0].time[0] == 0.0f) {
-        first = 1;
-    }
+    s32 first = FindFirstCountedSpan(NEAREST_SPAN_SKIP_START, count, spans);
     if (first < count && spans[first].time[0] < probe->span.time[0]) {
         probe->span = spans[first];
     }
