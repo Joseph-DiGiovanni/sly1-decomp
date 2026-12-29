@@ -418,9 +418,10 @@ static inline void MixStrafeVelocity(Player* self, const StrafeClip* clips, s32 
 // headingVelocity for the way the stick points while he strafes, his facing kept: the clips of the
 // side it points to, each direction by the stick's part along it. While a side is held, a push to
 // the other side does not count.
-// Bug: STRAFE_SIDE_MIN_SPEED is a speed, but the caller passes the stick's level (0 to 1), which never
-// reaches it.
-void SetStrafeVelocityFromStick(Player* self, const StrafeClip* clips, BlendAnimation* blend, f32 stickHeading, f32 stickLevel)
+// Bug: STRAFE_SIDE_MIN_SPEED is a speed, but the caller passes the stick's level (0 to 1), which never reaches it. So a
+// push to the other side does count, and while no side is held the right one's clips are used whichever way it points.
+void SetStrafeVelocityFromStick(Player* self, const StrafeClip* clips, BlendAnimation* blend, f32 stickHeading,
+                                f32 stickLevel)
 {
     Vec4 stick; // x ahead, y to his left
     ComputePolarOffset(&stick, stickHeading - self->heading, stickLevel, 0.0f);
