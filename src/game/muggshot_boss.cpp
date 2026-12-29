@@ -210,8 +210,8 @@ s32 IsMuggshotBossBlocker(void* boss, Collider* collider)
         && collider->body()->descriptor()->ignoresContact(collider->body(), (Collider*)boss) == 0) {
         return 0;
     }
-    if (MatchesObjectId(collider->body(), MUGGSHOT_SEE_THROUGH_ID_A) != 0
-        || MatchesObjectId(collider->body(), MUGGSHOT_SEE_THROUGH_ID_B) != 0) {
+    if (MatchesObjectId(collider->body(), MUGGSHOT_SEE_THROUGH_ID_A)
+        || MatchesObjectId(collider->body(), MUGGSHOT_SEE_THROUGH_ID_B)) {
         return 0;
     }
     return 1;
@@ -249,7 +249,8 @@ s32 CanMuggshotBossAttackTarget(MuggshotBoss* self)
     if (!target) {
         return 0;
     }
-    if ((target->desc->flags & CLASS_FLAG_CONTROLLABLE) && target->descriptor()->getHitPhase(target)) {
+    if ((target->desc->flags & CLASS_FLAG_CONTROLLABLE)
+        && target->descriptor()->getHitPhase(target) != HIT_PHASE_NONE) {
         return 0;
     }
     switch (GetMuggshotStage(self)) {
@@ -307,10 +308,9 @@ void EnterMuggshotBossState(MuggshotBoss* self, s32 previousState, Animation* cl
 // Until Sly comes he goes straight from AGENT_STATE_RETURN to idling when his squad is calm.
 s32 ChooseMuggshotBossState(MuggshotBoss* self)
 {
-    if (self->state == AGENT_STATE_RETURN) {
-        if (GetMuggshotStage(self) == MUGGSHOT_STAGE_KEY_START && GetAgentSquadState(self) == GUARD_SQUAD_STATE_CALM) {
-            return AGENT_STATE_IDLE;
-        }
+    if (self->state == AGENT_STATE_RETURN && GetMuggshotStage(self) == MUGGSHOT_STAGE_KEY_START
+        && GetAgentSquadState(self) == GUARD_SQUAD_STATE_CALM) {
+        return AGENT_STATE_IDLE;
     }
     return ChooseAgentState(self);
 }
