@@ -514,7 +514,7 @@ s32 WaitDiscReady(s32 mode)
     /* Bind the ready service once */
     InitRemoteCalls(0);
     if (g_discReadyBindState < 0) {
-        do {
+        while (1) {
             if (BindRemoteService(&g_discReadyClient, DISC_SERVICE_READY, REMOTE_CALL_WAIT) < 0) {
                 if (g_discMessagesEnabled > 0) {
                     PrintBuffered("Libcdvd bind err CdDiskReady\n");
@@ -527,7 +527,7 @@ s32 WaitDiscReady(s32 mode)
                 break;
             }
             SpinBeforeRebind();
-        } while (1);
+        }
     }
     /* Send the mode and return the drive's answer */
     g_discReadyModeBuffer[0] = mode;
@@ -584,10 +584,8 @@ s32 ReadDiscSectors(s32 lsn, s32 sectors, void* buffer, const DiscReadMode* mode
     s32 size;
 
     /* Unless the flag skips the check, refuse while the drive is not ready */
-    if (!(g_discReadFlags & DISC_READ_FLAG_NO_READY_CHECK)) {
-        if (PollDiscReady() == DISC_NOT_READY) {
-            return 0;
-        }
+    if (!(g_discReadFlags & DISC_READ_FLAG_NO_READY_CHECK) && PollDiscReady() == DISC_NOT_READY) {
+        return 0;
     }
     if (BeginDiscNCommand(DISC_N_COMMAND_READ) == 0) {
         return 0;
