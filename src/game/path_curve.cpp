@@ -40,8 +40,8 @@ struct NearestToPointQuery {
 
 // The searches along a curve step by this fraction of its first key interval.
 #define PATH_CURVE_SEARCH_STEP_FRACTION 0.1f
-// The fraction of a spline segment between two of its samples: 1 / (SPLINE_SEGMENT_SAMPLE_COUNT - 1).
-#define SPLINE_SAMPLE_SPACING 0.05263158f
+// The fraction of a spline segment between two of its samples.
+#define SPLINE_SAMPLE_SPACING (1.0f / (SPLINE_SEGMENT_SAMPLE_COUNT - 1))
 
 // The value a fraction of the way through a segment of a key table (times or arc lengths).
 static inline f32 InterpolateKeys(f32 fraction, const f32* keys, s32 segment)
@@ -617,7 +617,7 @@ f32 GetSplineTimeAtLength(SplinePathCurve* self, f32 length)
     s32 segment = FindPathCurveSegmentByLength(self, length, &lengthIntoSegment, NULL);
     SampleSplineSegment(self, segment);
     s32 sample = FindPathCurveSegment(lengthIntoSegment, SPLINE_SEGMENT_SAMPLE_COUNT, self->sampleLengths, 0, &offset, &span);
-    f32 segmentFraction = ((f32)sample + offset / span) * SPLINE_SAMPLE_SPACING;
+    f32 segmentFraction = (sample + offset / span) * SPLINE_SAMPLE_SPACING;
     return InterpolateKeys(segmentFraction, self->times, segment);
 }
 
