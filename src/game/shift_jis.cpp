@@ -77,9 +77,9 @@ void ConvertStringToShiftJis(const char* src, u16* dst)
     s32 i;
     for (i = 0; i < length; i++) {
         u32 code = MapAsciiToShiftJis(src[i]);
-        u32 lo = (code & 0xFF) << 8;
-        u32 hi = (code >> 8) & 0xFF;
-        dst[i] = hi | lo;
+        u32 low = code & 0xFF;
+        u32 high = (code >> 8) & 0xFF;
+        dst[i] = high | (low << 8);
     }
     dst[i] = 0;
 }
