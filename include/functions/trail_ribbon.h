@@ -15,7 +15,7 @@ struct Vec4;
 void ResetTrailRing(TrailRing* self);
 void AddTrailPoint(TrailRing* self, Vec4* pos, Mat3* rot, s32 breakTrail, f32 spinRate, f32 dt);
 void QueueTrailRibbonDraw(TrailRing* self, Camera* camera);
-void DrawTrailRibbon(DeferredRequest* self);
+void DrawTrailRibbon(DeferredRequest* request);
 
 #include <point2.h>
 

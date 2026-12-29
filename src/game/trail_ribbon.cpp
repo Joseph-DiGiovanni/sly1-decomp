@@ -176,9 +176,9 @@ void QueueTrailRibbonDraw(TrailRing* self, Camera* camera)
 }
 
 // Draws the ribbon from its oldest point.
-void DrawTrailRibbon(DeferredRequest* self)
+void DrawTrailRibbon(DeferredRequest* request)
 {
-    TrailRing* ring = self->trail;
+    TrailRing* ring = request->trail;
     s32 firstVisible = -1;
     VertexBatch batch;
     GsColor color(0xFFFFFFFF);
@@ -192,7 +192,7 @@ void DrawTrailRibbon(DeferredRequest* self)
         TrailPoint* point = &ring->points[index];
         f32 age = g_gameClock.time - point->time;
         f32 ageFade = g_unitRange.Limit(ring->ageAlphaCurve.Eval(age));
-        f32 alpha = self->transform.outerFade * point->alpha * ageFade;
+        f32 alpha = request->transform.outerFade * point->alpha * ageFade;
         if (alpha > 0.0f) {
             alpha *= 255.0f;
             if (firstVisible < 0) {
