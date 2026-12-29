@@ -435,14 +435,13 @@ static inline f32 MeasureReach(ValueRange* range, f32 along)
 void ReadAnalogStick(PadRecord* pad, u8 rawX, u8 rawY, f32* outX, f32* outY, f32* outMagnitude,
                      u8* previousRawX, u8* previousRawY, s32* active, ValueRange* ranges)
 {
-    f32 stickX, stickY;
     if (*active == 0) {
         *active = pad->lastReadTime != 0.0f
             && (rawX != *previousRawX || rawY != *previousRawY
                 || rawX < STICK_RAW_CENTER_LO || rawX > STICK_RAW_CENTER_HI
                 || rawY < STICK_RAW_CENTER_LO || rawY > STICK_RAW_CENTER_HI);
     }
-    // From -1 to 1, y up.
+    f32 stickX, stickY; // from -1 to 1, y up
     if (*active != 0) {
         stickX = -1.0f + 2.0f * rawX * LEVEL_255_TO_UNIT;
         stickY = 1.0f - 2.0f * rawY * LEVEL_255_TO_UNIT;
