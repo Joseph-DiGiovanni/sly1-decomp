@@ -441,11 +441,10 @@ s32 GetHoverBlasterHitPhase(HoverBlaster* self)
 
 void SetHoverBlasterState(HoverBlaster* self, s32 state)
 {
-    s32 old = self->state;
-    if (state == old) {
+    if (state == self->state) {
         return;
     }
-    switch (old) {
+    switch (self->state) {
     case HOVER_BLASTER_STATE_HIT:
         self->hitEndTime = g_gameClock.time;
         break;

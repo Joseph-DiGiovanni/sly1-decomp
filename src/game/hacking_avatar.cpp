@@ -232,8 +232,7 @@ void ShowHackingAvatarCounters()
 // the avatar drives on or the try-again page comes up.
 void ControlHackingAvatar(HackingAvatar* self, PadRecord* pad, f32 dt)
 {
-    AnimationPlayer* statePlayer = self->animPlayer;
-    if (statePlayer && statePlayer->speed == 0.0f) {
+    if (self->animPlayer && self->animPlayer->speed == 0.0f) {
         switch (self->state) {
         case HACKING_AVATAR_STATE_SAVED:
             self->descriptor()->finishHit(self);
@@ -406,8 +405,7 @@ void SetHackingAvatarState(HackingAvatar* self, s32 state)
         self->heading = WrapAngle(ArctangentOfRatio(self->velocity.y, self->velocity.x) + PI);
         self->aimHeading = self->heading;
         spin = g_zeroVector;
-        f32 facing = GetRotationHeading(self->rot);
-        ApproachAngleWithRamp(facing, self->heading, 0.0f, &g_hackingAvatarTurnRamp, &spin.z);
+        ApproachAngleWithRamp(GetRotationHeading(self->rot), self->heading, 0.0f, &g_hackingAvatarTurnRamp, &spin.z);
         self->descriptor()->setSpin(self, &spin);
         self->hitsLeft = 0;
         g_hackingHitsCaption.shownCount = -1; // redraw it at once
