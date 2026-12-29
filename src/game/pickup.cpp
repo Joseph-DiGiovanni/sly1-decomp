@@ -256,10 +256,7 @@ void MovePickup(Pickup* self, f32 dt, s32 parentMoved)
             self->orbitSettled = 1;
         }
         // While it orbits, motionPos is an angle, a distance and a height around the charm anchor.
-        f32 angle = self->motionPos.x;
-        f32 distance = self->motionPos.y;
-        f32 height = self->motionPos.z;
-        ComputePolarOffset(&offset, angle, distance, height);
+        ComputePolarOffset(&offset, self->motionPos.x, self->motionPos.y, self->motionPos.z);
         Vu0::V(self->pos) = Vu0::Add(Vu0::Vec::Of(collector->charmAnchor->worldPos), Vu0::Vec::Of(offset));
         self->velocity = g_zeroVector;
         Vu0::Q(offset) = Vu0::Sub(Vu0::Q(collector->charmAnchor->worldPos), Vu0::Q(self->pos));
@@ -433,9 +430,8 @@ void CollectPickupNearPlayer(Pickup* self)
             return;
         }
     }
-    PlacedObject* reachObject = collector->pickupReachObject;
-    if ((reachObject->desc->flags & CLASS_FLAG_COLLIDER) != 0) {
-        Collider* reachCollider = (Collider*)reachObject;
+    if ((collector->pickupReachObject->desc->flags & CLASS_FLAG_COLLIDER) != 0) {
+        Collider* reachCollider = (Collider*)collector->pickupReachObject;
         if (reachCollider->tree.nodes
             && CollectSphereMeshHits(&self->worldPos, self->touchRadius, reachCollider->tree.count,
                                      reachCollider->tree.nodes, NULL, &reachCollider->meshCopy, 1, &hit) != 0) {
@@ -593,9 +589,8 @@ static inline void SetPickupAimSpotForState(Pickup* self, s32 state)
             aimSpot->desc->removeFromParent(NULL);  // Bug: calls through the missing aim spot.
         }
     } else {
-        BaseObject* aimSpot = self->aimSpot;
-        if (aimSpot) {
-            aimSpot->desc->removeFromParent(aimSpot);
+        if (self->aimSpot) {
+            self->aimSpot->desc->removeFromParent(self->aimSpot);
         }
     }
 }
