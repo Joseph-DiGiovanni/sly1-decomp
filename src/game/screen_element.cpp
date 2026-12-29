@@ -2110,22 +2110,15 @@ void DrawTitlePromptElement(TitlePromptElement* self)
     PopFontScale(self->font);
 }
 
-// A line's tests. With the depth test it is drawn only where it is nearer than what is there, and
-// leaves the depth as it was; without it, it covers everything.
-#define LINE_TEST_FLAGS GS_TEST(0, GS_ATEST_NEVER, 0, GS_AFAIL_FRAME_ONLY, 0, 0, 1, 0)
-#define GS_TEST_ATE 1
-#define GS_TEST_ZTST(method) ((method) << 17)
-
-// Draws a line between two points in GS coordinates, blended when its color is not opaque, and with
-// depthTest only where nothing is in front of it.
+// Draws a line between two points in GS coordinates, blended when its color is not opaque. With depthTest it is drawn
+// only where it is nearer than what is there, and leaves the depth as it was; without it, it covers everything.
 void DrawLineSegment(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, GsColor color, s32 depthTest)
 {
     BeginGifTag(&g_gsPacketWriter, color.a < 0xFF ? GS_PRIM_LINE | GS_PRIM_BLEND : GS_PRIM_LINE, 4,
                 GIF_REGS4(GIF_REG_AD, GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2));
     AddGifRegisterWrite(&g_gsPacketWriter, GS_TEST_1,
-                        (u64)(depthTest ? LINE_TEST_FLAGS | GS_TEST_ATE : LINE_TEST_FLAGS)
-                        | (depthTest ? GS_TEST_ZTST(GS_ZTEST_GREATER) : GS_TEST_ZTST(GS_ZTEST_ALWAYS)));
-
+                        GS_TEST((u64)(depthTest != 0), GS_ATEST_NEVER, 0, GS_AFAIL_FRAME_ONLY, 0, 0, 1,
+                                depthTest ? GS_ZTEST_GREATER : GS_ZTEST_ALWAYS));
     AddGifRgbaEntry(&g_gsPacketWriter, HalvedAlphaBits(color.a) | (color.b << 16) | (color.g << 8) | color.r);
     AddGifXyzfEntry(&g_gsPacketWriter, x0, y0, z0, 0);
     AddGifXyzfEntry(&g_gsPacketWriter, x1, y1, z1, 0);
