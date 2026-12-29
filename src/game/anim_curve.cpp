@@ -612,19 +612,16 @@ static inline f32 GetBlendPhase(BlendSequence* sequence, BlendAnimation* blend, 
 static inline f32 GetBlendItemTime(BlendAnimation* blend, BlendSequence* sequence, BlendEntry* entry, f32 phase,
                                    s32 rangeIndex, f32* outClipRate)
 {
-    f32 clipTime;
     if (!sequence) {
-        f32 length = entry->clip->length;
-        *outClipRate = length / blend->length;
-        clipTime = phase * length;
-    } else {
-        BlendKeyRange* range = &GetEntryRanges(entry, sequence->rangeOffset)[rangeIndex];
-        clipTime = range->start + phase * range->length;
-        if (entry->clip->length < clipTime) {
-            clipTime -= entry->clip->length;
-        }
-        *outClipRate = range->length / sequence->ranges[rangeIndex].length;
+        *outClipRate = entry->clip->length / blend->length;
+        return phase * entry->clip->length;
     }
+    BlendKeyRange* range = &GetEntryRanges(entry, sequence->rangeOffset)[rangeIndex];
+    f32 clipTime = range->start + phase * range->length;
+    if (clipTime > entry->clip->length) {
+        clipTime -= entry->clip->length;
+    }
+    *outClipRate = range->length / sequence->ranges[rangeIndex].length;
     return clipTime;
 }
 
