@@ -2,29 +2,14 @@
 /* The C library bounded string copy (CopyStringBounded, strncpy) of
  * src/sdk/strncpy.c. */
 #include "common.h"
+#include "dword_bytes.h"
 #include "unaligned_word.h"
 #include "functions/memory_set.h"
 #include "functions/strncpy.h"
 
-/* Nonzero when one of x's eight bytes is zero, and then the lowest byte it marks (with its top
- * bit) is the first zero byte: only a zero byte both borrows in the subtraction of 0x01 from
- * every byte and has its own top bit clear, and no byte below the first zero borrows. ones holds
- * 0x01 in every byte; 0x80 in every byte is ones << 7. */
-#define ZERO_BYTES(x, ones) (((x) - (ones)) & ~(x) & ((ones) << 7))
 /* x's bytes before the first zero one that zeros marks, the others cleared: the mask below the
  * lowest marked bit's byte. */
 #define BEFORE_ZERO(x, zeros) ((x) & ((((zeros) & -(zeros)) >> 7) - 1))
-
-/* Inline assembly for the multimedia instruction that spreads a halfword over a doubleword,
- * which C cannot express: pcpyh (it also copies halfword 4 into the high doubleword, which is not
- * used). Two instructions make 0x01 in every byte this way, where GCC builds the constant in
- * six. */
-static __inline__ u64 CopyHalfword(u32 value)
-{
-    u64 r;
-    __asm__("pcpyh %0, %1" : "=r"(r) : "r"(value));
-    return r;
-}
 
 /* Copies the string src into dst, at most n bytes; when src ends sooner, its NUL is copied and
  * the rest of the n bytes are set to zero (no NUL is added when src is n bytes or longer).
@@ -58,7 +43,7 @@ char* CopyStringBounded(char* dst, const char* src, u32 n)
             goto zeros;
         }
     }
-    ones = CopyHalfword(0x0101);
+    ones = RepeatHalfword(0x0101);
     if ((uptr)d & 7) {
         goto unaligned;
     }

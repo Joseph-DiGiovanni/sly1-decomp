@@ -3,24 +3,8 @@
  * src/sdk/string_compare.cpp.
  */
 #include "common.h"
+#include "dword_bytes.h"
 #include "functions/string_compare.h"
-
-/* Nonzero when one of x's eight bytes is zero, and then the lowest byte it marks (with its top
- * bit) is the first zero byte: only a zero byte both borrows in the subtraction of 0x01 from
- * every byte and has its own top bit clear, and no byte below the first zero borrows. ones holds
- * 0x01 in every byte; 0x80 in every byte is ones << 7. */
-#define ZERO_BYTES(x, ones) (((x) - (ones)) & ~(x) & ((ones) << 7))
-
-/* Inline assembly for the multimedia instruction that spreads a halfword over a doubleword,
- * which C cannot express: pcpyh (it also copies halfword 4 into the high doubleword, which is not
- * used). Two instructions make 0x01 in every byte this way, where GCC builds the constant in
- * six. */
-static __inline__ u64 CopyHalfword(u32 value)
-{
-    u64 r;
-    __asm__("pcpyh %0, %1" : "=r"(r) : "r"(value));
-    return r;
-}
 
 /* Compares the NUL-terminated strings a and b as unsigned bytes. Returns a's byte minus b's
  * (-255 to 255) at the first position where they differ or where a ends, so 0 when they are
@@ -39,7 +23,7 @@ s32 CompareStrings(const char* a, const char* b)
     const u8* q = (const u8*)b;
 
     if ((((uptr)p ^ (uptr)q) & 7) == 0) {
-        u64 ones = CopyHalfword(0x0101);
+        u64 ones = RepeatHalfword(0x0101);
         u64 x, y, mark;
         u32 shift;
 

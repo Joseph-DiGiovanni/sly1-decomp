@@ -47,7 +47,7 @@ of plain C++; the body of each is one `__asm__` statement of VU0 instructions.
 | Sony libraries (kernel calls, IOP clients, memory card, pad, CD, IPU and MPEG, the C and C++ runtime) | `src/sdk/` (`system_calls.cpp`, `iop_*`, `memory_card_client.cpp`, `cdvd.c`, `pad.c`, `ipu_*`, `mpeg_*`, `exception.cpp`, `unwind.c`...), built with Sony's compiler; the IOP side's modules are on the disc and are not here |
 | The math library | `src/libm/`, the toolchain's own C library functions; a port uses its platform's |
 | Hardware registers and scratchpad | `volatile` accesses at fixed addresses (`*(volatile u32*)0x10002010`), DMA channel blocks, the scratchpad transfers (`StartToSprChain`, `StartFromSprChain`) |
-| Inline-assembly helpers other than vu0.h | include/system.h (system and MMI instructions), include/mul_wide.h (`MUL_WIDE`, the runtime's multiply with hi and lo), include/fpu.h |
+| Inline-assembly helpers other than vu0.h | include/system.h (system and MMI instructions), include/mul_wide.h (`MUL_WIDE`, the runtime's multiply with hi and lo), include/fpu.h, include/dword_bytes.h (the multimedia instruction of `memset`, `strcmp` and `strncpy`) |
 | A stand-in statement | AllocatePictureBuffers (src/sdk/mpeg_decoder.cpp): a test that is never true and produces no instruction, there only because retail's code needs what it leaves behind in the compiler; it is not the original's statement |
 
 ## What the original leaves undefined

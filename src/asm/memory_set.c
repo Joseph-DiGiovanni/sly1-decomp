@@ -2,6 +2,7 @@
 /* The C library memory fill (FillMemory, memset) of
  * src/sdk/memory_set.cpp. */
 #include "common.h"
+#include "dword_bytes.h"
 #include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_set.h"
@@ -9,17 +10,8 @@
 /* Inline assembly for the two multimedia instructions that spread a halfword over a quadword,
  * which C cannot express; each is one instruction. */
 
-/* The low halfword of the value copied into each halfword of a doubleword: pcpyh (which also
- * copies halfword 4 into the high doubleword, which is not used). */
-static __inline__ u64 CopyHalfword(u32 value)
-{
-    u64 r;
-    __asm__("pcpyh %0, %1" : "=r"(r) : "r"(value));
-    return r;
-}
-
 /* The doubleword in both halves of a quadword: pcpyld. */
-static __inline__ u128 CopyLowDword(u64 value)
+static __inline__ u128 RepeatDword(u64 value)
 {
     u128 r;
     __asm__("pcpyld %0, %1, %1" : "=r"(r) : "r"(value));
@@ -44,8 +36,8 @@ void* FillMemory(void* dst, s32 value, u32 n)
     u128 pattern;
 
     half |= half << 8;
-    dword = CopyHalfword(half);
-    pattern = CopyLowDword(dword);
+    dword = RepeatHalfword(half);
+    pattern = RepeatDword(dword);
     if (n >= 16) {
         u8* stop;
         u32 rest;
