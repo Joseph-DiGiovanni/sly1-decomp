@@ -1337,9 +1337,7 @@ s32 ApplyHitToAgent(Agent* self, HitRequest* request)
     event.target = self;
     if (request->kind == HIT_KIND_SINK) {
         event.attackMask = ATTACK_KIND_JUMP_ATTACK;
-    } else if (!event.source) {
-        event.attackMask = ATTACK_KIND_CANE;
-    } else if (event.source->desc->flags & CLASS_FLAG_EXPLOSIVE) {
+    } else if (event.source && (event.source->desc->flags & CLASS_FLAG_EXPLOSIVE)) {
         event.attackMask = ATTACK_KIND_PROJECTILE;
     } else {
         event.attackMask = ATTACK_KIND_CANE;
