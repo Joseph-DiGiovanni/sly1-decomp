@@ -1142,6 +1142,7 @@ void EnterSearchlightState(Searchlight* self, s32 state)
 }
 
 // Starts a step of the zap. The light is aimed at Sly from the start of the zap until it starts to grow back.
+// Bug: a zap that is broken off before that, as when the alarm goes idle, leaves the light aimed at him.
 void EnterSearchlightZapStep(Searchlight* self, s32 step)
 {
     if (self->zapStep == step) {
