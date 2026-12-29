@@ -126,7 +126,7 @@ void LoadAnimation(Animation* self, BufferedStream* stream)
     AnimationTrack* rootMotionTrack = NULL;
     // The subject's id, the length and the ids of the search roots
     self->subjectId = ReadStreamS16(stream);
-    self->length = (f32)ReadStreamS16(stream) * ANIMATION_SECONDS_PER_TICK;
+    self->length = ReadAnimationTime(stream);
     self->searchRootCount = ReadStreamU16(stream);
     self->searchRootIds = (s32*)AllocateFrontMemory(self->searchRootCount * sizeof(s32));
     for (s32 i = 0; i < self->searchRootCount; i++) {
@@ -218,7 +218,7 @@ void ReadAnimationEvents(Animation* self, BufferedStream* stream, s32 timed, s32
         // Each event: its kind, its time when the list is timed, and its kind's arguments
         event->kind = ReadStreamS8(stream);
         if (timed) {
-            event->time.f = (f32)ReadStreamS16(stream) * ANIMATION_SECONDS_PER_TICK;
+            event->time.f = ReadAnimationTime(stream);
         }
         switch (event->kind) {
         case ANIM_EVENT_START_VOICE:
@@ -260,7 +260,7 @@ void ReadAnimationEvents(Animation* self, BufferedStream* stream, s32 timed, s32
         }
         case ANIM_EVENT_SET_TIME_AND_SPEED:
         case ANIM_EVENT_SET_TIME_AND_SPEED_ALT:
-            event->firstArg.f = (f32)ReadStreamS16(stream) * ANIMATION_SECONDS_PER_TICK;
+            event->firstArg.f = ReadAnimationTime(stream);
             event->secondArg.f = ReadStreamFloat(stream);
             break;
         case ANIM_EVENT_SCRIPTED_ON:

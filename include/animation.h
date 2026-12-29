@@ -9,6 +9,7 @@
 #include "anim_curve.h"
 #include "quadratic_curve.h"
 #include "value_range.h"
+#include "functions/buffered_stream.h"
 
 struct BufferedStream;
 struct FadeRequest;     // screen_fade.h
@@ -16,6 +17,12 @@ struct DiscFileKey;       // disc_file_key.h
 
 // The level data gives times in ticks.
 #define ANIMATION_SECONDS_PER_TICK (1.0f / 60.0f)
+
+// Reads a time from the level data, in seconds.
+static inline f32 ReadAnimationTime(BufferedStream* stream)
+{
+    return (f32)ReadStreamS16(stream) * ANIMATION_SECONDS_PER_TICK;
+}
 
 // The curves of one object's pose; null for a part the track leaves alone.
 struct AnimationTrack {

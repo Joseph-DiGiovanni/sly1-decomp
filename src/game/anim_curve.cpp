@@ -101,12 +101,6 @@ static inline void BuildScaleMatrix(const Vec4& scale, Mat3* out)
     out->r[2].z = scale.z;
 }
 
-// Reads the time of a key, which the level data give in ticks.
-static inline f32 ReadKeyTime(BufferedStream* stream)
-{
-    return (f32)ReadStreamS16(stream) * ANIMATION_SECONDS_PER_TICK;
-}
-
 // Samples a scalar curve that stays at a key's value.
 template <class Key>
 static inline void HoldKeyValue(const Key* key, f32* outValue, f32* outRate)
@@ -181,7 +175,7 @@ void ReadHermiteScalarCurve(HermiteScalarCurve* self, BufferedStream* stream)
     self->keys = (HermiteScalarKey*)AllocateFrontMemory(sizeof(HermiteScalarKey) * self->count);
     for (s32 i = 0; i < self->count; i++) {
         HermiteScalarKey* key = &self->keys[i];
-        key->time = ReadKeyTime(stream);
+        key->time = ReadAnimationTime(stream);
         key->value = ReadStreamFloat(stream);
         key->inTangentType = ReadStreamS8(stream);
         key->outTangentType = ReadStreamS8(stream);
@@ -216,7 +210,7 @@ void ReadBezierScalarCurve(BezierScalarCurve* self, BufferedStream* stream)
     self->keys = (BezierScalarKey*)AllocateFrontMemory(sizeof(BezierScalarKey) * self->count);
     for (s32 i = 0; i < self->count; i++) {
         BezierScalarKey* key = &self->keys[i];
-        key->time = ReadKeyTime(stream);
+        key->time = ReadAnimationTime(stream);
         key->value = ReadStreamFloat(stream);
         key->inTangentType = ReadStreamS8(stream);
         key->outTangentType = ReadStreamS8(stream);
@@ -276,7 +270,7 @@ void ReadLinearScalarCurve(LinearScalarCurve* self, BufferedStream* stream)
     self->keys = (LinearScalarKey*)AllocateFrontMemory(self->count * sizeof(LinearScalarKey));
     for (s32 i = 0; i < self->count; i++) {
         LinearScalarKey* key = &self->keys[i];
-        key->time = ReadKeyTime(stream);
+        key->time = ReadAnimationTime(stream);
         key->value = ReadStreamFloat(stream);
     }
 }
@@ -385,7 +379,7 @@ void ReadVectorKeys(s32* outCount, VectorKey** outKeys, BufferedStream* stream)
     VectorKey* keys = (VectorKey*)AllocateFrontMemory(count * sizeof(VectorKey));
     for (s32 i = 0; i < count; i++) {
         VectorKey* key = &keys[i];
-        key->time = ReadKeyTime(stream);
+        key->time = ReadAnimationTime(stream);
         ReadStreamVector3(stream, &key->value);
         ReadStreamVector3(stream, &key->inTangent);
         ReadStreamVector3(stream, &key->outTangent);
