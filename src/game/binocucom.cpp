@@ -639,8 +639,6 @@ void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs)
 {
     GsColor darkColor;
     GsColor brightColor;
-    f32 tickX;
-    f32 tickY;
 
     BeginGifTag(gs, 0, 1, GIF_REG_AD);
     AddGifRegisterWrite(gs, GS_TEST_1, GS_TEST_COLOR_ONLY);
@@ -651,6 +649,7 @@ void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs)
     PickReticleColors(self, &darkColor, &brightColor);
 
     f32 centerX, centerY;
+    f32 tickX, tickY;
     GetBinocucomReticleCenter(self, &centerX, &centerY);
     f32 scale = g_camera->targetController.zoomFraction + 1.0f;
 
@@ -714,8 +713,9 @@ void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs)
             AddGifRgbaEntry(gs, color.word);
             AddScreenVertexNoDraw(gs, x, y);
             AddScreenVertex(gs, x + scale * 2.0f, y + scale * 10.0f);
-            y = centerY + scale * tickY;
+            // The same on the left
             x = centerX - scale * tickX;
+            y = centerY + scale * tickY;
             AddScreenVertexNoDraw(gs, x, y);
             AddScreenVertex(gs, x - scale * 2.0f, y + scale * 10.0f);
             tickX += 8.0f;
@@ -731,8 +731,9 @@ void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs)
             AddGifRgbaEntry(gs, color.word);
             AddScreenVertexNoDraw(gs, x, y);
             AddScreenVertex(gs, x + scale * 10.0f, y + scale * 2.0f);
-            y = centerY - scale * tickY;
+            // The same above
             x = centerX + scale * tickX;
+            y = centerY - scale * tickY;
             AddScreenVertexNoDraw(gs, x, y);
             AddScreenVertex(gs, x + scale * 10.0f, y - scale * 2.0f);
             tickY += 8.0f;
