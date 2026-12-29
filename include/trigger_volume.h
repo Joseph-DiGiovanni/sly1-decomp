@@ -14,7 +14,7 @@ struct CarmelitaAttackPattern; // carmelita_attack_pattern.h
 #define TRIGGER_VOLUME_OBJECT_CAPACITY 8
 
 struct TriggerVolume : Collider {
-    s32 watchedIdCount;     // 0: it watches Sly (watchesPlayer)
+    s32 watchedIdCount;     // 0: it watches whatever the player controls (watchesPlayer)
     s32 watchedIds[TRIGGER_VOLUME_OBJECT_CAPACITY];
     s32 watchedObjectCount;
     PlacedObject* watchedObjects[TRIGGER_VOLUME_OBJECT_CAPACITY];

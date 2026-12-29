@@ -13,7 +13,7 @@
 #include "shapes.h"
 #include "font.h"
 
-// A text's color with no tint: opaque, every channel at the GS's 1.0.
+// A text's color with no tint: red, green and blue at the GS's 1.0, and opaque, which is 0xFF for a text.
 #define TEXT_COLOR_NO_TINT 0xFF808080
 // The same, slightly translucent.
 #define TEXT_COLOR_TRANSLUCENT 0xDF7F7F7F

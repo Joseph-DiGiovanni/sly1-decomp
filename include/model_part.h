@@ -98,7 +98,7 @@ struct ModelOutline {
 // The flag word ReadPlacedObjectModel reads before each part of a model in the level stream: which
 // optional fields follow.
 enum ModelPartReadFlag {
-    MODEL_PART_COPIES_PART = 0x001,       // copy another part and pose by index, then read a matrix
+    MODEL_PART_COPIES_PART = 0x001,       // copies an earlier part and its state, by index, then a matrix
     MODEL_PART_HAS_AREA_MASK = 0x002,     // the part is drawn only in some camera areas (ModelPartState::areaMask)
     MODEL_PART_HAS_SORT_DEPTH = 0x004,
     MODEL_PART_HAS_FOG_STRENGTH = 0x008,

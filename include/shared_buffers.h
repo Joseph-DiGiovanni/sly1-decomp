@@ -33,8 +33,8 @@
 union SharedBuffers {
     // Loading a level: the buffer its file is read through (RunPendingWorldLoad)
     u8 levelStream[0x340C00];
-    // Drawing the game: the render frames' buffers and the deferred requests. The first packet begins as the CRC
-    // table of the code's checksum (VerifyCodeChecksum)
+    // Drawing the game: the render frames' buffers and the deferred requests. Before the first frame the first
+    // packet holds the CRC table that the code is checked with (VerifyCodeChecksum)
     struct {
         u8 gsPackets[RENDER_FRAME_COUNT][GS_PACKET_BYTES];
         u8 vifPackets[RENDER_FRAME_COUNT][VIF_PACKET_BYTES];

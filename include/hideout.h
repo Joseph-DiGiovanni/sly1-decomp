@@ -40,7 +40,7 @@ struct Hideout : PlacedObject {
     HideoutWalker murrayPlace; // places Murray at murrayChoice
     HideoutWalker murray;   // Murray's animations there: idle, and his act once his choice is confirmed
     s32 lastChoice;         // the last choice the cursor reaches
-    s32 murrayChoice;       // the choice Murray stands at: a locked episode's, or Bentley's
+    s32 murrayChoice;       // the choice Murray stands at: Bentley's, or in US a locked episode's
     u8 reserved[4];
     StepSequence* pendingSequence; // the sequence to play first (HandleHideoutCaptionInput)
     u8 sequenceReserved[4];

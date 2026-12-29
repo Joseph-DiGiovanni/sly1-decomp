@@ -16,8 +16,8 @@ enum SprintCaptionState {
                                             // the timer counts down
     SPRINT_CAPTION_STATE_FINISHED = 3,      // the timer stopped or a finishing exit was reached
                                             // (TakeLevelExit): the result page opens
-    SPRINT_CAPTION_STATE_LEFT_LEVEL = 4,    // the level was left another way while the state was 2 or more
-                                            // (TakeLevelExit)
+    SPRINT_CAPTION_STATE_LEFT_LEVEL = 4,    // the level was left another way with the sprint running or
+                                            // finished (TakeLevelExit)
 };
 
 // The caption above the timer (g_sprintCaption): the bonus commentary's
@@ -26,7 +26,7 @@ enum SprintCaptionState {
 struct SprintCaption : ScreenElement {
     s32 state;                  // a SprintCaptionState (SetSprintCaptionState)
     f32 stateSince;             // the clock when `state` was set; unused
-    s32 active;                 // state != 0
+    s32 active;                 // the state is not SPRINT_CAPTION_STATE_OFF
     s32 commentaryPrompt;       // 1 while "Press L for Bonus Commentary" is up: L1 then starts the commentary
                                 // (UpdateSprintCaption)
     SprintHourglass* hourglass; // the sprint's hourglass pickup once it starts (StartSprintHourglass);
