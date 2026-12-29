@@ -419,8 +419,8 @@ The kernel call stubs (`li $v1, N; syscall; jr $ra; nop`), the crt0 entry, the t
 `.S` members and the MPEG library's routines show nothing of a compiler and stay too.
 
 Decision (2026-12-13, the maintainer): the three are matched as C, with the helpers each needs
-(matching/AGENTS.md, "Plain C++"). They are out of the table; src/asm/graph.c and src/asm/pad.c
-are gone.
+(matching/AGENTS.md, "Plain C++"). They are out of the table, and src/asm/ no longer has versions
+of its own of them.
 
 ### DisableInterrupts matched (2026-12-18)
 
