@@ -1236,6 +1236,12 @@ void FitPlayerFootToRail(Player* self, FootProbe* probe, StoredPoseSource* footP
     }
 }
 
+// Raises sneakPeakWeight to the weight of the clip that sidles to a StrafeSide.
+static inline void RaiseSneakPeakWeight(Player* self, s32 side)
+{
+    self->sneakPeakWeight = MaxF(self->sneakPeakWeight, self->sneakClips[STRAFE_CLIP(STRAFE_SIDEWAYS, side)].weight);
+}
+
 // Animates a Circle move: the blend of its gait and its footsteps, or both feet on a rail when he stands on
 // one.
 void UpdatePlayerContextAnimation(Player* self)
@@ -1264,18 +1270,16 @@ void UpdatePlayerContextAnimation(Player* self)
         }
         UpdateStrafeBlendWeights(self, clips, blend);
         f32 phase = GetStateAnimationPhase(self);
-        // With the player's own camera zone forced, keep the peak weight of the clip of the side he
-        // sidles to.
+        // While his own camera zone is forced, how far the camera looks along the wall goes by the highest weight that
+        // the clip of the side he sidles to has had (FillPlayerSneakPose).
         if (self->forcedCameraZone == self->ownCameraZone) {
             switch (self->sneakPhase) {
             case SNEAK_PHASE_LEFT:
             case SNEAK_PHASE_RIGHT:
                 if (self->sneakPhase == SNEAK_PHASE_LEFT) {
-                    self->sneakPeakWeight = MaxF(self->sneakPeakWeight,
-                                                 self->sneakClips[STRAFE_CLIP(STRAFE_SIDEWAYS, STRAFE_SIDE_LEFT)].weight);
+                    RaiseSneakPeakWeight(self, STRAFE_SIDE_LEFT);
                 } else {
-                    self->sneakPeakWeight = MaxF(self->sneakPeakWeight,
-                                                 self->sneakClips[STRAFE_CLIP(STRAFE_SIDEWAYS, STRAFE_SIDE_RIGHT)].weight);
+                    RaiseSneakPeakWeight(self, STRAFE_SIDE_RIGHT);
                 }
                 break;
             }
