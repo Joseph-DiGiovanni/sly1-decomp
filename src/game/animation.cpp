@@ -647,16 +647,14 @@ void FindNearestAnimationPathTime(Animation* self, PlacedObject* owner, f32 star
     // The best of start and of a sample every step from 0 up to, but not at, the length
     track->pos->vt->evaluate(track->pos, owner, start, 1.0f, 0, &sampled, NULL);
     f32 bestT = start;
-    f32 t = 0.0f;
     f32 best = Vu0::DistanceSquared(sampled, *point);
-    while (t < limit) {
+    for (f32 t = 0.0f; t < limit; t = MinF(limit, t + step)) {
         track->pos->vt->evaluate(track->pos, owner, t, 1.0f, 0, &sampled, NULL);
         f32 dist = Vu0::DistanceSquared(sampled, *point);
         if (dist < best) {
             best = dist;
             bestT = t;
         }
-        t = MinF(limit, t + step);
     }
     RefineNearestAnimationPathTime(self->length, F32_MAX, track, owner, point, bestT, outT, outPos, outDir);
 }
@@ -1609,7 +1607,8 @@ void StopAnimationPlayer(AnimationPlayer* self)
     AppendToList(&world->endedAnimationPlayers, self);
     // Release the pose sources the player drives
     ListWalk walk(&self->followers);
-    for (PoseSource* follower = NextInList<PoseSource>(&walk); follower; follower = NextInList<PoseSource>(&walk)) {
+    PoseSource* follower;
+    while ((follower = NextInList<PoseSource>(&walk))) {
         follower->vt->release(follower, RELEASE_CONSTRAIN_ALL);
     }
     if (self->sound) {
