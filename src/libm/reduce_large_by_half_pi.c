@@ -41,7 +41,7 @@ s32 ReduceLargeByHalfPi(f32* digits, f32* parts, s32 exponent, s32 digitCount, s
     j = firstIndex - lastDigit;
     limit = lastDigit + termCount;
     for (i = 0; i <= limit; i++, j++) {
-        tableDigits[i] = (j < 0) ? g_zero : (f32)twoOverPi[j];
+        tableDigits[i] = j < 0 ? g_zero : (f32)twoOverPi[j];
     }
 
     /* The product, each term the sum of what falls on one digit. */
@@ -115,11 +115,11 @@ recompute:
 
     /* When the fraction is zero so far, the product needs more digits of 2/pi. */
     if (value == g_zero) {
-        j = 0;
+        s32 lowDigits = 0;
         for (i = lastTerm - 1; i >= termCount; i--) {
-            j |= productDigits[i];
+            lowDigits |= productDigits[i];
         }
-        if (j == 0) {
+        if (lowDigits == 0) {
             for (k = 1; productDigits[termCount - k] == 0; k++) {
             }
             for (i = lastTerm + 1; i <= lastTerm + k; i++) {
@@ -136,7 +136,7 @@ recompute:
 
     /* Drop the leading zeros, or put what value holds in front as one or two digits. */
     if (value == g_zero) {
-        lastTerm -= 1;
+        lastTerm--;
         digitExp -= 8;
         while (productDigits[lastTerm] == 0) {
             lastTerm--;
@@ -147,7 +147,7 @@ recompute:
         if (value >= g_digitBase) {
             sum = (f32)(s32)(g_invDigitBase * value);
             productDigits[lastTerm] = (s32)(value - g_digitBase * sum);
-            lastTerm += 1;
+            lastTerm++;
             digitExp += 8;
             productDigits[lastTerm] = (s32)sum;
         } else {
