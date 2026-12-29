@@ -355,13 +355,17 @@ void MoveHideoutChoice(Hideout* self, PadRecord* pad)
 
     if (direction < 0.0f) {
         if (choice <= CHOICE_MOVIES) {
-            choice = wraps ? last : choice;
+            if (wraps) {
+                choice = last;
+            }
         } else {
             choice--;
         }
     } else if (direction > 0.0f) {
         if (choice >= last) {
-            choice = wraps ? CHOICE_MOVIES : choice;
+            if (wraps) {
+                choice = CHOICE_MOVIES;
+            }
         } else {
             choice++;
         }
