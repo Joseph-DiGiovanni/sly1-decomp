@@ -131,15 +131,13 @@ ValueRange g_doubleJumpRiseRange = { -F32_MAX, 682.0f };
 // The share of a target's radius within which a fall that gets no nearer still counts.
 #define LEAP_FALLING_RADIUS_SCALE 0.25f
 
-// Has the step's force brake a fall that is faster than his top speed. After a launch he falls freely.
+// Adds to the step's force what brakes a fall faster than his top speed. The test for a launch always holds:
+// StepPlayerInAir, the only caller, handles that sub-state itself.
 static inline void LimitFallSpeed(Player* self, Vec4* force)
 {
-    if (self->subState == PLAYER_SUBSTATE_LAUNCHED) {
-        return;
-    }
-    f32 gravityScale = self->gravityScale;
-    if (self->velocity.z < g_airFallSpeedLimit * Fpu::Sqrt(gravityScale)) {
-        force->z = (g_airFallSpeedLimit * Fpu::Sqrt(gravityScale) - self->velocity.z) * g_airFallLimitGain;
+    if (self->subState != PLAYER_SUBSTATE_LAUNCHED
+        && self->velocity.z < g_airFallSpeedLimit * Fpu::Sqrt(self->gravityScale)) {
+        force->z = (g_airFallSpeedLimit * Fpu::Sqrt(self->gravityScale) - self->velocity.z) * g_airFallLimitGain;
     }
 }
 
