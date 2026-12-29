@@ -10,6 +10,7 @@ inline s32 MaxInt(s32 a, s32 b) { return a >? b; }
 
 inline f32 MinF(f32 a, f32 b) { return a <? b; }
 inline f32 MaxF(f32 a, f32 b) { return a >? b; }
+// The same as MinF and MaxF, comparing the other way round.
 inline f32 Lesser(f32 a, f32 b) { return b <? a; }
 inline f32 Greater(f32 a, f32 b) { return b >? a; }
 

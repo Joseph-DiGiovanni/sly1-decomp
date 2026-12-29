@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The frame drawn behind a screen element (ScreenElement::frame): giving the element its style, and drawing the
-// frame as faint as the element is.
+// The frame drawn behind a screen element (ScreenElement::frame): giving the element its style, and drawing the frame,
+// which fades with the element.
 #ifndef ELEMENT_FRAME_H
 #define ELEMENT_FRAME_H
 

@@ -7,7 +7,7 @@
 #include "collider.h"
 #include "functions/placed_object.h"
 
-// Ends the rest of a collider's tree, unless the tree is locked and does not move at all.
+// Wakes a collider's whole tree from rest. A locked tree never moves, so it is left alone.
 inline void WakeUnlockedTree(Collider* collider)
 {
     if (!collider->treeLocked) {

@@ -10,7 +10,7 @@
 struct MeshHitEntry {
     Vec4 point;
     Vec4 normal;
-    f32 depth;              // the sphere's surface to the mesh along the normal, negative where the mesh reaches in
+    f32 depth;              // the gap along the normal between the sphere and the mesh; negative when they overlap
     s32 kind;               // a ContactKind (collider.h): with a face, an edge or a vertex
     MeshFeature feature;    // that face, edge or vertex
 };

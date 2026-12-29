@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// Products of two rotation matrices, a vector going through b first, then through a: each row of the product is
-// b's row through a. All of them give the same matrix.
+// The product of two rotation matrices, which turns a vector by b first and then by a: each of its rows is b's row
+// turned by a. All of these give the same matrix.
 #ifndef MUL_ROTATION_H
 #define MUL_ROTATION_H
 
@@ -42,7 +42,7 @@ static inline Mat3 MulRotationDirect(const Mat3& a, const Mat3& b) return produc
     Vu0::Q(product.r[2]) = Vu0::Q(z) = Vu0::RotateRows(a0, a1, a2, bRows[2]);
 }
 
-// The same product as MulRotation, which is the one to use where either will do.
+// The same as MulRotation, but b's rows are read as quadwords. Use MulRotation where either will do.
 static inline Mat3 MulRotationByRow(const Mat3& a, const Mat3& b) return product
 {
     const u128* aRows = (const u128*)&a;

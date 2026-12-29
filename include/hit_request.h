@@ -36,7 +36,7 @@ struct HitNotice {
     PlacedObject* source;
 };
 
-// Whether hits do not count now: under the invincibility code, or while a scene holds the pad.
+// Returns whether hits are ignored now: under the invincibility code, or while a scene holds the pad.
 inline s32 AreHitsOff(Controllable* self)
 {
     s32 off = g_buttonCodeFlags & BUTTON_CODE_FLAG_INVINCIBLE;

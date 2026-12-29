@@ -32,7 +32,7 @@ struct ValueRange {
         return r;
     }
 
-    // The same, worked out in v itself.
+    // The same as Limit.
     f32 Clamp(f32 v)
     {
         f32 l = lo;
