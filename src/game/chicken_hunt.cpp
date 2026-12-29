@@ -492,7 +492,6 @@ static inline void PlaySpawnAnimation(ChickenHuntManager* self, ChickenHuntSpawn
 void ReleaseBombRoosterPair(ChickenHuntManager* self)
 {
     Vec4 firstSpawnPos;
-    Vec4 pos;
 
     for (s32 released = 0; released < CHICKEN_HUNT_MAX_BOMB_ROOSTERS; released++) {
         if (self->bombRoostersOut >= CHICKEN_HUNT_MAX_BOMB_ROOSTERS) {
@@ -513,6 +512,7 @@ void ReleaseBombRoosterPair(ChickenHuntManager* self)
                 if (candidate->taken != 0 || candidate->animationPlayer) {
                     continue;
                 }
+                Vec4 pos;
                 GetObjectWorldPosition(candidate->exitPoint, &pos);
                 if (pass == 0) {
                     Vec4 screen;
@@ -540,6 +540,7 @@ void ReleaseBombRoosterPair(ChickenHuntManager* self)
         BombRooster* rooster = (BombRooster*)self->bombRoosterPool->chosenObject;
         ChickenHuntSpawn* spawn = &self->spawns[best];
         LaunchChosenPoolObject(self->bombRoosterPool, 0);
+        Vec4 pos;
         Mat3 rot;
         GetObjectWorldPosition(spawn->exitPoint, &pos);
         GetObjectWorldRotation(spawn->exitPoint, &rot);
