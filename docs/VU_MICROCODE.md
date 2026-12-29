@@ -4,7 +4,6 @@ The `.vutext` section of the executable holds the game's microprograms for the t
 The build ([BUILDING.md](BUILDING.md)) assembles it from our own source in `src/vu/`. This page
 is the map of that section: where each program sits, how the EE uploads and starts it, what it
 reads and writes, which names and layouts the EE depends on, and the assembler that builds it.
-It describes what the programs do, not retail's instructions, which are never committed.
 
     python3 tools/vu.py asm SOURCE.vsm -o OUT.bin [--version us] [-D NAME=EXPR] [--gas OUT.s] [--symbols OUT.sym]
 
@@ -58,8 +57,7 @@ Each block is followed by zeros (VIF NOPs) up to the next quadword. The names ar
 - The group block and the particle outline block are each a whole program image for VU1 address 0 and
   above, and each entry belongs to one of them (the tables below). A draw sends the block its
   entries need before them.
-- The VU1 startup program leaves vf1 = (1, 1, 1, 1), and the group program reads vf1 without
-  setting it (g_finishLightingProgram).
+- The VU1 startup program leaves vf1 = (1, 1, 1, 1), which both VU1 images read without setting it.
 - VU1's data memory layout of the next sections, which the EE writes.
 
 ## VU0
@@ -81,18 +79,19 @@ registers vi2..vi15 as scratch; nothing in VU0's data memory is written.
 
 ### Data memory
 
-VU1's data memory (1,024 quadwords) is split by the EE as follows. Addresses are quadwords.
+VU1's data memory (1,024 quadwords) is split by the EE as follows. Addresses are quadwords. The
+programs' names for them are in `src/vu/constants.vsm`, the C's in include/vu_programs.h.
 
 | Address | Written by | Contents |
 |---|---|---|
 | 0x00 | UploadProjectionConstants | the projection's scale (V3-32: g_projectionScale) |
 | 0x01 | the same | its offset (g_projectionOffset) |
-| 0x02 | the programs | scratch (the finishing programs) |
-| 0x03 | UploadProjectionConstants | the world's ambientDarkLevel (V2-32) |
+| 0x02 | the finishing programs | an empty GIF packet |
+| 0x03 | UploadProjectionConstants | the world's ambientDarkLevel and ambientMidLevel (V2-32) |
 | 0x04..0x07 | WriteCameraMatricesPacket | the camera's view-projection matrix |
 | 0x08..0x0B | the same | its inverse |
-| 0x0C | UploadProjectionConstants | a GIF tag (g_clipperGifTag: textured, fogged, blended gouraud triangle fans of ST, RGBAQ, XYZF2); the finishing programs write its count [inference: and kick it with the clipped polygons they build after it] |
-| 0x0D..0x18 | the programs | the finishing programs' scratch [inference: clipped polygons and the clipper's constants] |
+| 0x0C | UploadProjectionConstants | a GIF tag (g_clipperGifTag: textured, fogged, blended gouraud triangle fans of ST, RGBAQ, XYZF2); the finishing programs write its count and kick it with the clipped polygon after it |
+| 0x0D..0x27 | the finishing programs | the polygon being clipped, up to nine vertices of three quadwords |
 | 0x28.. and 0x214.. | the draws | two batch buffers: BASE alternates between 0x28 and 0x214 (SwitchVu1Buffer: `0x23C - base`; SubmitDeferredRequests starts at 0x214) with OFFSET 0, so TOP is the buffer of the current batch |
 
 The constants are sent with BASE 0 and OFFSET 0 before each batch's BASE, so their UNPACKs (all
@@ -101,11 +100,11 @@ batch, relative to TOP:
 
 | TOP+ | Written by | Contents |
 |---|---|---|
-| 0x00..0x0A | FlushVertexBatch (the batch's own first 0xB0 bytes) or DrawModelPart (the part's header) | the transform (0x00..0x03), its rigid inverse (0x04..0x07), the fog terms (0x08, ComputeCameraFogTerms: x is 2^23 plus the fog's constant term, a float whose low mantissa bits carry the integer; y the term multiplied by min(1, z / depth); z the fog's near distance; w x + 0x9000, the base of a vertex the clipper redraws), the alpha scale each vertex's alpha is multiplied by, lighting mode, light count and strongest light (0x09; lighting mode -1 unlit, 1..3, or 4 with lights), the world value (0x0A.w) |
-| 0x0B..0x0D | the packet builders (V4-16) | the unpack header: the first array's address (0x0B.x), the second's or the first frame's (0x0B.y), the bone matrices' and weights' addresses (0x0B.z, w), up to four frame (GIF data) addresses (0x0C), the array stride (0x0D.x: 3 unlit, 4 lit); the programs keep flags in 0x0D.y..w |
+| 0x00..0x0A | FlushVertexBatch (the batch's own first 0xB0 bytes) or DrawModelPart (the part's header) | the transform (0x00..0x03), its rigid inverse (0x04..0x07), the fog terms (0x08, ComputeCameraFogTerms: x is 2^23 plus the fog's constant term, a float whose low mantissa bits carry the integer; y the term multiplied by min(1, z / depth); z the fog's near distance; w x + 0x9000, the base of a vertex the clipper redraws), the alpha scale each vertex's alpha is multiplied by, the lighting mode (LightingMode), whether faces turned away are culled and the lights' brightest tone (0x09), the object's center and the world's brightness (0x0A) |
+| 0x0B..0x0D | the packet builders (V4-16) | the unpack header: the vertex arrays' address and end (0x0B.x, y), the bone matrices' and weights' addresses (0x0B.z, w), up to four frame (GIF data) addresses (0x0C), the array stride (0x0D.x: 3 unlit, 4 lit; 0x0D.y: added to a lit strip's light in the middle tone); the programs keep flags in 0x0D.z and w |
 | 0x0E..0x11 | the prologue programs | the transform combined with the camera (written by g_batchTransformProgram / g_outlineTransformProgram) |
-| 0x16..0x23 | per pass | the parameters of one pass: a light's color, falloff lines and its mode's data (RebuildLightPacket), the node link's offset (V2 at 0x16), a morph weight's index (S-32 at 0x16 or 0x1D), an extra stream's matrix (0x16..0x19), the projector's uniforms (0x16..0x1B) |
-| 0x24.. | the packet builders | the vertex arrays, interleaved with STCYCL: three quadwords a vertex unlit (UV, color, position; position w is the integer base plus 32768 for a strip restart, else 28672), four lit (normal or UV, color, second color, position); then the bones, weights, deltas and extra streams; then the frames: each a vertex GIF tag (NLOOP = the vertex count, EOP) and a state packet (a GIF tag of A+D writes and its data) |
+| 0x16..0x23 | per pass | the parameters of one pass: a light's color, its tones' lines and its kind's data (RebuildLightPacket), the texture coordinate offset (V2 at 0x16), a morph weight's index (S-32 at 0x16, an outline's at 0x1D), an oscillation's matrix (0x16..0x19), the projector's uniforms (0x16..0x1B) |
+| 0x24.. | the packet builders | the vertex arrays, interleaved with STCYCL: three quadwords a vertex unlit (UV, color, position; position w is the integer base plus 32768 for a vertex that starts a strip, else 28672), four lit (normal or UV, color, light, position); then the bones, weights, deltas and oscillation terms; then the frames: each a vertex GIF tag (NLOOP = the vertex count, EOP) and a state packet (a GIF tag of A+D writes and its data) |
 
 The particle programs use their own layout in the same buffers (particle_system.cpp,
 `ParticleVuAddress`): layout at TOP+0, four curves at 1..4, view at 5, draw parameters at 6, the
@@ -114,42 +113,40 @@ state packet at 0x30, points from 0x34 in ten-quadword slots.
 
 ### The startup program
 
-Run once by the startup chain: it sets vf1 to (1, 1, 1, 1) and ends. The group program relies on
-vf1 keeping that value; no program writes vf1.
+Run once by the startup chain: it sets vf1 to (1, 1, 1, 1) and ends. The other programs rely on
+vf1 keeping that value, and none writes it.
 
 ### The group program (`g_meshMicroprogram`)
 
 The same programs serve batches (vertex_batch.cpp) and model parts (placed_object_model.cpp); a
 draw runs them in this order: a prologue, the optional passes, a tail, and a finishing program
-started with MSCALF so that it waits for the GIF. "What it does" comes from the layout the EE's
-builders give each program and from what the program reads, writes and kicks; [inference] marks
-where it rests on the arithmetic alone.
+started with MSCALF so that it waits for the GIF.
 
 | Name | Started by | What it does |
 |---|---|---|
-| g_batchTransformProgram | FlushVertexBatch, WriteStripPrologueMscal (a part's first batch) | prologue: multiplies the batch's transform (TOP+0..3) by the camera (4..7) into TOP+0xE..0x11 |
-| g_batchHeaderCopyProgram | WriteStripPrologueMscal (a part's second batch) | prologue of a part's second batch: writes a fixed header and transform (TOP+0..0xA, 0xE..0x15) without reading memory [inference: a part drawn in screen space] |
-| g_texCoordOffsetProgram | BuildStripMeshPacket, BuildLitStripMeshPacket | adds the V2 at TOP+0x16 to the first array's x and y of every vertex [inference: a texture scroll] |
+| g_batchTransformProgram | FlushVertexBatch, WriteStripPrologueMscal (a part's first batch) | prologue: multiplies the batch's transform (TOP+0..3) by the camera's view-projection into TOP+0xE..0x11 |
+| g_batchHeaderCopyProgram | WriteStripPrologueMscal (a part's second batch) | prologue of a part's second batch: copies the header and the combined transform (TOP+0..0xA, 0xE..0x15) from the other buffer, which has the first batch's |
+| g_texCoordOffsetProgram | BuildStripMeshPacket, BuildLitStripMeshPacket | adds the V2 at TOP+0x16, the material cursor's offset, to every vertex's texture coordinates |
 | g_skinWeightProgram | the strip builders | blends each vertex position by its bone weights and the bone matrices (TOP+0xB.z, w) |
 | g_litSkinWeightProgram | BuildLitStripMeshPacket | the same for the normals, renormalizing them (ERLENG) |
 | g_positionMorphProgram | the strip builders, once per morph weight | adds a morph target's position deltas, scaled by its weight |
 | g_normalMorphProgram | BuildLitStripMeshPacket, once per weight | the same for normals |
 | g_normalizeNormalsProgram | the same, after the weights | renormalizes the normals |
-| g_texCoordOscillationProgram | the strip builders | transforms an extra vertex stream by the matrix at TOP+0x16 and the camera |
-| g_unlitPositionOscillationProgram | BuildStripMeshPacket | the second extra stream, unlit |
-| g_litPositionOscillationProgram | BuildLitStripMeshPacket | the second extra stream, lit |
-| g_startLightingProgram | BuildLitVertexPacket, BuildLitStripMeshPacket | starts the lighting: by the lighting mode (TOP+9.y) the vertex colors of modes 1..3, or the flags for the light passes of mode 4 |
-| g_directionalLightProgram | a light's stored packet (RebuildLightPacket) sent by DrawModelPart or a batch | adds a directional light's color to each vertex by its normal and the light's falloff lines |
+| g_texCoordOscillationProgram | the strip builders | adds an oscillation frame's matrix (TOP+0x16), applied to each vertex's terms, to its texture coordinates |
+| g_unlitPositionOscillationProgram | BuildStripMeshPacket | the same for the position of an unlit vertex |
+| g_litPositionOscillationProgram | BuildLitStripMeshPacket | the same for a lit vertex |
+| g_startLightingProgram | BuildLitVertexPacket, BuildLitStripMeshPacket | starts each vertex's light by the lighting mode (TOP+9.y): from the light cached in the vertices (1) or from the world's (2, 3); in the others the first light does |
+| g_directionalLightProgram | a light's stored packet (RebuildLightPacket) sent by DrawModelPart or a batch | adds a directional light to each vertex's three tones, by its normal and the light's lines |
 | g_pointLightProgram | the same | a point light: distance falloff from the light's position |
-| g_spotLightProgram | the same | a spot light: projects each vertex through the cone's view (TOP+0x1C..0x1F) and applies its ramps |
-| g_finishLightingProgram | BuildLitVertexPacket, DrawModelPart | turns the accumulated light into the vertex colors (uses vf1) |
+| g_spotLightProgram | the same | a spot light: projects each vertex through the light's view (TOP+0x1C..0x1F) and applies its falloffs |
+| g_finishLightingProgram | BuildLitVertexPacket, DrawModelPart | turns the light into the vertex colors of the three tones' frames |
 | g_unlitBatchProjectProgram | BuildUnlitVertexPacket, BuildStripMeshPacket | tail: per vertex the clip-space position, its clip flags, 1/w and the screen position written back into the arrays |
 | g_unlitFourPassBatchProjectProgram | BuildStripMeshPacket (mesh kind 4) | the same for kind 4 |
 | g_litBatchProjectProgram | BuildLitVertexPacket, BuildLitStripMeshPacket | the same for lit vertices |
-| g_unlitBatchFinishProgram | BuildUnlitVertexPacket (MSCALF), BuildStripMeshPacket | finishing: kicks the frame's state packet, then the vertices as a GIF packet behind the frame's vertex tag; [inference] clips the triangles the tail flagged and kicks them as fans |
-| g_unlitFourPassBatchFinishProgram | BuildStripMeshPacket (kind 4) | the same for kind 4's three frames |
-| g_litBatchFinishProgram | BuildLitVertexPacket (MSCALF), BuildStripLightingPackets, DrawModelPart | the same for lit batches, a pass per frame |
-| g_litBatchLightLayersProgram | BuildStripLightingPackets | a lit part's second finishing pass |
+| g_unlitBatchFinishProgram | BuildUnlitVertexPacket (MSCALF), BuildStripMeshPacket | finishing: kicks the frame's state packet, then the vertices as a GIF packet behind the frame's vertex tag, then clips the triangles the tail marked and kicks them as fans |
+| g_unlitFourPassBatchFinishProgram | BuildStripMeshPacket (kind 4) | the same for kind 4's three frames, of which the second draws the faces turned away; it also fills the outline of what is clipped |
+| g_litBatchFinishProgram | BuildLitVertexPacket (MSCALF), BuildStripLightingPackets, DrawModelPart | the same for lit batches: the dark tone's frame, then the other tones' unless their light is cached |
+| g_litBatchLightLayersProgram | BuildStripLightingPackets | the other tones' frames of a strip whose light is cached |
 | g_textureProjectorProgram | BuildTextureProjectorPacket | draws a projector's slab: the linked mesh through the slab's own view-projection (uniforms at TOP+0x16..0x1B), clipped and kicked |
 
 ### The particle and outline program (`g_particleOutlineMicroprogram`)
@@ -167,7 +164,7 @@ programs of the models' outlines: the ink lines along a part's silhouette, drawn
 | g_outlineTransformProgram | WriteOutlinePrologueMscal (a part's first batch) | the same prologue as g_batchTransformProgram |
 | g_outlineHeaderCopyProgram | WriteOutlinePrologueMscal (a part's second batch) | the same as g_batchHeaderCopyProgram |
 | g_outlineMorphProgram | BuildOutlinePacket, once per morph weight | adds the weight's deltas, times the weight, to the outline's vertices |
-| g_outlineEdgeProgram | BuildOutlinePacket | skins and projects the outline's vertices, kicks the state packet (TOP+0x18), then for each edge record (a, b, c, d) whose far corners a and d lie on the same side of b-c on screen (the faces (a, b, c) and (d, c, b) turn opposite ways: a silhouette edge) writes the edge b-c, pushed out a little, into a pair of GS lines (an antialiased blended line, then a depth-only one; tags at TOP+0x1B and 0x23, alternating) and kicks them |
+| g_outlineEdgeProgram | BuildOutlinePacket | skins and projects the outline's vertices, kicks the state packet (TOP+0x18), then for each edge (a, b, c, d) whose far corners a and d lie on the same side of b-c on screen (the faces (a, b, c) and (d, c, b) turn opposite ways: a silhouette edge) writes the edge b-c, pushed out a little, into a pair of GS lines (an antialiased blended line, then a depth-only one; tags at TOP+0x1B and 0x23, alternating) and kicks them |
 | g_outlineEndProgram | BuildOutlinePacket | ends at once (the last MSCAL of the packet) |
 
 ### The versions
