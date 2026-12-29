@@ -594,9 +594,9 @@ s32 IpuDmaSink::ReadsInPlace()
 }
 
 // Opens the movie's audio: silences the game's sounds, waits for the IOP and the disc to settle, sets
-// the volumes and opens the IOP's ring; PAL opens the ring once the header is in (InitIopRingSinkFromHeader). If the
-// ring did not open the audio would stay closed, but a failure goes unnoticed (OpenIopRing). The result is never set,
-// and the caller does not use it.
+// the volumes and opens the IOP's ring; PAL opens the ring once the header is in (InitIopRingSinkFromHeader). The audio
+// would stay closed after a negative answer, which never comes, even when the ring does not open (OpenIopRing). The
+// result is never set, and the caller does not use it.
 s32 StartMovieAudio(MovieAudioStream* self)
 {
     SuspendIopVoices(IOP_ALL_CHANNELS);
