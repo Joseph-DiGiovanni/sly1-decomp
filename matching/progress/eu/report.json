@@ -50589,7 +50589,7 @@
      "address": "0",
      "metadata": {
       "virtual_address": "2092136",
-      "demangled_name": "AllocateOrThrow"
+      "demangled_name": "AllocateArrayMemory"
      }
     }
    ],

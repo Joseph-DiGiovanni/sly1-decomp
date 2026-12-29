@@ -6403,7 +6403,7 @@
 #define ConvertFloatToU32                           func_001FD7A0
 #define PackFloatFromParts                          func_001FD838
 #define ConvertFloatToDouble                        func_001FD868
-#define AllocateOrThrow                             func_001FD8A8
+#define AllocateArrayMemory                         func_001FD8A8
 #define AbortOnTerminate                            func_001FD920
 #define RunTerminateHook                            func_001FD930
 #define MatchTypeNames                              func_001FD958

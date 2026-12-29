@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: CC0-1.0
-// The C++ runtime's operator new for arrays.
+// The C++ runtime's operator new for arrays (new[]).
 #include "common.h"
 #include "new.h"
 #include "functions/heap.h"
 
-// Allocates an object from the game's heap, which does not fail: it never throws.
-void* AllocateOrThrow(u32 size) throw(bad_alloc)
+// Allocates an array from the game's heap, which does not check for a lack of memory: this never throws.
+void* AllocateArrayMemory(u32 size) throw(bad_alloc)
 {
     return AllocateObjectMemory(size);
 }

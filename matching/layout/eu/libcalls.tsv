@@ -62,7 +62,7 @@ _vt$8FontBase	D_0024CAA8	vtable of the font's abstract base (src/game/font.cpp w
 _vt$12PacketWriter	D_0024C910	vtable of the packet writer, which the VIF writer shares (src/game/packet_writer.cpp writes it; src/game/vif_writer.cpp's VifWriter constructor stores it)
 __pure_virtual	func_001FD1B8	what an abstract method's vtable slot holds (HandleAbstractCall)
 __builtin_new	func_0018DDE8	operator new (AllocateObjectMemory): the font's Clone allocates with it
-__builtin_vec_new	func_001FEC68	operator new[] (AllocateOrThrow): LoadFonts allocates the fonts with it
+__builtin_vec_new	func_001FEC68	operator new[] (AllocateArrayMemory): LoadFonts allocates the fonts with it
 dpdiv	func_001FE448	double divide
 __fixunsdfdi	func_001FC8E8	double to unsigned 64-bit
 dptoli	func_001FE7D0	double to long
