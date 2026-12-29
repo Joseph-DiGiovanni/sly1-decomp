@@ -109,8 +109,8 @@ void ResolvePlayerRingAnchors(Player* self)
     CreateRingAnchors(self, PLAYER_RING_ANCHOR_COUNT, g_playerRingAnchors);
 }
 
-// The step of PLAYER_STATE_HURT: shocked, burned or in a pit, Sly hangs still, but for the fall the
-// pit's clips give him. He turns to his heading throughout.
+// The physics step of PLAYER_STATE_HURT. Shocked or burned, Sly hangs still in the air; in a pit he moves only as his
+// clip has him fall. He turns to his heading in every sub-state.
 void StepPlayerHurt(Player* self)
 {
     Vec4 force;
@@ -154,7 +154,7 @@ static inline void LeapToTossTarget(Player* self)
     SetPlayerState(self, PLAYER_STATE_AIR, ChoosePlayerLeapTarget(self, target));
 }
 
-// Knocked back, Sly flies this long before the ground ends it.
+// Touching the ground ends a knockback only after this long.
 #define KNOCKBACK_MIN_FLIGHT 0.25f
 // Tossed to safety, he may take hold of his target this long before the toss ends.
 #define TOSS_GRAB_WINDOW 0.25f
@@ -224,7 +224,7 @@ void RunPlayerHurtCallback(Player* self)
 // A knockdown is heard when it throws him up faster than this.
 #define KNOCKDOWN_SOUND_SPEED 400.0f
 
-// Sends Sly flying: as the hit has it, or knocked back.
+// Sends Sly flying: by the hit's own reaction, when it has one, else into a knockback.
 static inline void KnockPlayerBack(Player* self)
 {
     PlayerHitReactionFn onHit = self->lastHit.onPlayerHit;
@@ -333,8 +333,7 @@ static inline void StartHurtState(Player* self, HitRequest* hit)
 
 // Sly is hit. Unless he is immune to it, or in a barrel that takes it for him, he goes into
 // PLAYER_STATE_HURT by the kind of hit, with what follows set to end in a recovery or a death.
-// Returns whether this hit, or the one he is still hurt by, costs a Lucky Charm or a life. Any does but a fall in
-// water or a pit with the page that saves him from it, or while he is protected.
+// Returns whether this hit, or the one he is still hurt by, costs a Lucky Charm or a life (CountPlayerHit).
 s32 ApplyHitToPlayer(Player* self, HitRequest* hit)
 {
     if (self->descriptor()->isImmuneToHit(self, hit->kind)) {
@@ -357,7 +356,7 @@ s32 ApplyHitToPlayer(Player* self, HitRequest* hit)
 }
 
 // Sly lands from a knockback: with a Lucky Charm he recovers, or takes hold of the target he was
-// tossed at; without one he dies. He lands the louder the faster he fell.
+// tossed at; without one he dies. The faster he falls, the louder the landing.
 void ContinueAfterPlayerKnockback(Player* self)
 {
     if (self->subState == PLAYER_SUBSTATE_TOSSED_TO_SAFETY && self->tossTarget.obj &&
@@ -416,10 +415,11 @@ void RestorePlayerMotionAfterHold(Player* self)
     FinishHitOrDie(self);
 }
 
-// Whether a hit of this kind cannot touch Sly now. Water and pits do unless he is already in one or tossed out of
-// it, hangs on or leaps to something, or makes a Circle move other than turning invisible or reaching; any other
-// hit does not while he is hurt or protected. A script that drives him or holds the pad keeps off every hit, but
-// for water and pits while he is hurt or makes one of those two moves.
+// Whether Sly is immune to a hit of this kind now.
+// To water and pits: while he hangs on or leaps to something, makes a Circle move other than turning invisible or
+// reaching, or is already in the water or the pit or being tossed out of it. When none of this holds, he is not immune
+// while hurt or making one of those two moves, and otherwise only while a script moves him or a scene holds the pad.
+// To any other hit: while he is hurt or protected, a script moves him or hits are off (AreHitsOff).
 s32 IsPlayerImmuneToHit(Player* self, s32 kind)
 {
     if (kind == HIT_KIND_WATER || kind == HIT_KIND_PIT) {
@@ -467,7 +467,7 @@ s32 IsPlayerImmuneToHit(Player* self, s32 kind)
     return 0;
 }
 
-// The end of a death: Sly's crossfading textures are held at their last frame, and he loses a life.
+// Ends a death: holds Sly's crossfading textures at their last frame and takes a life.
 void FinishPlayerDeath(Player* self)
 {
     SetObjectTreeCrossfadeRatio(self, 1.0f);
@@ -586,7 +586,7 @@ void DrawRingAroundAnchors(Vec4* middle, s32 outlineCount, Point2* outline, s32 
     }
     Vu0::V(center) = Vu0::MulXSum(Vu0::Vec::Of(boundsMin), Vu0::Vec::Scalar(0.5f), Vu0::Vec::Of(boundsMax),
                                   Vu0::Vec::Scalar(0.5f));
-    // Points straight above and below the center.
+    // Add the points straight above and below the center.
     for (i = count - 1; i >= 0; i--) {
         entry = &entries[i];
         f32 x0 = entry[0].pos.x;
@@ -596,7 +596,7 @@ void DrawRingAroundAnchors(Vec4* middle, s32 outlineCount, Point2* outline, s32 
             Vu0::V(entries[count++].pos) = Vu0::PointBetweenAsVec(entry[0].pos, entry[1].pos, fraction);
         }
     }
-    // All of them by their angle about the center, and the wide gaps filled along the hull's edges.
+    // Sort them all by their angle about the center, and fill the wide gaps along the hull's edges.
     for (i = count - 1; i >= 0; i--) {
         entry = &entries[i];
         entry->angle = WrapAngle(GetHeadingBetween(center, entry->pos));
