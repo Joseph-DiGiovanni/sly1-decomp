@@ -4,7 +4,7 @@
 #include "float_bits.h"
 #include "functions/round_down.h"
 
-static const f32 g_tenTo30 = 1.0e30f;   /* added to mark a result as inexact */
+static const f32 g_tenTo30 = 1.0e30f;
 
 f32 RoundDown(f32 x)
 {
@@ -15,6 +15,7 @@ f32 RoundDown(f32 x)
 
     if (exponent < FLOAT_MANTISSA_BITS) {
         if (exponent < 0) {
+            /* Always true, as is the same test below. */
             if (g_tenTo30 + x > 0.0f) {
                 if (bits >= 0) {
                     bits = 0;

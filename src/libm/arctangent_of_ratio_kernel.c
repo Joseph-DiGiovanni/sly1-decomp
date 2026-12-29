@@ -6,7 +6,7 @@
 #include "functions/arctangent.h"
 #include "functions/arctangent_of_ratio_kernel.h"
 
-static const f32 g_tenToMinus30 = 1.0e-30f;     /* added to mark a result as inexact */
+static const f32 g_tenToMinus30 = 1.0e-30f;     /* too small to change what it is added to */
 static const f32 g_zero = 0.0f;
 static const f32 g_quarterPi = 7.8539818525e-01f;
 static const f32 g_halfPi = 1.5707963705e+00f;

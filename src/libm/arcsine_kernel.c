@@ -46,7 +46,7 @@ f32 ArcsineKernel(f32 x)
     }
     if (magnitude < FLOAT_HALF_BITS) {
         if (magnitude < FLOAT_TINY_BITS) {
-            /* Always true: the sum marks the result as inexact. */
+            /* The sum is always larger. */
             if (g_tenTo30 + x > g_one) {
                 return x;
             }
