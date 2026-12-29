@@ -395,8 +395,8 @@ s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args)
                     return 1;
                 } else if (event >= SCRIPT_EVENT_TOUCH_START) {
                     // Only the same touch counts.
-                    s32* other = (s32*)args[0];
-                    return call->eventArgs->value.i == *other;
+                    BaseObject** other = (BaseObject**)args[0];
+                    return call->eventArgs->value.object == *other;
                 } else {
                     return 1;
                 }
