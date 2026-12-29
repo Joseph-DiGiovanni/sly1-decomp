@@ -46,10 +46,10 @@ static inline u32 GetSearchMark(PlacedObject* object)
     return (s32)(object->flags >> SEARCH_MARK_SHIFT) & SEARCH_MARK_MASK;
 }
 
-// Returns the id of the group of the nearest group member among an object and its ancestors, or -1.
+// Returns the id of the group of the nearest group member among an object and its ancestors, or OBJECT_ID_NONE.
 static inline s32 GetNearestGroupId(PlacedObject* object)
 {
-    s32 groupId = -1;
+    s32 groupId = OBJECT_ID_NONE;
     if (object) {
         for (PlacedObject* chain = object; chain; chain = chain->parent) {
             if (chain->groupRecord) {

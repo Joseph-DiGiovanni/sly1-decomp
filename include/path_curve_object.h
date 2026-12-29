@@ -10,8 +10,9 @@
 
 struct CameraZone;      // camera_zone.h
 
-// The link of a subclass in the list of its class; a copy of the object keeps its own.
 struct PathCurveObject;
+
+// The link of a subclass in the list of its class; a copy of the object keeps its own.
 struct PathCurveObjectLink {
     PathCurveObject* next;
     PathCurveObject* prev;
@@ -61,7 +62,7 @@ struct Climbable : PathCurveObject {
     s32 climbFlip;          // a ClimbFlip; CLIMB_FLIP_BY_SLOPE at set-up
     f32 maxHeightAbove;     // how far above it the player may be to land on it; no limit at set-up
     s32 isUnsafePlace;      // set, it is never one of the player's safe places (RecordPlayerSafePlace)
-    s32 steerGuideId;       // the id of steerGuide, -1 for none
+    s32 steerGuideId;       // the id of steerGuide, OBJECT_ID_NONE for none
     PathCurveObject* steerGuide; // the curve whose direction on the screen the stick follows, when set
 };
 
@@ -73,7 +74,7 @@ struct Rail : PathCurveObject {
     f32 slideGravityScale;  // scales gravity's pull along a slick rail
     f32 maxHeightAbove;     // how far above it the player may be to land on it; no limit at set-up
     s32 isUnsafePlace;      // set, it is never one of the player's safe places (RecordPlayerSafePlace)
-    s32 steerGuideId;       // the id of steerGuide, -1 for none
+    s32 steerGuideId;       // the id of steerGuide, OBJECT_ID_NONE for none
     PathCurveObject* steerGuide; // the curve whose direction on the screen the stick follows, when set
 };
 
