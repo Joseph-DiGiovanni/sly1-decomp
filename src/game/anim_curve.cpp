@@ -40,8 +40,7 @@ void FindCurveSegment(f32 time, s32 flags, s32 stride, s32 count, u8* keys, f32*
     // The first key after the time, but never the very first.
     while (lo != hi) {
         s32 mid = (hi + lo) / 2;
-        f32 keyTime = *(f32*)(keys + stride * mid);
-        if (time < keyTime) {
+        if (time < *(f32*)(keys + stride * mid)) {
             hi = mid;
         } else {
             lo = mid + 1;
@@ -50,11 +49,10 @@ void FindCurveSegment(f32 time, s32 flags, s32 stride, s32 count, u8* keys, f32*
     if (lo >= count) {
         lo = count - 1;
     }
-    s32 beforeKey = flags & CURVE_SAMPLE_BEFORE_KEY;
     lo--;
     u8* segment = keys + stride * lo;
 
-    if (beforeKey && *(f32*)segment == time) {
+    if ((flags & CURVE_SAMPLE_BEFORE_KEY) && *(f32*)segment == time) {
         segment -= stride;
         if (segment < keys) {
             segment += (count - 1) * stride;
