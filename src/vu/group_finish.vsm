@@ -520,9 +520,9 @@ B_KickVertices:
 ; B_ClipLitFrame: clips a lit frame's marked triangles, if there are any, with the colors from +vi3 (1 or
 ; 2). BATCH_STATE.z then tells whether any piece was drawn. Link vi15.
 ; B_ClipUnlitFrame: the same for an unlit frame, with vi5 and vi3 as B_ClipUnlitStrip takes them.
-; B_ClipUnlitStrip: clips an unlit frame's marked triangles. vi5: bit 1 is set when it is a negative
-; screen area that has the strip's first triangle culled. vi3: the address of the outline fan's tag
-; (outline mode), or 0. Link vi15.
+; B_ClipUnlitStrip: clips an unlit frame's marked triangles. vi5: bit 1 gives the sign of the screen area
+; for which the strip's first triangle is culled, set for negative and clear for positive. vi3: the
+; address of the outline fan's tag (outline mode), or 0. Link vi15.
 ; ---------------------------------------------------------------------------------------------
 B_ClipLitFrame:
         nop                             | ilw.z vi1, BATCH_STATE(vi4)
