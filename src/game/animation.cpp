@@ -1636,7 +1636,7 @@ f32 GetDriveFalloffScale(AnimEvent* event, f32 distance)
     f32 scale;
     if (distance < range->nearDistance) {
         scale = 1.0f;
-    } else if (range->farDistance <= distance) {
+    } else if (distance >= range->farDistance) {
         scale = 0.15f;
     } else {
         // From 0.15 at the far distance up to 1 at the near one
@@ -1654,11 +1654,11 @@ s32 ApplyAnimationLoopMode(AnimationPlayer* self, f32* time, f32* speed)
     Animation* anim = self->anim;
     f32 now = *time;
     f32 length = anim->length;
-    if (length <= now) {
+    if (now >= length) {
         // Past the end: hold there, wrap or bounce back
         switch (anim->endMode) {
         case ANIM_END_HOLD:
-            if (length < now) {
+            if (now > length) {
                 *time = length;
                 *speed = 0.0f;
             }
@@ -1670,7 +1670,7 @@ s32 ApplyAnimationLoopMode(AnimationPlayer* self, f32* time, f32* speed)
             // A round trip lasts twice the length; on its way back the time mirrors
             f32 roundTrip = 2.0f * length;
             s32 onWayBack = 1;
-            if (roundTrip <= now) {
+            if (now >= roundTrip) {
                 *time = FloatRemainder(now, roundTrip);
                 if (*time < anim->length) {
                     onWayBack = 0;
@@ -1704,7 +1704,7 @@ s32 ApplyAnimationLoopMode(AnimationPlayer* self, f32* time, f32* speed)
                 f32 roundTrip = 2.0f * length;
                 *speed = fabsf(*speed);
                 *time = WrapModulo(*time, roundTrip);
-                if (anim->length <= *time) {
+                if (*time >= anim->length) {
                     *time = roundTrip - *time;
                     *speed = -*speed;
                 }
@@ -1918,7 +1918,7 @@ void RefineNearestAnimationPathTime(f32 end, f32 radius, AnimationTrack* track, 
     f32 hiDot;
     track->pos->vt->evaluate(track->pos, owner, t, 1.0f, 0, &pos, &dir);
     Vu0::Q(offset) = Vu0::Sub(Vu0::Q(*point), Vu0::Q(pos));
-    s32 far = radius * radius < Vu0::ToFloat(Vu0::Dot(Vu0::Q(offset), Vu0::Q(offset)));
+    s32 far = Vu0::ToFloat(Vu0::Dot(Vu0::Q(offset), Vu0::Q(offset))) > radius * radius;
     if (!far) {
         f32 dot = Vu0::ToFloat(Vu0::Dot(Vu0::Q(offset), Vu0::Q(dir)));
         if (!(fabsf(dot) < ANIM_TIME_EPSILON)) {
@@ -1953,7 +1953,7 @@ void RefineNearestAnimationPathTime(f32 end, f32 radius, AnimationTrack* track, 
                         loDir = dir;
                         break;
                     }
-                } else if (dot < 0.0f || end - ANIM_TIME_EPSILON < t) {
+                } else if (dot < 0.0f || t > end - ANIM_TIME_EPSILON) {
                     hiT = t;
                     hiDot = dot;
                     hiPos = pos;
