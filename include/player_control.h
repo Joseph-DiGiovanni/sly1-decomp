@@ -25,7 +25,7 @@ static inline void PlaySoundAtPlayer(Player* self, s32 effect, f32 volume, const
                      0.0f, NULL, NULL);
 }
 
-// Plays the refused sound: Circle finds nothing near to work on, or turns him invisible while guards are alert.
+// Plays the refused sound: a press of Circle finds nothing to do, or Sly turns invisible while guards are alert.
 static inline void PlayCircleRefusedSound(Player* self)
 {
     PlaySoundAtPlayer(self, SOUND_EFFECT_COUNTDOWN_TICK, g_circleRefusedSoundVolume);

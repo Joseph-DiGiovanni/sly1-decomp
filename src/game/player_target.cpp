@@ -764,7 +764,7 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
         kind = PLAYER_TARGET_KIND_HOOK;
         bestLandPoint = landPoint;
         bestLandVel = landVel;
-        bestLandPoint.z -= PLAYER_FOOT_DEPTH;   // SetLeapLanding takes the place of his feet
+        bestLandPoint.z -= PLAYER_FOOT_DEPTH;   // SetLeapLanding wants the point his feet land on
     }
     // Climbables, each at its cheapest place by its cheapest leap.
     for (Climbable* climbable = (Climbable*)g_climbableList.head; climbable; climbable = (Climbable*)climbable->link.next) {
@@ -808,7 +808,7 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
         bestClimbLength = climbLength;
         bestLandPoint = landPoint;
         bestLandVel = landVel;
-        bestLandPoint.z -= PLAYER_FOOT_DEPTH;   // SetLeapLanding takes the place of his feet
+        bestLandPoint.z -= PLAYER_FOOT_DEPTH;   // SetLeapLanding wants the point his feet land on
     }
     // Sneak points, each at its cheapest place.
     for (SneakPoint* sneakPoint = (SneakPoint*)g_sneakPointList.head; sneakPoint;
@@ -1269,8 +1269,8 @@ void UpdatePlayerContextAnimation(Player* self)
         }
         UpdateStrafeBlendWeights(self, clips, blend);
         f32 phase = GetStateAnimationPhase(self);
-        // While his own camera zone is forced, how far the camera looks along the wall goes by the highest weight that
-        // the clip of the side he sidles to has had (FillPlayerSneakPose).
+        // While his own camera zone is forced, keep the highest weight of the clip of the side he sidles to: it sets
+        // how far along the wall the camera looks (FillPlayerSneakPose).
         if (self->forcedCameraZone == self->ownCameraZone) {
             switch (self->sneakPhase) {
             case SNEAK_PHASE_LEFT:

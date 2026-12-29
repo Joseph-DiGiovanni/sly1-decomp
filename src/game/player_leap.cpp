@@ -169,8 +169,8 @@ void TossPlayerAtTarget(Player* self, TargetHit* target, f32 duration)
     SetPlayerState(self, PLAYER_STATE_HURT, PLAYER_SUBSTATE_TOSSED_TO_SAFETY);
 }
 
-// Chooses how long to leap to a target for, among g_targetArcDurations: the time with the least cost, which is the
-// speed he leaves with times 1 plus the length of the path that runs inside geometry.
+// Chooses how long to leap to a target for, among g_targetArcDurations: the time with the least cost. That is the speed
+// he leaves with, times the sum of 1 and the length of the path inside geometry.
 void ChooseTargetArcTime(Player* self, TargetHit* target, s32 count, Collider** list, f32* out)
 {
     Vec4 start = self->worldPos;

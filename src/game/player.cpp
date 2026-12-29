@@ -4081,7 +4081,7 @@ void SetPlayerState(Player* self, s32 state, s32 subState)
                 stateAnim = self->jumpAnimDefault;
             }
             Vu0::Q(self->headingVelocity) = Vu0::Zero();
-            stateAnim = self->leapAnim;     // never plays: he leaps from the air only, and the clip of his jump goes on
+            stateAnim = self->leapAnim;     // whatever was chosen above; never plays, as he leaps from the air only
             Collider* target = self->leapTarget->passThroughCollider;
             if (target) {
                 target->partMode = PART_MODE_DROP;
