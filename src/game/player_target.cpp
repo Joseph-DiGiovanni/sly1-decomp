@@ -172,8 +172,8 @@ static inline void ReachForClimbable(Player* self, Climbable* climbable, f32 gra
 }
 
 // Circle on the ground: chooses the nearest thing the player can sneak along or round, grab or open, or
-// invisibility when there is nothing near and he has it. Only target counts, when given. Takes it up and
-// returns the sub-state to enter, with its PlayerContextMode, or PLAYER_SUBSTATE_NONE for nothing.
+// invisibility when there is nothing near and he has it. Only target counts, when given. Makes the choice his target,
+// stores its PlayerContextMode and returns the sub-state to enter, or PLAYER_SUBSTATE_NONE for nothing.
 s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
 {
     Vec4 localPos;
@@ -318,7 +318,8 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
 #define LEAP_TIME_STEP 0.25f
 #define LEAP_TIME_MIN 0.25f
 #define LEAP_TIME_MAX 3.0f
-// The searches along climbables and sneak curves, which keep off their ends.
+// The first step of a search along a climbable, how far from its ends a leap to it lands, and how far from the ends of
+// a sneak curve he stays.
 #define CLIMB_SEARCH_STEP 100.0f
 #define CLIMB_EDGE_INSET 50.0f
 #define CURVE_EDGE_INSET 30.0f
@@ -330,12 +331,12 @@ s32 ChooseNearbyPlayerTarget(Player* self, BaseObject* target, s32* contextMode)
 #define OBSTRUCTION_TIME_STEP 0.1f
 #define OBSTRUCTION_END_SLACK 100.0f
 #define OBSTRUCTION_AFTER_SLACK 50.0f
-#define RAIL_FOOT_LIFT 5.0f             // the foot lift the rail's foot probes measure with
+#define RAIL_FOOT_LIFT 5.0f             // MeasurePlayerFootProbe's footLift on a rail
 #define RAIL_END_MOVE_SPEED 2.0f        // the speed along a rail at which he counts as moving toward or away from an end
 
-// Scores a leap that starts with launchVel and lands on targetPos, a place in the world that moves with frame: how hard he
-// must be steered to get there. targetStep is the velocity he then walks with. Stores the leap's time and cost, and where
-// and how fast he lands, in the outputs that are not null; when he cannot get that high, only the time and the cost.
+// Scores a leap that starts with launchVel and lands on targetPos, a place in the world that moves with frame: how hard
+// he must be steered to get there. targetStep is the velocity he then walks with. Stores the leap's time and cost, and
+// where and how fast he lands, in the outputs that are not null; when he cannot get that high, only the time and cost.
 void ScorePlayerLanding(Player* self, Vec4* launchVel, PlacedObject* frame, Vec4* targetPos, Vec4* targetStep,
                         f32* outTime, f32* outCost, Vec4* outPoint, Vec4* outVel)
 {
@@ -455,8 +456,7 @@ f32 ScoreSneakCurveAt(void* context, f32 length)
     return cost;
 }
 
-// Stores where the player falls to in a time when nothing pushes him, and his velocity by then, in the outputs that
-// are not null.
+// Stores where a leap ends that nothing steers, and the player's velocity there, in the outputs that are not null.
 static inline void StoreFreeFall(Player* self, const Vec4& fallPos, f32 time, Vec4* outPoint, Vec4* outVel)
 {
     if (outPoint) {
@@ -467,15 +467,16 @@ static inline void StoreFreeFall(Player* self, const Vec4& fallPos, f32 time, Ve
     }
 }
 
-// The velocity the player ends a leap with that takes a time, when accel pushes him all the way.
+// The player's velocity at the end of a leap in which accel pushes him all the way.
 static inline void ComputePushedLeapVelocity(Player* self, const Vec4& accel, f32 time, Vec4* out)
 {
     Vu0::Q(*out) = Vu0::MulAddX2(Vu0::Q(self->velocity), Vu0::Q(self->gravity), Vu0::Scalar(time),
                                  Vu0::Q(accel), Vu0::Scalar(time));
 }
 
-// Scores a leap that brings the cane to a point of an object after a time, by the sideways push it takes.
-// Stores the cost, and where and how fast the player ends, in the outputs that are not null.
+// Scores a leap that brings the cane within reach of point, a place in frame, after a given time: how hard the player
+// must be pushed sideways to get there. Stores the cost, and where and how fast he ends, in the outputs that are not
+// null.
 void ScorePlayerGrabLeap(Player* self, PlacedObject* frame, f32 time, Vec4* point, f32* outCost, Vec4* outPoint, Vec4* outVel)
 {
     Vec4 fallPos;
@@ -497,7 +498,7 @@ void ScorePlayerGrabLeap(Player* self, PlacedObject* frame, f32 time, Vec4* poin
         StoreFreeFall(self, fallPos, time, outPoint, outVel);
         return;
     }
-    // Out of reach, too high or too low.
+    // Too high or too low to reach, or no time to get there.
     f32 heightGap = fabsf(toTarget.z);
     if (heightGap > g_caneReach || time == 0.0f) {
         if (outCost) {
@@ -587,7 +588,7 @@ s32 IsLeapArcBlocked(f32 duration, Collider* self, ColliderFilterFn filter, void
             break;
         }
     }
-    // The way on from its end to the hook or climbable must be clear too.
+    // The way on from there to afterPoint must be clear too, up to what he grabs.
     if (afterPoint && FindFirstColliderOnSegment(0, &prevPoint, afterPoint, count, colliders, &hit)
         && hit.time[1] != 1.0f && Vu0::Distance(hit.point[0], *afterPoint) > OBSTRUCTION_AFTER_SLACK) {
         t = duration - 1.0f;    // any time before the arc's end counts as blocked
@@ -625,8 +626,8 @@ static inline s32 IsClimbableOutOfRange(Player* self, const Vec4& nearestPos)
 }
 
 // Circle in the air: chooses the cheapest thing in reach for the player to leap to. Only target counts, when
-// given, whatever it costs. Takes it up, sets the leap's landing and returns the sub-state of the leap;
-// with nothing to leap to, refuses with a sound and returns the sub-state he is in.
+// given, whatever it costs. Makes it his target, sets the leap's landing and returns the leap's sub-state. With
+// nothing to leap to, plays the refused sound and returns the sub-state he is in.
 s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
 {
     Vec4 landPoint;
@@ -668,7 +669,7 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
             continue;
         }
         ScorePlayerLanding(self, &launchVel, spire->parent, &targetPos, NULL, &leapTime, &cost, &landPoint, &landVel);
-        // He comes down as fast as gravity makes him by then.
+        // He lands with the fall speed that gravity has given him by then.
         landVel.z = launchVel.z + leapTime * self->gravity.z;
         if (spire != target) {
             if (cost >= g_leapTargetMaxCost) {
@@ -762,7 +763,7 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
         kind = PLAYER_TARGET_KIND_HOOK;
         bestLandPoint = landPoint;
         bestLandVel = landVel;
-        bestLandPoint.z -= PLAYER_FOOT_DEPTH;
+        bestLandPoint.z -= PLAYER_FOOT_DEPTH;   // SetLeapLanding takes the place of his feet
     }
     // Climbables, each at its cheapest place by its cheapest leap.
     for (Climbable* climbable = (Climbable*)g_climbableList.head; climbable; climbable = (Climbable*)climbable->link.next) {
@@ -806,7 +807,7 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
         bestClimbLength = climbLength;
         bestLandPoint = landPoint;
         bestLandVel = landVel;
-        bestLandPoint.z -= PLAYER_FOOT_DEPTH;
+        bestLandPoint.z -= PLAYER_FOOT_DEPTH;   // SetLeapLanding takes the place of his feet
     }
     // Sneak points, each at its cheapest place.
     for (SneakPoint* sneakPoint = (SneakPoint*)g_sneakPointList.head; sneakPoint;
@@ -972,8 +973,8 @@ static inline u128 GetSneakDrive(Player* self, const Vec4& approach, const Vec4&
     return Vu0::Negate(Vu0::RotateTransposedVecRows(self->headingMatrix, Vu0::Add(Vu0::Q(approach), Vu0::Q(sideStep))));
 }
 
-// Picks the phase of a sneak with his back to the wall while it moves, by the way it goes. approach is the part of the
-// move toward the target.
+// Sets the phase of a moving sneak with his back to the wall: closing in on it, or going to his right or left. approach
+// is the part of the move toward the wall.
 static inline void SetMovingSneakPhase(Player* self, const Vec4& approach)
 {
     if (self->contextMode == PLAYER_CONTEXT_MODE_SNEAK) {
@@ -987,8 +988,8 @@ static inline void SetMovingSneakPhase(Player* self, const Vec4& approach)
     }
 }
 
-// Stops a sneak's phase, if his back is to the wall, and returns the sub-state to stand in: at an open end of the curve
-// that the stick still pushes toward, the one of the side that end is on.
+// Ends the movement of a sneak and returns the sub-state to stand in. At an open end of the curve, while the stick
+// still pushes past it, that is the one for the side the end is on.
 static inline s32 StopSneaking(Player* self, f32 sideSpeed)
 {
     s32 subState = PLAYER_SUBSTATE_CONTEXT_IDLE;
@@ -1005,7 +1006,7 @@ static inline s32 StopSneaking(Player* self, f32 sideSpeed)
     return subState;
 }
 
-// Turns the player along his rail the way the stick pushes, or leaves him going the way he does.
+// Turns the player the way the stick pushes along his rail. With the stick at rest he keeps the way he faces.
 static inline void SetRailWay(Player* self)
 {
     switch (self->pathStickSide) {
@@ -1054,8 +1055,8 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
     case PLAYER_CONTEXT_MODE_SNEAK_REVERSED: {
         Vec4 place;
         f32 heading;
-        // The place on the target nearest the player and the heading he takes there, then ease onto
-        // that place at the sneak clip's speed.
+        // Find the place on the target nearest the player and the heading he takes there, and ease him onto it at the
+        // sneak clip's speed.
         if (self->sneakCurve) {
             FindNearestPlaceOnSneakCurve(self->sneakCurve, &self->sneakCurvePos, &place, &heading);
         } else if (self->sneakPoint) {
@@ -1069,7 +1070,8 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
         Vec4 approach;
         ramp.Set(speed, 0.0f, g_sneakApproachRampTime);
         ApproachPointWithRamp(Vu0::Q(self->pos), Vu0::Q(place), g_gameClock.dt, &ramp, &approach);
-        // Move sideways as the stick pushes, within the speed the easing leaves, and short of an open curve's ends.
+        // The stick moves him sideways, within the speed that the easing leaves, and short of the ends of a curve that
+        // is not a closed loop.
         f32 sideHeading = self->contextMode == PLAYER_CONTEXT_MODE_SNEAK ? heading + HALF_PI : heading - HALF_PI;
         Vec4 sideDir;
         ComputePolarOffset(&sideDir, sideHeading, 1.0f, 0.0f);
@@ -1097,7 +1099,7 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
             subState = StopSneaking(self, sideSpeed);
         }
         self->heading = heading;
-        // Entering goes on until the player faces the heading.
+        // He is still entering until he faces the heading.
         if (self->subState == PLAYER_SUBSTATE_CONTEXT_ENTER
             && fabsf(WrapAngle(GetRotationHeading(self->rot) - self->heading)) > g_contextEnterTurnLimit) {
             subState = PLAYER_SUBSTATE_CONTEXT_ENTER;
@@ -1137,8 +1139,7 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
         Vec4 localDir;
         Vec4 railPos;           // not used
         Vec4 railDir;
-        // The rail's point and direction nearest the player; a sliding rail drops the player off
-        // its ends.
+        // Find the point of the rail nearest the player and its direction there. He falls off the ends of a slick rail.
         Rail* rail = self->rail;
         PlacedObject* frame = rail->parent;
         PathCurve* curve = rail->curve;
@@ -1153,8 +1154,7 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
             subState = PLAYER_SUBSTATE_FALL;
             break;
         }
-        // The way to walk: the stick along the rail's direction, or along its steering guide's when it
-        // has one.
+        // The stick steers him along the rail's direction, or that of its steering guide when it has one.
         FlattenDirection(railDir, g_unitXVector);
         f32 angle = ArctangentOfRatio(railDir.y, railDir.x);
         Vec4 steerDir;
@@ -1206,7 +1206,7 @@ void ControlPlayerInContext(Player* self, PadRecord* pad)
     SetPlayerState(self, state, subState);
 }
 
-// Moves a foot onto the rail the player stands on, at the place under its probe.
+// Sets a foot on the rail the player stands on, at the place under its probe.
 void FitPlayerFootToRail(Player* self, FootProbe* probe, StoredPoseSource* footPart)
 {
     Vec4 pos;
@@ -1241,8 +1241,7 @@ static inline void RaiseSneakPeakWeight(Player* self, s32 side)
     self->sneakPeakWeight = MaxF(self->sneakPeakWeight, self->sneakClips[STRAFE_CLIP(STRAFE_SIDEWAYS, side)].weight);
 }
 
-// Animates a Circle move: the blend of its gait and its footsteps, or both feet on a rail when he stands on
-// one.
+// Animates a Circle move: the blend and the footsteps of its gait, or, standing on a rail, the place of both feet.
 void UpdatePlayerContextAnimation(Player* self)
 {
     switch (self->subState) {
@@ -1315,7 +1314,7 @@ void UpdatePlayerContextAnimation(Player* self)
     }
 }
 
-// Holds the player on the spire or rail he stands on, and at the end of a rail when he walks off it.
+// Holds the player on the spire or rail he stands on, and keeps him from walking off the end of a rail.
 void PinPlayerToSpireOrRail(Player* self)
 {
     Vec4 pos;
@@ -1365,7 +1364,7 @@ void PinPlayerToSpireOrRail(Player* self)
     }
 }
 
-// Changes the way the player sneaks (a SneakPhase) and the springs of the camera with it.
+// Changes how the player sneaks (a SneakPhase), and the camera's springs to suit it.
 void SetPlayerSneakPhase(Player* self, s32 phase)
 {
     if (phase == self->sneakPhase) {
