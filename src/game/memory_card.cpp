@@ -563,7 +563,8 @@ void UpdateMemoryCard(MemoryCard* self)
     if (IsBackgroundJobRunning(&g_backgroundJob)) {
         return;
     }
-    if (self->displayMode == MEMORY_CARD_DISPLAY_REPORT && g_gameClock.elapsed - self->stateTime >= MEMORY_CARD_PAGE_DELAY) {
+    if (self->displayMode == MEMORY_CARD_DISPLAY_REPORT
+        && g_gameClock.elapsed - self->stateTime >= MEMORY_CARD_PAGE_DELAY) {
         ReportCardState(self);
     }
 }
@@ -709,7 +710,8 @@ s32 CreateMemoryCardSaveFiles(MemoryCard* self)
                 if (result == MEMORY_CARD_OK) {
                     for (s32 i = 0; i < MEMORY_CARD_SLOT_COUNT; i++) {
                         FormatSlotPath(&slotPath, i + 1);
-                        result = WriteEmptyMemoryCardSlot(self, slotPath.path, &self->slots[i].data, &self->slots[i].info);
+                        result = WriteEmptyMemoryCardSlot(self, slotPath.path, &self->slots[i].data,
+                                                          &self->slots[i].info);
                         if (result != MEMORY_CARD_OK) {
                             return result;
                         }
@@ -971,7 +973,8 @@ s32 ReadMemoryCardSlotFile(MemoryCard* card, const char* path, GameProgress* out
     if (result != MEMORY_CARD_OK) {
         return result;
     }
-    if ((info->flags & (CARD_FILE_HIDDEN | CARD_FILE_PS1 | CARD_FILE_DIRECTORY | CARD_FILE_EXECUTE)) != CARD_FILE_EXECUTE) {
+    if ((info->flags & (CARD_FILE_HIDDEN | CARD_FILE_PS1 | CARD_FILE_DIRECTORY | CARD_FILE_EXECUTE))
+        != CARD_FILE_EXECUTE) {
         return MEMORY_CARD_NOT_A_SAVE;
     }
     if (info->size != sizeof(GameProgress)) {
@@ -1022,8 +1025,9 @@ s32 WriteEmptyMemoryCardSlot(MemoryCard* card, const char* path, GameProgress* p
 // Asks the library what card is in the slot, how much is free on it and whether it is formatted.
 static inline s32 QueryCardInfo(MemoryCard* card)
 {
-    return FinishMemoryCardCall(GetCardInfo(card->port, card->slot, &card->cardType, &card->freeBlocks, &card->formatted),
-                                MEMORY_CARD_CALL_GET_INFO, NULL);
+    return FinishMemoryCardCall(
+        GetCardInfo(card->port, card->slot, &card->cardType, &card->freeBlocks, &card->formatted),
+        MEMORY_CARD_CALL_GET_INFO, NULL);
 }
 
 // The job that asks what card is in the slot. A formatted card just swapped in counts as none until the next poll.

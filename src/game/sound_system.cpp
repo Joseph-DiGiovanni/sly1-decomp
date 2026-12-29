@@ -1396,8 +1396,8 @@ void StartWorldSoundEntries(World* self)
 {
     for (s32 i = 0; i < self->soundCount; i++) {
         WorldSoundEntry* entry = &self->soundEntries[i];
-        StartSoundEffect(entry->sound, &g_worldSoundHandle, NULL, NULL, AMBIENT_SOUND_FAR_DISTANCE, AMBIENT_SOUND_NEAR_DISTANCE,
-                         1.0f, 0.0f, 0.0f, &entry->interval, &entry->distance);
+        StartSoundEffect(entry->sound, &g_worldSoundHandle, NULL, NULL, AMBIENT_SOUND_FAR_DISTANCE,
+                         AMBIENT_SOUND_NEAR_DISTANCE, 1.0f, 0.0f, 0.0f, &entry->interval, &entry->distance);
     }
 }
 

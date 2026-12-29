@@ -183,8 +183,8 @@ s32 g_saveSlotPageItems[] = {
 // The choices of the options page, of which BuildPauseMenuPage keeps those the game allows.
 s32 g_optionsPageChoices[] = {
     PAUSE_MENU_CHOICE_NEW_GAME, PAUSE_MENU_CHOICE_LOAD_GAME, PAUSE_MENU_CHOICE_SAVE_GAME, PAUSE_MENU_CHOICE_MUSIC,
-    PAUSE_MENU_CHOICE_SPEAKERS, PAUSE_MENU_CHOICE_VIBRATION, PAUSE_MENU_CHOICE_CENTER_SCREEN, PAUSE_MENU_CHOICE_CONTROLS,
-    PAUSE_MENU_CHOICE_BACK
+    PAUSE_MENU_CHOICE_SPEAKERS, PAUSE_MENU_CHOICE_VIBRATION, PAUSE_MENU_CHOICE_CENTER_SCREEN,
+    PAUSE_MENU_CHOICE_CONTROLS, PAUSE_MENU_CHOICE_BACK
 };
 s32 g_controlsPageItems[] = {
     PAUSE_MENU_CHOICE_LOOK_CONTROL, PAUSE_MENU_CHOICE_TURRET_CONTROL, PAUSE_MENU_CHOICE_JET_PACK_CONTROL,
@@ -1500,8 +1500,8 @@ void DrawPauseMenu(PauseMenu* self)
     }
     PopFontScale(self->font);
     if (menu->title != MENU_PAGE_NO_TITLE && menu->count != 0) {
-        DrawLineSegment(ScreenToGs::X(boxX), ScreenToGs::Y(ruleY), 0, ScreenToGs::X(boxX + boxWidth), ScreenToGs::Y(ruleY), 0,
-                        GsColor(g_pauseMenuStyle.color, alpha), 0);
+        DrawLineSegment(ScreenToGs::X(boxX), ScreenToGs::Y(ruleY), 0, ScreenToGs::X(boxX + boxWidth),
+                        ScreenToGs::Y(ruleY), 0, GsColor(g_pauseMenuStyle.color, alpha), 0);
     }
 }
 

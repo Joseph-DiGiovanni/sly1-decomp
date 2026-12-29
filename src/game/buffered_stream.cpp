@@ -259,7 +259,8 @@ void RefillBufferedStreamFromFile(BufferedStream* self)
     s32 blockSize = self->bufferSize;
     s32 limit = self->bytesToRead;
     self->next = self->buffer;
-    s32 size = (blockSize > BUFFERED_STREAM_REFILL_MAX) ? MinInt(BUFFERED_STREAM_REFILL_MAX, limit) : MinInt(blockSize, limit);
+    s32 size = (blockSize > BUFFERED_STREAM_REFILL_MAX) ? MinInt(BUFFERED_STREAM_REFILL_MAX, limit)
+                                                        : MinInt(blockSize, limit);
     self->nextCount = ReadFile(self->fileHandle, self->next, size);
 }
 
