@@ -486,7 +486,8 @@ void FindPolylineNearestPointNearTime(PathCurve* self, Vec4* pos, f32 time, Vect
     s32 start = FindPathCurveSegment(time, self->count, self->times, self->wrap, NULL, NULL);
     s32 segment;
     f32 fraction;
-    WalkToNearestPolylineSegment(pos, anchor, self->count, self->points, start, self->wrap, outPos, outDir, &segment, &fraction);
+    WalkToNearestPolylineSegment(pos, anchor, self->count, self->points, start, self->wrap, outPos, outDir, &segment,
+                                 &fraction);
     StorePolylineTimeAndLength(self, segment, fraction, outTime, outLength);
 }
 
@@ -497,7 +498,8 @@ void FindPolylineNearestPointNearLength(PathCurve* self, Vec4* pos, f32 length, 
     s32 start = FindPathCurveSegment(length, self->count, self->lengths, self->wrap, NULL, NULL);
     s32 segment;
     f32 fraction;
-    WalkToNearestPolylineSegment(pos, anchor, self->count, self->points, start, self->wrap, outPos, outDir, &segment, &fraction);
+    WalkToNearestPolylineSegment(pos, anchor, self->count, self->points, start, self->wrap, outPos, outDir, &segment,
+                                 &fraction);
     StorePolylineTimeAndLength(self, segment, fraction, outTime, outLength);
 }
 
@@ -616,7 +618,8 @@ f32 GetSplineTimeAtLength(SplinePathCurve* self, f32 length)
     f32 lengthIntoSegment, offset, span;
     s32 segment = FindPathCurveSegmentByLength(self, length, &lengthIntoSegment, NULL);
     SampleSplineSegment(self, segment);
-    s32 sample = FindPathCurveSegment(lengthIntoSegment, SPLINE_SEGMENT_SAMPLE_COUNT, self->sampleLengths, 0, &offset, &span);
+    s32 sample = FindPathCurveSegment(lengthIntoSegment, SPLINE_SEGMENT_SAMPLE_COUNT, self->sampleLengths, 0, &offset,
+                                      &span);
     f32 segmentFraction = (sample + offset / span) * SPLINE_SAMPLE_SPACING;
     return InterpolateKeys(segmentFraction, self->times, segment);
 }

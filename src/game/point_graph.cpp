@@ -297,7 +297,8 @@ static inline s32 WasSearched(PointGraph* graph, s32* seen, GraphPoint* point, G
 // Finds a path between two points over the links (A*, the open list kept sorted by score; each point keeps the
 // first way that reaches it). Writes the points to outPath and their count, 0 for no path, to *outCount.
 // Bug: maxPath, the room in outPath, is not checked, so a longer path is written past its end.
-void SearchPointGraph(PointGraph* graph, GraphPoint* from, GraphPoint* goal, s32 maxPath, s32* outCount, GraphPoint** outPath)
+void SearchPointGraph(PointGraph* graph, GraphPoint* from, GraphPoint* goal, s32 maxPath, s32* outCount,
+                      GraphPoint** outPath)
 {
     SearchNode start;
     PushBackMemoryMark();

@@ -75,8 +75,8 @@ static inline PlacedObject* GetAncestorChain(BaseObject* object)
 // numbered in PlacedObject::mark (1 for root itself, or for its parent when root is not placed), so the first mark met
 // going up from the object is that of their nearest common ancestor. fromGroup is set for an object found through its
 // group's id, which may then pass its own group record.
-void CollectObjectInSearchScope(PlacedObject* self, s32 scope, s32 takeUnattached, s32 fromGroup, PlacedObject* root, s32 max,
-                                s32* count, PlacedObject** found, s32* nearestLevel)
+void CollectObjectInSearchScope(PlacedObject* self, s32 scope, s32 takeUnattached, s32 fromGroup, PlacedObject* root,
+                                s32 max, s32* count, PlacedObject** found, s32* nearestLevel)
 {
     PlacedObject* up;
     switch (scope) {
@@ -198,13 +198,14 @@ s32 GatherObjectsWithId(World* host, s32 flags, s32 id, BaseObject* rootObject, 
             continue;
         }
         if (obj->desc->flags & CLASS_FLAG_OBJECT_GROUP) {
-            for (ObjectGroupMember* link = (ObjectGroupMember*)((ObjectGroup*)obj)->members.head; link; link = link->next) {
+            ObjectGroup* group = (ObjectGroup*)obj;
+            for (ObjectGroupMember* link = (ObjectGroupMember*)group->members.head; link; link = link->next) {
                 CollectObjectInSearchScope(link->member, scope, flags & OBJECT_SEARCH_UNATTACHED, 1, root, max, &count,
                                            found, &nearestLevel);
             }
         } else if (!obj->groupRecord || obj->groupRecord->groupId != obj->id) {
-            CollectObjectInSearchScope((PlacedObject*)obj, scope, flags & OBJECT_SEARCH_UNATTACHED, 0, root, max, &count,
-                                       found, &nearestLevel);
+            CollectObjectInSearchScope((PlacedObject*)obj, scope, flags & OBJECT_SEARCH_UNATTACHED, 0, root, max,
+                                       &count, found, &nearestLevel);
         }
     }
     for (chain = chainStart; chain; chain = chain->parent) {

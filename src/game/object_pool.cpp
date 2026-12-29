@@ -103,7 +103,8 @@ ObjectPoolShare* GetObjectPoolShare(ObjectPool* self)
 void AddObjectPoolEntry(ObjectPool* self, s32 id, s32 count, s32 keepsObjects, s32 enabled)
 {
     if (!self->entries) {
-        self->entries = (ObjectPoolEntry*)AllocateZeroedFrontMemory(OBJECT_POOL_ENTRY_CAPACITY * sizeof(ObjectPoolEntry));
+        self->entries =
+            (ObjectPoolEntry*)AllocateZeroedFrontMemory(OBJECT_POOL_ENTRY_CAPACITY * sizeof(ObjectPoolEntry));
     }
     ObjectPoolEntry* entry = &self->entries[self->entryCount++];
     entry->id = id;
@@ -204,7 +205,8 @@ void CopyObjectPool(ObjectPool* self, ObjectPool* other)
         self->share->prototype = other;
         AppendToList(&other->share->sharers, self->share);
     } else {
-        self->entries = (ObjectPoolEntry*)CopyToFrontMemory(other->entryCount * sizeof(ObjectPoolEntry), other->entries);
+        self->entries =
+            (ObjectPoolEntry*)CopyToFrontMemory(other->entryCount * sizeof(ObjectPoolEntry), other->entries);
     }
 }
 
