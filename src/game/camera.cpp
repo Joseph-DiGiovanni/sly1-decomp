@@ -210,11 +210,11 @@ void ComputeCameraFogTerms(Camera* self, f32* out, f32 factor)
 void UpdateCameraProjection(Camera* self)
 {
     f32 halfTan = Tangent(self->fieldOfView * 0.5f);
-    f32 inverseZoom = 1.0f / self->fieldOfView;
+    f32 zoom = 1.0f / self->fieldOfView;
     f32 aspect = self->aspectRatio;
     self->projectionScaleY = halfTan;
     self->projectionScaleX = halfTan * aspect;
-    self->zoomedDistanceScale = MaxF(1.0f, self->distanceScale * inverseZoom);
+    self->zoomedDistanceScale = MaxF(1.0f, self->distanceScale * zoom);
     self->nearClearance = halfTan * Fpu::Sqrt(aspect * aspect + 1.0f) * self->nearDistance + 1.0f;
     BuildProjectionMatrix(&self->projection, GS_FIELD_WIDTH / (halfTan * aspect * CAMERA_PROJECTION_UNIT),
                           GS_FIELD_HEIGHT / (halfTan * CAMERA_PROJECTION_UNIT), 0.0f, 0.0f, self->nearDistance,

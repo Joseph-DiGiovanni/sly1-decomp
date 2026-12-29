@@ -546,13 +546,13 @@ static inline f32 GetReturnDriftSpeed(const FollowCameraController* self, const 
 // Returns the speed at which the camera drifts to the zone's rail after entering the zone.
 static inline f32 GetEnterDriftSpeed(const CameraZone* zone)
 {
-    f32 ramp;
+    f32 share;
     if (zone->enterDriftRampTime > 0.0f) {
-        ramp = ClampToRange(&g_unitRange, (g_gameClock.time - zone->stateChangeTime) / zone->enterDriftRampTime);
+        share = ClampToRange(&g_unitRange, (g_gameClock.time - zone->stateChangeTime) / zone->enterDriftRampTime);
     } else {
-        ramp = 1.0f;
+        share = 1.0f;
     }
-    return ramp * zone->enterDriftSpeed;
+    return share * zone->enterDriftSpeed;
 }
 
 // Returns the velocity that the spring gives the camera's distance or height dt seconds later.

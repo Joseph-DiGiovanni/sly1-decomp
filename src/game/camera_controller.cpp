@@ -223,9 +223,8 @@ static inline void EaseTargetCameraZoom(TargetCameraController* self, f32 zoom, 
 {
     f32 fraction = ClampBetween(ApproachValueWithRamp(self->zoomFraction, zoom, dt,
                                                       &g_targetCameraFixedZoomRamp.ramp, NULL), 0.0f, 1.0f);
-    f32 previous = self->zoomFraction;
+    self->zoomSpeed = (fraction - self->zoomFraction) / dt;
     self->zoomFraction = fraction;
-    self->zoomSpeed = (fraction - previous) / dt;
 }
 
 // Returns the least field of view, up to the camera's own, that holds the object at this size both where it is
@@ -259,9 +258,8 @@ static inline f32 FindFieldOfViewHolding(TargetCameraController* self, PlacedObj
 static inline RampProfile* ChooseZoomRamp(TargetCameraController* self, f32 zoom, s32 mustZoomOut, RampProfile* scaled)
 {
     if (!mustZoomOut) {
-        f32 gap = fabsf(zoom - self->zoomFraction);
         ValueRange speedUp = { 1.0f, 4.0f };
-        f32 rampScale = RangeLerp(speedUp, gap);
+        f32 rampScale = RangeLerp(speedUp, fabsf(zoom - self->zoomFraction));
         *scaled = g_targetCameraZoomRamp;
         scaled->maxAccel *= rampScale;
         scaled->ramp.maxSpeed *= rampScale;
@@ -294,8 +292,7 @@ static inline void TurnTargetCamera(TargetCameraController* self, s32 mode, f32 
 {
     // The sticks are Sly's own while he is not looking through the Binocucom
     if (g_player && g_player == GetActiveControllable() && g_player->subState != PLAYER_SUBSTATE_BINOCUCOM_LOOK) {
-        stickY = 0.0f;
-        stickX = 0.0f;
+        stickX = stickY = 0.0f;
     }
     // Zoomed in, the view turns more slowly
     f32 fieldOfView = g_camera->fieldOfView;
@@ -539,9 +536,8 @@ void UpdateTargetCameraController(TargetCameraController* self, CameraTargetPose
         f32 tilt;
         f32 length;
         ConvertOffsetToSpherical(&target, &pos, &heading, &tilt, &length);
-        f32 fieldOfView = cam->fieldOfView;
-        f32 yaw = heading + PI + screenX * fieldOfView * cam->aspectRatio * 0.5f;
-        f32 pitch = -tilt - screenY * fieldOfView * 0.5f;
+        f32 yaw = heading + PI + screenX * cam->fieldOfView * cam->aspectRatio * 0.5f;
+        f32 pitch = -tilt - screenY * cam->fieldOfView * 0.5f;
         Vec4 offset;
         ComputeDirectionFromAngles(&offset, heading, tilt, length);
         Vu0::V(cam->position) = Vu0::Add(Vu0::Vec::Of(pos), Vu0::Vec::Of(offset));
