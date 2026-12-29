@@ -422,14 +422,14 @@ void EvaluateOscillator(Oscillator* self)
             EvaluateWave(entry, positionFrame, texCoordFrame);
             break;
         case OSC_ENTRY_KIND_WOBBLE: {
-            f32 angle = EvaluateNoiseBlend(&entry->angleNoise);
+            f32 turnAngle = EvaluateNoiseBlend(&entry->angleNoise);
             Mat3 turn;
             Mat3 tilt;
             Vec4 axis;
             f32 tiltAngle = EvaluateNoiseBlend(&entry->tiltNoise);
             BuildAxisAngleMatrix(&entry->tiltAxis, tiltAngle, &tilt);
             Vu0::Set(axis, Vu0::Rotate(tilt, Vu0::Vec::Of(entry->turnAxis)));
-            BuildAxisAngleMatrix(&axis, angle, &turn);
+            BuildAxisAngleMatrix(&axis, turnAngle, &turn);
             SetFrameToTurn(positionFrame, turn);
             break;
         }
