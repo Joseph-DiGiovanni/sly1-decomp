@@ -64,7 +64,7 @@ void ResetActiveSetSolver(ActiveSetSolver* self)
     }
 }
 
-// Adds an item to the solver, with its column in the rows already built.
+// Adds an item to the solver, and its column to the rows already built.
 void AddActiveSetItem(ActiveSetSolver* self, ActiveSetItem* item)
 {
     for (s32 i = 0; i < self->count; i++) {
@@ -303,8 +303,8 @@ void RunActiveSetSolver(ActiveSetSolver* self, s32 passFlags, s32 contactCount, 
     }
 }
 
-// Solves the contacts, then again and again with a friction item added for the one that slides fastest of the one-sided
-// contacts that press, have friction and no such item yet, until none of these slides.
+// Solves the contacts with friction. Of the one-sided contacts that press, have friction and got no friction
+// item yet, the one that slides fastest gets one, and all are solved again, until none of them slides.
 void AddFrictionItemsAndSolve(ActiveSetSolver* self, s32 passFlags, s32 contactCount, BodyContact** contacts,
                               s32* partCounts, Collider*** parts, f32 dt)
 {
@@ -384,9 +384,9 @@ static inline void AddClampedVector(Vec4* sum, Vec4* v, f32 limitSq, f32 limit)
     }
 }
 
-// Queues what the solved items do to each part on the part (pendingLinear, pendingAngular): the motion of
-// its own that adds to its parent's, in the parent's frame, as its anchors allow and cut to maxLinear
-// and maxAngular. parts lists each body's parts, partCounts of them.
+// Adds up what the solved items do to each part and leaves the part its share (pendingLinear, pendingAngular): the
+// motion beyond what its parent carries it along with, in the parent's frame, as its anchors allow and cut to
+// maxLinear and maxAngular. parts lists each body's parts, partCounts of them.
 void ApplySolvedImpulsesToParts(ActiveSetSolver* self, s32 bodyCount, s32* partCounts, Collider*** parts,
                                 f32 maxLinear, f32 maxAngular)
 {
@@ -421,7 +421,7 @@ void ApplySolvedImpulsesToParts(ActiveSetSolver* self, s32 bodyCount, s32* partC
             }
         }
     }
-    // The part of it that is each part's own
+    // Each part's own share: what its parent does not carry it along with
     for (body = 0; body < bodyCount; body++) {
         s32 partCount = partCounts[body];
         ImpulseRow* impulses = bodyImpulses[body];
