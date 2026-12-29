@@ -1508,13 +1508,14 @@ void CopyPlacedObjectFrame(PlacedObject* self, PlacedObject* other)
     Vec4 pos;
     Vec4 vel;
     Vec4 spin;
-    Mat4A rot;
+    Mat3 rot;
+    ListFrame frame;
     TransformPointBetweenFrames(NULL, self->parent, &other->worldPos, &pos);
-    TransformRotationBetweenFrames(NULL, self->parent, &other->worldRot, (Mat3*)&rot);
+    TransformRotationBetweenFrames(NULL, self->parent, &other->worldRot, &rot);
     ConvertMotionBetweenObjectFrames(other->parent, self->parent, &other->worldPos, &other->velocity,
                                      &other->spin, NULL, NULL, &vel, &spin, NULL, NULL);
     self->descriptor()->setPosition(self, &pos);
-    self->descriptor()->setRotation(self, (Mat3*)&rot);
+    self->descriptor()->setRotation(self, &rot);
     self->descriptor()->setVelocity(self, &vel);
     self->descriptor()->setSpin(self, &spin);
     if (self->linkRecord && (self->linkRecord->flags & LINK_TWO_SEGMENT_CHAIN)
