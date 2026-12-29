@@ -33,6 +33,7 @@
 #define DISC_CHECK_EXPECTED_CRC 0x2E774159
 #endif
 
+// The files of the sound banks, by the bank's number (SoundEntry).
 #ifdef VERSION_EU
 extern const DiscFileKey g_soundBankKeys[] = {
     { 0x2204CFA7, 0xCB8C6B9F, 0xA1FEBB87, 0xAA6C9A8F, 0xCC11C919, 0x22026695, 0xA1FEBB82, 0xCB87D10F },
@@ -337,6 +338,7 @@ extern const ClassHead* const g_classDescriptorTable[] = {
     &g_emptyClass
 };
 
+// The table for the CRC-32s (crc32.h) of the disc check and of StepMemoryChecksum.
 extern const u32 g_crc32Table[] = {
     0x00000000, 0x77073096, 0xEE0E612C, 0x990951BA, 0x076DC419, 0x706AF48F, 0xE963A535, 0x9E6495A3,
     0x0EDB8832, 0x79DCB8A4, 0xE0D5E91E, 0x97D2D988, 0x09B64C2B, 0x7EB17CBD, 0xE7B82D07, 0x90BF1D91,
@@ -401,6 +403,7 @@ extern const DiscFileKey g_hideoutLevelKey[PAL_LANGUAGE_COUNT] = {
 extern const DiscFileKey g_hideoutLevelKey = { 0x2F5A2B8C, 0x7C1B2134, 0xF6CA6520, 0x75002C27, 0xB708AA18, 0x2F5705BF, 0xF6CA6529, 0x7C35CE16 };
 #endif
 
+// The levels of the game, by episode.
 #ifdef VERSION_EU
 extern const LevelDefinition g_levelDefinitions[] = {
     { {
@@ -792,6 +795,7 @@ extern const DiscFileKey g_carmelitaBarkKeys[] = {
     { 0x3909A2A2, 0xDA5D87C2, 0xC3446569, 0x59D126B9, 0x6943323B, 0x390995E6, 0xC344672C, 0xDA5DAE02 }
 };
 #endif
+// The password that a button code shows (ShowPasswordMessage), scrambled.
 extern const char g_scrambledPassword[] = "@KFWHJGL";
 extern const Mat3 g_identityMatrix = { { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } } };
 extern const PaddedMat4A g_identityMatrix4 = { { { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } } } };
@@ -889,6 +893,7 @@ ScreenElement* const g_screenElements[] = {
     NULL,
 };
 
+// What the levels' Master Thief Sprints and commentaries need (level_bonus.h).
 #ifdef VERSION_EU
 extern const LevelBonus g_levelBonuses[] = {
     { LEVEL_A_STEALTHY_APPROACH, 77.0f, g_levelCreditsAStealthyApproach },
