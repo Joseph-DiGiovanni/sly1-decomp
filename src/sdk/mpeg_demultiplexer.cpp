@@ -222,27 +222,22 @@ MpegStreamFn SetStreamCallback(MpegHandle* self, s32 kind, s32 number, MpegStrea
 // Reads an MPEG-2 pack header, with the system header that may follow.
 s32 ParsePackHeader(BitReader* reader, PackHeader* info)
 {
-    u32 i;
-    u32 stuffing;
-    u32 clockTop;
-    u32 clockMiddle;
-    u32 clockBottom;
     // The start code and the '01' of MPEG-2, then the 33-bit system clock in three pieces with marker
     // bits between them, and its extension.
     ReadBits(reader, 32 + 2);
-    clockTop = ReadBits(reader, 3);
+    u32 clockTop = ReadBits(reader, 3);
     ReadBit(reader);
-    clockMiddle = ReadBits(reader, 15);
+    u32 clockMiddle = ReadBits(reader, 15);
     ReadBit(reader);
-    clockBottom = ReadBits(reader, 15);
+    u32 clockBottom = ReadBits(reader, 15);
     ReadBit(reader);
     info->clockExtension = ReadBits(reader, 9);
     // A marker, the multiplex rate, two markers and 5 reserved bits; then the stuffing's length.
     ReadBits(reader, 1 + 22 + 2 + 5);
-    stuffing = ReadBits(reader, 3);
+    u32 stuffing = ReadBits(reader, 3);
     info->clockHigh = (clockTop >> 2) & 1;
     info->clockLow = (clockTop << 30) | (clockMiddle << 15) | clockBottom;
-    for (i = 0; i < stuffing; i++) {
+    for (u32 i = 0; i < stuffing; i++) {
         ReadBits(reader, 8);
     }
     if (PeekBits(reader, 32) == MPEG_SYSTEM_HEADER_START_CODE) {
@@ -271,13 +266,12 @@ s32 ParseSystemHeader(BitReader* reader, PackHeader*)
 // followed by a marker bit.
 static inline s64 ReadTimeStamp(BitReader* reader)
 {
-    u32 top, middle, bottom;
     ReadBits(reader, 4);
-    top = ReadBits(reader, 3);
+    u32 top = ReadBits(reader, 3);
     ReadBit(reader);
-    middle = ReadBits(reader, 15);
+    u32 middle = ReadBits(reader, 15);
     ReadBit(reader);
-    bottom = ReadBits(reader, 15);
+    u32 bottom = ReadBits(reader, 15);
     ReadBit(reader);
     u32 low = (top << 30) | (middle << 15) | bottom;
     return ((u64)((top >> 2) & 1) << 32) | low;
@@ -289,15 +283,6 @@ s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* hea
     // The length in bits of the optional fields, by the flags that announce them: elementary stream rate
     // (24 bits), trick mode (8), additional copy info (8) and CRC (16).
     u8 optionalBits[16] = { 0, 16, 8, 24, 8, 24, 16, 32, 24, 40, 32, 48, 32, 48, 40, 56 };
-    s32 timeStampFlags;
-    s32 hasEscr;
-    s32 optionalFlags;
-    s32 hasExtension;
-    s32 headerDataLength;
-    s32 headerDataStart;
-    s32 payload;
-    s32 skip;
-    s32 rest;
 
     header->position = reader->consumed;
     ReadBits(reader, 24);
@@ -315,12 +300,12 @@ s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* hea
         ReadBits(reader, 2);
         header->scrambling = ReadBits(reader, 2);
         ReadBits(reader, 4);
-        timeStampFlags = ReadBits(reader, 2);
-        hasEscr = ReadBits(reader, 1);
-        optionalFlags = ReadBits(reader, 4);
-        hasExtension = ReadBits(reader, 1);
-        headerDataLength = ReadBits(reader, 8);
-        headerDataStart = reader->consumed;
+        s32 timeStampFlags = ReadBits(reader, 2);
+        s32 hasEscr = ReadBits(reader, 1);
+        s32 optionalFlags = ReadBits(reader, 4);
+        s32 hasExtension = ReadBits(reader, 1);
+        s32 headerDataLength = ReadBits(reader, 8);
+        s32 headerDataStart = reader->consumed;
         if (timeStampFlags & MPEG_PTS_PRESENT) {
             header->pts = ReadTimeStamp(reader);
         }
@@ -367,17 +352,16 @@ s32 ParsePacketHeader(MpegDecoder* decoder, BitReader* reader, PacketHeader* hea
         }
         // Skip the rest of the header, then the payload. The packet's length counts the three bytes of
         // flags and header length too. Private stream 1's payload starts with the sub-stream id.
-        skip = headerDataLength - (s32)((reader->consumed - headerDataStart) >> 3);
+        s32 skip = headerDataLength - (s32)((reader->consumed - headerDataStart) >> 3);
         if (skip != 0) {
             SkipBytes(reader, skip);
         }
-        rest = header->length - headerDataLength;
-        payload = rest - 3;
+        s32 payload = header->length - headerDataLength - 3;
         header->payloadSize = payload;
         header->payloadPosition = reader->consumed;
         if (header->id == MPEG_STREAM_ID(MPEG_STREAM_PRIVATE_1)) {
             header->id |= ReadBits(reader, 32);
-            payload = rest - 3 - 4;
+            payload -= 4;
         }
         if (payload != 0) {
             SkipBytes(reader, payload);
