@@ -1,21 +1,16 @@
 ; SPDX-License-Identifier: CC0-1.0
 ;
-; The particle and outline VU1 program (docs/VU_MICROCODE.md), a fragment of the
-; image vu1_particle_outline (section.vsm wraps it and exports the eight entries). The EE sends the
-; whole image ahead of a draw group of marker rows 5, 9, 14 and 15, over the group program, and
-; starts its entries with MSCAL; the next group block puts the group program back.
+; The particle and outline program (VU1), which section.vsm includes as an image of its own. The EE sends
+; the whole image ahead of the draw groups of marker rows 5, 9, 14 and 15, over the group program, and the
+; next group block puts that one back. It holds two families of programs:
+;   - the particles (DrawParticleSystem): a program for each kind of sprite, which turns every point
+;     into a four-vertex strip in the packet it came in and kicks that once;
+;   - the outlines (BuildOutlinePacket), the ink lines along a model part's silhouette: a prologue that
+;     sets up the transform, a blend for each morph weight, and a program that skins and projects the
+;     vertices and kicks a line along each silhouette edge.
 ;
-; Two families of programs live here:
-;   - the particles (DrawParticleSystem): one program per kind of sprite,
-;     each turning every point of the record into a four-vertex strip in the record's own GIF
-;     packet and kicking it once;
-;   - the outlines (BuildOutlinePacket), the ink lines along a model part's silhouette: a
-;     prologue that sets up the transform, a blend per morph weight, and an edge program that
-;     skins and projects the outline's vertices and kicks a line along each silhouette edge.
-;
-; Private labels start with P_. vf0 is (0, 0, 0, 1), and vf1 (1, 1, 1, 1) from the VU1 startup
-; program; nothing here writes vf1. Data memory 0 and 1 hold the projection's scale and offset, 4..7
-; the camera's matrix (UploadProjectionConstants, WriteCameraMatricesPacket).
+; Private labels start with P_. vf0 is (0, 0, 0, 1), and vf1 (1, 1, 1, 1) from the VU1 startup program;
+; nothing here writes vf1. constants.vsm has the fixed part of data memory.
 
 ; =============================================================================================
 ; Particles
@@ -54,10 +49,10 @@ PARTICLE_GS_STATE = 48          ; the state packet, which starts the GIF packet.
 ;   vf5, vf6, vf7 the curves' k0, k1, k2, one curve per field (x opacity, y size, z texture
 ;   frame, w color weight)
 ;   vf8 x: the fade, z: the stretch per frame (view.z * time step), w: the time step
-;   vf9..vf12 the camera's matrix, vf13..vf16 the record's matrix
+;   vf9..vf12 the camera's matrix, vf13..vf16 the packet's matrix
 
 ; ---------------------------------------------------------------------------------------------
-; P_ParticleSetup (bal vi15): loads the record's constants, writes the points' NLOOP.
+; P_ParticleSetup (bal vi15): loads the packet's constants and writes the points' NLOOP.
 ; ---------------------------------------------------------------------------------------------
 P_ParticleSetup:
         nop                             | xtop vi4
@@ -70,7 +65,7 @@ P_ParticleSetup:
         nop                             | ilw.y vi7, PARTICLE_LAYOUT(vi4)
         nop                             | ilw.z vi1, PARTICLE_LAYOUT(vi4)
         nop                             | iadd vi5, vi5, vi5
-        ; the curves turned on their side: each coefficient times 1, exactly
+        ; The curves turned on their side, each coefficient times 1.
         mulx.x vf5, vf1, vf17           | iadd vi6, vi6, vi4
         mulx.y vf5, vf1, vf18           | iadd vi7, vi7, vi4
         mulx.z vf5, vf1, vf19           | iadd vi1, vi1, vi5
@@ -98,9 +93,8 @@ P_ParticleSetup:
 ; Plain sprites: each point's sprite is a screen-aligned rectangle around its projected
 ; position, of half extent view.xy * size, added in clip space.
 ;
-; The color: the table entry at the point's index; with blending (flag bit 0) the next entry
-; down, scaled by the color weight, stands in for it. Its alpha is then scaled by the opacity
-; and the fade.
+; The color is the one of the point's index, or with blending (flag bit 0) the next one down, scaled by
+; the color weight alone. Its alpha is then scaled by the opacity and the fade.
 ;
 ; Per point: vf17 the position, then the clip-space center; vf18 (_, age, _, age^2 after age);
 ; vf19 the curves; vf20 the half extent (z stays 0); vf21..vf24 the corners; vf25 the screen
@@ -117,7 +111,7 @@ P_plainPoint:
         nop                             | ilw.y vi12, 2(vi6)
         nop                             | iaddiu vi2, vi0, 1
         sub.w vf18, vf4, vf17           | iand vi2, vi2, vi8          ; age; the blend flag
-        ; the position through the record's matrix
+        ; the position through the packet's matrix
         mulax.xyzw acc, vf13, vf17      | isub vi1, vi4, vi11
         madday.xyzw acc, vf14, vf17     | isub vi1, vi1, vi2          ; blending: one entry down
         maddaz.xyzw acc, vf15, vf17     | sq.xyzw vf28, 1(vi6)
@@ -188,13 +182,12 @@ P_plainHidden:
         nop                             | ibne vi6, vi7, P_plainPoint
         nop                             | isw.w vi5, -1(vi6)
 P_particleKick:
-        ; at least four cycles after the last store into the packet, on every path here (a store
-        ; lands through the FMAC pipeline; the GIF must not read the quadword before it)
+        ; The kick is at least four cycles after the last store into the packet, by every path here: a
+        ; store goes through the pipeline, and the GIF must not read the quadword before it.
         nop                             | iaddiu vi1, vi4, PARTICLE_GS_STATE
         nop
         nop
         nop                             | xgkick vi1
-        ; (the E bit only ever on an empty pair with an empty pair after it)
         nop[e]
         nop
 
@@ -211,17 +204,17 @@ P_ParticleTexCoords:
 
 ; ---------------------------------------------------------------------------------------------
 ; Stretched sprites: each sprite is drawn from its point along its velocity. The stretch is the
-; velocity through the record's matrix (without translation) times view.z and the time step;
+; velocity through the packet's matrix (without translation) times view.z and the time step;
 ; when |stretch|^4 < (2 size)^2 it is set to length 2 size instead. The width runs across, along
 ; stretch x E, where E = (camera[0].w, camera[1].w, camera[2].w), normalized and scaled by the
 ; size. The corners, in world space then through the camera: point + stretch + side,
 ; point + stretch - side, point + side, point - side; the first pair is divided by the first
 ; corner's w, the second by the third's, and each corner is clipped against its own w.
 ;
-; The color: the table entry at the point's index, blended with blending (flag bit 0) towards the
-; next entry down by the color weight; then the opacity and fade as for the plain sprites.
+; The color is the one of the point's index, mixed with the next one down by the color weight when
+; blending (flag bit 0); then the opacity and the fade as for the plain sprites.
 ;
-; Per point: vf17 the position, then in the record's space; vf18 (_, age, _, age^2), then the
+; Per point: vf17 the position, then in the space the matrix gives; vf18 (_, age, _, age^2), then the
 ; texture frame, then the texture entry; vf19 the curves; vf20 the velocity, then the stretch,
 ; then point + stretch; vf21 the side; vf22, vf23 squared lengths, then the corners with vf24,
 ; vf25; vf26 a scale; vf27 the color; vf31 E.
@@ -359,11 +352,10 @@ P_stretchedHidden:
 
 ; ---------------------------------------------------------------------------------------------
 ; Spinning sprites: the plain sprite turned by the point's spin angle (+2.w) in screen space.
-; The angle is first brought nearer to zero by a quarter turn when it is a quarter turn or more
-; from zero (below -1/4 turn, or from +1/4 turn up), and the corners are handed round a quarter
-; turn the other way to match. The corner offsets are then the unit corners (+-1, +-1) turned by the angle (sine
-; from ESIN, cosine as the square root of 1 - sine^2), scaled by the size and by view.xy, and
-; added to the clip-space center.
+; An angle of a quarter turn or more either way is first brought a quarter turn nearer to zero, and the
+; corners are handed round a quarter turn the other way to match. The corners' offsets are the unit
+; corners (+-1, +-1) turned by the angle (its sine from ESIN, its cosine as the square root of
+; 1 - sine^2), scaled by the size and by view.xy, and added to the clip-space center.
 ;
 ; The color is blended as for the stretched sprites; all four curves are k0 + k1 age + k2 age^2.
 ;
@@ -542,8 +534,8 @@ OUTLINE_MORPH_INDEX = 29        ; x: the index of the morph weight at hand, wher
 ; two faces.
 
 ; ---------------------------------------------------------------------------------------------
-; g_outlineTransformProgram: TOP+14..17 = the part's transform times the camera: row k is
-; camera[0] * T[k].x + camera[1] * T[k].y + camera[2] * T[k].z + camera[3] * T[k].w.
+; g_outlineTransformProgram: the prologue. BATCH_COMBINED = the camera's view-projection times the part's
+; transform T: row k is camera[0] * T[k].x + camera[1] * T[k].y + camera[2] * T[k].z + camera[3] * T[k].w.
 ; ---------------------------------------------------------------------------------------------
 g_outlineTransformProgram:
         nop                             | xtop vi4
@@ -582,8 +574,8 @@ g_outlineEndProgram:
         nop
 
 ; ---------------------------------------------------------------------------------------------
-; g_outlineHeaderCopyProgram: takes the header and the combined transform from the other buffer
-; (base 0x23C - TOP): its +0..+10 and +14..+21 to the same places here.
+; g_outlineHeaderCopyProgram: the prologue of a part's second batch, which copies the header and the
+; combined transform, quadwords 0..10 and 14..21, from the other buffer.
 ; ---------------------------------------------------------------------------------------------
 g_outlineHeaderCopyProgram:
         nop                             | xtop vi4
@@ -631,9 +623,9 @@ g_outlineHeaderCopyProgram:
         nop
 
 ; ---------------------------------------------------------------------------------------------
-; g_outlineMorphProgram, once per weight: vector += delta * weight (per field, xyz), for
-; every vector; the weight is the quadword at TOP+23.y + TOP+29.x, the deltas follow TOP+23.z.
-; Four vectors per pass while four remain, then one at a time.
+; g_outlineMorphProgram: adds one morph weight's deltas (OUTLINE_SKIN.z) times the weight (the quadword
+; OUTLINE_MORPH_INDEX.x among those at OUTLINE_SKIN.y) to the vertices, four a pass while four are left,
+; then one at a time.
 ; ---------------------------------------------------------------------------------------------
 g_outlineMorphProgram:
         nop                             | xtop vi4
@@ -647,12 +639,12 @@ g_outlineMorphProgram:
         nop                             | iadd vi9, vi9, vi4
         nop                             | iadd vi6, vi6, vi4
         nop                             | iadd vi7, vi7, vi4
-        nop                             | isub vi12, vi7, vi6         ; vectors left
+        nop                             | isub vi12, vi7, vi6         ; vertices left
         nop                             | iaddi vi12, vi12, -4        ; left after the next four
         nop                             | lq.xyzw vf3, 0(vi11)        ; the weight
 P_morphFour:
         nop                             | ibltz vi12, P_morphRest
-        nop                             ; (no load here: past the last vector is not ours to read)
+        nop                             ; no load here: there may be no vertex left
         nop                             | lq.xyzw vf4, 0(vi9)
         nop                             | lq.xyzw vf5, 1(vi9)
         nop                             | lq.xyzw vf6, 2(vi9)
@@ -670,8 +662,8 @@ P_morphFour:
         nop                             | sqi.xyz vf10, (vi6++)
         nop                             | b P_morphFour
         nop                             | sqi.xyz vf11, (vi6++)
-        ; (a branch never tests a VI register written by the pair just before it: the
-        ; hardware's result may not be ready)
+        ; No branch tests a VI register the pair just before it writes, for which it would see the old
+        ; value.
 P_morphRest:
         nop                             | iaddi vi12, vi12, 4
         nop
@@ -689,20 +681,17 @@ P_morphDone:
         nop
 
 ; ---------------------------------------------------------------------------------------------
-; g_outlineEdgeProgram, after the blends:
-;  1. with bone matrices (TOP+23.x not 0): each vector becomes the sum of its four bones'
-;     transforms of it (four matrices of four rows from TOP+23.x, translation times 1),
-;     weighted by its weights quadword (from TOP+23.y, one per vector). The bones stay in
-;     vf8..vf23 (bone k's rows in vf8+4k..vf11+4k), the four transforms go to vf4..vf7.
-;  2. each vector through TOP+14..17 (translation times 1), divided by its w: xyz replaced,
-;     w left as zero, zero, then the w of the quadword before the first vector, repeating;
-;  3. the state packet at +24 is kicked, then for each index quadword (a, b, c, d): when all
-;     four vectors are inside the unit clip volume (against w = 1) and a and d lie on the same
-;     side of b-c on screen (the faces (a, b, c) and (d, c, b) turn opposite ways in z: the edge
-;     b-c is on the silhouette), the edge is pushed out a little across (0.00024 of its 2D
-;     normal, outwards by the first face's z) and along, scaled by 1 / its 2D length, mapped to
-;     the screen and written twice into a GIF buffer, which is kicked; the buffers at +27 and
-;     +35 alternate.
+; g_outlineEdgeProgram:
+;  1. with bone matrices (OUTLINE_SKIN.x not 0), each vertex becomes the sum of its four bones'
+;     transforms of it, weighted by its weights quadword. The bones stay in vf8..vf23 (bone k's rows in
+;     vf8+4k..vf11+4k), the four transforms go to vf4..vf7;
+;  2. each vertex goes through BATCH_COMBINED and is divided by its w. The w it is left with is zero for two
+;     of every three vertices and, for the third, that of the quadword before the first;
+;  3. the state packet is kicked, then for each edge: when all four vertices are inside the clip volume
+;     and a and d lie on the same side of b-c on screen (the faces (a, b, c) and (d, c, b) turn opposite
+;     ways in z: the edge is on the silhouette), the edge is pushed out a little across (0.00024 of its
+;     2D normal, outwards by the first face's z) and along, scaled by 1 / its 2D length, mapped to
+;     the screen and written twice into one of the two line buffers, which is kicked.
 ; ---------------------------------------------------------------------------------------------
 g_outlineEdgeProgram:
         nop                             | xtop vi4
@@ -733,8 +722,8 @@ g_outlineEdgeProgram:
         nop                             | lqi.xyzw vf23, (vi8++)
         nop                             | ibeq vi5, vi6, P_edgeProject
         nop                             | iadd vi10, vi5, vi0
-        ; vi14 is where the last result goes. On the first pass it is the first vector, and
-        ; vf28 holds that vector unchanged, so only quadwords of the vectors are ever written.
+        ; vi14 is where the last result goes. On the first pass it is the first vertex, which vf28
+        ; holds unchanged, so nothing but the vertices is ever written.
         nop                             | lq.xyzw vf28, 0(vi5)
         nop                             | lq.xyzw vf2, 0(vi5)
         nop                             | lqi.xyzw vf3, (vi7++)
@@ -783,8 +772,8 @@ P_edgeProject:
         maddw.xyzw vf9, vf7, vf0        | div q, vf0.w, vf8.w
         nop                             | ibeq vi7, vi6, P_edgeStart
         nop
-        ; three vectors per pass, each register in turn: the one divided now, the one whose
-        ; divide starts, the one transformed (and the next loaded behind the first)
+        ; Three vertices a pass, each register in turn: the one divided now, the one whose divide
+        ; starts, and the one transformed.
 P_edgeProjectNext:
         mulq.xyz vf20, vf8, q           | waitq
         mulax.xyzw acc, vf4, vf10       | div q, vf0.w, vf9.w
@@ -814,7 +803,7 @@ P_edgeStart:
         nop                             | lq.xyzw vf3, VU1_PROJECTION_OFFSET(vi0)
         nop                             | iadd vi8, vi8, vi4
         nop                             | iadd vi9, vi9, vi4
-        nop                             | ilw.x vi6, 0(vi8)          ; the first run's indices
+        nop                             | ilw.x vi6, 0(vi8)          ; the first edge's indices
         nop                             | ilw.y vi7, 0(vi8)
         nop                             | ilw.z vi14, 0(vi8)
         nop                             | ilw.w vi15, 0(vi8)
@@ -832,16 +821,15 @@ P_edgeStart:
         nop                             | iaddiu vi13, vi0, MAC_Z_NEGATIVE
         nop                             | iaddiu vi1, vi4, OUTLINE_GS_STATE
         nop                             | xgkick vi1
-        ; One run per pass, the next run's indices and vectors fetched while this one is tested
-        ; (into vf8..vf11 once this run's are used; b and c are kept in vf25 and vf26 for the
-        ; outline), and the edge's 1/length started before the tests so that an outline does
-        ; not wait for it. A rejected run goes straight to the next pass; the last run takes
-        ; its own copy of the tests, whose rejections end the program. The clip flags are read
-        ; five cycles after the last CLIP, and the two sign tests each five cycles after the
-        ; FMAC instruction that sets them with no other FMAC instruction in the two cycles after
-        ; it, so no answer depends on the exact flag latency.
+        ; An edge a pass. The next one's indices and vertices are fetched while this one is tested, into
+        ; vf8..vf11 once this one's are used; b and c are kept in vf25 and vf26 for the lines. The edge's
+        ; 1 / length is started before the tests, so that the lines do not wait for it. An edge that
+        ; draws nothing goes straight to the next pass; the last edge takes its own copy of the tests,
+        ; which end the program instead. The clip flags are read five cycles after the last CLIP, and
+        ; the two signs five cycles after the FMAC instruction that sets them, with no other FMAC
+        ; instruction in the two cycles after it, so no answer depends on the exact flag latency.
 P_edgeNext:
-        clipw.xyz vf8, vf0              | ilw.x vi6, 1(vi8)          ; the next run's indices
+        clipw.xyz vf8, vf0              | ilw.x vi6, 1(vi8)          ; the next edge's indices
         sub.xyz vf15, vf10, vf9         | ilw.y vi7, 1(vi8)          ; the edge
         sub.xyz vf14, vf9, vf8          | ilw.z vi14, 1(vi8)
         sub.xyz vf16, vf11, vf10        | ilw.w vi15, 1(vi8)
@@ -886,8 +874,7 @@ P_edgeDraw:
         nop                             | sq.xyzw vf27, 6(vi10)
         nop                             | sq.xyzw vf28, 3(vi10)
         nop                             | sq.xyzw vf28, 7(vi10)
-        ; The kick comes four cycles after the last store into its packet: a store goes
-        ; through the FMAC pipeline, and the GIF must not read the quadword before it has landed.
+        ; The kick is four cycles after the last store into its packet.
         nop                             | iadd vi1, vi10, vi0
         nop                             | isub vi10, vi12, vi10
         nop
@@ -898,8 +885,8 @@ P_edgeEnd:
         nop[e]
         nop
 
-; The tests of the last run (entered from its pass, after the clip test's FCAND), the same as
-; above but ending the program on a rejection.
+; The last edge's tests, entered from its pass after the clip test's FCAND: the same as above, but they end
+; the program when it draws nothing.
 P_edgeLast:
         nop                             | fmand vi2, vi13
         addy.x vf23, vf0, vf15          | loi 0.00024
