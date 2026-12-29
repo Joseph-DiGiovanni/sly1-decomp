@@ -158,30 +158,30 @@ void AddMatrices(const Mat4A* a, const Mat4A* b, Mat4A* out)
 void BuildAxisAngleMatrix(const Vec4* unitAxis, f32 angle, Mat3* out)
 {
     Matrix3x4& m = *(Matrix3x4*)out;
-    f32 s;
-    f32 c;
+    f32 sine;
+    f32 cosine;
     s32 i;
     s32 j;
 
-    ComputeSinCos(angle, &s, &c);
+    ComputeSinCos(angle, &sine, &cosine);
     // (1 - cos) times the axis's outer product, plus cos on the diagonal, plus sin times its
     // cross-product matrix
-    f32 t = 1.0f - c;
+    f32 t = 1.0f - cosine;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
             m.f[i][j] = t * (*unitAxis)[i] * (*unitAxis)[j];
         }
     }
     for (i = 0; i < 3; i++) {
-        m.f[i][i] += c;
+        m.f[i][i] += cosine;
     }
-    t = s * unitAxis->z;
+    t = sine * unitAxis->z;
     m.f[0][1] += t;
     m.f[1][0] -= t;
-    t = s * unitAxis->y;
+    t = sine * unitAxis->y;
     m.f[0][2] -= t;
     m.f[2][0] += t;
-    t = s * unitAxis->x;
+    t = sine * unitAxis->x;
     m.f[1][2] += t;
     m.f[2][1] -= t;
 }
@@ -512,15 +512,15 @@ s32 InvertMatrix3x3(const Mat3* matrix, Mat3* inverse)
     // right of the diagonal
     for (i = 0; i < 3; i++) {
         j = i;
-        f32 best = fabsf(m.f[i][j]);
+        f32 pivotSize = fabsf(m.f[i][j]);
         for (k = i + 1; k < 3; k++) {
             value = fabsf(m.f[i][k]);
-            if (best < value) {
-                best = value;
+            if (pivotSize < value) {
+                pivotSize = value;
                 j = k;
             }
         }
-        if (best == 0.0f) {
+        if (pivotSize == 0.0f) {
             goto done;
         }
         if (j != i) {
@@ -674,29 +674,29 @@ void BuildRotationBetweenVectors(Vec4* from, Vec4* to, Mat3* out)
     }
     Vu0::Q(axis) = Vu0::Cross(Vu0::Q(*from), Vu0::Q(*to));
     f32 crossLength = NormalizeVector(axis, g_unitXVector);
-    // Rodrigues' formula, as in BuildAxisAngleMatrix
     f32 lengths = lengthFrom * lengthTo;
     f32 sine = crossLength / lengths;
     f32 cosine = Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(*from), Vu0::Q(*to))) / lengths;
-    Matrix3x4& rot = *(Matrix3x4*)out;
+    // Rodrigues' formula, as in BuildAxisAngleMatrix
+    Matrix3x4& m = *(Matrix3x4*)out;
     f32 t = 1.0f - cosine;
     s32 i;
     s32 j;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            rot.f[i][j] = t * axis[i] * axis[j];
+            m.f[i][j] = t * axis[i] * axis[j];
         }
     }
     for (i = 0; i < 3; i++) {
-        rot.f[i][i] += cosine;
+        m.f[i][i] += cosine;
     }
     t = sine * axis.z;
-    rot.f[0][1] += t;
-    rot.f[1][0] -= t;
+    m.f[0][1] += t;
+    m.f[1][0] -= t;
     t = sine * axis.y;
-    rot.f[0][2] -= t;
-    rot.f[2][0] += t;
+    m.f[0][2] -= t;
+    m.f[2][0] += t;
     t = sine * axis.x;
-    rot.f[1][2] += t;
-    rot.f[2][1] -= t;
+    m.f[1][2] += t;
+    m.f[2][1] -= t;
 }
