@@ -43,7 +43,8 @@ struct IdleCameraController : CameraController {
     s32 unusedValue;
 };
 
-// The target controller's modes. The pause menu's options say which way up on the sticks turns the view.
+// The target controller's modes. Whether pushing a stick up turns the view up or down is set in the pause menu,
+// separately for the Binocucom and for turrets.
 enum TargetCameraMode {
     TARGET_CAMERA_MODE_FREE_LOOK = 0,   // the sticks turn the view and the right stick's y zooms (the Binocucom)
     TARGET_CAMERA_MODE_KEEP_IN_VIEW = 1, // the sticks turn the view; the zoom keeps the framed object in it (a turret)

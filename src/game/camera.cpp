@@ -743,7 +743,8 @@ void MoveCameraOrbitFocus(Camera* self, const Vec4* focus)
 
 // Where position and view each have more than this to turn, in opposite ways, one goes the other way round.
 #define CAMERA_ORBIT_FAR_TURN 2.0f
-// The most the orbit's springs are given to go at once: turns in radians, the distance in units.
+// The farthest the orbit's springs may have to go in one step; beyond it all five are scaled down together. Turns are
+// in radians, the distance in units.
 #define CAMERA_ORBIT_MAX_TURN 1.5f
 #define CAMERA_ORBIT_MAX_PITCH 0.75f
 #define CAMERA_ORBIT_MAX_DISTANCE 500.0f

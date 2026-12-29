@@ -502,8 +502,8 @@ static inline void SnapFollowCameraMode(FollowCameraController* self, const Came
     }
 }
 
-// Computes the lead, the vector the camera swings and drifts with: the target's velocity or, with a lookAtObject in the
-// zone, the direction to that object, as long as the zone's lead curve makes it for the distance.
+// Computes the lead, the vector the camera swings and drifts with: the target's velocity or, when the zone has a
+// lookAtObject, the direction to that object, with the length the zone's lead curve gives for the distance.
 static inline void ComputeFollowCameraLead(CameraZone* zone, CameraTargetPose* targetPose, Vec4* lead)
 {
     if (zone && zone->lookAtObject) {
