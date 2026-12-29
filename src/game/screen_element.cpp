@@ -1424,6 +1424,26 @@ static inline void TakePendingText(Caption* self)
     SetElementText(self, self->pendingText);
 }
 
+// Shows a caption, unless it is sliding out to change its text.
+template <class Caption>
+static inline void ShowUnlessChangingText(Caption* self)
+{
+    if (self->mode != SCREEN_ELEMENT_MODE_SLIDING_OUT || !self->pending) {
+        ShowScreenElement(self);
+    }
+}
+
+// Hides a caption, or drops the waiting text of one that is sliding out to change its text.
+template <class Caption>
+static inline void HideOrForgetText(Caption* self)
+{
+    if (self->mode == SCREEN_ELEMENT_MODE_SLIDING_OUT && self->pending) {
+        self->pending = 0;
+    } else {
+        HideScreenElement(self);
+    }
+}
+
 // Changes the caption's mode. A caption that has slid out with a text waiting slides in again with it.
 void SetSlidingCaptionMode(SlidingCaption* self, s32 mode)
 {
@@ -1444,19 +1464,13 @@ s32 IsSlidingCaptionOnScreenWith(SlidingCaption* self, ScreenElement* other)
 // Shows the caption, unless it is changing its text: then it comes back by itself.
 void ShowSlidingCaption(SlidingCaption* self)
 {
-    if (self->mode != SCREEN_ELEMENT_MODE_SLIDING_OUT || !self->pending) {
-        ShowScreenElement(self);
-    }
+    ShowUnlessChangingText(self);
 }
 
 // Hides the caption; one that is changing its text only forgets the new one.
 void HideSlidingCaption(SlidingCaption* self)
 {
-    if (self->mode == SCREEN_ELEMENT_MODE_SLIDING_OUT && self->pending) {
-        self->pending = 0;
-    } else {
-        HideScreenElement(self);
-    }
+    HideOrForgetText(self);
 }
 
 // Draws the caption. While it slides, its letters come from its hidden place one after the other: letter
@@ -1714,19 +1728,13 @@ void SetLocationCaptionMode(LocationCaption* self, s32 mode)
 // Shows the caption, unless it is changing its text: then it comes back by itself.
 void ShowLocationCaption(LocationCaption* self)
 {
-    if (self->mode != SCREEN_ELEMENT_MODE_SLIDING_OUT || !self->pending) {
-        ShowScreenElement(self);
-    }
+    ShowUnlessChangingText(self);
 }
 
 // Hides the caption; one that is changing its text only forgets the new one.
 void HideLocationCaption(LocationCaption* self)
 {
-    if (self->mode == SCREEN_ELEMENT_MODE_SLIDING_OUT && self->pending) {
-        self->pending = 0;
-    } else {
-        HideScreenElement(self);
-    }
+    HideOrForgetText(self);
 }
 
 // A flat translucent sprite: two A+D writes (the tests, the blend), its color and two corners.
