@@ -56,7 +56,7 @@ u8 g_defaultNonIntraQuantizer[] = {
     16, 16, 16, 16, 16, 16, 16, 16,
 };
 
-// The address of memory in the uncached segment.
+// The uncached address of memory given by an address in any segment (UNCACHED keeps the old segment's bits).
 static inline u32 UncachedAddress(u32 address)
 {
     return (address & EE_PHYSICAL_MASK) | EE_UNCACHED;
