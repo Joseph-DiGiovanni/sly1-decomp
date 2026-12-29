@@ -175,7 +175,7 @@ void UpdateWorldBrightness(World* self, f32 dt)
 {
     f32 brightness = self->brightness;
     f32 target = self->brightnessTarget;
-    if (target < brightness) {
+    if (brightness > target) {
         self->brightness = ApproachValueWithRamp(brightness, target, dt, &g_brightnessFallRamp.ramp, NULL);
     } else if (brightness < target) {
         self->brightness = ApproachValueWithRamp(brightness, target, dt, &g_brightnessRiseRamp, NULL);

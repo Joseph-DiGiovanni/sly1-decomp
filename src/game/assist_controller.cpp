@@ -91,10 +91,10 @@ static inline void RaiseLuckyCharmsTo(AssistController* self, s32 charms)
 void ApplyLevelEntryAssist(AssistController* self)
 {
     if (g_worldLoadRequest.flags & WORLD_LOAD_FLAG_SAME_LEVEL) {
-        if (self->tuning->mercyCharmLevel1 <= g_currentLevel->assistLevel
+        if (g_currentLevel->assistLevel >= self->tuning->mercyCharmLevel1
             && g_currentLevel->assistLevel < self->tuning->mercyCharmLevel2) {
             RaiseLuckyCharmsTo(self, self->tuning->mercyCharms1);
-        } else if (self->tuning->mercyCharmLevel2 <= g_currentLevel->assistLevel) {
+        } else if (g_currentLevel->assistLevel >= self->tuning->mercyCharmLevel2) {
             RaiseLuckyCharmsTo(self, self->tuning->mercyCharms2);
         }
     } else {
@@ -166,7 +166,7 @@ static inline void ShortenLifeCountdown(AssistController* self)
 {
     for (s32 i = 0; i < self->tuning->lifeIntervalCount - 1; i++) {
         ThresholdRange* interval = &self->tuning->lifeIntervals[i];
-        if (interval->threshold <= g_currentLevel->extraLifeMeter) {
+        if (g_currentLevel->extraLifeMeter >= interval->threshold) {
             s32 drops = RandomIntInRange(interval->low, interval->high);
             self->dropsUntilLife = MinInt(self->dropsUntilLife, drops);
             return;

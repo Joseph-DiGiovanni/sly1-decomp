@@ -76,7 +76,7 @@ void CollectVisibilityAreasBelowNode(VisibilityAreaTree* self, sptr node, u128 c
         f32 distance = Vu0::ToFloat(Vu0::Dot(center, Vu0::Q(plane->normal))) - plane->offset;
         if (distance < -radius) {
             next = plane->below;
-        } else if (radius < distance) {
+        } else if (distance > radius) {
             next = plane->above;
         } else {
             sptr above = plane->above;
