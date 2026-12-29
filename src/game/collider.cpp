@@ -206,9 +206,9 @@ void ApplyColliderPendingMove(Collider* self, s32 parentMoved)
         moved = 1;
     }
     ListWalk walk(&self->children);
-    for (PlacedObject* c = NextInList<PlacedObject>(&walk); c; c = NextInList<PlacedObject>(&walk)) {
-        if (c->desc->flags & CLASS_FLAG_COLLIDER) {
-            c->descriptor()->applyPendingMove(c, moved);
+    while (BaseObject* child = NextInList<BaseObject>(&walk)) {
+        if (child->desc->flags & CLASS_FLAG_COLLIDER) {
+            ((Collider*)child)->descriptor()->applyPendingMove((Collider*)child, moved);
         }
     }
     if (moved && !parentMoved) {
@@ -238,9 +238,9 @@ void ApplyColliderPendingImpulse(Collider* self, s32 parentMoved)
         moved = 1;
     }
     ListWalk walk(&self->children);
-    for (PlacedObject* c = NextInList<PlacedObject>(&walk); c; c = NextInList<PlacedObject>(&walk)) {
-        if (c->desc->flags & CLASS_FLAG_COLLIDER) {
-            ((Collider*)c)->descriptor()->applyPendingImpulse((Collider*)c, moved);
+    while (BaseObject* child = NextInList<BaseObject>(&walk)) {
+        if (child->desc->flags & CLASS_FLAG_COLLIDER) {
+            ((Collider*)child)->descriptor()->applyPendingImpulse((Collider*)child, moved);
         }
     }
 }
@@ -274,9 +274,9 @@ void ApplyColliderPendingImpulseHalfStep(Collider* self, s32 parentMoved)
         moved = 1;
     }
     ListWalk walk(&self->children);
-    for (PlacedObject* c = NextInList<PlacedObject>(&walk); c; c = NextInList<PlacedObject>(&walk)) {
-        if (c->desc->flags & CLASS_FLAG_COLLIDER) {
-            ((Collider*)c)->descriptor()->applyPendingImpulseHalfStep((Collider*)c, moved);
+    while (BaseObject* child = NextInList<BaseObject>(&walk)) {
+        if (child->desc->flags & CLASS_FLAG_COLLIDER) {
+            ((Collider*)child)->descriptor()->applyPendingImpulseHalfStep((Collider*)child, moved);
         }
     }
     if (moved && !parentMoved) {
@@ -1452,10 +1452,10 @@ void ResolveContactHandler(Collider* self)
     } else {
         self->handler = NULL;
     }
-    SimpleListWalk<Collider> walk;
-    for (Collider* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
+    SimpleListWalk<BaseObject> walk;
+    for (BaseObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_COLLIDER) {
-            ResolveContactHandler(child);
+            ResolveContactHandler((Collider*)child);
         }
     }
 }
@@ -1491,12 +1491,13 @@ void UpdateAnchorModeFlags(Collider* self)
     self->anchorsLocked = locked;
     bool treeLocked = locked & 1;
     self->lockedToBody = self->anchorsLocked && (!self->parent || ((Collider*)self->parent)->lockedToBody);
-    SimpleListWalk<Collider> walk;
-    for (Collider* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
+    SimpleListWalk<BaseObject> walk;
+    for (BaseObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_COLLIDER) {
-            UpdateAnchorModeFlags(child);
-            if (!child->treeLocked) {
-                treeLocked = 0;
+            Collider* collider = (Collider*)child;
+            UpdateAnchorModeFlags(collider);
+            if (!collider->treeLocked) {
+                treeLocked = false;
             }
         }
     }
@@ -1897,10 +1898,10 @@ void NumberColliderParts(Collider* self, s32* count, Collider** parts)
     self->partIndex = *count;
     parts[*count] = self;
     (*count)++;
-    SimpleListWalk<Collider> walk;
-    for (Collider* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
+    SimpleListWalk<BaseObject> walk;
+    for (BaseObject* child = walk.First(&self->children); child; child = walk.Next(child->next)) {
         if (child->desc->flags & CLASS_FLAG_COLLIDER) {
-            child->descriptor()->numberParts(child, count, parts);
+            ((Collider*)child)->descriptor()->numberParts((Collider*)child, count, parts);
         }
     }
 }
@@ -2412,8 +2413,8 @@ void SolveColliderGroups(World* self, s32 flags, f32 dt)
     if (flags & SOLVE_HALF_STEP) {
         // The roots no group moves: those that are not colliders, and the fixed bodies
         BeginListWalk(&it, &self->activeRoots);
-        for (Collider* root = NextInList<Collider>(&it); root; root = NextInList<Collider>(&it)) {
-            if ((!(root->desc->flags & CLASS_FLAG_COLLIDER) || root->treeLocked)
+        while (PlacedObject* root = NextInList<PlacedObject>(&it)) {
+            if ((!(root->desc->flags & CLASS_FLAG_COLLIDER) || ((Collider*)root)->treeLocked)
                 && root->restFrames < REST_FRAMES_SETTLED) {
                 root->descriptor()->move(root, g_gameClock.dt, 0);
             }

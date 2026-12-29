@@ -173,10 +173,7 @@ struct PlacedObjectDescriptor {
     s32 size;
     OBJECT_DESCRIPTOR_SLOTS
     PLACED_OBJECT_DESCRIPTOR_SLOTS
-    union {
-        PlacedObjectStateFn applyPendingMove; // a collider's (ApplyColliderPendingMove)
-        PlacedObjectStateFn setState;         // a pickup's (SetPickupState)
-    };
+    PlacedObjectStateFn setState;   // a pickup's (SetPickupState)
 };
 
 // PlacedObjectModel::outlineFlags: how DrawModelPart draws the parts' outlines.
