@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ee_registers.h"
 #include "mpeg_decoder.h"
+#include "scalar_math.h"
 #include "system.h"
 #include "functions/mpeg_decoder.h"
 #include "functions/mpeg_macroblock.h"
@@ -859,17 +860,12 @@ s32 UpdatePictureOrder(MpegDecoder* self, s32 temporalReference)
         self->gopStart = 0;
         referenceOfFirst = temporalReference;
     }
-    s32 order = self->orderBase + temporalReference;
-    self->pictureOrder = order;
+    self->pictureOrder = self->orderBase + temporalReference;
     if (wrapped && referenceOfFirst >= temporalReference) {
-        self->pictureOrder = order + MPEG_TEMPORAL_REFERENCE_RANGE;
+        self->pictureOrder += MPEG_TEMPORAL_REFERENCE_RANGE;
     }
-    s32 highest = self->maxOrder;
-    if (highest < self->pictureOrder) {
-        highest = self->pictureOrder;
-    }
-    self->maxOrder = highest;
-    return highest;
+    self->maxOrder = MaxInt(self->maxOrder, self->pictureOrder);
+    return self->maxOrder;
 }
 
 // Reads a group of pictures header. The order of its pictures counts on from the highest so far.
