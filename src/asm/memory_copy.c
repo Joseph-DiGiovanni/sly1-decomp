@@ -1,25 +1,21 @@
-/* SPDX-License-Identifier: CC0-1.0 */
-/* The C library memory copy (CopyBytes) of src/sdk/memory_copy.cpp. */
+// SPDX-License-Identifier: CC0-1.0
+// The C library's memory copy.
 #include "common.h"
 #include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_copy.h"
 
-/* Copies n bytes from src to dst, front to back, and returns dst; n is an unsigned count.
- *
- * The result is that of a copy one byte at a time from the first byte to the last, also when
- * the ranges overlap; the game's routine gives the same (it copies quadwords, doublewords, then bytes when
- * both addresses are 16-byte aligned and n is at least 32, and bytes otherwise).
- *
- * When dst lies inside the source range after its start, a byte copy repeats the source's first
- * bytes through dst, reading back what it wrote: such a copy (and one onto itself) goes as
- * a byte copy does. Otherwise the result is the source's bytes as they were before the copy
- * (memmove's), whatever the order of the moves, as long as each piece is read before the bytes
- * after it in dst are written (dst may lie before src): up to the first 16-byte boundary of dst
- * by 1, 2, 4 and 8 bytes, then a 16-byte piece and 32-byte blocks as quadwords when src is
- * aligned too (16-byte pieces as doublewords read from any address when not), then the last 15
- * at most by 8, 4, 2 and 1 bytes. The usual case (both 16-byte aligned, a multiple of 16 bytes)
- * runs straight through; the code for the others is placed after it. */
+// Copies n bytes from src to dst and returns dst. The result is that of a copy byte by byte from the
+// first to the last, also when the ranges overlap.
+//
+// Where dst lies inside the source range that copy reads back what it wrote, and the first bytes of the
+// source repeat through dst; such a copy is made in steps no longer than the distance between the two.
+//
+// Any other copy may go in larger pieces, each read before anything after it in dst is written: the bytes
+// up to dst's first 16-byte boundary, then blocks of 32 bytes as quadwords when src is aligned there too,
+// or of 16 as doublewords read from any address when it is not, then the last 15 bytes at most. The usual
+// copy, both ends aligned and a multiple of 16 bytes, runs straight through; the code of the others comes
+// after it.
 void* CopyBytes(void* dst, const void* src, u32 n)
 {
     u8* d = (u8*)dst;
@@ -27,7 +23,7 @@ void* CopyBytes(void* dst, const void* src, u32 n)
     u32 blocks;
 
     if ((uptr)d - (uptr)s < n) {
-        goto overlapping;   /* dst inside the source range (or the same address) */
+        goto overlapping;   // dst is in the source range, or at its start
     }
     if (n < 16) {
         goto last_bytes;
@@ -59,7 +55,7 @@ unaligned:
     {
         u32 head = -(uptr)d & 15;
 
-        /* Up to dst's first 16-byte boundary. */
+        // Up to dst's first 16-byte boundary.
         if (head & 1) {
             *d++ = *s++;
         }
@@ -87,7 +83,7 @@ unaligned:
     if (((uptr)s & 15) == 0) {
         goto aligned;
     }
-    /* src not aligned with dst: doublewords read from any address. */
+    // src is not aligned where dst is.
     blocks = n >> 4;
     if (blocks != 0) {
         do {
@@ -103,7 +99,7 @@ unaligned:
     n &= 15;
 
 last_bytes:
-    /* The last bytes, or all of a copy under 16. */
+    // The last 15 bytes at most, or all of a shorter copy.
     if (n & 8) {
         STORE_DWORD(d, LOAD_DWORD(s));
         d += 8;
@@ -129,8 +125,8 @@ last_bytes:
     return dst;
 
 overlapping:
-    /* When both are 16-byte aligned (they are then at least 16 apart, or the same), quadwords
-     * and then a doubleword, each written before the next is read; then bytes. */
+    // Two aligned addresses are at least 16 bytes apart, or the same: quadwords and a doubleword can go
+    // first, each written before the next is read.
     if ((((uptr)d | (uptr)s) & 15) == 0) {
         for (; n >= 16; n -= 16) {
             *(u128*)d = *(const u128*)s;

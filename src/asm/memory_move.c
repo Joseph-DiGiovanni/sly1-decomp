@@ -1,27 +1,18 @@
-/* SPDX-License-Identifier: CC0-1.0 */
-/* The C library overlapping memory copy (MoveMemory) of
- * src/sdk/memory_move.cpp. */
+// SPDX-License-Identifier: CC0-1.0
+// The C library's memory copy for ranges that may overlap.
 #include "common.h"
 #include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_copy.h"
 #include "functions/memory_move.h"
 
-/* Copies n bytes from src to dst so that the result is right even when the ranges overlap, and
- * returns dst; n is an unsigned count.
- *
- * When dst lies inside the source range after its start, it copies back to front (as it does
- * when the two are the same, which changes nothing); otherwise front to back, which is safe
- * there: whole quadwords itself when both addresses are 16-byte aligned and n is a multiple of
- * 16, through CopyBytes otherwise (the game's front-to-back half is the same code as CopyBytes,
- * written out again).
- *
- * The game's routine copies back to front byte by byte. Here the bytes go back to front in pieces, each read
- * whole before it is written, which leaves the same bytes (a piece's stores only reach source
- * bytes after it, which are already copied): down to the last 16-byte boundary of dst by 1, 2, 4
- * and 8 bytes, then a 16-byte piece and 32-byte blocks as quadwords when src is aligned too
- * (16-byte pieces as doublewords read from any address when not), then the first 15 at most by
- * 8, 4, 2 and 1 bytes. */
+// Copies n bytes from src to dst, right even when the ranges overlap, and returns dst.
+//
+// Where dst lies inside the source range the copy goes back to front, in pieces that are each read whole
+// before they are written: the bytes down to dst's last 16-byte boundary, then blocks of 32 bytes as
+// quadwords when src is aligned there too, or of 16 as doublewords read from any address when it is not,
+// then the first 15 bytes at most. Any other copy is safe front to back, and is left to CopyBytes unless
+// it is the usual one, both ends 16-byte aligned and a multiple of 16 bytes.
 void* MoveMemory(void* dst, const void* src, u32 n)
 {
     u8* d = (u8*)dst;
@@ -29,12 +20,11 @@ void* MoveMemory(void* dst, const void* src, u32 n)
     u32 blocks;
 
     if ((uptr)d - (uptr)s < n) {
-        goto backward;   /* dst inside the source range (or the same address) */
+        goto backward;   // dst is in the source range, or at its start
     }
     if (((uptr)d | (uptr)s | n) & 15) {
         return CopyBytes(dst, src, n);
     }
-    /* Both 16-byte aligned and a multiple of 16 bytes, the usual case: as CopyBytes would. */
     if (n & 16) {
         *(u128*)d = *(const u128*)s;
         d += 16;
@@ -85,7 +75,7 @@ unaligned:
     {
         u32 head = (uptr)d & 15;
 
-        /* Down to dst's last 16-byte boundary. */
+        // Down to dst's last 16-byte boundary.
         if (head & 1) {
             *--d = *--s;
         }
@@ -114,7 +104,7 @@ unaligned:
     if (((uptr)s & 15) == 0) {
         goto aligned;
     }
-    /* src not aligned with dst: doublewords read from any address. */
+    // src is not aligned where dst is.
     for (blocks = n >> 4; blocks != 0; blocks--) {
         u64 w0, w1;
 
@@ -127,7 +117,7 @@ unaligned:
     }
 
 first_bytes:
-    /* The first bytes, or all of a copy under 16. */
+    // The first 15 bytes at most, or all of a shorter copy.
     if (n & 8) {
         d -= 8;
         s -= 8;

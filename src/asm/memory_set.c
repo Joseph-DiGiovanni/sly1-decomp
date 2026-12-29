@@ -1,16 +1,12 @@
-/* SPDX-License-Identifier: CC0-1.0 */
-/* The C library memory fill (FillMemory, memset) of
- * src/sdk/memory_set.cpp. */
+// SPDX-License-Identifier: CC0-1.0
+// The C library's memory fill.
 #include "common.h"
 #include "dword_bytes.h"
 #include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_set.h"
 
-/* Inline assembly for the two multimedia instructions that spread a halfword over a quadword,
- * which C cannot express; each is one instruction. */
-
-/* The doubleword in both halves of a quadword: pcpyld. */
+// The doubleword in both halves of a quadword.
 static __inline__ u128 RepeatDword(u64 value)
 {
     u128 r;
@@ -18,15 +14,12 @@ static __inline__ u128 RepeatDword(u64 value)
     return r;
 }
 
-/* Sets n bytes at dst to value's low byte and returns dst; n is an unsigned count.
- *
- * From 16 bytes on, it stores whole quadwords from the first 16-byte boundary, four at a time,
- * and covers the bytes before that boundary and after the last whole quadword with 16 bytes
- * stored at the start and at the end (these overlap the quadwords, which only sets bytes to the
- * same value again). Shorter fills are covered the same way by two doublewords, two words, or
- * bytes. Only the n bytes are written, as by the game's routine, which stores quadwords, then doublewords,
- * then bytes when dst is 16-byte aligned and bytes otherwise; this one is faster at any size and
- * alignment. */
+// Sets n bytes at dst to value's low byte and returns dst.
+//
+// From 16 bytes on it stores whole quadwords from the first 16-byte boundary, four at a time. The bytes
+// before that boundary and after the last quadword are covered by 16 bytes stored at the start and at the
+// end, which overlap the quadwords and store the same value again. Shorter fills are covered the same way
+// by two doublewords or two words, or go byte by byte. Nothing outside the n bytes is written.
 void* FillMemory(void* dst, s32 value, u32 n)
 {
     u8* d = (u8*)dst;
@@ -42,8 +35,8 @@ void* FillMemory(void* dst, s32 value, u32 n)
         u8* stop;
         u32 rest;
 
-        /* The usual destination is 16-byte aligned (the heap's blocks are); any other first fills
-         * up to its next 16-byte boundary and goes on from there. */
+        // The usual destination is 16-byte aligned, as the heap's blocks are. Any other is first filled
+        // up to its next 16-byte boundary.
         if ((uptr)d & 15) {
             goto unaligned;
         }

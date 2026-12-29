@@ -1,14 +1,13 @@
-/* SPDX-License-Identifier: CC0-1.0 */
-/* The C library memory comparison (CompareMemory) of
- * src/sdk/memory_compare.cpp. */
+// SPDX-License-Identifier: CC0-1.0
+// The C library's memory comparison.
 #include "common.h"
 #include "u128.h"
 #include "unaligned_word.h"
 #include "functions/memory_compare.h"
 
-/* Inline assembly for what C cannot express on 128-bit values. */
+// What C cannot do with 128-bit values.
 
-/* a ^ b: pxor. */
+// a ^ b.
 static __inline__ u128 XorQuad(u128 a, u128 b)
 {
     u128 r;
@@ -16,8 +15,7 @@ static __inline__ u128 XorQuad(u128 a, u128 b)
     return r;
 }
 
-/* The two doublewords of v or-ed together, zero only when v is: pcpyud (the high doubleword
- * moved to the low) and or. */
+// The two doublewords of v or-ed together: zero only when v is.
 static __inline__ u64 FoldQuad(u128 v)
 {
     u64 r;
@@ -25,7 +23,7 @@ static __inline__ u64 FoldQuad(u128 v)
     return r;
 }
 
-/* a | b: por. */
+// a | b.
 static __inline__ u128 OrQuad(u128 a, u128 b)
 {
     u128 r;
@@ -33,10 +31,9 @@ static __inline__ u128 OrQuad(u128 a, u128 b)
     return r;
 }
 
-/* The difference of the first unequal bytes of two unequal words (doublewords) read from
- * memory, the lowest bytes first in the little-endian order. The first unequal byte's place is
- * found without a branch: whether the low half of the bits that differ is clear, then of the
- * half above, and so on. */
+// x's byte minus y's where two unequal words first differ in memory, which is at the lowest byte. The
+// place is found without a branch: when the low half of the differing bits is clear it is in the high
+// half, and so on down to a byte.
 static __inline__ s32 WordDifference(u32 x, u32 y)
 {
     u32 differ = x ^ y;
@@ -46,6 +43,7 @@ static __inline__ s32 WordDifference(u32 x, u32 y)
     return (s32)((x >> shift) & 0xFF) - (s32)((y >> shift) & 0xFF);
 }
 
+// The same for two unequal doublewords.
 static __inline__ s32 DwordDifference(u64 x, u64 y)
 {
     u64 differ = x ^ y;
@@ -56,16 +54,13 @@ static __inline__ s32 DwordDifference(u64 x, u64 y)
     return (s32)((u32)(x >> shift) & 0xFF) - (s32)((u32)(y >> shift) & 0xFF);
 }
 
-/* Compares n bytes at a and b as unsigned bytes. Returns a's byte minus b's (-255 to 255) at
- * the first position where they differ, or 0 when all n are equal; n is an unsigned count.
- *
- * It skips equal 16-byte pieces (as quadwords, 32 bytes at a time, when both addresses are
- * 16-byte aligned; as doublewords read from any address otherwise), then compares one of 8, one
- * of 4 and up to 3 bytes as n requires; the result comes from the first unequal piece's first
- * unequal byte, which is the result of comparing byte by byte. Only the n bytes are compared,
- * and no load reaches beyond the aligned doublewords that hold them. The game's routine skips 16 bytes at a
- * time with 128-bit loads when both are 16-byte aligned and n is at least 16, and compares bytes
- * otherwise. */
+// Compares n bytes at a and b as unsigned bytes. Returns a's byte minus b's (-255 to 255) at the
+// first place where they differ, or 0 when all n are equal.
+//
+// Equal pieces of 16 bytes are skipped first: as quadwords, two at a time, when both addresses are
+// 16-byte aligned, else as doublewords read from any address. What is left is compared as a doubleword,
+// a word and single bytes. Only the n bytes are compared, and no load reaches past the aligned
+// doublewords that hold them.
 s32 CompareMemory(const void* a, const void* b, u32 n)
 {
     const u8* p = (const u8*)a;
@@ -143,7 +138,7 @@ s32 CompareMemory(const void* a, const void* b, u32 n)
     return 0;
 
 unequal_piece:
-    /* The 16 bytes at p and q differ. */
+    // Somewhere in the 16 bytes at p and q.
     x = LOAD_DWORD(p);
     y = LOAD_DWORD(q);
     if (x == y) {

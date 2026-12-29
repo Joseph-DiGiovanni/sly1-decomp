@@ -1,22 +1,16 @@
-/* SPDX-License-Identifier: CC0-1.0 */
-/* The C library string comparison (CompareStrings, strcmp) of
- * src/sdk/string_compare.cpp.
- */
+// SPDX-License-Identifier: CC0-1.0
+// The C library's string comparison.
 #include "common.h"
 #include "dword_bytes.h"
 #include "functions/string_compare.h"
 
-/* Compares the NUL-terminated strings a and b as unsigned bytes. Returns a's byte minus b's
- * (-255 to 255) at the first position where they differ or where a ends, so 0 when they are
- * equal.
- *
- * When the two addresses are equally aligned within a doubleword, it compares bytes up to the
- * first 8-byte boundary, then whole doublewords (two at a time, the two of a quadword, when
- * both addresses are then 16-byte aligned) while they are equal and a's hold no NUL; the first
- * byte of the first one that differs or ends a gives the result. Such aligned reads stay inside
- * the doubleword (quadword, two at a time) holding the terminator, as the game's routine does (it reads
- * quadwords when both addresses are 16-byte aligned, doublewords when both are 8-byte aligned,
- * and bytes otherwise). Other strings are compared byte by byte. */
+// Compares the strings a and b as unsigned bytes. Returns a's byte minus b's (-255 to 255) at the first
+// place where they differ or where a ends, so 0 when they are equal.
+//
+// Two strings that lie the same way within a doubleword are compared byte by byte up to the first 8-byte
+// boundary, then a doubleword at a time, or two when both are then 16-byte aligned, until two differ or
+// a's holds its end. The aligned reads stay inside the doubleword, or the quadword, that holds the
+// terminator. Other strings are compared byte by byte.
 s32 CompareStrings(const char* a, const char* b)
 {
     const u8* p = (const u8*)a;
@@ -34,7 +28,7 @@ s32 CompareStrings(const char* a, const char* b)
         if (((uptr)p | ((uptr)p ^ (uptr)q)) & 8) {
             goto doublewords;
         }
-        /* Both 16-byte aligned: two doublewords of one quadword at a time. */
+        // Both are 16-byte aligned: the two doublewords of a quadword at a time.
         for (;;) {
             u64 x1, y1, mark1;
 
@@ -67,17 +61,17 @@ s32 CompareStrings(const char* a, const char* b)
         }
     found:
         if (x == y) {
-            return 0;   /* a ends in x, and b with it */
+            return 0;   // both strings end in it
         }
-        /* The lowest marked byte of x and y: whether the low half of the mark is clear, then of
-         * the half above, and so on. */
+        // The lowest marked byte: when the low half of the mark is clear it is in the high half, and so on
+        // down to a byte.
         shift = (mark << 32 == 0) << 5;
         shift += ((mark >> shift) << 48 == 0) << 4;
         shift += ((mark >> shift) << 56 == 0) << 3;
         return (s32)(((x >> shift) & 0xFF) - ((y >> shift) & 0xFF));
 
     align:
-        /* Bytes up to the first 8-byte boundary. */
+        // Bytes up to the first 8-byte boundary.
         do {
             if (*p == 0 || *p != *q) {
                 return *p - *q;

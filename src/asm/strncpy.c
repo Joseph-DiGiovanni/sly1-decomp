@@ -1,30 +1,22 @@
-/* SPDX-License-Identifier: CC0-1.0 */
-/* The C library bounded string copy (CopyStringBounded, strncpy) of
- * src/sdk/strncpy.c. */
+// SPDX-License-Identifier: CC0-1.0
+// The C library's bounded string copy.
 #include "common.h"
 #include "dword_bytes.h"
 #include "unaligned_word.h"
 #include "functions/memory_set.h"
 #include "functions/strncpy.h"
 
-/* x's bytes before the first zero one that zeros marks, the others cleared: the mask below the
- * lowest marked bit's byte. */
+// x's bytes before the first zero one, which zeros (ZERO_BYTES) marks; the others are cleared.
 #define BEFORE_ZERO(x, zeros) ((x) & ((((zeros) & -(zeros)) >> 7) - 1))
 
-/* Copies the string src into dst, at most n bytes; when src ends sooner, its NUL is copied and
- * the rest of the n bytes are set to zero (no NUL is added when src is n bytes or longer).
- * Returns dst; n is an unsigned count.
- *
- * It copies bytes up to src's first 8-byte boundary, then whole doublewords while at least 8
- * bytes remain: one holding no NUL is stored as it is (at any address of dst), and the one
- * holding the NUL is stored with the bytes after the NUL cleared, which are the first of the
- * zeros that follow. The rest, and any bytes left, go byte by byte, and the zeros after the NUL
- * are set by FillMemory. src is read only in aligned doublewords up to the one holding the NUL,
- * as the game's routine reads it (that routine moves the first 16 bytes with 128-bit instructions when both
- * addresses are 16-byte aligned, then doublewords when both are 8-byte aligned, and bytes
- * otherwise, and sets the zeros byte by byte). Each doubleword is read before it is written, so
- * overlapping ranges end as a copy byte by byte from the front would leave them, as the game's do,
- * when dst does not lie 1 to 7 bytes after src: such a copy goes byte by byte. */
+// Copies the string src into dst, at most n bytes, and returns dst. When src ends sooner the rest of the
+// n bytes are set to zero; when it does not, dst gets no terminator.
+//
+// The copy goes byte by byte up to src's first 8-byte boundary, then a doubleword at a time while 8 bytes
+// are left, stored at any address of dst. The doubleword that holds the terminator is stored with the
+// bytes after it cleared, and FillMemory sets the zeros that follow. src is read no further than that
+// doubleword. A dst less than 8 bytes after src would overwrite what the next doubleword reads, so that
+// copy goes byte by byte throughout.
 char* CopyStringBounded(char* dst, const char* src, u32 n)
 {
     u8* d = (u8*)dst;
