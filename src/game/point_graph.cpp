@@ -90,10 +90,9 @@ GraphTri* FindPointGraphTriangleNear(PlaneNode* node, Vec4* point)
         } else {
             // On the plane: search the whole above side first, then go on down the below side.
             GraphTri* triangle = GetChildTriangle(node->above);
-            if (triangle) {
-                return triangle;
+            if (!triangle) {
+                triangle = FindPointGraphTriangleNear((PlaneNode*)node->above, point);
             }
-            triangle = FindPointGraphTriangleNear((PlaneNode*)node->above, point);
             if (triangle) {
                 return triangle;
             }
