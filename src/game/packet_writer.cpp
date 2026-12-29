@@ -138,10 +138,9 @@ static inline void AppendDmaTag(PacketWriter* self, u64 value)
 // Opens a count tag at the cursor (its data follows it); CloseDmaTag fills in its size later.
 static inline void OpenCountTag(PacketWriter* self)
 {
-    u64* tag = (u64*)self->cur;
-    self->openDmaTag = tag;
-    self->cur = (u8*)(tag + 2);
-    tag[0] = DMA_TAG_CNT;
+    self->openDmaTag = (u64*)self->cur;
+    self->cur += QUADWORD_SIZE;
+    self->openDmaTag[0] = DMA_TAG_CNT;
     self->openDmaTag[1] = 0;
 }
 
