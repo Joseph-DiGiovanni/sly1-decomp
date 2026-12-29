@@ -44,7 +44,7 @@ What retail shows, and what the compiler does:
   qmtc2, and so does a raw asm with the field as its operand. Retail loads
   such a float with lw (97 qmtc2 in retail take a register lw just loaded,
   against 35 lwc1 and mfc1, those with other uses of the float):
-  LoadX passes the float's bits, which the compiler loads with lw:
+  LoadScalar passes the float's bits, which the compiler loads with lw:
   as the qmtc2's own operand ("rV"), which reload loads into the register of
   an address that dies there, as retail does ("Reloads and stores").
 - **A normalization with a fallback.** Retail's "the unit vector, or this
@@ -185,7 +185,7 @@ What retail shows, and what the compiler does:
   as MulXSum: retail's result takes its register (func_00130540, func_001D4698).
   MulAddX2 (`vadda` with vf0, `vmaddax`, `vmaddx`) adds two weighted vectors to a,
   its inputs in their own order (a, b, s, c, t). A weight read from memory is
-  LoadScalar: LoadX into Scalar's slot, the lw retail has (func_00198BD8's two,
+  LoadScalar: its lw, into Scalar's slot, is what retail has (func_00198BD8's two,
   func_001D4698's speed).
 - **MulAddX2's result takes a's register.** Retail gives the sum a's register
   wherever a is loaded in the block for it (func_001BBEB8, func_0017E3C8,
@@ -346,7 +346,7 @@ Length, NormalizeOr), the matrix forms (Transform, Transform4, RotateRows and
 RotateXyz, RotateTransposed, MulTransposed, Transpose), the weighted sums (MulXSum,
 MulXSum3, MulXSum4, MulAddX, MulAddX2), the dots (Dot, DotXY), the view test
 (PlaneSigns, Ones), the cross product, Min and Max, the copy (Copy), and the GPR forms
-(ToFpuFloat, ToFloatViaBits, ToFloatY, ToFloatZ, FromFloats, Splat, ToBits, StoreX). The assembler takes
+(ToFpuFloat, ToFloatViaBits, ToFloatY, ToFloatZ, FromFloats, Splat, StoreX). The assembler takes
 `vsqrt` (the disassembler prints it as a `.word`).
 
 ### A microprogram's interface (vcallms)
@@ -364,7 +364,9 @@ maintainer allowed an interface used by one function: func_0013A498 with an inte
 own ("func_0013A498 matched" below), func_00185150 with LoadVf, ReadViWait, MoveToVi and CallMs
 and one statement for its set-up block ("func_00185150 matched" below). The helpers neither
 function uses any more (StoreVf, MoveToVf, MoveToViWait, ReadVi and VuNop) were removed from
-include/vu0.h on 2026-11-13, as was ScalarInGprReg, which nothing used.
+include/vu0.h on 2026-11-13, as was ScalarInGprReg, which nothing used. LoadX, ToBits,
+RotateRowsKeepW and StoreX's overload for a u32, which other notes name, followed on
+2026-12-28 for the same reason.
 
 ### func_00185150's vi block was one non-volatile asm (2026-11-10)
 

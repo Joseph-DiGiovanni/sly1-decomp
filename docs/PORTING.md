@@ -19,8 +19,8 @@ of plain C++; the body of each is one `__asm__` statement of VU0 instructions.
 - A port replaces the header: the same names and signatures with portable bodies. Callers pass
   vectors as `u128`/`Vu0::Vec` values and as 16-aligned 16-byte objects in memory, so the
   replacement also decides what a vector value is (four floats, a SIMD register).
-- Not everything in it is arithmetic. The `ToFloat*`, `ToBits`, `FromFloat`, `LoadX`,
-  `Scalar*`, `Splat`, `FromFloats`, `Transpose` and `StoreX` helpers are moves between GPRs, FPU and VU0
+- Not everything in it is arithmetic. The `ToFloat*`, `FromFloat`, `Scalar*`,
+  `Splat`, `FromFloats`, `Transpose` and `StoreX` helpers are moves between GPRs, FPU and VU0
   registers or MMI shuffles; several of them (`Scalar`, `ScalarInGpr`, `LoadScalar*`) exist only
   to place a stack store or a load as retail did, and in meaning are plain float-to-vector
   conversions.

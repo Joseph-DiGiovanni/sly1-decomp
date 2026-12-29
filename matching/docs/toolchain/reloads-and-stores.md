@@ -61,7 +61,7 @@ the compiler reads again, the cause is in how each memory reference is written
   for 'r'), as "<r" and ">r" do (but those form a global's address with addiu
   and load at 0, where "rV" keeps retail's `lw X, %lo(D)(X)`). Every plain
   letter tried (r d y b e t; m o g X R) and "r,m" with `!` or `?` gives v0 or
-  prints the MEM. Vu0::LoadX passes the float's bits as "rV": the five
+  prints the MEM. Vu0::LoadScalar passes the float's bits as "rV": the five
   functions that matched with "r" still do, and func_00120700, func_00120470,
   func_0013D0B0, func_0014F270, func_00150008, func_00172EE0, func_0018E040,
   func_001A31A0, func_001D8BD0, func_001D4698 and func_001DF600 match with it

@@ -73,14 +73,6 @@ struct Vu0 {
         return r;
     }
 
-    // The same as FromFloat.
-    static u128 LoadX(f32 f)
-    {
-        u128 r;
-        __asm__("qmtc2 %1, %0" : "=j"(r) : "rV"(f));
-        return r;
-    }
-
     // A scale, for the X helpers below.
     static u128 Scalar(f32 f)
     {
@@ -120,24 +112,10 @@ struct Vu0 {
         return r;
     }
 
-    // The bits of x.
-    static u32 ToBits(u128 a)
-    {
-        u32 r;
-        __asm__("qmfc2 %0, %1" : "=r"(r) : "j"(a));
-        return r;
-    }
-
     // Stores x.
     template <class T> static void StoreX(T& dst, u128 a)
     {
         __asm__("sw %1, %0" : "=m"(dst) : "*r"(a));
-    }
-
-    // Stores x from its bits.
-    template <class T> static void StoreX(T& dst, u32 bits)
-    {
-        __asm__("sw %1, %0" : "=m"(dst) : "r"(bits));
     }
 
     // y.
@@ -906,22 +884,6 @@ struct Vu0 {
             boundsMax = vf25;
         }
     };
-
-    // RotateRows, keeping v's w.
-    static u128 RotateRowsKeepW(u128 r0, u128 r1, u128 r2, u128 v)
-    {
-        u128 out;
-        __asm__("vmulax.xyz ACC, %1, %4x\n\tvmadday.xyz ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
-                : "=j"(out) : "j"(r0), "j"(r1), "j"(r2), "0"(v));
-        return out;
-    }
-
-    static Vec RotateRowsKeepW(Vec r0, Vec r1, Vec r2, Vec v)
-    {
-        Vec r;
-        r.q = RotateRowsKeepW(r0.q, r1.q, r2.q, v.q);
-        return r;
-    }
 };
 
 template <class M> inline u128 Vu0::RotateVecRows(const M& m, u128 v)

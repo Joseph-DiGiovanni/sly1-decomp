@@ -2279,10 +2279,8 @@ def _match_pattern(pu, pat, u, x, binds):
 
 VU0_GROUPS = [["ToFloat", "ToFpuFloat", "ToFloatFused", "ToFloatViaBits"],
               ["Scalar", "LoadScalar", "LoadScalar", "LoadScalar", "ScalarInGpr"],
-              ["FromFloat", "LoadX", "FromFloatAtCall"],
-              ["NormalizeOr", "NormalizeOrMoved"],
-              ["RotateRows", "RotateRowsKeepW"]]
-LVALUE_ONLY = {"LoadScalar", "LoadX"}
+              ["NormalizeOr", "NormalizeOrMoved"]]
+LVALUE_ONLY = {"LoadScalar"}
 
 
 def t_vu0(ctx):
