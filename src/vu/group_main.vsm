@@ -1118,7 +1118,8 @@ A_ColorsAhead:
 ;   BATCH_FOG) becomes fog.x + VERTEX_W_NOT_DRAWN when the vertex starts a new strip or the triangle is
 ;   wholly outside one plane. Else it becomes fog.w, to be clipped, and BATCH_STATE.z is set;
 ; - when faces turned away are culled (BATCH_LIGHTING.z) and the triangle's winding on the screen is
-;   negative, VERTEX_W_FACING_AWAY is added to its w, and it is not drawn either.
+;   negative, VERTEX_W_FACING_AWAY is added to its w, which keeps it from being drawn; the second frame
+;   of a four-pass strip draws these instead (B_SwapDrawnFaces).
 ; g_unlitFourPassBatchProjectProgram drops a triangle inside a strip only when it is wholly before the
 ; near plane.
 ;
@@ -1128,11 +1129,11 @@ A_ColorsAhead:
 ; k - 3. Four register sets take the vertices in turn; the blocks of vertices 0..2 fill the
 ; pipeline, and the loop ends two blocks past the last vertex, after its stores.
 ; A triangle with a vertex outside the view leaves its block for the test (A_*Test*) and comes back.
-; One that starts a strip and lies wholly before the near plane comes back a little late: the edge into
-; the vertex before its last keeps what the register held, and the vertex before that gets
-; VERTEX_W_FACING_AWAY whatever its winding. The edges' registers are vf24, vf29, vf14 and vf19 for
-; vertices 1, 2, 3 and 0 modulo four, so near the start of a batch what the program before left in one
-; of them counts.
+; With A_DropIfOutside, one that starts a strip and lies wholly before the near plane comes back a little
+; late: the edge into the vertex before its last keeps what the register held, and the vertex before that
+; gets VERTEX_W_FACING_AWAY whatever its winding. The edges' registers are vf24, vf29, vf14 and vf19 for
+; vertices 1, 2, 3 and 0 modulo four. Only vf19 is set before the loop, so near the start of a batch what
+; the program before left in the other three counts.
 ; ------------------------------------------------------------------------------------------
 g_unlitBatchProjectProgram:
         nop                             | xtop vi4
@@ -1551,8 +1552,8 @@ A_TailFront:
 ; FCOR always writes vi1, so a result is copied out before the next test. No branch or jump reads a VI
 ; the pair just before it writes, for which it would see the old value.
 ;
-; A_DropIfOutside: drops a triangle that starts a strip, or whose vertices are all outside one plane. The
-; one that does both by the near plane returns to vi14.
+; A_DropIfOutside: drops a triangle that starts a strip, or whose vertices are all outside one plane. One
+; that starts a strip and lies wholly before the near plane returns to vi14 (A_ToLate).
 A_DropIfOutside:
         nop                             | ibne vi1, vi0, A_OutNear
         nop                             | fcor vi1, ALL_FAR
