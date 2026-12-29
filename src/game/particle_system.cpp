@@ -690,17 +690,18 @@ void DrawParticleSystem(DeferredRequest* request)
     PopBackMemoryMark();
 }
 
-// When the camera's areas change: makes the texture frames again of every system in use whose texture is
+// Rebuilds the texture frames of the systems in use when the camera's areas change, for those whose material is
 // loaded in the new ones.
 void RebuildParticleTexturesInAreas(s32 areaMask)
 {
-    if (areaMask != 0) {
-        SimpleListWalk<ParticleSystem> walk;
-        for (ParticleSystem* system = walk.First(&g_currentWorld->activeParticleSystems); system;
-             system = walk.Next(system->next)) {
-            if (IsMaterialInAreas(system->material, areaMask)) {
-                BuildParticleTextureFrames(system);
-            }
+    if (areaMask == 0) {
+        return;
+    }
+    SimpleListWalk<ParticleSystem> walk;
+    for (ParticleSystem* system = walk.First(&g_currentWorld->activeParticleSystems); system;
+         system = walk.Next(system->next)) {
+        if (IsMaterialInAreas(system->material, areaMask)) {
+            BuildParticleTextureFrames(system);
         }
     }
 }
