@@ -76,7 +76,8 @@ void StartChainLink(ChainLink* self)
     step->length = step[-1].length;
 }
 
-// Moves the chain, once a frame. Each free link falls under gravity; then, in `iterations` smaller
+// The head moves its whole chain, once a frame; the other links have no steps. Each free link falls under
+// gravity; then, in `iterations` smaller
 // steps, it is bent back to within maxBend of the link before it, damped, straightened and set back to
 // its length. At the end the links' objects are turned along their segments.
 void SimulateChain(ChainLink* self)
@@ -93,6 +94,7 @@ void SimulateChain(ChainLink* self)
     // The first point that moves: the head's own object holds the first, and unless it swings the
     // second too.
     s32 first = self->headSwings != 0 ? 1 : 2;
+    // While a pose source turns the first link that would swing, the chain does not; it starts again from there.
     if (self->steps[first - 1].node->rotationSource) {
         self->resync = 1;
         return;
