@@ -62,10 +62,11 @@ void SetConveyorBeltSpeed(ConveyorBelt* self, f32 speed)
 void ApplyConveyorBeltScroll(ConveyorBelt* self)
 {
     for (s32 i = 0; i < self->model.animatorCount; i++) {
-        if (self->model.animators[i]->type == ANIMATOR_SCROLL) {
-            ScrollAnimator* animator = (ScrollAnimator*)self->model.animators[i];
-            animator->velocityU = -(self->speed * self->scrollScaleU);
-            animator->velocityV = -(self->speed * self->scrollScaleV);
+        MaterialAnimator* animator = self->model.animators[i];
+        if (animator->type == ANIMATOR_SCROLL) {
+            ScrollAnimator* scroll = (ScrollAnimator*)animator;
+            scroll->velocityU = -(self->speed * self->scrollScaleU);
+            scroll->velocityV = -(self->speed * self->scrollScaleV);
             break;
         }
     }
