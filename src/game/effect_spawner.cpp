@@ -245,8 +245,8 @@ void ResolveEffectSpawnerLinks(EffectSpawner* self)
     ResolveSpawnSettingsLinks(self->settings, self);
 }
 
-// Picks a mode for a spawner that was not given one: bursts if something is to end them, else a count to keep up or a steady
-// rate.
+// Picks a mode for a spawner that was not given one: bursts if it is triggered or may be held by chance, else a count
+// to keep up if it has one, else a steady rate.
 static inline void ChooseEffectSpawnerMode(EffectSpawner* self)
 {
     if (self->mode != SPAWNER_UNSET) {
@@ -278,9 +278,9 @@ static inline void PauseEffectSpawner(EffectSpawner* self)
     }
 }
 
-// Works out what a box spawner takes from its box. With a target: the margin its particles are wrapped into, half the box's
-// longest side. With scaleByVolume: the scale of its count by the volume in cubic meters, or of its rate by the area of the
-// yz side in square meters.
+// Works out what a box spawner takes from its box. With a target: wrapMargin, half the box's longest side. With
+// scaleByVolume: the scale of its count, the box's volume in cubic meters, or of its rate, the area of the yz side in
+// square meters.
 static inline void MeasureEffectSpawnerBox(EffectSpawner* self)
 {
     if (self->settings->shape.kind != SPAWN_SHAPE_BOX) {
@@ -484,8 +484,8 @@ static inline void TakeFromRemaining(EffectSpawner* self, s32* n)
     }
 }
 
-// Counts the live particles of the spawner, or the effects in its effect system: all there are when that is the
-// world's shared one.
+// Counts the live particles of the spawner, or the effects in its effect system, which are not only its own when that
+// is the world's shared one.
 static inline s32 CountLiveSpawns(EffectSpawner* self)
 {
     s32 count;
@@ -522,9 +522,9 @@ static inline void TakeDueSpawns(EffectSpawner* self, f32 dt, s32* n)
     self->spawnRemainder -= *n;
 }
 
-// The effect spawner's update method: spawns by its mode what is due this frame. A spawner with a parent
-// spawns only while it is within range of the camera, and a shared one while an instance is; one with a
-// shared id leaves it to the shared spawner.
+// The effect spawner's update method: spawns what its mode makes due this frame. A spawner with a parent spawns only
+// while it is within range of the camera, and a shared one only while one of its instances is. An instance spawns
+// nothing itself.
 void UpdateEffectSpawner(EffectSpawner* self, f32 dt)
 {
     SimpleListWalk<EffectSpawner> walk;
@@ -918,7 +918,7 @@ static inline void ChooseDirection(SpawnShape* shape, Vec4* pos, Vec4* axis)
     }
 }
 
-// Chooses where spawn number index of count starts, and its direction (axis), of any length.
+// Chooses where spawn number index of count starts and its direction (axis), which is not of unit length yet.
 static inline void ChoosePointAndDirection(SpawnShape* shape, s32 index, s32 count, Vec4* pos, Vec4* axis)
 {
     switch (shape->kind) {
@@ -1209,9 +1209,8 @@ static inline void InitParticleLook(ParticleLook* look, ParticleSystem* system, 
     }
 }
 
-// Adds count particles at the points given to the particle system kept in systems or a new one. A new
-// particle is written to both banks of its chunk, as the chunk may be moving from one to the other this
-// frame.
+// Adds count particles at the points given to the particle system kept in systems or a new one. A new particle is
+// written to both banks of its chunk, whichever of them is in use.
 void SpawnParticles(SpawnSettings* settings, SpawnSystems* systems, s32 count, Vec4* positions, Vec4* velocities, f32* starts,
                     f32* ends, Vec4* secondPositions, Vec4* secondVelocities)
 {
@@ -1392,8 +1391,8 @@ void SpawnEffectsAt(const Vec4* point, const Vec4* direction, s32 count, SpawnEf
     SpawnFromSettings(count, &settings, &systems);
 }
 
-// Makes the splash of something that falls into a liquid: triggers the world's splash effects at the point.
-// Their ripples take rippleSize, and their droplets end in the liquid.
+// Makes the splash of something that falls into a liquid: triggers the world's splash effects at the point, with
+// ripples of rippleSize and droplets that end in the liquid.
 void SpawnSplashAtPoint(const Vec4* point, LiquidVolume* liquid, f32 rippleSize)
 {
     TriggeredEffectGroup* group = (TriggeredEffectGroup*)g_currentWorld->keyedObjects[WORLD_KEYED_SPLASH_SPAWNERS];
@@ -1422,7 +1421,7 @@ void SpawnSplashAtPoint(const Vec4* point, LiquidVolume* liquid, f32 rippleSize)
     }
 }
 
-// Makes a ripple at a point that rides the oscillator of the object it is on.
+// Makes a ripple at a point on an object. It moves with the object's oscillator, if that has one.
 void SpawnRippleEffect(const Vec4* pos, PlacedObject* source, f32 size)
 {
     Effect* effect = CreateEffect(EFFECT_KIND_RIPPLE, NULL);

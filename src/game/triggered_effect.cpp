@@ -69,7 +69,8 @@ void TriggerEffect(TriggeredEffect* self)
     self->desc->receiveMessage(self, &message);
 }
 
-// Triggers an effect with some of its settings replaced (SpawnMessageFlag).
+// Triggers an effect with the settings that the flags name (SpawnMessageFlag) replaced. A scale of 0 leaves the size to
+// percent.
 void TriggerEffectWithMessage(TriggeredEffect* self, s32 flags, PlacedObject* owner, Vec4* direction, Vec4* point, f32 scale,
                               f32 percent)
 {
@@ -88,8 +89,8 @@ void ReceiveTriggeredEffectMessage(TriggeredEffect* self, ObjectMessage* message
 {
 }
 
-// Takes a burst or a triggered effect group into the group; does nothing for any other object. One more than the
-// group holds is only taken out of the world.
+// Takes a burst or a triggered effect group into the group. Any other object is left alone, and a member the group has
+// no room for is only taken out of the world.
 static inline void AddGroupMember(TriggeredEffectGroup* self, TriggeredEffect* member)
 {
     if (IsObjectOfKind(member, CLASS_TRIGGERED_EFFECT_GROUP) || IsObjectOfKind(member, CLASS_EFFECT_BURST)) {
@@ -101,8 +102,8 @@ static inline void AddGroupMember(TriggeredEffectGroup* self, TriggeredEffect* m
     }
 }
 
-// The group's load method: creates and loads its members. The members of an object group are taken in its
-// place. Only bursts and triggered effect groups are taken.
+// The group's load method: creates and loads the objects the stream lists, and takes them, or the members of one that
+// is an object group, into the group. Only bursts and triggered effect groups are taken.
 void LoadTriggeredEffectGroup(TriggeredEffectGroup* self, BufferedStream* stream)
 {
     BaseObject* created[TRIGGERED_EFFECT_GROUP_CAPACITY];
@@ -334,8 +335,7 @@ static inline void GetSpawnShapeSoundPoint(SpawnShape* shape, Vec4* out)
     }
 }
 
-// Spawns a burst with the message's settings in place of the burst's own, and plays its sound where it
-// is.
+// Spawns a burst and plays its sound there. What the message gives replaces the burst's own settings.
 void SpawnEffectBurst(EffectBurst* self, ObjectMessage* message)
 {
     SpawnSettings settings = *self->settings;
@@ -361,8 +361,8 @@ void SpawnEffectBurst(EffectBurst* self, ObjectMessage* message)
             settings.shape.target = self->parent;
         }
     }
-    // Particles take the scale (given as such or as a percentage) in their size and speed. Fewer are spawned the
-    // farther it is from 1 either way, but never under half the most.
+    // The scale, given as such or as a percentage, applies to the size and speed of particles. The farther it is from
+    // 1, up or down, the fewer are spawned, but never less than half the greatest count.
     if ((message->flags & SPAWN_MESSAGE_SCALE) && settings.output.effectMode == SPAWN_EFFECT_MODE_PARTICLES) {
         f32 given = message->scale;
         f32 scale = given == 0.0f ? message->percent * 0.01f : given;
