@@ -313,6 +313,7 @@ def compile_sources(jobs, flow):
     its shared file's compiler and flags, a .s file by GNU as."""
     out = {}
     headers = sorted((ROOT / "include").rglob("*.h")) + sorted((ROOT / "matching" / "include").glob("*.h"))
+    headers += sorted((ROOT / "include").glob("*.inc"))
     wholes = layout_tables.whole_files()
     # What shapes every object besides its source and the headers: the toolchain (a file that is
     # newer only once its programs change), the compile's scripts and the tables they read.

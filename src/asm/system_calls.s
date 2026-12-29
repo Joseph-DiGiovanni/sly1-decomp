@@ -1,26 +1,11 @@
 # SPDX-License-Identifier: CC0-1.0
-# The kernel call stubs of src/sdk/system_calls.cpp: 68 stubs, each with its name and call
-# number. The four C wrappers of that file (DisableInterruptCause and the like) stay in it.
+# The stubs of the kernel's calls (include/kernel_calls.h), each with its call's number. The switches
+# that make four of them with interrupts off are in src/sdk/system_calls.cpp.
+
+	.include "syscall_stub.inc"
 
 	.set noreorder
 	.text
-
-# One kernel call: the call number goes into $v1 and `syscall` enters the kernel, which takes
-# the arguments from $4-$11 ($a0-$a7 in the EABI's names), runs the call and leaves its result
-# in $v0. The stub itself changes nothing else and returns to its caller. Assembly is needed: C
-# cannot issue `syscall` or choose the register the kernel reads the number from. A negative
-# number is the form of a call meant for an interrupt handler (the kernel's own convention).
-	.macro SYSCALL_STUB name, number
-	.globl \name
-	.type \name, @function
-	.align 3
-\name:
-	li	$v1, \number
-	syscall
-	jr	$ra
-	nop
-	.size \name, . - \name
-	.endm
 
 	SYSCALL_STUB Syscall00, 0x00
 	SYSCALL_STUB SetVideoModeSyscall, 0x02

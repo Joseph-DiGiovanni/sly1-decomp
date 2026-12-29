@@ -18,6 +18,8 @@
 # PageMask ($5) their size and EntryHi ($10) their address; Wired ($6) is how many entries, from
 # the first, tlbwr never replaces.
 
+	.include "syscall_stub.inc"
+
 	.set noreorder
 	.set noat
 
@@ -220,27 +222,9 @@ take_away:
 	.org	g_tlbPatchCode + TLB_PATCH_CODE_SIZE
 	.size g_tlbPatchCode, . - g_tlbPatchCode
 
-# The installer's own copies of three kernel calls: 0x5A (the word copy the installer installs),
-# 0x5B (find_handler above, once installed) and 0x74 (sets a system call's handler). Each is a
-# stub of the same shape as those of src/asm/system_calls.s.
+# The installer's own stubs of three kernel calls: 0x5A copies words into the kernel's memory and 0x5B
+# is find_handler above, once the installer has installed them, and 0x74 sets a system call's handler.
 	.text
-
-# One kernel call: the call number goes into $v1 and `syscall` enters the kernel, which takes
-# the arguments from $4-$11 ($a0-$a7 in the EABI's names), runs the call and leaves its result
-# in $v0. The stub itself changes nothing else and returns to its caller. Assembly is needed: C
-# cannot issue `syscall` or choose the register the kernel reads the number from. A negative
-# number is the form of a call meant for an interrupt handler (the kernel's own convention).
-	.macro SYSCALL_STUB name, number
-	.globl \name
-	.type \name, @function
-	.align 3
-\name:
-	li	$v1, \number
-	syscall
-	jr	$ra
-	nop
-	.size \name, . - \name
-	.endm
 
 	SYSCALL_STUB CopyIntoKernelForTlbPatch, 0x5A
 	SYSCALL_STUB FindHandlerForTlbPatch, 0x5B
