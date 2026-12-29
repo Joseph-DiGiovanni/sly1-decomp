@@ -257,7 +257,7 @@ static inline void ReadMaterialTextureSets(BufferedStream* stream, Material* mat
         ReadTextureSet(stream, textures);
         textures->material = material;
     }
-    material->frameCount = material->textureSets->imageCount;
+    material->frameCount = material->textureSets[0].imageCount;
 }
 
 // Makes room for a pass's packets, one for each of the material's frames.
@@ -377,7 +377,8 @@ void LoadGraphics(BufferedStream* stream)
     LoadFonts(stream);
     // The animators look up the materials they move, now that all are read.
     for (s32 i = 0; i < g_materialAnimatorCount; i++) {
-        g_materialAnimators[i]->methods->bind(g_materialAnimators[i]);
+        MaterialAnimator* animator = g_materialAnimators[i];
+        animator->methods->bind(animator);
     }
 
     SetUpLevelImages();
@@ -787,7 +788,7 @@ void ConvertHsvToRgb(Vec4* hsv, Vec4* rgb)
     }
     hue *= 1.0f / 60.0f;
     s32 sector = (s32)RoundDown(hue);
-    f32 fraction = hue - (f32)sector;
+    f32 fraction = hue - sector;
     f32 p = value * (1.0f - saturation);
     f32 q = value * (1.0f - saturation * fraction);
     f32 t = value * (1.0f - saturation * (1.0f - fraction));
@@ -867,13 +868,15 @@ static inline void QueueCursor(MaterialCursor* cursor)
 // Moves the cursor to a frame (clamped to its material's) and, if it changed, queues it.
 void SetCursorFrame(MaterialCursor* cursor, s32 frame)
 {
-    if (cursor->material) {
-        frame = ClampInt(frame, 0, cursor->material->frameCount - 1);
-        if (cursor->frame != frame) {
-            cursor->frame = frame;
-            QueueCursor(cursor);
-        }
+    if (!cursor->material) {
+        return;
     }
+    frame = ClampInt(frame, 0, cursor->material->frameCount - 1);
+    if (cursor->frame == frame) {
+        return;
+    }
+    cursor->frame = frame;
+    QueueCursor(cursor);
 }
 
 // Moves the cursor's texture coordinates and, if they changed, queues it.
