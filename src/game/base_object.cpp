@@ -428,12 +428,12 @@ s32 SuppressScriptEvent(BaseObject* self, s32 event, s32 argCount, void** args)
 void TriggerScriptEvent(BaseObject* self, s32 event, s32 argCount, void* args)
 {
     ScriptValue handler;
-    ScriptCell* argList;
     if (!self->scriptScope || LookupScriptVariable(self->scriptScope, event, 1, &handler) == 0) {
         return;
     }
     SetScriptSweepStart(&g_scriptCollector);
     if (SuppressScriptEvent(self, event, argCount, (void**)args) == 0) {
+        ScriptCell* argList;
         if (argCount != 0) {
             handler = BuildScriptListFromValues(
                 argCount, &g_propertyRegistry.eventArgKinds[g_scriptEventArgKindOffsets[event] + 1], (void**)args);
