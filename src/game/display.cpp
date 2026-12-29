@@ -148,8 +148,7 @@ void FlipDisplayFrame(void)
         g_drawFieldParity = 0;
         g_evenFieldCountdown--;
     } else {
-        s32 field = GetShownField();
-        g_drawFieldParity = field == 0;
+        g_drawFieldParity = GetShownField() == 0;
     }
     FlipToNextDrawBuffer();
     if (g_displayFieldMode == DISPLAY_FIELD_MODE_REARM || g_displayFieldMode == DISPLAY_FIELD_MODE_CORRECT) {
@@ -166,11 +165,11 @@ void ApplyPendingDisplayFlip(void)
         g_displayFieldMode = DISPLAY_FIELD_MODE_CORRECT;
     }
     if (g_displayFlipPending != 0) {
-        s32 field = GetShownField();
         g_displayFlipPending = 0;
-        g_drawFieldParity = field == 0;
-        SetFieldDrawOffset((g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.draw1 : &g_displayDoubleBuffer.draw0.writes,
-                           GS_DRAW_CENTER, GS_DRAW_CENTER, g_drawFieldParity);
+        g_drawFieldParity = GetShownField() == 0;
+        SetFieldDrawOffset(
+            (g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.draw1 : &g_displayDoubleBuffer.draw0.writes,
+            GS_DRAW_CENTER, GS_DRAW_CENTER, g_drawFieldParity);
         SyncCache(CACHE_WRITE_BACK_DATA);
         SendDrawRegisterWrites((g_displayFrameCounter & 1) ? &g_displayDoubleBuffer.drawTag1 : &g_displayDoubleBuffer.drawTag0);
     }
@@ -208,8 +207,7 @@ void SendGsPacketAndWait(DmaChannel* channel, void* chain)
 {
     g_gsFinishWaiting = 1;
     GS_PRIV_REGISTER(GS_REG_CSR) |= GS_CSR_FINISH;
-    s32 mask = GetGsInterruptMask();
-    SwapGsInterruptMask(mask & ~GS_IMR_FINISH_MASK);
+    SwapGsInterruptMask(GetGsInterruptMask() & ~GS_IMR_FINISH_MASK);
     SyncCache(CACHE_WRITE_BACK_DATA);
     StartDmaChain(channel, chain);
     AwaitSemaphore(g_gsFinishSemaphore);
