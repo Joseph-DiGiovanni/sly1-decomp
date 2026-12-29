@@ -79,7 +79,7 @@ static inline f32 GetProbeOffset(s32 probe)
 // Finds the player's frame on a climbable at a length along it: z along the curve and x along its front axis, with y
 // and z reversed when he climbs against the curve. The front axis is given at the curve's start and carried along by
 // the shortest turn between the two directions. Where the curve runs nearly opposite to its start that turn is
-// undefined, so the nearest place where it does not is used for it.
+// undefined, so it is taken at the nearest place where the curve does not.
 void ComputeClimbFrameAt(Player* self, Climbable* climbable, Mat3* out, f32 length)
 {
     PathCurve* curve = climbable->curve;
@@ -166,8 +166,8 @@ static inline void GetClimbLimits(Player* self, PathCurve* curve, f32* start, f3
     }
 }
 
-// Moves the player along his climbable each frame, as the stick or a script asks (ClimbDrive), and turns him round when
-// the stick has him face the wrong way.
+// Moves the player along his climbable each frame, as the stick or a script asks (ClimbDrive). Under the stick he also
+// turns round, if he is head down on a steep stretch or keeps moving backward on a flatter one.
 void ControlPlayerClimbing(Player* self, PadRecord* pad)
 {
     Climbable* climbable = self->climbable;
