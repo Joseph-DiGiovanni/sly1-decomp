@@ -156,8 +156,11 @@ static inline void AddLensMaskColumnNoDraw(GifWriter* gs, f32 x, f32 screenEndY,
 // The edges of the lens view at the screen's sides, where the bands above and below it end.
 #define LENS_TOP_Y 80.0f
 #define LENS_BOTTOM_Y (SCREEN_HEIGHT - 212.0f)
-#define LENS_NOTCH_WIDTH 0.171875f           // of the screen's width
+#define LENS_NOTCH_WIDTH (110.0f / SCREEN_WIDTH) // as a share of the edges' width
 #define RIM_STRIP_WIDTH 4.0f
+// The reticle's brackets with the camera zoomed out, and the share of them the notch takes.
+#define RETICLE_WIDTH 70.0f
+#define RETICLE_NOTCH_WIDTH (20.0f / RETICLE_WIDTH)
 // The reticle's window, above the text box.
 #ifdef VERSION_EU
 #define BINOCUCOM_SCISSOR_RETICLE GS_SCISSOR(0, 639, 4, 190)
@@ -366,7 +369,8 @@ void SetupBinocucomScreen(BinocucomScreen* self)
     BeginGifTag(&gs, GS_PRIM_TRIANGLE_STRIP | GS_PRIM_BLEND, 1, GIF_REG_XYZF2);
     InitNotchedEdge(&g_binocucomTopEdge, &g_binocucomTopEdgeParabola, LENS_NOTCH_WIDTH, 40.0f, NOTCHED_EDGE_STEPS);
     InitNotchedEdge(&g_binocucomBottomEdge, &g_binocucomBottomEdgeParabola, LENS_NOTCH_WIDTH, -60.0f, NOTCHED_EDGE_STEPS);
-    InitNotchedEdge(&g_binocucomReticleEdge, &g_binocucomReticleParabola, 0.2857143f, 8.0f, NOTCHED_EDGE_STEPS);
+    InitNotchedEdge(&g_binocucomReticleEdge, &g_binocucomReticleParabola, RETICLE_NOTCH_WIDTH, 8.0f,
+                    NOTCHED_EDGE_STEPS);
     AddLensMaskColumnNoDraw(&gs, 0.0f, 0.0f, LENS_TOP_Y);
     f32 u = stepWidth;
     for (s32 i = 1; i < NOTCHED_EDGE_STEPS; i++) {
@@ -417,7 +421,7 @@ static inline void DrawCompassTicks(BinocucomScreen* self, GifWriter* gs)
     f32 tickTop = COMPASS_WINDOW_TOP;
     f32 windowWidth = COMPASS_WINDOW_RIGHT - COMPASS_WINDOW_LEFT;
     f32 tickSpacing = 0.1f;     // of the window's width
-    f32 tickWidth = 7.5200005f; // 0.08 of it
+    f32 tickWidth = tickSpacing * 0.8f * windowWidth;
     for (s32 i = 0; i < COMPASS_TICK_COUNT; i++) {
         f32 x = windowLeft + ((f32)i - self->compassScroll) * tickSpacing * windowWidth;
         f32 right = x + tickWidth;
@@ -660,8 +664,8 @@ void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs)
     GsColor innerColor = GsColor::Blend(darkColor, brightColor, innerShare);
     f32 outerShare = GetColorWaveShareAt(-18.0f, wavelength, self->colorPhase);
     GsColor outerColor = GsColor::Blend(darkColor, brightColor, outerShare);
-    f32 left = centerX - scale * 35.0f;
-    f32 right = left + scale * 70.0f;
+    f32 left = centerX - scale * (RETICLE_WIDTH / 2.0f);
+    f32 right = left + scale * RETICLE_WIDTH;
 
     // Two brackets along the reticle's edge, above the center and mirrored below it.
     // Bug: their right ends are one unit thinner than the rest.
@@ -673,7 +677,7 @@ void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs)
     AddScreenVertexNoDraw(gs, left, centerY + scale * -3.0f);
     f32 u = stepWidth;
     for (s32 i = 1; i < NOTCHED_EDGE_STEPS; i++) {
-        f32 x = left + scale * u * 70.0f;
+        f32 x = left + scale * u * RETICLE_WIDTH;
         f32 outerY = centerY + scale * EvaluateNotchedEdge(&g_binocucomReticleEdge, i);
         AddShadedColumn(gs, x, outerY, outerColor, outerY + scale * 5.0f, innerColor);
         u += stepWidth;
@@ -689,7 +693,7 @@ void DrawBinocucomReticle(BinocucomScreen* self, GifWriter* gs)
     AddScreenVertexNoDraw(gs, left, centerY - scale * -3.0f);
     u = stepWidth;
     for (s32 i = 1; i < NOTCHED_EDGE_STEPS; i++) {
-        f32 x = left + scale * u * 70.0f;
+        f32 x = left + scale * u * RETICLE_WIDTH;
         f32 outerY = centerY - scale * EvaluateNotchedEdge(&g_binocucomReticleEdge, i);
         AddShadedColumn(gs, x, outerY, outerColor, outerY - scale * 5.0f, innerColor);
         u += stepWidth;
