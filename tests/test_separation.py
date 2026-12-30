@@ -4,7 +4,7 @@
 `make` runs the tools of tools/ its Makefile names. Every module they import, directly or through
 another, must be one of tools/, and none may name a path under matching/ (its tools, tables,
 discs or output) or put its tools on the import path. The matching build builds on these modules,
-never the other way round. The Makefile, the linker scripts and the link lists name nothing under
+never the other way round. The Makefile, the linker script and the link lists name nothing under
 matching/ either, and every file a version links is one of src/.
 """
 import ast

@@ -1,0 +1,3 @@
+symbol	name	evidence
+func_00211DE0	sn_reg_frame	the last constructor of __CTOR_LIST__: registers the program's frame tables (sn_frame_table); the linker writes it under this name (-collect2)
+func_00211DF8	sn_dereg_frame	the last destructor of __DTOR_LIST__: takes back what sn_reg_frame registered; the linker writes it under this name (-collect2)

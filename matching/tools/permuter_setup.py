@@ -44,14 +44,14 @@ STRUCT = re.compile(r"\b(struct|union|class)\s+(?:__attribute__\s*\(\(.*?\)\)\s*
 
 def target(func, dest):
     """Assemble retail's listing of FUNC into dest/target.o."""
-    import build
-    import rebuild
-    header, chunks = rebuild.split_text("us")
+    import binutils
+    import listing
+    header, chunks = listing.split_text("us")
     if func not in chunks:
         raise SystemExit("%s is not in matching/asm/us/text.s" % func)
     src = dest / "target.s"
     src.write_text("\n".join(header + chunks[func]) + "\n")
-    subprocess.run([build.tool("as")] + build.AS_FLAGS + [str(src), "-o", str(dest / "target.o")], check=True)
+    subprocess.run([binutils.tool("as")] + binutils.AS_FLAGS + [str(src), "-o", str(dest / "target.o")], check=True)
 
 
 C_TYPEDEF = re.compile(r"^\s*typedef\b[^:<&]*;\s*$", re.S)

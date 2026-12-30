@@ -173,7 +173,6 @@ void AppendMzRubyTimelineResponseEnd(MzRubyTimeline* self, s32 bar, f32 beat);
 void AppendMzRubyTimelineCallStart(MzRubyTimeline* self, s32 bar, f32 beat);
 void AppendMzRubyTimelineCallEnd(MzRubyTimeline* self, s32 bar, f32 beat);
 
-extern MzRubyTimelineEntry g_mzRubyDroppedTimelineEntry;
 extern f32 g_mzRubyTimingWindowRange[];
 extern PaddedQuadratic g_mzRubyTimingWindowCurve;
 extern ObjectLink g_mzRubyDodgeColliderLoadLinks[];

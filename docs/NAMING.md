@@ -11,6 +11,10 @@ and `include/`: that is the symbol the compiler writes and the linker sees. The 
 name is kept with the matching build, which needs the original's address for every symbol
 (below).
 
+The functions the compiler calls by names of its own have readable names in the source too. Their
+declarations give them the compiler's name as their symbol: `FillMemory` is declared with
+`__asm__("memset")`. What the linker writes keeps the linker's names (`__CTOR_LIST__`).
+
 ## What has no readable name, and why
 
 Every global and every field has been read for a role, and none is named by its address or offset.
@@ -29,7 +33,7 @@ when its role turns up, and take its row out.
 | File | What it is |
 | --- | --- |
 | `matching/config/names/` | the tables: one row per named symbol, with its address name, its readable name, and the evidence for the name. A function's row is in the table of the source file that holds it (`matching/config/names/game/script/script_value.tsv` for `src/game/script/script_value.cpp`), a global's in `matching/config/names/data.tsv` |
-| `matching/include/names.h` | generated from the tables by `python3 matching/tools/names.py header`: one `#define` from each readable name to its address name, force-included by the matching build so that it compiles against the original's addresses |
+| `matching/include/names.h` | generated from the tables by `python3 matching/tools/names.py header`: one `#define` from each readable name to its address name. The tools that compare single functions (`matching/tools/check.py`) include it before the file they compile, so that its object names every symbol by the original's address. The two builds do not use it |
 | `matching/tools/names.py` | `header` writes `names.h`, moves each row to its table and sorts each table; `check` checks the rules, each row's table, and that `names.h` agrees with the tables; `apply` writes the readable names in declarations and definitions |
 
 No name is read from symbol files or another decompilation: every name here is one we gave.

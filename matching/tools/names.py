@@ -5,12 +5,11 @@
     python3 matching/tools/names.py check      # the tables and the header agree, and every row is well formed
     python3 matching/tools/names.py apply [--dry-run] [FILE ...]   # write the readable names in declarations and definitions
 
-Every function and global has an address name (func_XXXXXXXX, D_XXXXXXXX): the build reads the
-address out of it. A readable name sits on top as a macro in matching/include/names.h,
+Every function and global has an address name (func_XXXXXXXX, D_XXXXXXXX): the tools that check one
+function read the address out of it. A readable name sits on top as a macro in matching/include/names.h,
 generated from the tables in matching/config/names/ (symbol, name, evidence). Any code may write the
-readable name; the preprocessor
-turns it back, so the objects are byte for byte the same, and the tools find a symbol under either
-name (matching/tools/symbols.py).
+readable name; in those checks the preprocessor turns it back, and the tools find a symbol under either
+name (matching/tools/symbols.py). The builds link the readable names.
 
 A function's row is in the table of the source file that holds it (matching/layout/us/files.tsv):
 src/game/script/script_value.cpp's in matching/config/names/game/script/script_value.tsv. A function only PAL has (func_eu_XXXXXXXX) is
@@ -227,6 +226,10 @@ def _where(r):
     return "%s:%d" % (r.get("table", "matching/config/names"), r["line"])
 
 
+# What the linker writes into the executable, under the names it gives (-collect2).
+LINKER_NAMES = ("__CTOR_LIST__", "__DTOR_LIST__", "sn_frame_table", "sn_reg_frame", "sn_dereg_frame")
+
+
 def problems(rows, functions=None, idents=None, header=None, files=None, own=None, keys=None):
     """What is wrong with the tables, and with names.h against them: a list of messages."""
     functions = known_functions() if functions is None else functions
@@ -250,7 +253,7 @@ def problems(rows, functions=None, idents=None, header=None, files=None, own=Non
         elif sym.startswith("func_") and sym not in functions:
             errs.append("%s: %s is not in matching/layout/us/functions.tsv" % (where, sym))
         style = FUNC_NAME if sym.startswith("func_") else DATA_NAME
-        if not style.match(name):
+        if not style.match(name) and name not in LINKER_NAMES:
             errs.append("%s: %s does not follow docs/NAMING.md (%s)" % (
                 where, name, "PascalCase" if sym.startswith("func_") else "g_ then camelCase"))
         if HUNGARIAN.match(name):

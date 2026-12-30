@@ -1965,9 +1965,9 @@ D_0027B068	g_displayFieldCounts	16 words OutputFramePicture indexes with the out
 D_0027B0B0	g_ipuLibraryVersion	16-byte string "PsIIlibipu  2400" in the IPU library's data; no code reads it, it names the library's version
 D_0027B0C0	g_ipuQuantizerMatrices	five quadwords ResetIpu writes one after another to the IPU's FIFO register 0x10007010: the default intra matrix (four quadwords) and one row of the non-intra matrix sent four times
 D_0027B110	g_ipuColorTable	two quadwords ResetIpu writes to the IPU FIFO register after the matrices: the color table the reset loads
-D_0027B130	g_constructorList	the list of 0x12 constructors RunConstructorList walks (constructor_list.cpp)
-D_0027B184	g_destructorFunctions	a label inside g_constructorList at the destructor list's first function (constructor_list.cpp); g_tlbSetup's last word holds its address
-D_0027B198	g_frameInfoList	list of the six frame-information objects, ending in 0
+D_0027B130	__CTOR_LIST__	the list of the 0x12 constructors RunConstructorList walks, which the linker writes under this name (-collect2)
+D_0027B180	__DTOR_LIST__	the list of the global destructors behind it, which the linker writes under this name (-collect2); g_tlbPatchCalls' file reads its first function
+D_0027B198	sn_frame_table	list of the six frame-information objects, ending in 0, which the linker writes under this name (-collect2)
 D_0027B300	g_vectorPayloadRefCounts	the byte reference counts of the vector pool's slots, allocated zeroed by InitPayloadPools; AddRefVectorPayload and ReleaseVectorPayload index them by (address - pool base) / 16; the first of the five pools' count pointers (the matrix, quadratic, pair and triple ones follow)
 D_0027B304	g_matrixPayloadRefCounts	the second of the five pools' count pointers (after g_vectorPayloadRefCounts): the byte reference counts of the matrix pool's slots, allocated zeroed by InitPayloadPools
 D_0027B308	g_quadraticPayloadRefCounts	the third of the five pools' count pointers: the reference counts of the quadratic pool's slots, allocated by InitPayloadPools

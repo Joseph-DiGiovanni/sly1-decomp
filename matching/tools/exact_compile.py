@@ -10,8 +10,8 @@ toolchains hold assemblers that do the same, some do not: correct() tests the on
 through and changes the unit's text only where it differs, by matching/tools/short_loops.py for the
 first and matching/tools/volatile_slots.py for the second. So a function the game's source shares
 with retail has retail's words with either toolchain (matching/tools/address_check.py), and with
-retail's assemblers this compile is tools/compile.py's. The matching build's own compile
-(matching/tools/mcompile.py) corrects its units with correct() too.
+retail's assemblers this compile is tools/compile.py's. The matching build (matching/tools/rebuild.py)
+and the tools that check one function (matching/tools/mcompile.py) correct their units with correct() too.
 """
 
 import sys

@@ -182,7 +182,6 @@ void GetCharacterRotationAt(Character* self, Mat3* rot, Vec4* spin, f32 dt);
 void SetCharacterTurnRampScale(Character* self, f32 scale);
 void SetCharacterGravityScale(Character* self, f32 scale);
 
-extern s32 g_lastFootstepSoundId;
 extern f32 g_contactSideSigns[];
 extern ObjectLink g_characterLinks[];
 extern f32 g_characterBuoyancyFactor;

@@ -141,8 +141,8 @@ extern IopCallback g_iopCallbackTable0[IOP_BUFFER_MAX_COMMANDS];
 extern IopCallback g_iopCallbackTable1[IOP_BUFFER_MAX_COMMANDS];
 
 // The clients of the sound server's two remote services: the commands and the bank loads.
-RemoteCallClient g_iopCommandRpc;
-RemoteCallClient g_iopBankLoadRpc;
+static RemoteCallClient g_iopCommandRpc;
+static RemoteCallClient g_iopBankLoadRpc;
 
 s32* g_iopReplyBuffer = NULL;
 s32 g_iopReplyWordCount = 0;
@@ -162,6 +162,12 @@ s32 g_soundBankLoadBusy = 0;
 IopCallback g_soundBankLoadCallback = { NULL, 0 };
 IopCallbackFn g_iopReplyCallback = NULL;
 s64 g_iopReplyCallbackArg = 0;
+#ifdef VERSION_EU
+// Nothing uses these two words.
+s32 g_iopUnusedWords[2] = { 0 };
+// The debug messages are not printed (IOP_CHANNELS_DEBUG_PRINTS_OFF).
+s32 g_iopDebugPrintsOff = 0;
+#endif
 IopCommandReply g_iopCommandReply = { 0 };
 u8 g_iopCommandArgs[320] __attribute__((aligned(64))) = { 0 };
 IopCommandBuffer g_iopCommandBuffer0 = { 0 };
@@ -198,8 +204,6 @@ s32 g_soundBankLoadArgs[8] __attribute__((aligned(64))) = { 0 };
 #endif
 
 #ifdef VERSION_EU
-// The debug messages are not printed (IOP_CHANNELS_DEBUG_PRINTS_OFF).
-s32 g_iopDebugPrintsOff;
 // Prints a debug message. No else may follow a use.
 #define PRINT_IOP_DEBUG(args...) if (g_iopDebugPrintsOff == 0) PrintFormatted(args)
 #else

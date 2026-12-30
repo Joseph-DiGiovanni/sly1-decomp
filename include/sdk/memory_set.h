@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-void* FillMemory(void* dst, s32 value, u32 n);
+void* FillMemory(void* dst, s32 value, u32 n) __asm__("memset");
 #ifdef __cplusplus
 }
 #endif

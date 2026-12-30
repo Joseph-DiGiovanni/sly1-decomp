@@ -6,23 +6,22 @@
 #include "common.h"
 #include "sdk/syscall_patch_slot.h"
 #include "u128.h"
+#include "link_symbols.h"
 #include "sdk/global_constructors.h"
 
-extern void* g_constructorList[];
-
-// Calls the program's global constructors, from the last to the first. g_constructorList[0] is their
-// count, which tools/constructors.py writes. A count of -1, which it never writes, would mean a list that
-// only ends with a null entry.
+// Calls the program's global constructors, from the last to the first. __CTOR_LIST__[0] is their
+// count, which the linker writes. A count of -1, which it never writes, would mean a list that only ends
+// with a null entry.
 extern "C" void RunConstructorList(void)
 {
-    s32 count = (s32)g_constructorList[0];
+    s32 count = (s32)__CTOR_LIST__[0];
     if (count == -1) {
         count = 0;
-        while (g_constructorList[count + 1] != NULL)
+        while (__CTOR_LIST__[count + 1] != NULL)
             count++;
     }
     while (count != 0) {
-        ((void (*)(void))g_constructorList[count])();
+        ((void (*)(void))__CTOR_LIST__[count])();
         count--;
     }
 }

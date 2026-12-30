@@ -23,3 +23,6 @@ ASM_FUNC(func_00100008);
 ASM_FUNC(func_001000B8);
 
 ASM_FUNC(func_001000C0);
+
+// The argument block EnterProgram hands the system: the count and the words of the arguments.
+__asm__(".section .bss\n\t.align 3\n\t.globl g_programArguments\ng_programArguments:\n\t.space 328\n\t.previous");

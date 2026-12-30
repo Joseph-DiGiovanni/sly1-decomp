@@ -32,7 +32,7 @@
 #include "math/scalar_math.h"
 #include "audio/sound_effect_id.h"
 
-s32 g_lastFootstepSoundId;
+static s32 g_lastFootstepSoundId;
 
 // The time of a foot probe that has hit nothing: later than any hit.
 #define FOOT_PROBE_NO_HIT F32_MAX

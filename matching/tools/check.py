@@ -26,7 +26,7 @@ built as its own unit.
 A function that uses a .rodata literal of its own (a float or a string written in C) is EXACT here
 and marked `rodata`: the literal, for as many bytes as the instruction reaches (a string, up to its
 NUL), is compared with retail's; the build links it in its file's .rodata, where retail's is
-(matching/tools/c_layout.py). A constant can also be read through an extern (extern f32 D_00219718[]): the
+(matching/tools/rebuild.py). A constant can also be read through an extern (extern f32 D_00219718[]): the
 object then has no .rodata, and the relocation reaches retail's address by name.
 """
 
@@ -42,7 +42,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "tools")]
 import paths  # noqa: E402
 import asm_func  # noqa: E402
-import build  # noqa: E402
+import binutils  # noqa: E402
 import mcompile as cc  # noqa: E402
 import elf  # noqa: E402
 import layout_tables  # noqa: E402
@@ -390,6 +390,25 @@ def jump_table(obj, index, start, resolver):
     return out
 
 
+def pointer_table(obj, index, start, resolver):
+    """A table of functions in .rodata at `start` (a local array's initializer), as retail would hold it, or
+    None where there is none or the resolver does not know one of them."""
+    words = {off: sym for off, kind, sym in obj.relocations(obj.sections[index]["name"]) if kind == elf.R_MIPS_32}
+    section, out, at = obj.contents(obj.sections[index]), b"", start
+    while at in words:
+        sym, addend = words[at], int.from_bytes(section[at:at + 4], "little")
+        if sym["type"] == elf.STT_SECTION:
+            addr = text_address(obj, sym["shndx"], addend, resolver)
+        else:
+            addr = resolver.address(sym["name"])
+            addr = None if addr is None else addr + addend
+        if addr is None:
+            return None
+        out += addr.to_bytes(4, "little")
+        at += 4
+    return out or None
+
+
 def s16(x):
     return x - 0x10000 if x & 0x8000 else x
 
@@ -431,7 +450,7 @@ def check_function(obj, name, key, resolver, image):
                 base = resolver.address(secname.split(".", 2)[2])
                 return None if base is None else base + addend_bits
             if secname == ".bss":
-                # A file's static variables, each named D_XXXXXXXX at its offset (matching/tools/c_layout.py).
+                # A file's static variables, each named D_XXXXXXXX at its offset.
                 named = [s for s in obj.symbols if s["shndx"] == rsym["shndx"] and s["name"]]
                 base = resolver.address(named[0]["name"]) if named else None
                 return None if base is None else base - named[0]["value"] + addend_bits
@@ -447,7 +466,7 @@ def check_function(obj, name, key, resolver, image):
         return None, 0
 
     # Every relocation is resolved first, so that a difference shows real addresses. In the table's
-    # order, as the GNU linker reads it (the assembler puts each %hi just before its %lo, so not the
+    # order, as a linker reads it (the assembler puts each %hi just before its %lo, so not the
     # offsets'), a HI16 waits for the next LO16 of its symbol, and every HI16 pending takes that
     # LO16's address.
     pending, last_hi, failure = {}, {}, None
@@ -504,7 +523,7 @@ def check_function(obj, name, key, resolver, image):
                 start = addend + rsym["value"]
                 width = literal_width(insn, section, start)
                 lit = section[start:start + width]
-                table = jump_table(obj, rsym["shndx"], start, resolver)
+                table = jump_table(obj, rsym["shndx"], start, resolver) or pointer_table(obj, rsym["shndx"], start, resolver)
                 if table is not None:
                     lit, width = table, len(table)
                 try:
@@ -551,7 +570,7 @@ def disassemble(data, addr):
     with tempfile.NamedTemporaryFile(suffix=".bin") as f:
         f.write(data)
         f.flush()
-        out = subprocess.run([build.tool("objdump"), "-D", "-z", "-b", "binary", "-m", "mips:5900", "-EL",
+        out = subprocess.run([binutils.tool("objdump"), "-D", "-z", "-b", "binary", "-m", "mips:5900", "-EL",
                               "--adjust-vma=0x%X" % addr, f.name], capture_output=True, text=True).stdout
     lines = []
     for line in out.splitlines():

@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-void HandleAbstractCall(void);
+void HandleAbstractCall(void) __asm__("__pure_virtual");
 #ifdef __cplusplus
 }
 #endif

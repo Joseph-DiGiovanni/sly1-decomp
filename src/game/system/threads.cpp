@@ -11,7 +11,7 @@
 #include "link_symbols.h"
 
 #define RENDER_THREAD_STACK_SIZE 0x20000
-u8 g_renderThreadStack[RENDER_THREAD_STACK_SIZE] __attribute__((aligned(16)));
+static u8 g_renderThreadStack[RENDER_THREAD_STACK_SIZE] __attribute__((aligned(16)));
 
 ThreadIds g_threadIds = { 0, 0, 0, 0 };
 

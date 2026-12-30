@@ -59,7 +59,7 @@
 #include "math/scalar_math.h"
 
 // The entry AppendMzRubyTimelineEntry returns once a timeline is full, so that its callers have one to fill in.
-MzRubyTimelineEntry g_mzRubyDroppedTimelineEntry;
+static MzRubyTimelineEntry g_mzRubyDroppedTimelineEntry;
 
 // The width in beats of the window in which a press answers a note: with no assist, then with full; and
 // the share of the way between them by the level's assist, a quadratic.

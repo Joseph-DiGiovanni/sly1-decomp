@@ -1973,9 +1973,9 @@
 #define g_ipuLibraryVersion                         D_0027B0B0
 #define g_ipuQuantizerMatrices                      D_0027B0C0
 #define g_ipuColorTable                             D_0027B110
-#define g_constructorList                           D_0027B130
-#define g_destructorFunctions                       D_0027B184
-#define g_frameInfoList                             D_0027B198
+#define __CTOR_LIST__                               D_0027B130
+#define __DTOR_LIST__                               D_0027B180
+#define sn_frame_table                              D_0027B198
 #define g_vectorPayloadRefCounts                    D_0027B300
 #define g_matrixPayloadRefCounts                    D_0027B304
 #define g_quadraticPayloadRefCounts                 D_0027B308
@@ -6791,8 +6791,8 @@
 #define SyncIpu                                     func_00211AD8
 #define StartIpuInputForReset                       func_00211B40
 #define ResetIpu                                    func_00211BA8
-#define RegisterProgramFrameInfo                    func_00211DE0
-#define ReleaseProgramFrameInfo                     func_00211DF8
+#define sn_reg_frame                                func_00211DE0
+#define sn_dereg_frame                              func_00211DF8
 #define SendIopRingBlock                            func_eu_0011E5F8
 #define GetIopRingChannelPosition                   func_eu_0011E628
 #define SetTextLayoutLines                          func_eu_001374D0

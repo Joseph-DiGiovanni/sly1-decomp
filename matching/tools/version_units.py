@@ -16,9 +16,9 @@ A whole object only one version links (a library the other does not) is a source
 
     src/<version>/only/<path>.c (or .cpp)
 
-built as its own unit (only_text). Both builds read this module: the build of the game composes
-each unit of a version from it (matching/tools/build.py --version), and the matching build checks each
-definition against that version's retail executable.
+built as its own unit (only_text). The tools that check a version's definitions against its retail
+executable compile these units. The builds define the macro on the command line instead (the Makefile,
+matching/tools/rebuild.py).
 """
 
 import re

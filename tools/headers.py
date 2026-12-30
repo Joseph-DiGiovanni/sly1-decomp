@@ -82,7 +82,7 @@ def items(path, key=None):
             i += 1
             continue
         # A parenthesis in a trailing comment (a global's note) is not a parameter list.
-        text = strip_comments(line)
+        text = SYMBOL_NAME.sub("", strip_comments(line))
         if "(" not in text:
             i += 1
             continue
@@ -92,7 +92,7 @@ def items(path, key=None):
         end = close_of(text, open_at)
         while end < 0 and j + 1 < len(lines) and j - i < MAX_SIGNATURE_LINES:
             j += 1
-            text += " " + strip_comments(lines[j]).strip()
+            text += " " + SYMBOL_NAME.sub("", strip_comments(lines[j])).strip()
             end = close_of(text, open_at)
         if end < 0:
             i += 1      # not a signature: an expression that goes on, or a parenthesis in a string
@@ -123,6 +123,8 @@ def items(path, key=None):
     return out
 
 
+# The symbol a declaration gives its function: `u64 AddDoubles(u64 a, u64 b) __asm__("dpadd");`.
+SYMBOL_NAME = re.compile(r'\s*__asm__\s*\("\w*"\)')
 ATTRIBUTE = re.compile(r"__attribute__\s*\(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\)")
 
 
@@ -217,7 +219,7 @@ def data_items(path, key=None):
         raw = head[:cut] if has_init else head
         # its alignment stays: a declaration after the definition without it would lower a common's
         # alignment to the type's own (GCC 2.95), and the readers learn it
-        aligned = [a for a in ATTRIBUTE.findall(raw) if re.search(r"\baligned\b", a)]
+        aligned = [a for a in ATTRIBUTE.findall(raw) if re.search(r"\baligned\b", a) and "section" not in a]
         head = ATTRIBUTE.sub("", raw).strip()
         if "{" in head or re.search(r"\bstatic\b", head):
             continue
@@ -273,13 +275,13 @@ def headers():
 
 
 ONLY_PAL = ROOT / "src" / "eu" / "only"
-# Functions the compiler provides itself.
-BUILTINS = {"abs", "fabsf", "strcpy"}
+# Functions the compiler provides itself, and the lists the linker writes.
+BUILTINS = {"abs", "fabsf", "strcpy", "__CTOR_LIST__", "__DTOR_LIST__"}
 
 
 def defined_elsewhere():
     """The names the headers may declare that no file of sources() defines: every word of the assembly and VU
-    files (their macros define symbols too), of the linker scripts and of the library only PAL links, and
+    files (their macros define symbols too), of the linker script and of the library only PAL links, and
     the compiler's builtins."""
     out = set(BUILTINS)
     for path in [p for glob in ("*.s", "*.vsm") for p in (ROOT / "src").rglob(glob)] + list((ROOT / "link").glob("*.ld")) + list(ONLY_PAL.rglob("*.c")):
@@ -299,7 +301,7 @@ def declarations(path, key=None):
            if kind == "decl" and name not in KEYWORDS]
     seen = {name for name, _, _ in out}
     for st in file_scope_statements(code_only(text)):
-        st = ATTRIBUTE.sub("", st).strip()
+        st = SYMBOL_NAME.sub("", ATTRIBUTE.sub("", st)).strip()
         st = re.sub(r"\s+;$", ";", st)
         m = DECLARED_POINTER.match(st) or DECLARED_DATA.match(st)
         if m:

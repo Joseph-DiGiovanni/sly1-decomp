@@ -281,7 +281,6 @@ void GetEpisodeBlueprintsReward(s32* out);
 s32 GetMaxLuckyCharms(void);
 void LoseLife(void);
 
-extern GameProgress g_saveDataBlock;
 extern GameProgress* g_saveData;
 extern EpisodeProgress* g_currentEpisode;
 extern LevelProgress* g_currentLevel;

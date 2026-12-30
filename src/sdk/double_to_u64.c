@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The runtime's conversion of a double to an unsigned 64-bit integer. */
 #include "common.h"
+#include "sdk/double_to_u64.h"
 
 #define TWO_TO_32 4294967296.0
 

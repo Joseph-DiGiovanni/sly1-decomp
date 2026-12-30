@@ -4,3 +4,7 @@ D_002800E0	002800E0	1856	kernel-patch	US's D_00276980, the same bytes	8
 D_00280820	00280820	40	kernel-patch	US's D_002770C0, the same bytes	8
 D_00280950	00280950	1960	kernel-patch	US's D_002771F0, the same bytes	8
 D_00281120	00281120	880	kernel-patch	US's D_002779C0, the same bytes	8
+D_002848F0	002848F0	84	linker	__CTOR_LIST__, the list of the global constructors, and the count of __DTOR_LIST__, which the linker writes (-collect2)	-
+D_00284944	00284944	20	linker	the functions of __DTOR_LIST__, the list of the global destructors, which the linker writes (-collect2)	-
+D_00284958	00284958	28	linker	sn_frame_table, the list of the frame tables, which the linker writes (-collect2)	-
+D_00635CC0	00635CC0	24	linker	the record sn_reg_frame hands the runtime, which the linker reserves (-collect2)	-

@@ -1,91 +1,126 @@
-# The layout build
+# The matching link
 
-`python3 matching/tools/build.py [--version eu]` links the game's source at retail's addresses,
-with the disassembly's runs where no C covers retail, into `matching/build/layout/<version>/`.
-It is the matching build's view of the same source the top-level `make` builds
-(docs/BUILDING.md), and it reads the tables below. This page keeps what the top-level docs said
-about it before the top level became an ordinary project.
+`python3 matching/tools/verify.py [--version eu]` rebuilds a version's executable and compares it with
+retail's. The rebuild (matching/tools/rebuild.py) links it as the game was linked: the same linker as
+`make` (docs/BUILDING.md), the same script (`link/sly1.ld`), the same order of files. No address of
+retail's takes part. Where a function or a global ends up follows from the files and their order, so a
+`MATCH` shows that these are right too.
 
-## Retail's assembly functions
+## The link
 
-Retail has functions its developers wrote in assembly (`matching/layout/us/original_asm.tsv`,
-kind `handwritten`). The matching build marks each in its file of `src/` with `ASM_FUNC`, which
-expands to nothing (`matching/include/asm_func.h`); the markers live in
-`matching/config/markers.tsv` and `matching/tools/markers.py restore` puts them back. A file of
-`src/asm/` defines each such function instead, and `matching/config/asm_files.tsv` has one row per
-file of `src/asm/`, naming the file of `src/` whose `ASM_FUNC` functions it defines
-(`src/asm/memory_copy.c` for `src/sdk/memory_copy.cpp`, a file that holds only markers and lives in `matching/src/`), in link order. The layout build fails if
-a C, C++ or `.s` file of `src/asm/` has no row, if a row names a file that does not exist, if an
-assembly function is left undefined (including one named by address inside another, such as the
-constructor walk inside ResumeFromSavedContext), or if two files define the same one.
+SN Systems' linker, `ps2ld`, comes with the compiler (`tools/link.py` runs it). It is called with two
+options:
 
-The 151 leftovers of stripped functions (`LINKER_REMNANT`, kind `remnant`) are left out: nothing
-reaches them.
+- `-strip-unused` leaves out every function nothing uses.
+- `-collect2` writes the lists of the global constructors and destructors and the list of the C++ frame
+  tables at the end of `.data`, and two functions at the end of the code that hand the frame tables to
+  the runtime (`sn_reg_frame`, `sn_dereg_frame`).
 
-## Layout
+`link/sly1.ld` puts the sections one after another from 0x100000: `.text`, `.vutext`, `.rodata`,
+`.data`, `.gcc_except_table`, `.sbss`, `.bss`. Within each, the objects come in the order the linker is
+given them, each at its own alignment. The small common symbols (8 bytes or less) go into `.sbss`; the
+others follow every file's `.bss`.
 
-The files are linked in retail's order, from the tables of `matching/layout/us/`, and no address
-is pinned but the program's start: each section follows the one before it at its object's own
-alignment, and the sections of `src/asm/` go after the last code. A data label that no C global
-covers is defined as zeros of its size. One that holds anything else has to be data that a file of
-`src/asm/` defines (a patch for the kernel, matching/docs/ASM_CLASSIFICATION.md), which goes after
-the last `.data`, or data nothing in the build names, which is left out; else the build fails. A
-shared file that one of `src/asm/` stands in for (`whole` in `matching/config/asm_files.tsv`:
-src/sdk/launch_patch.cpp) has no place. Each label of zeros keeps the alignment of its retail address
-(up to the section's 128 bytes) wherever the build moves it: a run of these labels starts on its
-address's alignment, and a new run starts at each label aligned further than that.
+The order of the objects is the order of `link/us.txt`, or of `link/eu.txt` for PAL: one path per line, the
+C and C++ files, the files of `src/asm/` and, last, `src/vu/section.vsm`. The rebuild puts retail's own code
+in the place of two kinds of line:
 
-The ELF header is written from the ELF and MIPS ABI specifications (`ELF_HEADER` in
-matching/tools/build.py), with no section header table. The code checksums are
-`matching/layout/us/checksums.tsv`. The six names the EE gives the VU section's parts and the 32
-VU1 entries it passes to MSCAL take the values of the VU source's labels, through
-`matching/config/names/`: the build fails if the C refers to one the source does not export.
-`--vu-source FILE` builds with another section source in place of `src/vu/section.vsm`, to compare
-two sets of microprograms in an emulator.
+- A file of `src/asm/` gives way to the file whose original assembly it replaces
+  (`matching/config/asm_files.tsv`). Where the list names that file too (`src/sdk/tlb.cpp` beside
+  `src/asm/tlb.s`), the line of `src/asm/` falls out, as the file holds its assembly at its markers. Where
+  it does not, the file takes that line: one that is only assembly is in `matching/src/`, at its `src/`
+  path (`src/asm/memory_copy.c` stands for `src/sdk/memory_copy.cpp`), and `src/asm/launch_patch.cpp` stands
+  for `src/sdk/launch_patch.cpp`.
+- `src/vu/section.vsm` gives way to `vutext.o`, the VU microprograms of your disc, under the names the
+  source gives their parts.
 
-The tables of `matching/layout/us/` and `matching/layout/eu/` hold retail's layout, never its
-bytes: the functions (`functions.tsv`), the source files and where their sections start
-(`files.tsv`), the regions of the executable (`layout.tsv`), the runtime routines and vtables the
-compiler names (`libcalls.tsv`), retail's names for compiler-made functions and function-local
-statics (`generated.tsv`, `statics.tsv`), the original assembly and linker leftovers
-(`original_asm.tsv`), splat's linker script as the skeleton (`script.ld`), the names given to
-addresses outside every label (`symbols.tsv`), every data label with its address, alignment and
-(where it holds only zeros) its size (`labels.tsv`), the code checksums (`checksums.tsv`) and
-where the program entry clears memory and puts the main thread's stack (`program.tsv`). Most are
-generated from retail's executable; the rest, such as US's code checksums and `generated.tsv`,
-`statics.tsv` and `files.tsv`, are written by hand.
+After the link, `tools/checksums.py` computes the four words that bring the game's checks of its own
+code to zero. For unchanged source they come out as retail's.
 
-## The PAL version
+The list of what was linked is `matching/build/<version>/objects.txt`. Beside the executable are the
+linker's own output (`.elf`) and its map (`.map`).
 
-`python3 matching/tools/build.py --version eu` builds PAL in its layout (`VersionFlow` in
-matching/tools/c_layout.py):
+## The order of the files
 
-- **Its units.** Each file of `src/` PAL links is compiled as PAL's unit for it
-  (matching/tools/version_units.py): the file with `VERSION_EU` defined. A function PAL does not
-  have (no row of `matching/layout/eu/map.tsv` pairs it) is left out under `#ifndef VERSION_EU`
-  in its file, which keeps its declaration where PAL's code still calls the function that
-  replaces it by that name (`matching/tools/version_check.py --check` fails where a file does
-  not).
-- **Its names.** The matching build names every function and global by its US address. As each
-  object is built, its names are changed to PAL's: every address name to the PAL address
-  `matching/layout/eu/names.tsv` gives it, a name only PAL has (`func_eu_X`, `D_eu_X`) to
-  `func_X` or `D_X`, and the section `-fdata-sections` gives a global with it. A global that no
-  pairing places (data no PAL code reads) goes where its file's section starts in PAL, plus its
-  offset there. Any other name with no PAL address fails the build.
-- **Its layout.** `matching/layout/eu/` holds what `matching/layout/us/` holds, at PAL's
-  addresses: PAL's functions and their pairing with US's (`functions.tsv`, `map.tsv`), each
-  source file's range and sections (`files.tsv`), the runtime routines, the names of
-  compiler-made functions and the code checksums (`libcalls.tsv`, `generated.tsv`,
-  `checksums.tsv`), the names (`names.tsv`), and splat's script, symbols and labels of PAL's
-  executable. US's `statics.tsv` and `original_asm.tsv` apply. Where a C global starts or ends
-  inside one of splat's labels, the build cuts the label there.
+File names say nothing of the order: only the two lists give it. So a change to them, or to the files
+themselves, can break the match:
+
+- a renamed file keeps its line, under the new name;
+- a new file gets a line where retail has its code, and so does each half of one cut in two;
+- two files can be joined only when nothing stands between them.
+
+At a wrong line, a file moves everything after it, and `verify.py` prints `DIFFER`, with the first address
+that differs. Which edges between files retail proves, and which are a choice, is in
+[FILE_EDGES.md](FILE_EDGES.md).
+
+## What the source does not show
+
+The rebuild adds to `make`'s link only what the source has no place for:
+
+- **The original assembly.** Each function that is not C is at its place in its file
+  (`matching/config/markers.tsv`, matching/tools/markers.py), with its words from your disc's
+  disassembly. A call in it names the function it calls; its other words are as the disc has them.
+  `src/asm/`, the game's own version of these functions, is not linked here.
+- **The remnants.** The linker takes a function out in steps of 8 bytes, so one of an odd number of
+  words leaves its last word. The rebuild writes each such word as the end of a function nothing uses,
+  and the linker strips that function again (matching/docs/ASM_CLASSIFICATION.md, "remnant").
+- **The storage of stripped functions** (`matching/config/stripped.tsv`): `.bss` a file held for functions
+  that are gone, a hole after the file's own. Retail shows the hole; that such functions held it is
+  [inference].
+- **A few alignments** (`matching/config/<version>/link_align.tsv`): library files whose code retail
+  starts further on than their objects ask, each with its evidence.
+
+## Checking it
+
+`verify.py` compares the entry, the program header and the whole loaded segment. On a match it also
+checks that every file lies where `matching/layout/<version>/files.tsv` says, and writes
+`matching/config/<version>/c_data.tsv` and `padding.tsv`, which count the matched data. It takes the
+places from the linker's map.
+
+The map has no relocations and names no file for a local symbol. matching/tools/linked.py puts the map
+and the objects together: where each part of an object went, which functions the linker left out, and
+every relocation at its place in the executable. `matching/tools/address_check.py` reads the game's
+build (`make`) that way.
+
+## PAL
+
+`--version eu` builds PAL the same way, from the same files:
+
+- Each file is compiled as PAL's unit, with `VERSION_EU` defined (matching/docs/VERSIONS.md). The files
+  only PAL links (`src/eu/only/`) are among its sources.
+- A marker names a function by its US address, or by PAL's own (`func_eu_X`). The rebuild finds PAL's
+  function through `matching/layout/eu/map.tsv` and takes its words from PAL's disassembly. A marker of a
+  function PAL does not have is left out.
+- The order of the files is `link/eu.txt`'s.
+
+## The tables of matching/layout/
+
+`matching/layout/us/` and `matching/layout/eu/` say where retail has everything. They never hold its
+bytes, and no build reads them to place anything: the tools compare with them.
+
+| Table | Contents |
+| --- | --- |
+| `functions.tsv` | every function, with its address and size |
+| `files.tsv` | each source file's code range and the start of its data sections |
+| `layout.tsv` | the regions of the executable |
+| `libcalls.tsv` | the runtime's routines and vtables the compiler names |
+| `generated.tsv`, `statics.tsv` | retail's names for what the compiler makes and for function-local statics |
+| `original_asm.tsv` | the original assembly, the remnants and what the linker writes |
+| `symbols.tsv`, `labels.tsv` | the names of addresses outside every label; every data label with its address, its alignment and, where it holds only zeros, its size |
+| `checksums.tsv`, `program.tsv` | the code checks; where the entry clears memory and puts the main thread's stack |
+| `map.tsv`, `names.tsv` (PAL only) | how PAL's functions pair with US's; PAL's address of every name the source uses |
+
+Each version's `layout.tsv` and US's `files.tsv`, `generated.tsv`, `statics.tsv`, `libcalls.tsv` and
+`checksums.tsv` are written by hand, the others by a tool (matching/AGENTS.md, "Where things live").
+`statics.tsv` and `original_asm.tsv` are US's alone and serve both versions; the assembly only PAL has is in
+`matching/config/eu/original_asm.tsv`.
 
 ## The assembler's corrections
 
-The matching compile (matching/tools/mcompile.py, through `correct` of
-matching/tools/exact_compile.py) corrects for two differences there may be between the toolchain's
-assemblers and the ones that built retail. Each correction depends on the assembler a file goes
-through, which a probe tests, and with assemblers that work as retail's did neither is made:
+The matching build corrects for two differences there may be between the toolchain's assemblers and the
+ones that built retail (`correct` in matching/tools/exact_compile.py). Each correction depends on the
+assembler a file goes through, which a probe tests. With assemblers that work as retail's did, neither
+is made:
 
 - **matching/tools/short_loops.py**, on every compiled file whose assembler miscounts. The SDK's
   as.exe miscounts a loop's length where its internal list of code fragments

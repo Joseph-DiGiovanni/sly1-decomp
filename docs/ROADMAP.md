@@ -7,17 +7,19 @@ executable: no code, names, maps or splits are taken from other projects or from
 ## Done
 
 - **The game builds from the repository.** `make` builds the NTSC-U executable and
-  `make VERSION=eu` the PAL one, from the source and your compiler alone, with no disc
+  `make VERSION=eu` the PAL one, from the source, your compiler and its linker, with no disc
   ([BUILDING.md](BUILDING.md)). Both boot and play in PCSX2 with their discs.
 - **Every function is source.** Every function of both versions is C or C++ in `src/`, but the
   ones retail wrote in assembly, which `src/asm/` replaces, and the linker's leftovers of
   stripped functions, which the build leaves out. PAL's own functions and data are written in the
   shared files under `VERSION_EU`.
 - **The VU microprograms are our own** (`src/vu/`, [VU_MICROCODE.md](VU_MICROCODE.md)).
-- **Source files.** The code and data are split into 288 source files named by role, linked in
+- **Source files.** The code and data are split into 287 source files named by role, linked in
   the order `link/us.txt` and `link/eu.txt` list.
+- **The original's linker.** Both builds link with SN Systems' `ps2ld`, and the matching build's
+  executable is retail's with no address of retail's in the link.
 - **Declarations** agree with their functions' definitions in parameters and return type, so
-  the source links with a normal linker.
+  the source links.
 - **Names.** Every function and global the source defines goes by a readable name, its real
   symbol ([NAMING.md](NAMING.md)). Every global and field the source uses has been read for a role, the
   libraries' per-function views of an object are one type per object, and class-id and size

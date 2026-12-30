@@ -1,6 +1,6 @@
-# The globals retail leaves to the linker as common symbols, after every file's .bss, which src/
-# defines in the file that uses them: matching/tools/mcompile.py drops those definitions, so each
-# unit refers to retail's common symbol instead.
+# Uninitialized globals that the tools which check one function or one file take as references:
+# matching/tools/mcompile.py drops their definitions, so that a file's object holds only the data the
+# disassembly shows as the file's. No build reads this list.
 g_vectorPayloadRefCounts
 g_matrixPayloadRefCounts
 g_quadraticPayloadRefCounts

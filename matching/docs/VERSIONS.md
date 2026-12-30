@@ -86,12 +86,9 @@ the difference:
    giving no result, where the definition gives one.
 5. **One version only.** A function or global only PAL has (`func_eu_X`, `D_eu_X`) is written
    under `#ifdef VERSION_EU` where PAL has it among the file's code, one only US has under
-   `#ifndef VERSION_EU`. Where PAL's code still calls a function it lacks by its US name (the
-   function that takes its place, `matching/layout/eu/names.tsv`), the declaration stays outside the
-   conditional. That works only from a file that does not define the replacement (other files'
-   code, the method tables): in the defining file, PAL's code calls the replacement by its PAL
-   name, since the build would rename both names to the same symbol (SetLetterboxElementMode
-   and InitTitlePromptElement in screen_element.cpp).
+   `#ifndef VERSION_EU`. PAL's code calls the function that takes the place of one it lacks by that
+   function's own name, as the linker finds no other (`SET_SCREEN_ELEMENT_TEXT` in
+   class_descriptors.cpp).
 6. **Another order.** Where PAL orders a run of functions differently, the run is written in each
    version's order: `#ifdef VERSION_EU`, PAL's run, `#else`, US's, `#endif`. GCC writes a
    function's literals as it compiles it, so PAL's `.rodata` follows its code only then. One run
@@ -106,22 +103,19 @@ in the view of the version it works on, the US build's tools in US's, PAL's unit
 PAL's. The US build and `matching/tools/todo.py` see US's view only. The game's build of PAL
 (`make VERSION=eu`, docs/BUILDING.md) builds every file PAL links as PAL's unit, whether or not
 its text names `VERSION_EU` (a type or a constant of a header may differ); so do the matching
-build, which also links them in PAL's layout, the data check, `modern_check.py` and
-`params.py --version eu`.
+build, the data check and `modern_check.py`.
 
 PAL's unit of a file is that file and nothing else: no tool reorders, adds or leaves out a
 definition. Nothing of PAL's is kept in a file of its own but a whole object only PAL links
 ("Files only one version links" below).
 
 The matching build of PAL (`matching/tools/verify.py --version eu`) links those units too, with
-the whole files only PAL links, in PAL's retail layout with what is left of PAL's disassembly,
-and prints `MATCH` with the number of functions from C (matching/tools/rebuild.py,
-`VersionDisassembly`). Each unit is compiled with its markers put back from
+the whole files only PAL links, in the order of `link/eu.txt` (matching/docs/LAYOUT.md), and prints
+`MATCH` with the number of functions from C. Each unit is compiled with its markers put back from
 `matching/config/markers.tsv` and `SLY1_MATCHING=eu`: its assembly markers include PAL's own
-functions, which matching/tools/asm_func.py writes to `matching/build/eu/asm_func/` from PAL's
-listing under the marker's name, with every function and global the listing names written by its
-US name (or as `func_eu_XXXXXXXX`, `D_eu_XXXXXXXX` where US has none), so that the object is
-renamed to PAL's addresses like the rest of the unit. A marker whose function PAL does not have
+functions, which matching/tools/rebuild.py writes to `matching/build/eu/asm/` from PAL's
+listing under the name the source gives each, a call in them by the name of the function it calls.
+A marker whose function PAL does not have
 (no row of `matching/layout/eu/map.tsv` pairs it) is left out. A linker's leftover only PAL has
 (`matching/config/eu/original_asm.tsv`) is a marker row placed in the shared file where PAL has
 it, inside `#ifdef VERSION_EU` (`LINKER_REMNANT(func_eu_00138840);` after PAL's own
@@ -220,10 +214,8 @@ function whose data PAL lacks too) is left out of PAL's unit with `#ifndef VERSI
 shared file, with a comment saying what PAL has instead: `SetTitlePromptElementMode` and three
 other screen element functions, the level names, the pause menu's label tables,
 `g_hideoutEnteredEpisodeLine`. Every function PAL lacks (no row of `matching/layout/eu/map.tsv` pairs it)
-is written so (rule 5 above), its declaration kept outside where PAL's code still calls by its US
-name the function that takes its place (ReadTextCharAnyWidth for ReadTextChar, which
-`matching/layout/eu/names.tsv` gives the US name's PAL address); `matching/tools/version_check.py --check`
-fails on one that PAL's view of a file it links still defines.
+is written so (rule 5 above); `matching/tools/version_check.py --check` fails on one that PAL's view of a
+file it links still defines.
 
 Every row of `matching/config/eu/c_data_status.tsv` with bytes in PAL matches (321, the two
 sections of the library only PAL links among them: its `.rodata`, 76 bytes at 0x251270, and its
@@ -254,9 +246,9 @@ Where a global is in PAL comes from the translation of its US address (`matching
   addresses inside the datum do not suffer from.
 
 A pointer into another global the check has placed is resolved through its placement. A whole
-file's section (`matching/layout/us/files.tsv`) could also hold labels the file includes from the
-disassembly (`INCLUDE_DATA`, `INCLUDE_RODATA`, matching/include/asm_func.h); they would be compared as
-US's bytes against PAL's, like the C's own bytes. No file includes any today.
+file's section (`matching/layout/us/files.tsv`) can also hold labels the file includes from the
+disassembly (`INCLUDE_DATA`, `INCLUDE_RODATA`, matching/include/asm_func.h): the patches for the
+kernel. They are not the C's, and the file's row starts after them.
 
 Code and data only PAL has are named `func_eu_XXXXXXXX` and `D_eu_XXXXXXXX`, and reach that PAL
 address alone (`matching/tools/check.py`); a `D_eu_` global with a role has a readable name in

@@ -24,7 +24,6 @@ void SendPacketToBothBuffers(void* chain);
 void ClearBothFrameBuffers(void);
 void FadeScreenToBlack(f32 seconds);
 
-extern u8 g_blackClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16)));
 extern u8 g_frameClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16)));
 extern u8 g_depthClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16)));
 extern s32 g_evenFieldCountdownStart;

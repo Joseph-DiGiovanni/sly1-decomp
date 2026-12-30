@@ -61,7 +61,7 @@ jobs:
   makefile-macos:
     # macOS ships GNU Make 3.81, which parses some constructs differently from
     # the 4.x on Ubuntu. A dry run reads the whole Makefile and both link lists
-    # without needing the compiler.
+    # without needing the compiler or the linker.
     runs-on: macos-latest
     steps:
       - name: Fetch the repository

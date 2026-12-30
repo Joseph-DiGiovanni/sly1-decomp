@@ -1,8 +1,9 @@
 # Original assembly
 
-Some retail code was not made from C, and some words are what the linker left of a function it
-stripped. Compiling C to match those bytes would misrepresent where they come from, and the
-build already keeps them from the disassembly. `matching/layout/us/original_asm.tsv` lists them, and
+Some retail code was not made from C, some words are what the linker left of a function it
+stripped, and two functions the linker wrote itself. Compiling C to match those bytes would
+misrepresent where they come from. The matching build takes the assembly from the disassembly, and its
+linker makes the rest as retail's did. `matching/layout/us/original_asm.tsv` lists them, and
 `matching/tools/progress.py` counts them as finished, apart from the exact C matches.
 
 The rules below are ours, from the evidence in this game's bytes.
@@ -10,10 +11,10 @@ The rules below are ours, from the evidence in this game's bytes.
 ## What is counted
 
 The progress report's `matched_functions` and `matched_code` include the listed functions of
-kinds `handwritten` and `remnant`; the kind `inline` is C still to match (below).
+kinds `handwritten`, `remnant` and `linker`; the kind `inline` is C still to match (below).
 The progress table of matching/README.md and `matching/tools/progress.py` show the two apart:
 
-    4,807 of 4,807 functions, 100.00% of code (4,547 exact C, 260 original assembly; 0 C with inline assembly to match)
+    4,807 of 4,807 functions, 100.00% of code (4,545 exact C, 262 original assembly; 0 C with inline assembly to match)
 
 A function is exact C when `src/` defines it and the build links it and still prints `MATCH`
 (`matching/tools/version_check.py` for PAL). A function cannot be both: `matching/tools/progress.py` stops if
@@ -31,8 +32,12 @@ cannot emit VU micro instructions. Its bytes still come from the disassembly. De
 maintainer on 2026-11-11; `matching/tests/test_matching_tools.py` checks that each row is a whole
 data unit, or a whole label of one, with no C global inside it.
 
-The other rows are machine code for the kernel, which this program holds as bytes and never runs
-where it is linked. They are the same bytes in both versions:
+The rows of kind `linker` are what the linker writes (`-collect2`): the lists of the global constructors
+and destructors and the list of the frame tables, at the end of `.data`, and the record in `.bss` that
+sn_reg_frame hands to the runtime.
+
+The rows of kind `kernel-patch` are machine code for the kernel, which this program holds as bytes and
+never runs where it is linked. They are the same bytes in both versions:
 
 | Global | Bytes | US | PAL | Copied to | By |
 |---|---|---|---|---|---|
@@ -49,8 +54,8 @@ launch_patch.cpp and tlb_patch.cpp held them so, as arrays. Now this build takes
 disassembly, and the game's build has its own alarm and TLB patches (src/asm/alarm_patch.s and
 tlb_patch.s) and no launch patch (src/asm/launch_patch.cpp). The arrays begin their files' `.data` in
 retail, so the files' rows in `files.tsv` start their data at the next global, `g_alarmPatchCalls`,
-`g_launchPatchCalls` and `g_tlbPatchCalls`: the labels before it, which no C covers, come from the
-disassembly like any other.
+`g_launchPatchCalls` and `g_tlbPatchCalls`: the labels before it, which no C covers, are `INCLUDE_DATA`
+markers of these files (`matching/config/markers.tsv`).
 
 **Changing what the report counts is a policy change and needs the maintainers' review.** The
 exact C count is kept visible so that nothing is hidden by it.
@@ -75,7 +80,7 @@ after the test for US's bytes: on 2026-11-13 one more remnant, func_0020A870 (68
 own "rom0:ROMVER" routines, `insn; nop` pairs of stack increments, stores and an `andi`, like US's
 func_001F9638 and func_0020B208).
 
-The US table holds 260 functions today: 109 `handwritten` and 151 `remnant`.
+The US table holds 262 functions today: 109 `handwritten`, 151 `remnant` and 2 `linker`.
 
 ### handwritten
 
@@ -168,9 +173,31 @@ function of this kind is C to match, not finished: `matching/tools/progress.py` 
 the count, its file includes it with `INCLUDE_ASM` (not `ASM_FUNC`), and `matching/tools/todo.py`
 lists it with the tag `inline`.
 
+### linker
+
+The two functions the linker writes at the end of the code, after the last file's: sn_reg_frame
+(func_00211DE0, 20 bytes) hands the C++ frame tables to the runtime, and sn_dereg_frame
+(func_00211DF8, 12 bytes) takes them back. No source holds them: `ps2ld -collect2` makes them in the
+matching build and in the game's, as it did for retail. `LINKER_WRITTEN` in
+matching/tools/classify_asm.py names them. PAL's are classified through these.
+
 ### remnant
 
-A run of words the linker left of a function it stripped. It counts when:
+A run of words the linker left of a function it stripped.
+
+`ps2ld -strip-unused` takes a function nothing uses out in steps of 8 bytes. A function of an even
+number of words goes whole. One of an odd number of words leaves its last word, and a word of zeros
+follows where the next function starts on 8. So a remnant is the last word of a function: mostly the
+delay slot of its return, an `addiu $sp`, a `nop` or a store. A run of several such pairs is what several
+functions in a row left, one word each.
+
+The matching build makes them the same way. For each such word matching/tools/rebuild.py writes a
+function of three words that nothing uses (`jr $ra`, a `nop` and the word), and the linker strips it
+again. Two rows are not of that form, and the build includes their words as they are: func_00100000, the
+word before the entry, and func_001FA884, a lone epilogue (`jr $ra; addiu $sp, $sp, 0x20`) that does
+not start on 8 bytes.
+
+A run counts when:
 
 1. it starts on an 8-byte boundary, where a stripped function began;
 2. it holds no jump or branch;
@@ -182,8 +209,8 @@ The leftover rules come before the instruction rules (VU0, MMI, system): a run t
 no return and no caller is what the linker left, whatever its words are. On 2026-11-13 nine VU0
 fragments moved from `handwritten` to `remnant` this way (func_0012B6A0, func_00159668,
 func_001782A8, func_001A3AC8, func_001B8FE0, func_001CC3F8, func_001D70E8, func_001DB448,
-func_001ED638: a stripped vector function's `addiu $sp` / `sq $a1` / `qmfc2.ni $v0, $vf1` tail, one
-a lone `sqc2`; each after the `jr` of the function before, with no caller and no label in code or
+func_001ED638: the last words of stripped vector functions, `addiu $sp`, `sq $a1` and
+`qmfc2.ni $v0, $vf1`, one a lone `sqc2`; each after the `jr` of the function before, with no caller and no label in code or
 data). No other row changed. They keep their address names and are written `LINKER_REMNANT(...)`.
 
 A fragment that fails a test would stay unmatched, with the `fragment` blocker in

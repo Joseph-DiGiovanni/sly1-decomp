@@ -72,11 +72,6 @@ void WriteColoredSpritePacket(s32 red, s32 green, s32 blue, s32 alpha, f32 x0, f
                               GifWriter* writer);
 void InitDrawGroupMarkers(void);
 
-extern s32 g_projectionConstantsUploaded;
-extern s32 g_colorCleared;
-extern s32 g_depthCleared;
-extern s32 g_cameraUploadedThisFrame;
-extern SharedBuffers g_sharedBuffers;
 extern f32 g_projectionScale[];
 extern f32 g_projectionOffset[];
 extern DeferredQueue g_deferredQueue;

@@ -3,33 +3,38 @@
 
     python3 matching/tools/verify.py [--version us] [-j N]
 
-Rebuilds it (matching/tools/rebuild.py) and compares the executable with your retail
-one (matching/config/versions.json). It ends with one line:
+Rebuilds it (matching/tools/rebuild.py) and compares the program, all that the console loads, with your
+retail one (matching/config/versions.json): the entry, the program header and the whole loaded segment.
+It ends with one line:
 
-    MATCH: matching/build/us/SCUS_971.98 sha1 57dc305db57932ad3f1122966cdb695d2e62a47a with N functions from C
+    MATCH: matching/build/us/SCUS_971.98 sha1 57dc305db57932ad3f1122966cdb695d2e62a47a with N functions from C and M sections of their data
 
-or DIFFER, with the first differing offset, and exits with 1. Notes before it
-say where the source no longer has retail's shape (matching/tools/c_layout.py). PAL
-(--version eu) links PAL's units of the same C (matching/tools/rebuild.py).
-Before building, it checks that each whole file's assembly markers agree with
-matching/layout/us/original_asm.tsv. On MATCH it records the C's globals
+or DIFFER, with the first differing address and what lies there, and exits with 1. The sha1 is the retail
+file's. After the program that file holds what the console does not load: the sections Sony's VU assembler
+left (.DVP.overlay) and the section table. Nothing here makes those, so on a match the file is completed
+with your disc's.
+
+Before building, it checks that each file's assembly markers agree with
+matching/layout/us/original_asm.tsv. On MATCH it checks that every file lies where
+matching/layout/<version>/files.tsv says, and records the C's globals
 (matching/config/<version>/c_data.tsv) and the padding between them
-(matching/config/<version>/padding.tsv),
-which matching/tools/progress.py counts as matched data.
+(matching/config/<version>/padding.tsv), which matching/tools/progress.py counts as matched data.
 """
 
 import argparse
 import hashlib
 import os
+import struct
 import sys
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "tools")]
 import paths  # noqa: E402
 import asm_func  # noqa: E402
-import build  # noqa: E402
 import rebuild  # noqa: E402
 import classify_asm  # noqa: E402
+import elf  # noqa: E402
+import layout_tables  # noqa: E402
 import markers  # noqa: E402
 import versions  # noqa: E402
 
@@ -42,17 +47,6 @@ def included_asm():
     for line in (paths.table("us", "files.tsv")).read_text().splitlines()[1:]:
         names |= set(asm_func.included(markers.text(ROOT / line.split("\t")[0])))
     return names
-
-
-def asm_functions(key):
-    """The functions of the whole files that are not C, under the version's names: the original
-    assembly (matching/layout/us/original_asm.tsv, and the version's own) and those included with
-    INCLUDE_ASM."""
-    if key == versions.primary():
-        return set(classify_asm.read_table()) | included_asm()
-    import version_units
-    address = version_units.version_layout(key)
-    return set(rebuild.flow_of(key).original_asm()) | {"func_%08X" % address[n] for n in included_asm() if n in address}
 
 
 EXPECTED_MARKER = {"handwritten": "ASM_FUNC", "inline": "INCLUDE_ASM", "remnant": "LINKER_REMNANT"}
@@ -76,37 +70,72 @@ def marker_errors(files=None, table=None):
     return errors
 
 
-def write_c_data(key, data_placed):
-    """matching/config/<key>/c_data.tsv: every global a C file defines, in a build that printed MATCH
-    (matching/tools/progress.py counts their bytes as matched data)."""
-    rows = ["name\taddress\tsize\tsection\tsource"]
-    listings = {}
-    for addr, size, obj, section, name in sorted(data_placed):
-        rel = Path(obj).relative_to(Path("build") / key)
-        # A C++ file, or a C file (the toolchain's runtime, docs/TOOLCHAIN.md).
-        source = next((rel.with_suffix(s) for s in (".cpp", ".c") if (ROOT / rel.with_suffix(s)).exists()),
-                      rel.with_suffix(".cpp")).as_posix()
+DATA = {".rodata": "rodata", ".data": "data", ".bss": "bss", ".gcc_except_table": "except"}
+
+
+def own_parts(key, parts):
+    """[(section, source, address, size)] of what each C file itself makes of the data sections: without the
+    labels it includes from the disassembly, and from its own first byte where one of those is ahead of it."""
+    out, listings, disc = [], {}, rebuild.Disc(key)
+    for section, source, address, size, _names in parts:
+        if source is None or section not in DATA or not size:
+            continue
         if section in (".rodata", ".data"):
-            # A whole file's section: the labels it includes from the disassembly are not C.
             text = markers.text(ROOT / source)
             included = asm_func.included_rodata(text) if section == ".rodata" else asm_func.included_data(text)
             if included:
-                name_ = "rodata.rodata.s" if section == ".rodata" else "data.data.s"
-                if name_ not in listings:
-                    listings[name_] = (paths.ASM / key / "data" / name_).read_text()
-                size -= sum(asm_func.label_size(listings[name_], label) for label in included)
-        rows.append("%s\t%08X\t%d\t%s\t%s" % (name, addr, size, section, source))
+                listing = "%s.%s.s" % (section[1:], section[1:])
+                if listing not in listings:
+                    listings[listing] = (paths.ASM / key / "data" / listing).read_text()
+                labels = sorted((int(disc.own(label)[-8:], 16), asm_func.label_size(listings[listing], disc.own(label)))
+                                for label in included)
+                size -= sum(length for _at, length in labels)
+                for at, length in labels:
+                    if at == address:
+                        address += length
+        if size:
+            out.append((section, source, address, size))
+    return out
+
+
+def write_c_data(key, parts):
+    """matching/config/<key>/c_data.tsv: the part of each data section every C file makes, in a build that
+    printed MATCH (matching/tools/progress.py counts their bytes as matched data). Returns their number."""
+    rows = sorted((address, "D_%08X\t%08X\t%d\t%s\t%s" % (address, address, size, section, source))
+                  for section, source, address, size in parts)
     path = paths.table(key, "c_data.tsv")
-    text = "\n".join(rows) + "\n"
-    if not path.exists() or path.read_text() != text:
-        path.write_text(text)
+    rebuild.write_if_changed(path, "\n".join(["name\taddress\tsize\tsection\tsource"] + [r for _a, r in rows]) + "\n")
+    return len(rows)
 
 
-def first_difference(a, b):
-    for i, (x, y) in enumerate(zip(a, b)):
-        if x != y:
-            return i
-    return min(len(a), len(b)) if len(a) != len(b) else None
+def layout_errors(key, code, parts):
+    """Where the files' parts of the link are not where matching/layout/<key>/files.tsv has them: `code` is
+    {file: address of its functions}, `parts` own_parts'."""
+    files, seen, errors = layout_tables.read_whole_files(paths.table(key, "files.tsv")), {}, []
+    for source, address in code.items():
+        seen.setdefault(source, {})["text"] = address
+    for section, source, address, _size in parts:
+        seen.setdefault(source, {})[DATA[section]] = address
+    for source in sorted(set(files) | set(seen)):
+        row, got = files.get(source), seen.get(source, {})
+        if row is None:
+            errors.append("%s has no row" % source)
+            continue
+        for column in ["text"] + list(DATA.values()):
+            # A file of data alone has the place in the code where it would stand.
+            if row[column] != got.get(column) and not (column == "text" and column not in got):
+                errors.append("%s: %s at %s, the table says %s" % (
+                    source, column, *("0x%08X" % a if a is not None else "none" for a in (got.get(column), row[column]))))
+    return errors
+
+
+def program(image):
+    """(what identifies the program in an executable's header, its loaded segment's file offset, address and
+    bytes)."""
+    phoff, = struct.unpack_from("<I", image, 0x1C)
+    header = struct.unpack_from("<8I", image, phoff)
+    _type, offset, address, _paddr, size, _memsz, _flags, _align = header
+    return (image[:0x20], image[0x24:0x2E], header), offset, address, image[offset:offset + size]
 
 
 def main(argv=None):
@@ -116,43 +145,59 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     key = args.version
-    v = versions.get(key)
-    primary = key == versions.primary()
-    if primary:
+    if key == versions.primary():
         errors = marker_errors()
         if errors:
             print("\n".join("error: " + e for e in errors))
             return 1
     try:
-        flat, placed, data_placed = rebuild.rebuild(key, args.jobs)
-    except build.BuildError as e:
+        build, path = rebuild.rebuild(key, args.jobs)
+    except (rebuild.BuildError, RuntimeError) as e:
         print("error: %s" % e)
         return 1
 
-    built = flat.read_bytes()
-    sha1 = hashlib.sha1(built).hexdigest()
-    rel = flat.relative_to(ROOT)
-    # A whole file also holds the assembly functions inside its range (matching/include/asm_func.h): the
-    # original assembly, and the functions not matched yet. They are placed with it, but not C.
-    asm = asm_functions(key)
-    from_c = [p for p in placed if p[-1] not in asm]
-    linked = (" with %d function%s from C" % (len(from_c), "" if len(from_c) == 1 else "s")) if from_c else ""
-    if data_placed:
-        linked += " and %d global%s" % (len(data_placed), "" if len(data_placed) == 1 else "s")
-    import c_layout
-    for text in c_layout.NOTES:
-        print("note: %s" % text)
-    if sha1 == v["boot"]["sha1"]:
-        write_c_data(key, data_placed)
-        import padding
-        padding.write(key)  # the alignment padding between that data (matching/config/<key>/padding.tsv)
-        print("MATCH: %s sha1 %s%s" % (rel, sha1, linked))
-        return 0
     retail = paths.boot_path(key).read_bytes()
-    at = first_difference(built, retail)
-    print("DIFFER: %s sha1 %s, not %s (%d bytes against %d; first difference at file offset 0x%X)"
-          % (rel, sha1, v["boot"]["sha1"], len(built), len(retail), at if at is not None else -1))
-    return 1
+    ours, theirs = program(path.read_bytes()), program(retail)
+    parts, rel = build.parts(), path.relative_to(ROOT)
+    if ours != theirs:
+        _header, _offset, address, code = ours
+        at = next((i for i, (a, b) in enumerate(zip(code, theirs[3])) if a != b), None)
+        if at is None:
+            print("DIFFER: %s: the program's header or size (%d bytes against %d)" % (rel, len(code), len(theirs[3])))
+        else:
+            at = (address + at) & -4
+            print("DIFFER: %s: first at 0x%08X, %s; %d of %d words" % (rel, at, place(parts, at), sum(
+                code[i:i + 4] != theirs[3][i:i + 4] for i in range(0, max(len(code), len(theirs[3])), 4)), len(theirs[3]) // 4))
+        return 1
+    # The rest of the file is the disc's (above).
+    offset, code = ours[1], ours[3]
+    path.write_bytes(retail[:offset] + code + retail[offset + len(code):])
+    sha1 = hashlib.sha1(path.read_bytes()).hexdigest()
+    if sha1 != versions.get(key)["boot"]["sha1"]:
+        print("error: %s is not the retail file: sha1 %s" % (paths.boot_path(key).relative_to(ROOT), sha1))
+        return 1
+    own = own_parts(key, parts)
+    code = {source: address for section, source, address, size, _names in parts if section == ".text" and source and size}
+    errors = layout_errors(key, code, own)
+    if errors:
+        print("\n".join("error: matching/layout/%s/files.tsv: %s" % (key, e) for e in errors))
+        return 1
+    data = write_c_data(key, own)
+    import padding
+    padding.write(key)  # the alignment padding between that data (matching/config/<key>/padding.tsv)
+    import progress
+    done = progress.exact_c(key)
+    print("MATCH: %s sha1 %s with %d functions from C and %d sections of their data" % (rel, sha1, len(done), data))
+    return 0
+
+
+def place(parts, address):
+    """What the link has at an address: the file, and the symbol at or before it."""
+    for _section, source, start, size, names in parts:
+        if start <= address < start + size:
+            name = max(((a, n) for n, a in names.items() if a <= address), default=None)
+            return "%s%s" % (source or "no file of src/", " (%s+0x%X)" % (name[1], address - name[0]) if name else "")
+    return "between files"
 
 
 if __name__ == "__main__":

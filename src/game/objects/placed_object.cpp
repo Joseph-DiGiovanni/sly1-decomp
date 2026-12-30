@@ -72,7 +72,7 @@
 #include "audio/sound_effect_id.h"
 #include "render/gs_registers.h"
 
-TextureProjector g_defaultProjector;
+static TextureProjector g_defaultProjector;
 
 SpringGains g_defaultPositionSpring = { { 0.0f, 15.0f, 0.015f, 0.0f } };
 SpringGains g_defaultVelocitySpring = { { 0.0f, 2.5f, 0.0025f, 0.0f } };

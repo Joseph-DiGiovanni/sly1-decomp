@@ -67,14 +67,6 @@ class CompileError(Exception):
     pass
 
 
-def objcopy():
-    """GNU objcopy for mips (MIPS_PREFIX, default mips-linux-gnu-)."""
-    cmd = toolchain.binutils("objcopy")
-    if cmd is None:
-        raise CompileError("GNU objcopy for mips not found (MIPS_PREFIX, default mips-linux-gnu-)")
-    return cmd[0]
-
-
 def compiler_release():
     """The compiler release config/cflags.tsv names (its `compiler` row): a gcc-lib/ee/ folder."""
     for line in CFLAGS.read_text().splitlines():
@@ -300,12 +292,9 @@ def compile_file(src, out, flags=None, source=None, defines=(), rewrite=None, ke
                 shutil.copyfile(dump, Path(keep_dumps) / dump.name)
             Path(keep_dumps, "unit.s").write_text(asm)
         proc = run_step(progs.assembler + as_flags + [str(s), "-o", str(Path(tmp) / "unit.o")], cwd=ROOT)
-        if not proc.returncode:
-            # ee-as (1999) leaves local symbols after the symbol table's sh_info, which modern ld
-            # refuses; objcopy writes the same sections and code back with the table in order.
-            proc = subprocess.run([objcopy(), str(Path(tmp) / "unit.o"), str(out)], capture_output=True, text=True)
         if proc.returncode:
             raise CompileError(proc.stderr.strip())
+        shutil.copyfile(Path(tmp) / "unit.o", out)
     if depfile:
         write_depfile(out, src, deps)
     return asm

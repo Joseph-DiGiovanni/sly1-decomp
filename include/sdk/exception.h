@@ -25,19 +25,19 @@ public:
     virtual ~bad_exception() {}
 };
 
-void InvokeTerminateHandler(void) __attribute__((noreturn));
+void InvokeTerminateHandler(void) __asm__("terminate__Fv") __attribute__((noreturn));
 void DefaultUnexpectedHandler(void) __attribute__((noreturn));
 void InvokeUnexpectedHandler(void) __attribute__((noreturn));
 void* GetThrownObjectAddress(void);
 void* GetActiveExceptionRecord(void);
-ThrownException* BeginCatchHandler(void);
-void* AllocateRuntimeBlockOrTerminate(u32 size);
+ThrownException* BeginCatchHandler(void) __asm__("__start_cp_handler");
+void* AllocateRuntimeBlockOrTerminate(u32 size) __asm__("__eh_alloc");
 void FreeRuntimeBlock(void* block);
 void* MatchPendingThrowType(ThrownException* self, void* handlerTypeFn, HandlerSpanTable* table);
-void PushThrownException(void* object, const type_info* type, void* destructor);
-void PopThrownException(ThrownException* self);
-void AbandonCatchHandler(void);
-void CheckExceptionSpecification(s32 count, void** allowed);
+void PushThrownException(void* object, const type_info* type, void* destructor) __asm__("__cp_push_exception");
+void PopThrownException(ThrownException* self) __asm__("__cp_pop_exception");
+void AbandonCatchHandler(void) __asm__("__uncatch_exception");
+void CheckExceptionSpecification(s32 count, void** allowed) __asm__("__check_eh_spec");
 void ThrowCastError();
 void ThrowTypeidError();
 s32 HasUncaughtException(void);

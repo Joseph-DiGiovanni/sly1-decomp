@@ -22,15 +22,15 @@
 #define HEAP_ALIGNMENT 16           // every block starts and ends on a quadword
 #define HEAP_BACK_MARK_COUNT 50
 
-u8* g_heapBottom;
-u8* g_permanentCursor;
-u8* g_frontResetMark;               // where the front starts over, just above the permanent memory
-u8* g_frontCursor;
-u8* g_backCursor;
-u8* g_heapTop;
-RecursiveLock g_heapLock;           // held while back memory is in use
-s32 g_backMarkIndex;                // the last mark pushed; -1 for none
-u8* g_backMarks[HEAP_BACK_MARK_COUNT];
+static u8* g_heapBottom;
+static u8* g_permanentCursor;
+static u8* g_frontResetMark;               // where the front starts over, just above the permanent memory
+static u8* g_frontCursor;
+static u8* g_backCursor;
+static u8* g_heapTop;
+static RecursiveLock g_heapLock;           // held while back memory is in use
+static s32 g_backMarkIndex;                // the last mark pushed; -1 for none
+static u8* g_backMarks[HEAP_BACK_MARK_COUNT];
 
 u8* g_heapStart = NULL;
 u8* g_heapEnd;

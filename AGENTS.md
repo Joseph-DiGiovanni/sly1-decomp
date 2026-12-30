@@ -11,14 +11,15 @@ these: read [matching/AGENTS.md](matching/AGENTS.md) before that work.
 - First target: NTSC-U, `SCUS_971.98`. Second target: PAL, `SCES_509.17`.
 - The May 2002 prototype: the tools can identify it, but we never take anything from it
   (matching/docs/PROTOTYPE.md).
-- The compiler: SN Systems' GCC 2.95.3 for the PS2, and Sony's 2.9-ee-991111 for the libraries
-  (docs/TOOLCHAIN.md).
-- `make` (docs/BUILDING.md) builds `build/us/SCUS_971.98` from the repository and your compiler
-  alone, with no disc. It compiles the C and C++ of `src/`, the hand-written files of `src/asm/`
-  and the VU microprograms of `src/vu/`, and links the files `link/us.txt` lists, in that order,
-  with the linker scripts of `link/`. `make VERSION=eu` builds PAL's `build/eu/SCES_509.17` from
-  the same source, with `VERSION_EU` defined (PAL's code is written in the shared files under that
-  macro), linking `link/eu.txt`, which adds the whole files only PAL links (`src/eu/only/`).
+- The compiler: SN Systems' GCC 2.95.3 for the PS2, and Sony's 2.9-ee-991111 for the libraries.
+  The linker: SN Systems' `ps2ld`, from the same SDK (docs/TOOLCHAIN.md).
+- `make` (docs/BUILDING.md) builds `build/us/SCUS_971.98` from the repository, your compiler and
+  its linker alone, with no disc. It compiles the C and C++ of `src/`, the hand-written files of
+  `src/asm/` and the VU microprograms of `src/vu/`, and links the files `link/us.txt` lists, in
+  that order, with the linker script `link/sly1.ld`. `make VERSION=eu` builds PAL's
+  `build/eu/SCES_509.17` from the same source, with `VERSION_EU` defined (PAL's code is written in
+  the shared files under that macro), linking `link/eu.txt`, which adds the whole files only PAL
+  links (`src/eu/only/`).
 - `src/` is also the source of the matching build ([matching/README.md](matching/README.md)),
   which rebuilds the retail executables byte for byte. Every change to `src/`, except `src/asm/`
   and `src/vu/`, follows the matching rules (matching/AGENTS.md). Nothing in the game's build
@@ -31,8 +32,8 @@ Paths are relative to the repository's root.
 | Path | Contents | Written by |
 | --- | --- | --- |
 | `Makefile` | `make` (`VERSION=eu` for PAL), `make check`, `make clean` | by hand |
-| `link/us.txt`, `link/eu.txt` | the files each version links, in link order | by hand |
-| `link/sly1.ld`, `link/aliases.ld` | the linker script: the sections and the stack, heap and `_gp` symbols (`sly1.ld`), and the names the compiler's runtime goes by (`aliases.ld`) | by hand |
+| `link/us.txt`, `link/eu.txt` | the files each version links, in link order, for both builds | by hand |
+| `link/sly1.ld` | the linker script of both versions and both builds: the sections, and the stack, heap, global pointer and checksum symbols | by hand |
 | `config/cflags.tsv` | the compiler and the flags for each source file | by hand |
 | `config/modern_baseline.tsv` | the port errors each file may still have in the modern compiler's check | `tools/modern_check.py --baseline` |
 | `include/<area>/<file>.h` | a source file's header: its types and constants, then the prototype of every free function the file defines and an `extern` declaration of every global, each once and spelled as in the definition, then its inline functions. What only PAL has is declared under `#ifdef VERSION_EU`; what both have with another type in PAL, once per version. A file includes the header and declares nothing of another file's itself. What a header cannot declare (a type that is the source file's own) and the few exceptions, each with its reason, are in `tools/headers.py left` | by hand; `tools/headers.py check` compares them with the definitions |
@@ -58,7 +59,8 @@ Paths are relative to the repository's root.
 |`make check`|the fast checks of the source: `tools/modern_check.py --check`, the unit tests (`tests/test_headers.py` checks what `tools/headers.py check` does) and `tests/check_repository.py`; needs no disc and none of the game's compilers|
 | `make clean` | removes `build/` |
 | `python3 tools/compile.py SRC OUT [-D NAME]` | compiles one file with its flags from `config/cflags.tsv`, writing `OUT.d` beside it (the Makefile's `COMPILE`) |
-| `python3 tools/toolchain.py` | locates each release's compilers and the assembler (`SLY1_TOOLCHAIN`: the SDK's `ee/gcc` tree or a folder of native trees, docs/TOOLCHAIN.md) and the runner for Windows ones (`SLY1_RUNNER`, wibo, wine), then compiles a test unit with each |
+| `python3 tools/toolchain.py` | locates each release's compilers, the assembler and the linker (`SLY1_TOOLCHAIN`: the SDK's `ee/gcc` tree or a folder of native trees, docs/TOOLCHAIN.md) and the runner for Windows ones (`SLY1_RUNNER`, wibo, wine), then compiles a test unit with each|
+|`python3 tools/link.py OPTIONS...`|runs `ps2ld` and shows what it says, which it prints only to a terminal (the Makefile's link)|
 | `python3 tools/vu.py asm SOURCE.vsm -o OUT.bin [--version us]` | assembles VU microcode in our source syntax (docs/VU_MICROCODE.md) |
 | `python3 tools/headers.py check\|left` | checks that the headers of include/ declare each function and global a source file defines, once and as the definition spells it (CI, through tests/test_headers.py), and prints the line to add or correct; `left` lists the definitions no header declares, with the reason |
 | `python3 tools/modern_check.py [--check]` | syntax-only compile of the source with a modern Clang, finding code a port's compiler would refuse (CI holds this at zero; docs/PORTING.md lists what a port must still rewrite) |

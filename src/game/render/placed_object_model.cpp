@@ -112,6 +112,10 @@ static inline void FixCopiedOscillation(ModelStrip* strip, s32 packet, u8* start
 }
 
 // A near-black.
+// The copies kept. Each is made again when the materials' packets are built again and, if a cursor animates it, as
+// the cursor moves.
+PacketCopy g_packetCopies[PACKET_COPY_CAPACITY] __attribute__((section(".bss")));
+
 WordColor g_defaultOutlineColor(0x80101010);
 s32 g_unusedOutlineWord = 1; // unused
 

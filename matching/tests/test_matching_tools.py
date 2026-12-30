@@ -26,7 +26,6 @@ import permute  # noqa: E402
 import permuter_compile  # noqa: E402
 import permuter_setup  # noqa: E402
 import progress  # noqa: E402
-import rebuild  # noqa: E402
 import todo  # noqa: E402
 import version_src  # noqa: E402
 import version_units  # noqa: E402
@@ -598,7 +597,7 @@ class OriginalAsmTableTest(unittest.TestCase):
             self.assertIn(name, self.funcs, name)
 
     def test_the_kinds_are_known(self):
-        self.assertLessEqual(set(self.table.values()), {"handwritten", "inline", "remnant"})
+        self.assertLessEqual(set(self.table.values()), {"handwritten", "inline", "remnant", "linker"})
 
     def test_no_function_is_both_original_assembly_and_c(self):
         self.assertEqual(sorted(set(self.table) & todo.finished()), [])
@@ -643,6 +642,8 @@ class ProgressCountTest(unittest.TestCase):
             units = {(s, e) for kind, _n, s, e, _c, _f in todo.layout(key) if kind == "data"}
             labels = sorted(int(line.split("\t")[2], 16)
                             for line in paths.table(key, "labels.tsv").read_text().splitlines()[1:])
+            # A section's last label runs to the section's end.
+            units |= {(max(a for a in labels if s <= a < e), e) for s, e in units if any(s <= a < e for a in labels)}
             units |= set(zip(labels, labels[1:]))
             for addr, size in rows:
                 self.assertIn((addr, addr + size), units)
@@ -1153,15 +1154,6 @@ class DefinitionTest(unittest.TestCase):
         text = ("Ctor_1E4E38::Ctor_1E4E38()\n{\n    f4 = 0;\n}\n"
                 "void Node_100000::func_00100000(s32 n)\n{\n}\n")
         self.assertEqual([m.group(1) for m in version_units.definitions(text)], ["func_00100000"])
-
-
-class CaseLabelTest(unittest.TestCase):
-    def test_only_labels_inside_c_functions_are_provided(self):
-        with tempfile.TemporaryDirectory() as d:
-            data = Path(d)
-            (data / "rodata.s").write_text(".word .L00136628\n.word .L00200000\n")
-            got = rebuild.case_labels([(0x1365F0, 0x58)], data)
-        self.assertEqual(got, {".L00136628": 0x136628})
 
 
 class RodataGlobalTest(unittest.TestCase):

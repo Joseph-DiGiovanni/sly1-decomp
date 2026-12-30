@@ -96,7 +96,7 @@ static const u8 g_significantBits[256] = {
 #ifdef __cplusplus
 extern "C" {
 #endif
-s64 DivideSigned64(s64 numerator, s64 denominator);
+s64 DivideSigned64(s64 numerator, s64 denominator) __asm__("__divdi3");
 #ifdef __cplusplus
 }
 #endif

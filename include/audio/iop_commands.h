@@ -76,8 +76,6 @@ void StartIopRing(s32 ringBase, s32 capacity, s32 startAddress, s32 sampleRate, 
 s32 GetIopRingPosition();
 s32 ConvertSpeedToPitchOffset(s32 speed);
 
-extern RemoteCallClient g_iopCommandRpc;
-extern RemoteCallClient g_iopBankLoadRpc;
 extern s32* g_iopReplyBuffer;
 extern s32 g_iopReplyWordCount;
 extern s32 g_soundBankLoadError;
@@ -117,13 +115,14 @@ extern const char g_bankLoadFromIopCbCdBusyMessage[];
 #ifdef VERSION_EU
 void SendIopRingBlock(s32 blockSize, s32 ringPlace);
 s32 GetIopRingChannelPosition(void);
-extern s32 g_iopDebugPrintsOff;
 extern const char g_mmdLoadInProgressMessage[];
 extern const char g_mmdLoadCbInProgressMessage[];
 extern const char g_mmdLoadByLocInProgressMessage[];
 extern const char g_mmdLoadByLocCdBusyMessage[];
 extern const char g_mmdLoadByLocCbInProgressMessage[];
 extern const char g_mmdLoadByLocCbCdBusyMessage[];
+extern s32 g_iopUnusedWords[2];
+extern s32 g_iopDebugPrintsOff;
 #endif
 
 #endif

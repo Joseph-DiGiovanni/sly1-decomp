@@ -137,7 +137,7 @@ void StepMovieFrame(MoviePlayer* self);
 void FinishMovie(MoviePlayer* self);
 s32 FeedMovieDecoder(MoviePlayer* self, s32 wait);
 
-extern u8 g_movieDisplayThreadStack[] __attribute__((aligned(16)));
+extern u8 g_movieDisplayThreadStack[];
 #ifdef VERSION_EU
 extern s32 g_movieTitles[MOVIE_COUNT];
 #else

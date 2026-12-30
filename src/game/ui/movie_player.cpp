@@ -2,6 +2,7 @@
 // The movie player (movie_player.h): it queues the game's MPEG-2 movies and plays them from the disc,
 // showing the pictures from a thread of its own and streaming their audio to the IOP.
 #include "common.h"
+#include "ui/movie_player.h"
 #include "objects/class_id.h"
 #include "system/crc32.h"
 #include "ee_registers.h"
@@ -17,7 +18,6 @@
 #include "system/pad_record.h"
 #include "world/game_progress.h"
 #include "world/world.h"
-#include "ui/movie_player.h"
 #include "system/thread_params.h"
 #include "render/packet_writer.h"
 #include "system/list_walk.h"
@@ -147,7 +147,8 @@ enum MovieAudioState {
 // AdvanceCodeChecksum's range: the executable's code, from just after its first words.
 #define MOVIE_CHECKSUM_START (CODE_START_ADDRESS + 0x10)
 
-u8 g_movieDisplayThreadStack[MOVIE_DISPLAY_THREAD_STACK_SIZE] __attribute__((aligned(16)));
+u8 g_movieDisplayThreadStack[MOVIE_DISPLAY_THREAD_STACK_SIZE] __attribute__((aligned(16), section(".bss")));
+SharedBuffers g_sharedBuffers __attribute__((section(".bss")));
 
 // Returns a movie's bit in the save data's sets of movies, 0 for a movie that is not one of the sixteen.
 static inline s32 SavedMovieBit(u32 movie)

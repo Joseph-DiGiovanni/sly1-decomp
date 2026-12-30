@@ -79,7 +79,6 @@ src/sdk/launch_patch.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/alarm_patch.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/request_thread.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/formatted_output.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
-src/sdk/frame_info_registration.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/eu/only/sdk/system_configuration.c	-O2 -G0	2.9-ee-991111
 src/sdk/memory_card_client.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/mpeg_demultiplexer.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
@@ -116,20 +115,5 @@ src/asm/memory_set.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/mpeg_motion_compensation.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/string_compare.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/strncpy.c	-O2 -G0	2.9-ee-991111-01
-src/game/system/code_checksum.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/system/disc_access.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/render/display.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/world/game_progress.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/render/draw_requests.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/system/heap.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/audio/iop_commands.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/system/memory_card.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/bosses/mz_ruby.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
 src/game/system/object_list.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/objects/placed_object.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/audio/sound_system.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/system/threads.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/render/texture_upload.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/characters/character.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
 src/game/script/script_memory.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/world/world_update.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space

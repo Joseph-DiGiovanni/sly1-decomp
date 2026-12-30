@@ -45,9 +45,9 @@ static inline s32 GetShownField()
 #define DISPLAY_FIELD_RATE 59.999996f
 #endif
 
-u8 g_blackClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16)));
-u8 g_frameClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16)));
-u8 g_depthClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16)));
+static u8 g_blackClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16)));
+u8 g_frameClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16), section(".bss")));
+u8 g_depthClearPacket[SCREEN_CLEAR_PACKET_QWORDS * 16] __attribute__((aligned(16), section(".bss")));
 
 // How many frames are still drawn for the even field, once the render thread is late.
 s32 g_evenFieldCountdownStart = 15;

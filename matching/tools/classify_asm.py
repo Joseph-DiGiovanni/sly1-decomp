@@ -9,7 +9,7 @@ function it stripped. Matching those bytes by compiling C would misrepresent whe
 come from. The rules below come from the evidence in the bytes, and the table they write is
 committed so that CI needs no disc.
 
-Three kinds, over game code and Sony's libraries; a function matched in C is C and is left out.
+Four kinds, over game code and Sony's libraries; a function matched in C is C and is left out.
 
 - handwritten: the function holds an instruction the compiler cannot emit, so it was not
   made from C. A VU0 macro-mode instruction (COP2), a 128-bit multimedia instruction
@@ -20,7 +20,9 @@ Three kinds, over game code and Sony's libraries; a function matched in C is C a
   the compiler shaped (GCC's own stack frame around it): the original developers wrote C that
   called small inline-assembly helpers, the way retail's bare sqrt.s comes from include/fpu.h's Fpu::Sqrt. It is C to
   match with shared helpers (AGENTS.md), not finished: matching/tools/progress.py does not count it.
-- remnant: a run of words the linker left of a stripped function. It starts on an
+- linker: the two functions the linker writes at the end of the code (LINKER_WRITTEN).
+- remnant: a run of words the linker left of a stripped function, which it takes out in steps of 8
+  bytes: the last word of a function of an odd number of words, and zeros after it. It starts on an
   8-byte boundary, has no jump or branch in it, nothing refers to it (no instruction
   or data names it), and the code before it is finished: going back over earlier
   remnants, a `jr` and its delay slot, a tail `j`, or the start of the code. A lone epilogue
@@ -55,6 +57,11 @@ ROOT = versions.ROOT
 TABLE = paths.table("us", "original_asm.tsv")
 EU_TABLE = paths.table("eu", "original_asm.tsv")  # the functions only PAL has
 HEADER = "name\taddress\tsize\tkind\twhy"
+# The functions the linker writes at the end of the code (-collect2), by their US names.
+LINKER_WRITTEN = {
+    "func_00211DE0": "sn_reg_frame, which the linker writes: hands the frame tables to the runtime",
+    "func_00211DF8": "sn_dereg_frame, which the linker writes: takes the frame tables back from the runtime",
+}
 CODE_START = 0x100000  # the first word of game code (matching/layout/us/layout.tsv)
 BRANCH = re.compile(r"^(j|jal|jr|jalr|b|bal|beq|bne|beqz|bnez|bgez|bgtz|blez|bltz|bgezal|bltzal|beql|bnel|"
                     r"beqzl|bnezl|bgezl|bgtzl|blezl|bltzl|bc[0-3][tf]l?)$")
@@ -193,6 +200,9 @@ def classify(funcs, bodies, references, sdk=None, key="us"):
     out = []
     ok = True  # the code before is finished: true at the start of game code
     for name, addr, size, kind in sorted(funcs, key=lambda f: f[1]):
+        if name in LINKER_WRITTEN:
+            out.append((name, addr, size, "linker", LINKER_WRITTEN[name]))
+            continue
         lines = bodies.get(name, [])
         tags = todo.tags_of(lines, kind)
         ops = ops_of(lines)
@@ -248,7 +258,7 @@ def sdk_assembly(funcs):
     """
     import subprocess
     import tempfile
-    import build
+    import binutils
     import check
     import elf
     import toolchain
@@ -264,7 +274,7 @@ def sdk_assembly(funcs):
             raise SystemExit("error: no tree of the toolchain holds ee/lib/%s, which the tables rest on: add the "
                              "SDK's ee/gcc folder to SLY1_TOOLCHAIN, after the others (matching/README.md, \"Setup\")" % archive)
         with tempfile.TemporaryDirectory(prefix="sly1-sdk-") as tmp:
-            subprocess.run([build.tool("ar"), "x", str(path)], cwd=tmp, check=True)
+            subprocess.run([binutils.tool("ar"), "x", str(path)], cwd=tmp, check=True)
             for member in sorted(Path(tmp).glob("*.o")):
                 obj = elf.Elf(member.read_bytes())
                 debug = next((obj.contents(s) for s in obj.sections if s["name"] == ".mdebug"), b"")

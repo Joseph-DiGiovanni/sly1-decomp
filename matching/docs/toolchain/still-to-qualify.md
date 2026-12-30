@@ -37,8 +37,7 @@
    `jal`. All 53 functions matched in that file stay EXACT without
    `-fno-exceptions`, which config/cflags.tsv no longer gives it. The object
    then carries frame (unwind) tables in `.data` (1,668 bytes) that no code
-   refers to; retail's are in the disassembly's `.data`, and
-   matching/tools/c_layout.py takes them out of the object (drop_frame_tables). The
+   refers to; the linker lists each file's (`-collect2`), as it did retail's. The
    throw functions name the runtime's helpers the compiler calls
    (`__eh_alloc`, `__cp_push_exception`, `__throw`, `__start_cp_handler`,
    `__uncatch_exception`, `__cp_pop_exception`, `terminate__Fv`) and their
@@ -75,14 +74,9 @@
    assembler stay the Windows 2.9-ee-991111 ones. On x86 Linux the program
    runs as it is; elsewhere it runs in an `i386/busybox:1.36` container
    (`docker run --platform linux/386`, OrbStack or Docker Desktop on macOS),
-   or under `SLY1_LINUX_RUNNER`. Without the Linux build, the matching rebuild
-   (matching/tools/rebuild.py) leaves `src/libm/` out and takes the library from the disassembly:
-   the image still matches, with fewer functions from C, and it says so (matching/tools/verify.py).
-   The layout build (matching/tools/build.py), which takes nothing from a disassembly, stops with
-   an error instead. The game's build (`make`) compiles these files with 2.9-ee-991111, to other
-   code than retail's (docs/TOOLCHAIN.md, "Getting the compilers").
-   `matching/tools/check.py` falls back to the Windows 2.9-ee-991111 for these files,
-   which cannot match a `div.s` function.
+   or under `SLY1_LINUX_RUNNER`. Without the Linux build the Windows 2.9-ee-991111 compiles these
+   files, to other code than retail's (docs/TOOLCHAIN.md, "Getting the compilers"): it cannot match
+   a `div.s` function.
    `python3 tools/toolchain.py` reports which is found. The three math functions matched before this
    (func_00205318, func_00205578, func_00208FE8) are EXACT with both builds,
    in US and PAL. The first pass with it (2026-11-02) matched six more,
@@ -166,8 +160,7 @@ func_001FC3D0, where cc1.exe gives 16), and with the Linux `cc1` all four divisi
 division is its own file, as each is its own object in retail with its own copy of the table of
 significant bits (src/sdk/divide.c, remainder.c, divide_unsigned.c, remainder_unsigned.c, on
 include/divide.h). src/sdk/throw.c matches with `-O2 -G0 -fexceptions`; without `-fexceptions`
-the stub of func_001FE4C8 moves and cc1 fails on func_001FE6A8. Without the Linux build these
-files stay assembly in the build, as the math library's do. The
+the stub of func_001FE4C8 moves and cc1 fails on func_001FE6A8. The
 divide helpers multiply with one `multu`, read from lo and hi, which no C product gives (GCC
 multiplies twice or splits a 64-bit product): include/mul_wide.h is that helper, the second
 inline assembly matching/AGENTS.md allows. As with libc and libm, nothing is taken from the archive but

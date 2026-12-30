@@ -126,10 +126,8 @@ def run():
 
 def lacked_problems():
     """A function PAL does not have (no row of matching/layout/eu/map.tsv pairs it) that PAL's view of a
-    shared file it links still defines: the file writes it under `#ifndef VERSION_EU`, keeping its
-    declaration outside where PAL's code still calls the function by that name (the function PAL
-    has in its place, matching/layout/eu/names.tsv). A class's method or constructor counts by its symbol
-    (matching/layout/us/generated.tsv)."""
+    shared file it links still defines: the file writes it under `#ifndef VERSION_EU`. A class's method
+    or constructor counts by its symbol (matching/layout/us/generated.tsv)."""
     import layout_tables
     address = version_units.version_layout("eu")
     us = layout_tables.read_functions(layout_tables.layout_dir(versions.primary()) / "functions.tsv")

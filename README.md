@@ -7,7 +7,7 @@
 
 A complete **decompilation** of the PlayStation 2 game *Sly Cooper and the Thievius Raccoonus* (Sucker Punch Productions, 2002) to C++. It covers two releases: NTSC-U v1.00 (`SCUS_971.98`) and PAL (`SCES_509.17`, *Sly Raccoon*). The project is part of **[OpenThievius](https://github.com/OpenThievius/OpenThievius)**.
 
-`make` builds the NTSC-U executable from this repository and the original compiler, with no disc; `make VERSION=eu` builds the PAL one. A second build, the matching build in [`matching/`](matching/README.md), rebuilds both retail executables byte for byte from the same C++, which proves the source is the game's own code, compiled as the original was. It holds everything about the original executables' addresses and layout. It needs your disc, because there the assembly functions and VU microprograms are retail's own instructions, which can't be hosted here. `make` uses replacements written for this project instead (`src/asm/`, `src/vu/`).
+`make` builds the NTSC-U executable from this repository and the original compiler and linker, with no disc; `make VERSION=eu` builds the PAL one. A second build, the matching build in [`matching/`](matching/README.md), rebuilds both retail executables byte for byte from the same C++, which proves the source is the game's own code, compiled as the original was. It holds everything about the original executables' addresses and layout. It needs your disc, because there the assembly functions and VU microprograms are retail's own instructions, which can't be hosted here. `make` uses replacements written for this project instead (`src/asm/`, `src/vu/`).
 
 > [!NOTE]
 > The repository contains **no game assets, retail executables or disassembly**. Playing the game requires a legally owned copy of it. Read [`LEGAL.md`](LEGAL.md) before contributing.
@@ -22,8 +22,8 @@ A complete **decompilation** of the PlayStation 2 game *Sly Cooper and the Thiev
 |---|---|
 | Python 3.9 or later, `make` and git | |
 | GNU binutils for MIPS | `brew install mips-linux-gnu-binutils`, or `binutils-mips-linux-gnu` from the distribution |
-| The compiler | SN Systems' GCC 2.95.3, which built the game, and Sony's 2.9-ee-991111, which built its libraries, both from Sony's PlayStation 2 SDK 2.4 |
-| [wibo](https://github.com/decompals/wibo) or Wine | Runs the compiler where it is a Windows program (the SDK's); native Linux builds of the compilers need none ([`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)) |
+| The compiler and the linker | SN Systems' GCC 2.95.3, which built the game, Sony's 2.9-ee-991111, which built its libraries, and SN Systems' linker `ps2ld`, all from Sony's PlayStation 2 SDK 2.4 |
+| [wibo](https://github.com/decompals/wibo) or Wine | Runs the linker, and the compilers where they are Windows programs (the SDK's); native Linux builds of the compilers run without it ([`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)) |
 
 ### Building
 
@@ -33,11 +33,11 @@ A complete **decompilation** of the PlayStation 2 game *Sly Cooper and the Thiev
    cd sly1-decomp
    ```
 
-2. Supply the compiler. It is proprietary: the project does not distribute it or say where to get it, and you must obtain it yourself. Link the compiler's `ee/gcc` directory and wibo into the checkout (git ignores both links; [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) has what the tools expect).
+2. Supply the compiler and the linker. They are proprietary: the project does not distribute them or say where to get them, and you must obtain them yourself. Link the SDK's `ee/gcc` directory, which holds both, and wibo into the checkout (git ignores both links; [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) has what the tools expect).
    ```sh
    ln -s /path/to/ee/gcc toolchain
    ln -s /path/to/wibo wibo
-   python3 tools/toolchain.py        # finds both and compiles a test unit
+   python3 tools/toolchain.py        # finds the programs and compiles a test unit
    ```
 
 3. Build.
@@ -61,7 +61,7 @@ make clean      # removes build/
 ```
 
 - **The game's code checksums** (four CRC-32 checks of its own code) are computed after the link, so an edited build does not trip them.
-- **A new file** gets a line in the link list, `link/us.txt` (and `link/eu.txt` if PAL links it), where its code belongs. Its static initializers run at start-up: the build lists every file's (`tools/constructors.py`).
+- **A new file** gets a line in the link list, `link/us.txt` (and `link/eu.txt` if PAL links it), where its code belongs. Its static initializers run at start-up: the linker lists every file's.
 
 ---
 
@@ -107,7 +107,7 @@ sly1-decomp is part of [OpenThievius](https://github.com/OpenThievius/OpenThievi
 
 Thanks to the developers of [OpenRAC](https://github.com/OpenRAC/OpenRAC), whose PlayStation 2 *Ratchet & Clank* decompilations inspired this project.
 
-The build runs the Windows compiler with [wibo](https://github.com/decompals/wibo) on Linux and macOS; each contributor installs it.
+The build runs the Windows compiler and linker with [wibo](https://github.com/decompals/wibo) on Linux and macOS; each contributor installs it.
 
 ---
 

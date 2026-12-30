@@ -3,18 +3,18 @@
 
     python3 matching/tools/address_check.py [--version eu] [--own] [--limit N]
 
-The game's build (`make` or `make VERSION=eu`) links the C and src/asm/ in retail's file order,
-not at retail's addresses: its code and data move. Each place of the build that holds an address
+The game's build (`make` or `make VERSION=eu`) links the C and src/asm/ at addresses of its own:
+its code and data move. Each place of the build that holds an address
 (a relocation: `jal`/`j` targets, `%hi`/`%lo` pairs, `$gp`-relative offsets, pointers in data and
 jump tables) must hold, once mapped back to retail, the address retail holds at the same place.
 This builds the game with matching/tools/exact_compile.py (the compile the matching build gives
-each unit, so its code is retail's) into matching/build/game/<version>/, links its objects once
-more with the relocations kept (relocs.elf, from link/sly1.ld), maps each address of the
+each unit, so its code is retail's) into matching/build/game/<version>/, reads the relocations of its
+objects at the places the linker's map gives them (matching/tools/linked.py), maps each address of the
 build to retail's through the symbols of the objects (readable names through
 matching/config/names/, PAL's through matching/layout/eu/names.tsv), each file's data sections
 (files.tsv), and the program's `_stack` and `_end`, plus the offset from the nearest one, and
-compares with retail's word at the mapped place. The names the scripts define otherwise
-(aliases, names relative to others) place nothing: they say where retail has something, not
+compares with retail's word at the mapped place. The names the script defines
+relative to others place nothing: they say where retail has something, not
 where the build put it. Every other word of a function or of the data is compared as it is, and
 one that holds the address of one of retail's functions as a plain number, or code that builds
 one without a relocation, is reported: it stays retail's address where the build moved the
@@ -42,10 +42,12 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "tools")]
 import paths  # noqa: E402
-import build  # noqa: E402
+import binutils  # noqa: E402
 import elf  # noqa: E402
 import layout_tables  # noqa: E402
+import linked  # noqa: E402
 import progress  # noqa: E402
+import symbols  # noqa: E402
 import versions  # noqa: E402
 
 ROOT = versions.ROOT
@@ -62,11 +64,11 @@ NUMBERS = {
         0x277E74: "g_tlbDefaultEntries: an EntryHi, the virtual address 0x200000",
     },
 }
+# The lists ps2ld writes at the end of .data (-collect2).
+LISTS = ("__CTOR_LIST__", "__DTOR_LIST__", "sn_frame_table")
+# The functions it writes at the end of the code, which hand the frame tables to the runtime.
+LINKER_FUNCTIONS = ("sn_reg_frame", "sn_dereg_frame")
 SCRIPT_NAME = re.compile(r"^\s*(?:PROVIDE\()?\"?([A-Za-z_][\w$.]*)\"?\s*=", re.M)
-# A script's name for a compiler's symbol (`Name = "_GLOBAL_$I$x";`), and the compiler's name for
-# a function of the source (`PROVIDE(memset = FillMemory);`).
-ALIAS = re.compile(r'^(\w+) = "([^"]+)";', re.M)
-PROVIDE_ALIAS = re.compile(r"^PROVIDE\((\S+) = (\S+)\);", re.M)
 # The sections of the image: code, the VU microprograms and the data.
 SECTIONS = (".text", ".vutext", ".rodata", ".data", ".gcc_except_table")
 
@@ -81,7 +83,7 @@ EXACT_COMPILE_DEPS = " ".join("matching/tools/%s.py" % m for m in ("exact_compil
 
 
 class Build:
-    """The game's build (`make`), with retail's assemblers, linked again with its relocations."""
+    """The game's build (`make`), with retail's assemblers, and its relocations."""
 
     def __init__(self, key):
         import toolchain
@@ -96,29 +98,24 @@ class Build:
                               cwd=ROOT, capture_output=True, text=True)
         if proc.returncode:
             raise SystemExit("error: the build failed:\n%s" % (proc.stderr or proc.stdout)[-4000:])
-        objects = [str((out / ("%s.o" % p.relative_to(ROOT))).relative_to(ROOT)) for p in units.link_list(key)]
-        objects.append(str((out / "constructors.o").relative_to(ROOT)))     # tools/constructors.py's lists
-        self.path = out / "relocs.elf"
-        self.map = out / "relocs.map"
-        build.run([build.tool("ld"), "-EL", "-q", "-L", "link", "-T", "link/sly1.ld", "-Map", str(self.map),
-                   "-o", str(self.path)] + objects, cwd=ROOT)
         self.out = out
-        # Each object's .text, from the map: (start, end, source file).
-        self.text_files = sorted((int(a, 16), int(a, 16) + int(s, 16), f.split("/%s/" % key, 1)[-1][:-2])
-                                 for a, s, f in re.findall(r"^ \.text\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+(\S+)$",
-                                                           self.map.read_text(), re.M))
-        self.elf = elf.Elf(self.path.read_bytes())
+        name = versions.get(key)["boot"]["name"]
+        # What the link was given, by the map's name for it.
+        folder, objects = out.relative_to(ROOT), {}
+        for given in (out / "objects.txt").read_text().split():
+            objects[given] = given
+        self.elf = linked.Linked(out / (name + ".elf"), out / (name + ".map"), objects, ROOT)
+        # Each object's part of a section: (section, address, size, source file).
+        self.parts = [(section, address, size, Path(objects[o]).relative_to(folder).as_posix()[:-2])
+                      for section, o, address, size, _names in self.elf.parts]
+        self.text_files = sorted((a, a + n, f) for section, a, n, f in self.parts if section == ".text")
         self.loaded = [s for s in self.elf.sections if s["addr"] and s["type"] != elf.SHT_NOBITS and s["flags"] & 2]
         self.syms = {s["name"]: s for s in self.elf.symbols if s["name"]}
-        # The names the scripts give (aliases, names relative to others): they say where something
-        # is, they place nothing of their own; and the names they give the compiler's own symbols
-        # ({compiler's symbol: the source's name}).
-        self.script_names, self.aliases = set(), {}
-        for script in (ROOT / "link" / name for name in ("sly1.ld", "aliases.ld")):
-            text = script.read_text()
-            self.script_names |= set(SCRIPT_NAME.findall(text))
-            self.aliases.update({b: a for a, b in ALIAS.findall(text)})
-            self.aliases.update({a: b for a, b in PROVIDE_ALIAS.findall(text)})
+        # The names the script gives, relative to others: they say where something is, they place
+        # nothing of their own. The compiler's names for functions of the source, which the headers
+        # give ({the compiler's: the source's}).
+        self.script_names = set(SCRIPT_NAME.findall((ROOT / "link" / "sly1.ld").read_text()))
+        self.aliases = {given: name for name, given in symbols.compiler_names().items()}
 
     def word(self, addr):
         for s in self.loaded:
@@ -128,13 +125,6 @@ class Build:
 
 
 STATIC_LOCAL = re.compile(r"^(\w+)\.\d+$")
-# An object's code in the link map: address, size, object.
-TEXT_LINE = re.compile(r"^ \.text\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) (\S+\.o)$", re.M)
-# The object of the game's generated constructor lists, and retail's file of those lists.
-CONSTRUCTOR_LISTS = {"constructors": "src/sdk/constructor_list.cpp"}
-# An object's data section in the link map: section, address, size, object.
-MAP_LINE = re.compile(r"^ (\.rodata|\.data|\.bss|\.gcc_except_table)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) (\S+\.o)$", re.M)
-
 
 def function_statics(key):
     """{(the source file's base name, variable): [retail address of each, in the file's order]} of
@@ -166,17 +156,15 @@ class Mapping:
         column = {".rodata": "rodata", ".data": "data", ".bss": "bss", ".gcc_except_table": "except"}
         starts = {c: sorted(r[c] for r in files.values() if r.get(c) is not None) for c in column.values()}
         self.file_ranges = []
-        for sec, addr, size, obj in MAP_LINE.findall(ours.map.read_text()):
-            rel = Path(obj).resolve().relative_to(ours.out.resolve()).as_posix()[:-2]
-            rel = CONSTRUCTOR_LISTS.get(rel, rel)
-            retail = files.get(rel, {}).get(column[sec])
-            if retail is None or not int(size, 16):
+        for sec, addr, size, rel in ours.parts:
+            retail = files.get(rel, {}).get(column.get(sec))
+            if retail is None or not size:
                 continue
             after = starts[column[sec]]
             i = bisect.bisect_right(after, retail)
-            size = min(int(size, 16), after[i] - retail) if i < len(after) else int(size, 16)
-            anchors.setdefault(int(addr, 16), {})[retail] = size
-            self.file_ranges.append((int(addr, 16), int(addr, 16) + size))
+            size = min(size, after[i] - retail) if i < len(after) else size
+            anchors.setdefault(addr, {})[retail] = size
+            self.file_ranges.append((addr, addr + size))
         self.file_ranges.sort()
         self.primary = key == versions.primary()
         statics = function_statics(key)
@@ -184,8 +172,7 @@ class Mapping:
         generated = {(Path(f).name, sym): func for f, sym, func in layout_tables.generated_rows()}
         # The file whose code holds an address (the global symbols of a linked file follow every
         # file's locals, so no STT_FILE says whose they are).
-        text = sorted((int(a, 16), int(a, 16) + int(n, 16), Path(o).name[:-2])
-                      for a, n, o in TEXT_LINE.findall(ours.map.read_text()) if int(n, 16))
+        text = [(a, b, Path(f).name) for a, b, f in ours.text_files if b > a]
 
         def file_at(addr):
             i = bisect.bisect_right(text, (addr, 1 << 32, "")) - 1
@@ -233,6 +220,11 @@ class Mapping:
         for name, retail in (("_stack", program["stack"]), ("_end", program["stack"] + program["stack_size"]),
                              ("g_globalPointer", program["bss_start"] + 0x7FF0)):
             anchors.setdefault(ours.syms[name]["value"], {})[retail] = 0
+        # The lists the linker writes, one after another.
+        last = ours.syms[LISTS[-1]]["value"]
+        for name, after in zip(LISTS, LISTS[1:]):
+            start = ours.syms[name]["value"]
+            anchors.setdefault(start, {})[start - last + addresses.of(LISTS[-1])] = ours.syms[after]["value"] - start
         self.end = ours.syms["_end"]["value"]
         self.retail_end = program["stack"] + program["stack_size"]
         self.points = sorted(anchors)
@@ -352,6 +344,12 @@ def check(key, limit, show_own=False):
     # The bits of a relocated word the relocation does not write: the opcode and registers.
     text_relocs = {o: {R_MIPS_26: 0xFC000000, R_MIPS_HI16: 0xFFFF0000, R_MIPS_LO16: 0xFFFF0000,
                        R_MIPS_GPREL16: 0xFFFF0000}.get(t, 0) for o, t, _s in ours.elf.relocations(".text")}
+    # The linker's own functions are in no object, so no relocation says where they hold an address:
+    # the halves of one in a `lui` and an `addiu`, and the target of a jump.
+    linker_code = {p for n in LINKER_FUNCTIONS for p in range(ours.syms[n]["value"], ours.syms[n]["value"] + ours.syms[n]["size"], 4)}
+    for p in linker_code:
+        op = ours.word(p) >> 26
+        text_relocs[p] = 0xFC000000 if op in (2, 3) else 0xFFFF0000 if op in (0x09, 0x0F) else 0xFFFFFFFF
     rewritten_cache = {}
     differs = {}    # name: start, of the functions compiled to other code than retail's
 
@@ -394,19 +392,20 @@ def check(key, limit, show_own=False):
         m = mapping(addr)
         return None if m is None else m[0]
 
-    def lui_of(his_by_addr, p, w):
+    def lui_of(his_by_addr, p, w, key):
         """The `lui` (a %hi) of the register w adds to, in p's function: the latest before p,
-        else the first after it."""
+        else the first after it; one of the same symbol (key) before any other."""
         k = bisect.bisect_right(starts, p) - 1
         if k < 0 or not sym_at[k][0] <= p < sym_at[k][1]:
             return None
         start, end = sym_at[k][0], sym_at[k][1]
         rs = (w >> 21) & 31
-        i = bisect.bisect_left(his_by_addr, (p, 0))
-        lo = bisect.bisect_left(his_by_addr, (start, 0))
-        hi = bisect.bisect_left(his_by_addr, (end, 0))
-        for j in list(range(i - 1, lo - 1, -1)) + list(range(i, hi)):
-            hp, hw = his_by_addr[j]
+        i = bisect.bisect_left(his_by_addr, p, key=lambda h: h[0])
+        lo = bisect.bisect_left(his_by_addr, start, key=lambda h: h[0])
+        hi = bisect.bisect_left(his_by_addr, end, key=lambda h: h[0])
+        order = list(range(i - 1, lo - 1, -1)) + list(range(i, hi))
+        for j in sorted(order, key=lambda j: his_by_addr[j][2] != key):
+            hp, hw, _key = his_by_addr[j]
             if (hw >> 16) & 31 == rs:
                 rp = place(hp)
                 return (hp, hw, rp, None if rp is None else retail.word(rp))
@@ -420,6 +419,20 @@ def check(key, limit, show_own=False):
 
     def report(at, what, ours_value, retail_value):
         problems.append((at, what, ours_value, retail_value))
+
+    # The lists the linker writes: the constructors, the destructors and the frame tables. They follow
+    # the link order, which is the build's own: the same entries, in whatever order.
+    lists = set()
+    data = ours.elf.section(".data")
+    ends = [ours.syms[n]["value"] for n in LISTS] + [data["addr"] + data["size"]]
+    delta = addresses.of(LISTS[-1]) - ends[-2]
+    for name, start, end in zip(LISTS, ends, ends[1:]):
+        places = range(start, end, 4)
+        lists.update(places)
+        theirs = sorted(retail.word(p + delta) for p in places)
+        mine = sorted(next((r for r in mapping(ours.word(p)) or () if r in theirs), ours.word(p)) for p in places)
+        if mine != theirs:
+            report(start, "%s holds other entries than retail's" % name, len(mine), len(theirs))
 
     covered = set()
     import checksums
@@ -446,7 +459,7 @@ def check(key, limit, show_own=False):
                     twins.setdefault((function_of(offset), sym_key(sym), ours.word(offset) & 0xFFFF), hits[-1])
                     twins.setdefault((None, sym_key(sym), ours.word(offset) & 0xFFFF), hits[-1])
             pending = []
-        his_by_addr = sorted((o, ours.word(o)) for o, t, _s in relocs if t == R_MIPS_HI16)
+        his_by_addr = sorted(((o, ours.word(o), sym_key(s)) for o, t, s in relocs if t == R_MIPS_HI16), key=lambda h: h[0])
 
         def hi_entry(hp):
             hrp = place(hp)
@@ -472,7 +485,7 @@ def check(key, limit, show_own=False):
                 hi = None
                 if hp is None and sym["type"] == elf.STT_SECTION:
                     # A section's symbol is every object's: the `lui` of the register it adds to.
-                    hi = lui_of(his_by_addr, p, w)
+                    hi = lui_of(his_by_addr, p, w, sym_key(sym))
                 if hp is None and hi is None:
                     hp = twins.get((None, sym_key(sym), w & 0xFFFF))
                 if hp is not None:
@@ -483,7 +496,7 @@ def check(key, limit, show_own=False):
                     # No pair to go by: the `lui` of the register it adds to in its function,
                     # else (of a name) the address of its low half nearest the name. Only the
                     # low half is compared.
-                    hi = lui_of(his_by_addr, p, w)
+                    hi = lui_of(his_by_addr, p, w, sym_key(sym))
                     low_only = True
                 if hi is None and sym["type"] != elf.STT_SECTION and sym["name"]:
                     target = sym["value"] + sext16((w - sym["value"]) & 0xFFFF)
@@ -559,6 +572,8 @@ def check(key, limit, show_own=False):
             checks |= {a for start, size in progress.original_data(key) for a in range(start, start + size, 4)}
         upper, func = {}, None
         for p in range(sec["addr"], sec["addr"] + sec["size"] - 3, 4):
+            if p in lists or p in linker_code:
+                continue
             if p in covered:
                 if secname == ".text" and ours.word(p) >> 26 == 0x0F:
                     upper.pop((ours.word(p) >> 16) & 31, None)

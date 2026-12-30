@@ -1,40 +1,31 @@
 # SPDX-License-Identifier: CC0-1.0
-"""What the build of the game needs to know of a version's layout, so that it builds from the
-repository alone: layout/<version>/'s tables (docs/BUILDING.md).
+"""The tables of a version's layout, matching/layout/<version>/: what the matching tools know of where retail
+has everything. No build places anything by them: the link gives its own addresses (matching/tools/rebuild.py),
+and these say whether they are retail's.
 
     python3 matching/tools/layout.py [--version us]           # writes them
     python3 matching/tools/layout.py [--version us] --check   # fails when they are out of date
 
-The build takes no code or data from a disassembly, but its link still follows retail's layout,
-which the matching build reads from splat's output. The facts it needs are written here from that
-output, never retail's bytes. For every version:
+They are written from splat's output, never with retail's bytes. For every version:
 
-- script.ld: splat's linker script, the skeleton matching/tools/c_layout.py fills in: the output
-  sections, their order and retail's addresses, and the objects it replaces.
 - symbols.tsv: the names splat gives addresses outside its labels (hardware registers, the VU
   microprograms' entries, the stack, a function inside another), with their values.
 - labels.tsv: every label of retail's .rodata, .data and .bss, in order, with its address and
-  the alignment the disassembly gives it; and, where every byte of it is zero, its size. A label
-  no C global covers is defined by the build from this row as zeros (all of .bss's are); one
-  that holds anything else (size `-`) cannot be, and the build fails if it would need it.
+  the alignment the disassembly gives it; and, where every byte of it is zero, its size.
 - program.tsv: where the program's entry starts clearing (.sbss), where the main thread's stack
   starts and its size (.stack), from retail's section headers.
 
-A version other than the primary builds the shared C, which names everything by its US address,
-in its own layout; for it this also writes, from the pairing of its code with US's (matching/layout/eu/
-map.tsv, matching/tools/check.py's translation of addresses, the placement of each global
-matching/tools/data_check.py checks):
+A version other than the primary pairs its code with US's (matching/layout/eu/map.tsv,
+matching/tools/check.py's translation of addresses, the placement of each global
+matching/tools/data_check.py checks); for it this also writes:
 
-- names.tsv: the version's address of every function and global the source names by a US address
-  (the build renames its objects with it); a name the version has no address for is left out, and
-  the build fails if its C uses one;
-- files.tsv: each whole file's code range and sections at the version's addresses, the whole files
-  only the version links (matching/config/<version>/files_only.tsv) among them;
+- names.tsv: the version's address of every function and global the source names by a US address;
+- files.tsv: each file's code range and sections at the version's addresses, the files only the version
+  links (matching/config/<version>/files_only.tsv) among them;
 - libcalls.tsv, generated.tsv, checksums.tsv: US's (matching/layout/us/) with every function and global at
   the version's address, under its address name there.
 
-Writing or checking needs the disc's disassembly (matching/tools/setup_asm.py); the build reads
-only these files (matching/tools/layout_tables.py).
+Writing or checking needs the disc's disassembly (matching/tools/setup_asm.py).
 """
 
 import argparse
@@ -50,9 +41,8 @@ import versions  # noqa: E402
 
 ROOT = versions.ROOT
 KINDS = ("rodata", "data", "bss")
-SCRIPT_HEAD = ("/* SPDX-License-Identifier: CC0-1.0 */\n"
-               "/* Written by matching/tools/layout.py from splat's linker script (docs/BUILDING.md). */\n")
 SYMBOL_FILES = (("undefined_syms_auto.txt", "data"), ("undefined_funcs_auto.txt", "func"))
+ASSIGNMENT = re.compile(r"^(\S+)\s*=\s*0x([0-9A-Fa-f]+);$")
 
 
 class LayoutError(Exception):
@@ -112,15 +102,14 @@ def zero_size(name, lines):
 
 def label_rows(key):
     """[(section, name, address, align in bytes, size or None)] of retail's data labels."""
-    import c_layout
-    import rebuild
+    import listing
     rows = []
     for kind in KINDS:
-        _, chunks = rebuild.split_data(key, kind)
+        _, chunks = listing.split_data(key, kind)
         for name, addr, lines in chunks:
             align = 1
             for line in lines:
-                m = c_layout.ALIGN.match(line)
+                m = listing.ALIGN.match(line)
                 if m:
                     align = max(align, 1 << int(line.split()[1]))
             rows.append((kind, name, addr, align, zero_size(name, lines)))
@@ -129,15 +118,15 @@ def label_rows(key):
 
 def symbol_rows(key):
     """[(name, value, kind)] of the address-only names splat writes."""
-    import c_layout
     rows = []
     for fname, kind in SYMBOL_FILES:
         path = paths.BUILD / key / fname
-        if path.exists():
-            for line in path.read_text().splitlines():
-                m = c_layout.ASSIGNMENT.match(line.strip())
-                if m:
-                    rows.append((m.group(1), int(m.group(2), 16), kind))
+        if not path.exists():
+            raise LayoutError("%s is missing; run python3 matching/tools/setup_asm.py --version %s" % (path.relative_to(ROOT), key))
+        for line in path.read_text().splitlines():
+            m = ASSIGNMENT.match(line.strip())
+            if m:
+                rows.append((m.group(1), int(m.group(2), 16), kind))
     return rows
 
 
@@ -309,14 +298,13 @@ def translated_table(t, name, names, addresses=()):
 def files(key):
     """{path: text} of the version's tables, from splat's output."""
     out_dir = layout_tables.layout_dir(key)
-    script = paths.BUILD / key / ("%s.splat.ld" % versions.get(key)["boot"]["name"])
-    if not script.exists():
-        raise LayoutError("%s is missing; run python3 matching/tools/setup_asm.py --version %s" % (script.relative_to(ROOT), key))
+    text = paths.ASM / key / "text.s"
+    if not text.exists():
+        raise LayoutError("%s is missing; run python3 matching/tools/setup_asm.py --version %s" % (text.relative_to(ROOT), key))
     labels = ["section\tname\taddress\talign\tsize"] + [
         "%s\t%s\t%08X\t%d\t%s" % (k, n, a, al, "-" if s is None else "0x%X" % s) for k, n, a, al, s in label_rows(key)]
     symbols = ["name\tvalue\tkind"] + ["%s\t0x%X\t%s" % r for r in symbol_rows(key)]
-    out = {out_dir / "script.ld": SCRIPT_HEAD + script.read_text(),
-           out_dir / "symbols.tsv": "\n".join(symbols) + "\n",
+    out = {out_dir / "symbols.tsv": "\n".join(symbols) + "\n",
            out_dir / "labels.tsv": "\n".join(labels) + "\n",
            out_dir / "program.tsv": program_text(key)}
     if key != versions.primary():

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The runtime's unsigned 64-bit remainder. */
 #include "divide.h"
+#include "sdk/remainder_unsigned.h"
 
 u64 RemainderUnsigned64(u64 numerator, u64 denominator)
 {

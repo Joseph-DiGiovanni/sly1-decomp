@@ -314,35 +314,47 @@ D_0027AF80	00284740	128	match
 D_0027B000	002847C0	64	match	
 D_0027B040	00284800	104	match	
 D_0027B0B0	00284870	128	match	
-D_0027B130	002848F0	104	match	
-D_0027B198	00284958	28	match	
 D_0027B200	00284980	56	match	
 D_0027B238	002849B8	92	match	
+D_0027B380	-	328	absent	bss: no bytes in the executable
+D_0027B4C8	-	80	absent	bss: no bytes in the executable
+D_0027B520	-	736	absent	bss: no bytes in the executable
+D_0027B800	-	2048	absent	bss: no bytes in the executable
 D_0027C000	-	8	absent	bss: no bytes in the executable
 D_0027C008	-	4	absent	bss: no bytes in the executable
 D_0027C00C	-	4	absent	bss: no bytes in the executable
-D_0027C010	-	272	absent	bss: no bytes in the executable
-D_002BE460	-	24	absent	bss: no bytes in the executable
+D_0027C010	-	528	absent	bss: no bytes in the executable
+D_0027C220	-	6656	absent	bss: no bytes in the executable
+D_0027DC20	-	262144	absent	bss: no bytes in the executable
+D_002BDC20	-	2136	absent	bss: no bytes in the executable
 D_002BE478	-	20	absent	bss: no bytes in the executable
 D_002BE490	-	128	absent	bss: no bytes in the executable
+D_002BE540	-	17616	absent	bss: no bytes in the executable
+D_002C2A10	-	240	absent	bss: no bytes in the executable
+D_002C2B00	-	3415040	absent	bss: no bytes in the executable
 D_00604700	-	128	absent	bss: no bytes in the executable
+D_00604780	-	16	absent	bss: no bytes in the executable
+D_00604790	-	3248	absent	bss: no bytes in the executable
+D_00605440	-	264	absent	bss: no bytes in the executable
+D_00605548	-	4	absent	bss: no bytes in the executable
 D_00605550	-	384	absent	bss: no bytes in the executable
-D_006256E0	-	128	absent	bss: no bytes in the executable
+D_006056D0	-	131072	absent	bss: no bytes in the executable
+D_006256D0	-	12	absent	bss: no bytes in the executable
+D_006256E0	-	144	absent	bss: no bytes in the executable
 D_00625770	-	2064	absent	bss: no bytes in the executable
 D_00625F80	-	128	absent	bss: no bytes in the executable
 D_00626000	-	6208	absent	bss: no bytes in the executable
 D_00627840	-	5000	absent	bss: no bytes in the executable
 D_00628C00	-	556	absent	bss: no bytes in the executable
 D_00628E40	-	1152	absent	bss: no bytes in the executable
-D_006292C0	-	640	absent	bss: no bytes in the executable
+D_006292C0	-	4736	absent	bss: no bytes in the executable
 D_0062A540	-	560	absent	bss: no bytes in the executable
-D_0062A770	-	24	absent	bss: no bytes in the executable
+D_0062A770	-	40	absent	bss: no bytes in the executable
 D_0062A798	-	32	absent	bss: no bytes in the executable
 D_0062A7B8	-	4	absent	bss: no bytes in the executable
 D_0062A7C0	-	704	absent	bss: no bytes in the executable
 D_0062AA80	-	704	absent	bss: no bytes in the executable
 D_0062AD40	-	5632	absent	bss: no bytes in the executable
 D_0062C340	-	512	absent	bss: no bytes in the executable
-D_0062C540	-	24	absent	bss: no bytes in the executable
 D_eu_00251270	00251270	76	match	
 D_eu_00284638	00284638	40	match	

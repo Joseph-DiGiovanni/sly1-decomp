@@ -38,7 +38,7 @@ void* CopySavedRegister(s32 reg, struct UnwindState* fromFrame, struct UnwindSta
 void DoNothingWhenUncaught(void);
 void* FindHandlerAndRestoreRegisters(struct EhContext* context, void* startAddress, struct UnwindState* registerFrame,
                                      struct UnwindState** frameSlot);
-void ThrowActiveException(void);
+void ThrowActiveException(void) __asm__("__throw");
 void ResumeThrow(void* span);
 #ifdef __cplusplus
 }

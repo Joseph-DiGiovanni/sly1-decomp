@@ -2,9 +2,9 @@
 """Address names and readable names, one mapping for every tool (docs/NAMING.md).
 
 A symbol is written in source either by its address name (func_XXXXXXXX, D_XXXXXXXX) or by the
-readable name matching/config/names/ gives it (matching/include/names.h turns the second into the first before the
-compiler sees it). The tools that read source text, rather than objects, go through this module so
-that both forms work:
+readable name matching/config/names/ gives it (matching/include/names.h turns the second into the first
+where a tool compiles a file to check its functions). The tools that read source text, rather than
+objects, go through this module so that both forms work:
 
     canonical("RegisterButtonCodes")    -> "func_0016F588"   (an address name stays as it is)
     readable("func_0016F588")           -> "RegisterButtonCodes"
@@ -92,3 +92,19 @@ def readable(symbol):
 
 def normalize(text):
     return load().normalize(text)
+
+
+# A function of the source with the name the compiler calls it by (`f(...) __asm__("memset");`).
+COMPILER_NAME = re.compile(r'\b(\w+)\([^;{}]*?\)(?:\s*throw\([^)]*\))?\s*__asm__\("([^"]+)"\)')
+
+
+@functools.lru_cache(maxsize=None)
+def compiler_names():
+    """{a function's name in the source: the name the compiler calls it by}, of the declarations that give one."""
+    out = {}
+    for folder, kind in (("include", "*.h"), ("src", "*.c*")):
+        for path in sorted((ROOT / folder).rglob(kind)):
+            text = path.read_text()
+            if "__asm__(" in text:
+                out.update(COMPILER_NAME.findall(text))
+    return out

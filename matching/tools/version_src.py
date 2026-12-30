@@ -6,9 +6,8 @@
 
 How a version's units are built is matching/tools/version_units.py's: each shared file of src/ with the
 version's macro defined, which selects the code the file writes for the version; the whole files
-only it links (src/<version>/only/) are units of their own. The build of the game composes the
-version's units from it too. This tool writes those units where the matching build compiles and
-checks them (matching/build/<version>/versions/), and lists what the version has of its own: its
+only it links (src/<version>/only/) are units of their own. This tool writes those units where the
+checks compile them (matching/build/<version>/versions/), and lists what the version has of its own: its
 definitions (written in the shared files under its macro, or in the whole files only it links), its
 globals, the whole files only it links (matching/config/<version>/files_only.tsv, with their
 sections' addresses in that version, as matching/layout/us/files.tsv lists a US file), and the functions only

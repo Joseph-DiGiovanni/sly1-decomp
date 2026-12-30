@@ -40,7 +40,7 @@
 #include "ui/pal_language.h"
 #endif
 
-GameProgress g_saveDataBlock;
+static GameProgress g_saveDataBlock;
 
 #ifdef VERSION_EU
 // The languages the menus offer, in the order of each level's keys.

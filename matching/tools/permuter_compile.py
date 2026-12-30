@@ -18,7 +18,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 import paths  # noqa: E402
 import layout_tables  # noqa: E402
 import asm_func  # noqa: E402
-import build  # noqa: E402
+import binutils  # noqa: E402
 import versions  # noqa: E402
 
 ROOT = versions.ROOT
@@ -134,7 +134,7 @@ def drop_other_code(obj_path):
     for drop in (other + generated, generated):
         if not drop:
             continue
-        r = subprocess.run([build.tool("objcopy")] + ["--remove-section=%s" % n for n in drop] + [str(obj_path)],
+        r = subprocess.run([binutils.tool("objcopy")] + ["--remove-section=%s" % n for n in drop] + [str(obj_path)],
                            capture_output=True)
         if r.returncode == 0:
             return
@@ -163,7 +163,7 @@ def plain_names(obj_path):
     if not renames:
         return
     args = [a for old, new in renames for a in ("--redefine-sym", "%s=%s" % (old, new))]
-    subprocess.run([build.tool("objcopy")] + args + [str(obj_path)], check=True)
+    subprocess.run([binutils.tool("objcopy")] + args + [str(obj_path)], check=True)
 
 
 if __name__ == "__main__":

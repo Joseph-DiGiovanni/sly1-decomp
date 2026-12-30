@@ -74,7 +74,7 @@ def section_alignment(source, section, name, key="us"):
     """The alignment of a C file's section (a global's own section: .data.D_XXXXXXXX), from the
     object of the version's last build."""
     import elf
-    obj = paths.BUILD / key / Path(source).with_suffix(".o")
+    obj = paths.BUILD / key / "obj" / (source + ".o")
     if not obj.exists():
         raise SystemExit("error: %s is missing; run python3 matching/tools/verify.py --version %s"
                          % (obj.relative_to(ROOT), key))
@@ -90,20 +90,24 @@ def pieces_of(row, listings, key="us"):
     whole file's section that includes labels from the disassembly is split around them
     (c_data.tsv gives its size without them)."""
     import asm_func
+    import markers
     name, addr, size, section, source = row
     addr, size = int(addr, 16), int(size)
     align = section_alignment(source, section, name, key)
     label = "%s %s" % (source, section)
     if section not in (".rodata", ".data"):
         return [(addr, addr + size, align, label)]
-    text = versions.source_text(ROOT / source)
+    text = markers.text(ROOT / source)
     included = asm_func.included_rodata(text) if section == ".rodata" else asm_func.included_data(text)
     if not included:
         return [(addr, addr + size, align, label)]
     listing = "%s.%s.s" % (section[1:], section[1:])
     if listing not in listings:
         listings[listing] = (paths.ASM / key / "data" / listing).read_text()
-    pieces = sorted((int(l[-8:], 16), asm_func.label_size(listings[listing], l)) for l in included)
+    import rebuild
+    disc = rebuild.Disc(key)
+    pieces = sorted((int(disc.own(l)[-8:], 16), asm_func.label_size(listings[listing], disc.own(l))) for l in included)
+    pieces = [p for p in pieces if p[0] >= addr]
     end = addr + size + sum(s for _a, s in pieces)
     out = []
     at = addr

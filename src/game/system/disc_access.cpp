@@ -22,7 +22,7 @@
 #include "objects/switch.h"
 
 // The sector the disc check reads.
-u8 g_discCheckSectorBuffer[DISC_SECTOR_SIZE] __attribute__((aligned(64)));
+static u8 g_discCheckSectorBuffer[DISC_SECTOR_SIZE] __attribute__((aligned(64)));
 
 s32 g_discType = -1;            // the type of the disc in the drive (GetDiscType)
 s32 g_lastDiscReadResult = 0;   // what the last read request returned: 1 when the drive took it

@@ -14,7 +14,7 @@ reordering of the caller fixes it. Two kinds of evidence say what a function ret
     callers      retail's callers: one that reads $v0 or $f0 after the call, before writing it,
                  uses the function's result (checked over matching/asm/us/, so US names only)
 
-A third kind of evidence covers the functions with no C definition (original assembly, matching/config/us/
+A third kind of evidence covers the functions with no C definition (original assembly, matching/layout/us/
 original_asm.tsv, and the ones not yet matched), whose callers may all ignore the result:
 
     body         the function's own assembly: it returns a value when, on every path to a

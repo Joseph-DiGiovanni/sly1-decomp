@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: CC0-1.0
-"""tools/compile.py's compile, as the matching build compiles: byte for byte what built retail.
+"""tools/compile.py's compile for the tools that check one function or one file against retail.
 
-The game's compile (tools/compile.py) runs the toolchain's own steps. The matching build adds,
-before the assembler:
+The game's compile (tools/compile.py) runs the toolchain's own steps. This one adds, before the
+assembler:
 
 - the readable names turned back into address names (matching/include/names.h, included first),
   so that the objects name every symbol by its retail address, as the disassembly does;
@@ -15,9 +15,12 @@ before the assembler:
   (matching/tools/exact_compile.py's correct).
 
 Every name of tools/compile.py is available here too, so `import mcompile as cc` stands in for it.
+The matching build (matching/tools/rebuild.py) compiles under the source's own names and takes only the
+flags, the compiler and place_remnants from here.
 """
 
 import difflib
+import functools
 import os
 import re
 import sys
@@ -33,7 +36,7 @@ import versions  # noqa: E402
 LAYOUT_FLAGS = ["-fdata-sections"]
 NAMES = ROOT / "matching" / "include" / "names.h"
 ASM_FUNC_H = ROOT / "matching" / "include" / "asm_func.h"
-objcopy, tools = _driver.objcopy, _driver.tools
+tools = _driver.tools
 run_step, toolchain = _driver.run_step, _driver.toolchain
 
 
@@ -76,8 +79,8 @@ COMMONS = ROOT / "matching" / "config" / "commons.txt"
 
 
 def common_names():
-    """The address names of the globals retail leaves to the linker as common symbols (outside
-    every file's data) that src/ defines in the file that uses them (matching/config/commons.txt)."""
+    """The address names of the uninitialized globals whose definitions the checks drop
+    (matching/config/commons.txt)."""
     import symbols
     if not COMMONS.exists():
         return []
@@ -86,8 +89,7 @@ def common_names():
 
 
 def drop_commons(asm, names):
-    """The assembly without the definitions of `names`: each stays a reference, which the link
-    resolves to retail's common symbol."""
+    """The assembly without the definitions of `names`: each stays a reference."""
     for n in names:
         if n not in asm:
             continue
@@ -152,6 +154,20 @@ def rename_statics(asm, rows, strict=True):
         for old, new in names:
             asm = re.sub(r"(?<![\w$.])%s(?![\w$.])" % re.escape(old), new, asm)
     return asm
+
+
+@functools.lru_cache(maxsize=None)
+def given_names():
+    """{the compiler's own name of a function of the source: its address name}: what a header declares
+    under the name the compiler calls it by (`f(...) __asm__("memset");`)."""
+    import symbols
+    return {given: symbols.canonical(name) for name, given in symbols.compiler_names().items()}
+
+
+def rename_given(asm):
+    """The assembly with the functions the compiler names itself under their address names."""
+    names = given_names()
+    return re.sub(r"(?<![\w$.])(%s)(?![\w$.])" % "|".join(map(re.escape, names)), lambda m: names[m.group(1)], asm)
 
 
 REMNANT_BLOCK = re.compile(r" #APP\n\s*# linker remnant\n.*?\n #NO_APP\n", re.S)
@@ -314,6 +330,7 @@ def compile_file(src, out, flags=None, keep_asm=None, source=None, whole=False, 
         statics = static_names(source)
         if statics:
             asm = rename_statics(asm, statics, strict=strict)
+        asm = rename_given(asm)
         asm = drop_commons(asm, common_names())
         if keep:
             asm = only_functions(asm, keep)

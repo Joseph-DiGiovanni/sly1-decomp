@@ -27,9 +27,9 @@
 #include "link_symbols.h"
 
 // The checksum in progress: the next word, the bytes left and the CRC so far.
-u32* g_memoryChecksumCursor;
-s32 g_memoryChecksumRemaining;
-u32 g_memoryChecksumValue;
+static u32* g_memoryChecksumCursor;
+static s32 g_memoryChecksumRemaining;
+static u32 g_memoryChecksumValue;
 
 // The checksum starts one word into the executable and takes this many words a frame.
 #define MEMORY_CHECKSUM_START ((u32*)(CODE_START_ADDRESS + 4))

@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-u64 DivideUnsigned64(u64 numerator, u64 denominator);
+u64 DivideUnsigned64(u64 numerator, u64 denominator) __asm__("__udivdi3");
 #ifdef __cplusplus
 }
 #endif

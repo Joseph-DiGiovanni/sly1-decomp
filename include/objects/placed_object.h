@@ -685,7 +685,6 @@ void SetFollowObjects(PlacedObject* self, PlacedObject* positionTarget, PlacedOb
 
 #include "render/texture_projector.h"
 
-extern TextureProjector g_defaultProjector;
 extern SpringGains g_defaultPositionSpring;
 extern SpringGains g_defaultVelocitySpring;
 extern SpringGains g_defaultRotationSpring;

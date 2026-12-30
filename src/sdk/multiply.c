@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The runtime's 64-bit multiplication. */
 #include "mul_wide.h"
+#include "sdk/multiply.h"
 #include "halves.h"
 
 /* The low 64 bits of the product, which are the same for signed and unsigned numbers. */

@@ -166,8 +166,6 @@ s32 ReadMemoryCardFile(MemoryCard* card, s32 fd, void* buf, s32 size, s32* got);
 s32 WriteMemoryCardFile(MemoryCard* card, s32 fd, const void* data, s32 n, s32* written);
 s32 CreateMemoryCardFile(MemoryCard* self, const char* path, const void* data, s32 size);
 
-extern u8 g_backgroundJobStack[] __attribute__((aligned(16)));
-extern char g_cardDirectoryPath[] __attribute__((aligned(64)));
 extern BackgroundJob g_backgroundJob;
 extern const char g_cardRootPath[];
 extern const char g_saveDirectoryPath[];

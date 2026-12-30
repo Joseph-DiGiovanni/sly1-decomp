@@ -1,28 +1,26 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Retail's link layout, as the tables of layout/<version>/ give it (docs/BUILDING.md).
+"""Where retail has everything, as the tables of matching/layout/<version>/ give it (matching/docs/LAYOUT.md).
 
-The build places each part of the game where retail has it, by order and alignment alone; these
-tables are what it knows of retail to do so, and never retail's bytes:
+The matching tools compare with these; no build reads them to place anything. They never hold retail's bytes:
 
 - functions.tsv: every function, with its address, size and kind;
-- files.tsv: the real source files and where each one's sections start;
+- files.tsv: the source files and where each one's sections start;
 - layout.tsv: the regions of the executable (game code, libraries, data sections);
 - libcalls.tsv: what the compiler names by a fixed name (runtime routines, vtables);
 - generated.tsv, statics.tsv: retail's names for what the compiler makes (static initializers,
   function-local statics);
-- original_asm.tsv: the functions that are original assembly or the linker's leftovers;
-- script.ld, symbols.tsv, labels.tsv: the linker script's skeleton, the names given to
-  addresses outside every label, and the data labels with their alignment and zero sizes;
+- original_asm.tsv: the functions that are original assembly, the linker's leftovers or written by it;
+- symbols.tsv, labels.tsv: the names given to addresses outside every label, and the data labels with
+  their alignment and zero sizes;
 - checksums.tsv, program.tsv: the game's checks of its own code, and where the program entry
   clears and puts the main thread's stack.
 
 A version other than the primary has two more (matching/layout/eu/): map.tsv, which pairs each of its
-functions with the primary's, and names.tsv, the version's address of every name the shared C uses
-that has one there (the build renames its objects with it).
+functions with the primary's, and names.tsv, the version's address of every name the source uses that
+has one there.
 
-The tables read are the primary version's until select() names another: a build builds one
-version. The parsers take a path, so that the matching build reads any version's tables the same
-way.
+The tables read are the primary version's until select() names another. The parsers take a path, so that
+a tool reads any version's tables the same way.
 """
 
 import re
@@ -31,7 +29,6 @@ import versions
 
 KEY = versions.primary()
 LAYOUT = versions.LAYOUT
-SCRIPT = LAYOUT / "script.ld"
 
 
 def layout_dir(key):
@@ -41,10 +38,9 @@ def layout_dir(key):
 
 def select(key):
     """Read `key`'s tables from now on."""
-    global KEY, LAYOUT, SCRIPT, _GENERATED
+    global KEY, LAYOUT, _GENERATED
     KEY = key
     LAYOUT = layout_dir(key)
-    SCRIPT = LAYOUT / "script.ld"
     _GENERATED = None
 ADDR_NAME = re.compile(r"^(?:func|D|jtbl|L)_([0-9A-Fa-f]{6,8})(?:__|$)")
 
@@ -102,7 +98,7 @@ def region(name):
 def read_whole_files(path):
     """{source path: {"text", "end", "rodata", "data", "bss", "except": address or None}} of a
     files.tsv: real source files, compiled and linked whole as the original's were
-    (matching/tools/c_layout.py). "except" is where the file's .gcc_except_table goes (a C++ file with a
+    (matching/tools/rebuild.py). "except" is where the file's .gcc_except_table goes (a C++ file with a
     handler or an exception specification)."""
     if not path.exists():
         return {}
@@ -144,7 +140,7 @@ def generated_functions():
 
 
 def read_original_asm(path):
-    """{name: kind} of an original_asm.tsv (handwritten, inline or remnant)."""
+    """{name: kind} of an original_asm.tsv (handwritten, inline, remnant or linker)."""
     if not path.exists():
         return {}
     rows = {}
@@ -210,26 +206,6 @@ class Addresses:
             return self.translate.get(address_name)
         m = ADDR_NAME.match(address_name)
         return int(m.group(1), 16) if m else None
-
-
-def symbols_text(kind):
-    """The names of symbols.tsv of `kind` ("data" or "func") in splat's own form, `NAME = 0xVALUE;`."""
-    out = []
-    for line in (LAYOUT / "symbols.tsv").read_text().splitlines()[1:]:
-        name, value, k = line.split("\t")
-        if k == kind:
-            out.append("%s = 0x%X;" % (name, int(value, 16)))
-    return "\n".join(out) + ("\n" if out else "")
-
-
-def labels(kind):
-    """[(name, address, align, size or None)] of one data section's labels (labels.tsv)."""
-    out = []
-    for line in (LAYOUT / "labels.tsv").read_text().splitlines()[1:]:
-        k, name, addr, align, size = line.split("\t")
-        if k == kind:
-            out.append((name, int(addr, 16), int(align), None if size == "-" else int(size, 16)))
-    return out
 
 
 def rows(path):

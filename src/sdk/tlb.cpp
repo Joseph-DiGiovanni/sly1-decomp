@@ -2,6 +2,7 @@
 // Sets up the TLB for the program (kernel library): the entries that map memory, the hardware registers and
 // the scratchpad.
 #include "common.h"
+#include "link_symbols.h"
 #include "system.h"
 #include "sdk/command_channel.h"
 #include "sdk/formatted_output.h"
@@ -30,7 +31,6 @@ struct TlbSetup {
 };
 
 extern TlbSetup g_tlbSetup;
-extern u8 g_destructorFunctions[];
 
 // This file's own stub (src/asm/tlb.s).
 extern "C" void WriteTlbEntryForSetUp(s32 index, u32 pageMask, u32 entryHi, u32 entryLo0, u32 entryLo1);
@@ -182,4 +182,4 @@ TlbEntry g_tlbExtendedEntries[] = {
 
 TlbSetup g_tlbSetup = { ARRAY_COUNT(g_tlbKernelEntries), ARRAY_COUNT(g_tlbDefaultEntries),
                         ARRAY_COUNT(g_tlbExtendedEntries), 0, g_tlbKernelEntries, g_tlbDefaultEntries,
-                        g_tlbExtendedEntries, g_destructorFunctions };
+                        g_tlbExtendedEntries, &__DTOR_LIST__[1] };

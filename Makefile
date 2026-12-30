@@ -1,20 +1,19 @@
 # SPDX-License-Identifier: CC0-1.0
-# Build the game from this repository and your compiler (README.md, docs/BUILDING.md).
+# Build the game from this repository, your compiler and its linker (README.md, docs/BUILDING.md).
 #
 #   make                build/us/SCUS_971.98, the NTSC-U version
 #   make VERSION=eu     build/eu/SCES_509.17, the PAL version
 #   make check          the source checks and the unit tests; not the game's compiler
 #   make clean          removes build/
 #
-# The build needs the compilers (SLY1_TOOLCHAIN, or a `toolchain` link at the root, with `wibo`
-# or another runner for Windows ones: docs/TOOLCHAIN.md), GNU binutils for mips (MIPS_PREFIX,
-# default mips-linux-gnu-) and Python 3.
+# The build needs the compilers and SN Systems' linker (SLY1_TOOLCHAIN, or a `toolchain` link at the
+# root, with `wibo` or another runner for the Windows programs: docs/TOOLCHAIN.md), as of GNU
+# binutils for mips (MIPS_PREFIX, default mips-linux-gnu-) and Python 3.
 
 PYTHON ?= python3
 COMPILE ?= $(PYTHON) tools/compile.py
 MIPS_PREFIX ?= mips-linux-gnu-
 AS := $(MIPS_PREFIX)as
-LD := $(MIPS_PREFIX)ld
 VERSION ?= us
 
 ifeq ($(VERSION),us)
@@ -66,16 +65,12 @@ $(BUILD)/src/vu/section.vsm.o: $(wildcard src/vu/*.vsm) tools/vu.py $(ASSEMBLED_
 	$(PYTHON) tools/vu.py asm src/vu/section.vsm --version $(VERSION) -o $(@:.o=.bin) --gas $(@:.o=.s)
 	$(AS) $(ASFLAGS) $(@:.o=.s) -o $@
 
-# The constructor, destructor and frame-information lists the start-up code walks.
-C_SOURCES := $(filter %.c %.cpp,$(SOURCES))
-$(BUILD)/constructors.s: $(C_SOURCES:%=$(BUILD)/%.o) link/$(VERSION).txt tools/constructors.py tools/elf.py tools/units.py
-	$(PYTHON) tools/constructors.py -o $@ --version $(VERSION) --sources $(C_SOURCES) --objects $(C_SOURCES:%=$(BUILD)/%.o)
-
-$(BUILD)/constructors.o: $(BUILD)/constructors.s $(ASSEMBLED_DEPS)
-	$(AS) $(ASFLAGS) $< -o $@
-
-$(BUILD)/$(TARGET).elf: $(OBJECTS) $(BUILD)/constructors.o link/$(VERSION).txt $(wildcard link/*.ld)
-	$(LD) -EL -L link -T link/sly1.ld -Map $(BUILD)/$(TARGET).map -o $@ $(OBJECTS) $(BUILD)/constructors.o
+# SN Systems' linker, as the game was linked: it leaves out the functions nothing uses (-strip-unused) and
+# writes the lists of the global constructors and of the C++ frame tables (-collect2).
+$(BUILD)/$(TARGET).elf: $(OBJECTS) link/$(VERSION).txt link/sly1.ld
+	@printf '%s\n' $(OBJECTS) > $(BUILD)/objects.txt
+	$(PYTHON) tools/link.py -collect2 -strip-unused -T link/sly1.ld \
+		-Map $(BUILD)/$(TARGET).map -o $@ @$(BUILD)/objects.txt
 
 $(BUILD)/$(TARGET): $(BUILD)/$(TARGET).elf tools/checksums.py tools/elf.py
 	$(PYTHON) tools/checksums.py $< $@

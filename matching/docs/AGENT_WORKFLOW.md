@@ -213,8 +213,8 @@ Measured on this compiler; add to this list when you learn something.
   (`_GLOBAL_$I$`, named after the file's first public definition), which retail's constructor
   list in `.data` calls. `matching/layout/us/generated.tsv` gives them retail's names
   (`_GLOBAL_$I$*` for whichever the constructor is); `matching/tools/mcompile.py` renames them, and they
-  are checked and counted like any function of the file. The object's own `.ctors` entry is
-  discarded: retail's list comes from the disassembly.
+  are checked and counted like any function of the file. The linker writes the
+  list, from every object it links (`-collect2`).
 - **A function-local static.** `static T x;` inside a function, where `T` has a constructor, is
   built on first use: GCC 2.95 tests a guard word, runs the constructor and sets the guard.
   Retail shows it as a `.data` word (the guard, tested and set to 1) and a `.bss` record that
@@ -283,6 +283,9 @@ Measured on this compiler; add to this list when you learn something.
     file's data provably begins; the functions before it could belong to either file or a third.
     They are now three files cut by role only (opening_credits.cpp, lu_solve.cpp,
     chicken_hunt_agent.cpp), and file_149398.cpp is camera_controller.cpp, ending at 0x14ABD0.
+  - The linker takes the files in the order of `link/us.txt` and `link/eu.txt`
+    (matching/docs/LAYOUT.md), so a new file, or each half of a cut, gets a line there where retail
+    has its code. At the wrong line it moves everything after it, and the full build prints `DIFFER`.
   - A cut no signal shows, made because one unit at one set of flags cannot build its
     functions, is a choice too, decided by the maintainer: on 2026-11-12, on loop.c's threshold
     (matching/docs/toolchain/loops.md, "A threshold of 94" and "The splits on the threshold"),

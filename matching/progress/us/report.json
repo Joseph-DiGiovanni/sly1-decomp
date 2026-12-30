@@ -56076,6 +56076,55 @@
    }
   },
   {
+   "name": "lib/00210000",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "32",
+    "matched_code": "32",
+    "matched_code_percent": 100.0,
+    "total_data": "0",
+    "matched_data": "0",
+    "matched_data_percent": 100.0,
+    "total_functions": 2,
+    "matched_functions": 2,
+    "matched_functions_percent": 100.0,
+    "complete_code": "32",
+    "complete_code_percent": 100.0,
+    "complete_data": "0",
+    "complete_data_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_00211DE0",
+     "size": "20",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2170336",
+      "demangled_name": "sn_reg_frame"
+     }
+    },
+    {
+     "name": "func_00211DF8",
+     "size": "12",
+     "fuzzy_match_percent": 100.0,
+     "address": "24",
+     "metadata": {
+      "virtual_address": "2170360",
+      "demangled_name": "sn_dereg_frame"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "progress_categories": [
+     "lib"
+    ]
+   }
+  },
+  {
    "name": "lib/mpeg_bit_reader",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -56303,56 +56352,6 @@
      "lib"
     ],
     "source_path": "src/sdk/ipu_reset.cpp"
-   }
-  },
-  {
-   "name": "lib/frame_info_registration",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "32",
-    "matched_code": "32",
-    "matched_code_percent": 100.0,
-    "total_data": "0",
-    "matched_data": "0",
-    "matched_data_percent": 100.0,
-    "total_functions": 2,
-    "matched_functions": 2,
-    "matched_functions_percent": 100.0,
-    "complete_code": "32",
-    "complete_code_percent": 100.0,
-    "complete_data": "0",
-    "complete_data_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_00211DE0",
-     "size": "20",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2170336",
-      "demangled_name": "RegisterProgramFrameInfo"
-     }
-    },
-    {
-     "name": "func_00211DF8",
-     "size": "12",
-     "fuzzy_match_percent": 100.0,
-     "address": "24",
-     "metadata": {
-      "virtual_address": "2170360",
-      "demangled_name": "ReleaseProgramFrameInfo"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "progress_categories": [
-     "lib"
-    ],
-    "source_path": "src/sdk/frame_info_registration.cpp"
    }
   },
   {

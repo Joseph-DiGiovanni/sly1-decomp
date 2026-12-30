@@ -97,10 +97,6 @@ void ClearMusicParams(void);
 s32 StepSneakNotePitch();
 void PlaySneakNote(void);
 
-extern s32 g_soundBankHandles[];
-extern s32 g_soundBankLoopsKnown[];
-extern s32 g_soundEntryLoops[];
-extern s32 g_musicParams[];
 extern s32 g_levelMusicPlayState;
 extern const DiscFileKey* g_levelMusicKey;
 extern s32 g_levelMusicVoice;

@@ -1,7 +1,7 @@
 # The toolchain
 
-You bring the compilers yourself. They are proprietary: the repository never holds them and
-copies nothing out of them. The tools look for them outside the tree.
+You bring the compilers and the linker yourself. They are proprietary: the repository never holds
+them and copies nothing out of them. The tools look for them outside the tree.
 
 ## The compilers
 
@@ -23,7 +23,7 @@ A C file (`.c`) goes through the release's `cc1`, a C++ file through its `cc1plu
 |---|---|
 | `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15` | the game's code (the `default` row) |
 | `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30` | ten game files: particle_system.cpp, vehicle_effects.cpp, curve_segment.cpp, font.cpp, world_contacts.cpp, script_builtins.cpp, trail_ribbon.cpp, portrait_window.cpp, object_group.cpp, aim_reticle.cpp |
-| the `default` row's and `-fconserve-space` | 17 game files that define large zeroed buffers and construct no global, to keep the buffers out of the executable's data ([BUILDING.md](BUILDING.md), "Where the code differs from retail's") |
+| the `default` row's and `-fconserve-space` | two files, object_list.cpp and script_memory.cpp, whose zeroed globals are common symbols the linker places ([BUILDING.md](BUILDING.md), "Where the code differs from retail's") |
 | `-O2 -G0 -fno-exceptions` or `-O2 -G0` | the libraries, by file |
 | `-O2 -G0 -fexceptions` | src/sdk/throw.c |
 
@@ -61,20 +61,30 @@ the text it gives them, each correction only where a probe of the assembler show
 (matching/docs/LAYOUT.md). The game's build makes no correction: without the June-2000 assembler
 it still builds, with a `nop` in some delay slots of Sony's libraries that retail fills.
 
-GNU objcopy then reorders the object's symbol table the way a modern linker expects; it does not
-touch the code.
+## The linker
+
+Both builds link with SN Systems' own linker, `ps2ld`, from the same SDK as the compilers:
+`bin/ps2ld.exe` of the SDK's `ee/gcc` directory. Its options are
+
+- `-collect2`: it writes the lists of the global constructors and destructors and of the C++ frame
+  tables itself;
+- `-strip-unused`: it leaves out the functions nothing uses;
+- `-T link/sly1.ld`: the linker script.
+
+`tools/link.py` runs it, in a terminal of its own, since it prints its errors only to one.
+[BUILDING.md](BUILDING.md), "How it works", describes the link and its order.
 
 ## Getting the compilers
 
-The project does not distribute the compilers; you must obtain them yourself and keep them
-outside the repository. `SLY1_TOOLCHAIN`, or a `toolchain` link in the repository's root, names
+The project does not distribute the compilers or the linker; you must obtain them yourself and keep
+them outside the repository. `SLY1_TOOLCHAIN`, or a `toolchain` link in the repository's root, names
 where they are: one folder, or several separated by `:` (`;` on Windows), each either
 
 - a **toolchain tree**, a folder that holds `lib/gcc-lib/ee/RELEASE/` (`cpp`, `cc1`, `cc1plus`)
-  and maybe `ee/bin/as`, such as the SDK's `ee/gcc` directory, which holds
-  `lib/gcc-lib/ee/2.95.3/`, `lib/gcc-lib/ee/2.9-ee-991111/` and the assembler; or
+  and maybe `ee/bin/as` and `bin/ps2ld`, such as the SDK's `ee/gcc` directory, which holds
+  `lib/gcc-lib/ee/2.95.3/`, `lib/gcc-lib/ee/2.9-ee-991111/`, the assembler and the linker; or
 - a **folder of toolchain trees**, one per release, such as a set of compilers built from
-  source: every subfolder that is a tree is used.
+  source: every subfolder that is a tree is used. One of the trees must hold `bin/ps2ld`.
 
 ```sh
 ln -s /path/to/ee/gcc toolchain     # or: export SLY1_TOOLCHAIN=/path/to/ee/gcc
@@ -91,12 +101,14 @@ How each program is found and run (tools/toolchain.py):
   are not executable and are skipped.
 - The Windows programs run under [wibo](https://github.com/decompals/wibo) or Wine: the runner is
   `SLY1_RUNNER` if set, else a `wibo` link in the repository's root, else `wibo` or `wine` on
-  `PATH`.
+  `PATH`. The SDK's linker is a Windows program, so the build needs a runner even where the
+  compilers are native.
 - A native program is a 32-bit x86 Linux one: on x86 Linux it runs directly, elsewhere in an
   i386 Docker container (`SLY1_LINUX_RUNNER` overrides this).
 - Where two trees hold one release, the one whose compiler prints the banner of the table above
   is used (SN's GCC 2.95.3 exists in several builds; the game needs 1.14).
 - The assembler is `ee/bin/as` of the tree that holds 2.9-ee-991111, whatever other trees hold.
+- The linker is `bin/ps2ld` of the first tree that has it.
 - Optionally, Sony's own June-2000 build of 2.9-ee-991111-01's `ee/bin/as`, in any tree or
   package: `python3 tools/toolchain.py` lists it as `June-2000 as` when it finds it. That build
   moves the instruction before a jump or a return into its delay slot in reorder mode, where the
@@ -122,7 +134,7 @@ python3 tools/toolchain.py      # finds each release's programs and compiles a t
 
 ## GNU binutils
 
-GNU binutils for MIPS assemble the files of `src/asm/` and the VU section and link the executable:
-`mips-linux-gnu-as`, `-ld` and `-objcopy`, with `-march=r5900 -mabi=eabi`. Install
+GNU binutils for MIPS assemble the `.s` files of `src/asm/` and the VU section:
+`mips-linux-gnu-as`, with `-march=r5900 -mabi=eabi`. Install
 them with `brew install mips-linux-gnu-binutils` or your distribution's
 `binutils-mips-linux-gnu`; `MIPS_PREFIX` sets another prefix.

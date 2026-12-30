@@ -10,6 +10,10 @@
 #include "sdk/memory_set.h"
 #include "render/packet_writer.h"
 
+// The transfers' chain tags.
+static DmaTag g_sprChainTagsA[SPR_TRANSFER_BLOCK_CAPACITY] __attribute__((aligned(64)));
+static DmaTag g_sprChainTagsB[SPR_TRANSFER_BLOCK_CAPACITY] __attribute__((aligned(64)));
+
 // Transfer `index`: its tags, written uncached, so that the DMA reads them from memory, and its half of the scratchpad.
 static inline SprTransfer MakeSprTransfer(s32 index)
 {
@@ -23,9 +27,6 @@ static inline SprTransfer MakeSprTransfer(s32 index)
 // The two scratchpad transfers: while the current one's blocks are worked on, the other half is loaded.
 SprTransfer g_sprTransfers[] = { MakeSprTransfer(0), MakeSprTransfer(1) };
 s32 g_sprTransferIndex = 0;
-// The transfers' chain tags.
-DmaTag g_sprChainTagsA[SPR_TRANSFER_BLOCK_CAPACITY] __attribute__((aligned(64)));
-DmaTag g_sprChainTagsB[SPR_TRANSFER_BLOCK_CAPACITY] __attribute__((aligned(64)));
 
 // Sends the blocks given as (size, address) pairs, ended by a zero size, from main memory into the
 // scratchpad half that is not current, one after another, each 16-byte aligned after a quadword for

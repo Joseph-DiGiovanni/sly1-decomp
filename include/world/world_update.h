@@ -15,9 +15,6 @@ void UpdateWorldStepClock(World* self, f32 dt);
 void UpdateWorldBrightness(World* self, f32 dt);
 void UpdateWorld(World* self, f32 dt);
 
-extern u32* g_memoryChecksumCursor;
-extern s32 g_memoryChecksumRemaining;
-extern u32 g_memoryChecksumValue;
 extern RampProfile g_brightnessFallRamp;
 extern RampProfileHead g_brightnessRiseRamp;
 extern s32 g_memoryChecksumFailed;

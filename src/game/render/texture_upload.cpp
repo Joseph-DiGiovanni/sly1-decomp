@@ -18,10 +18,6 @@
 #include "math/shapes.h"
 #include "render/vif_packet_writer.h"
 
-// The copies kept. Each is made again when the materials' packets are built again and, if a cursor animates it, as
-// the cursor moves.
-PacketCopy g_packetCopies[PACKET_COPY_CAPACITY];
-
 // PlaceMaskedImages starts the images on a four-page boundary after the palettes, and a 32-bit one on a page (8 KB).
 #define GS_PAGE_BLOCK_SHIFT 5
 #define GS_PAGE_BLOCKS (1 << GS_PAGE_BLOCK_SHIFT)

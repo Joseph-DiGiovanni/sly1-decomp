@@ -184,7 +184,7 @@ def section_lead(obj, section, addr, resolver):
 def checksum_words(image, key="eu"):
     """{address: word} of the version's code checksum words (matching/layout/<key>/checksums.tsv): what
     brings the CRC-32 of each range of its executable to zero, computed from the range's bytes
-    before the word, as the build does after its link (matching/tools/build.py, finish)."""
+    before the word, as the build does after its link (tools/checksums.py)."""
     out = {}
     for start, _length, word in layout_tables.checksums(key):
         lo, hi = checksums.file_offset(image.data, start), checksums.file_offset(image.data, word)

@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-u64 ConvertDoubleToU64(double a);
+u64 ConvertDoubleToU64(double a) __asm__("__fixunsdfdi");
 #ifdef __cplusplus
 }
 #endif

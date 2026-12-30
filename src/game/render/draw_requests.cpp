@@ -31,12 +31,10 @@
 #include "render/vu_programs.h"
 
 // What has been sent so far in the frame being built.
-s32 g_projectionConstantsUploaded;
-s32 g_colorCleared;
-s32 g_depthCleared;
-s32 g_cameraUploadedThisFrame;
-
-SharedBuffers g_sharedBuffers;
+static s32 g_colorCleared;
+static s32 g_depthCleared;
+static s32 g_cameraUploadedThisFrame;
+static s32 g_projectionConstantsUploaded;
 
 // From clip space, after the divide by w, to the GS's coordinates (PROJECTION_BIAS): x and y around 2048 in 12.4
 // fixed point, z around 2^22. The clip space's edges, -1 and 1, come out at PROJECTION_EXTENT of the way from the

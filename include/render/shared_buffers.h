@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // The memory that loading a level, drawing the game and playing a movie take in turn (g_sharedBuffers,
-// draw_requests.cpp): no two of them run at once.
+// movie_player.cpp): no two of them run at once.
 #ifndef SHARED_BUFFERS_H
 #define SHARED_BUFFERS_H
 
@@ -60,5 +60,7 @@ typedef char check_SharedBuffersMovie[offsetof(SharedBuffers, movie.crcTable) ==
 #else
 typedef char check_SharedBuffersMovie[offsetof(SharedBuffers, movie.crcTable) == 0x2DF360 ? 1 : -1];
 #endif
+
+extern SharedBuffers g_sharedBuffers;
 
 #endif

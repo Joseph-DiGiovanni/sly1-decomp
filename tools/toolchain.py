@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Find the compilers and the assembler, and the runner for them, and check that they work.
+"""Find the compilers, the assembler and the linker, and the runner for them, and check that they work.
 
     python3 tools/toolchain.py               # report what is found and compile a test unit
     python3 tools/toolchain.py --stamp FILE  # record the programs in use (for the builds)
 
 The game is C++ built with SN Systems' GCC 2.95.3, and Sony's libraries with Sony's GNU EE
-compiler 2.9-ee-991111b and its Linux build 2.9-ee-991111-01 (docs/TOOLCHAIN.md). The compilers
-are supplied by each contributor and never committed.
+compiler 2.9-ee-991111b and its Linux build 2.9-ee-991111-01, and both are linked with SN Systems'
+ps2ld (docs/TOOLCHAIN.md). The programs are supplied by each contributor and never committed.
 
 SLY1_TOOLCHAIN, or the `toolchain` link in the repository root, names where they are: a list of
 folders separated by the path separator (`:`; `;` on Windows), each either
 
 - a toolchain tree: a folder holding `lib/gcc-lib/ee/RELEASE/` (cpp, cc1, cc1plus) and maybe
-  `ee/bin/as`, such as the `ee/gcc` directory of Sony's PlayStation 2 SDK 2.4; or
+  `ee/bin/as` and `bin/ps2ld`, such as the `ee/gcc` directory of Sony's PlayStation 2 SDK 2.4; or
 - a folder of such trees, one per release (each of its subfolders that is a tree is used).
 
 A program is found with or without `.exe`: a Windows program runs under the runner (SLY1_RUNNER;
@@ -226,6 +226,12 @@ def assembler():
     return command(tool) if tool else None
 
 
+def linker():
+    """The command running SN Systems' linker (bin/ps2ld of a tree), or None."""
+    tools = (find_file(tree / "bin", "ps2ld") for tree in trees())
+    return next((command(tool) for tool in tools if tool), None)
+
+
 def assemblers():
     """The commands running every `ee/bin/as` here: the trees', then the packages'."""
     out = []
@@ -279,8 +285,9 @@ def in_use():
     then the settings that change what they are asked to do."""
     commands = [("%s %s" % (release, name), program(release, name))
                 for release in RELEASE_BANNERS for name in ("cpp", "cc1", "cc1plus")]
-    commands += [("assembler", assembler()), ("June-2000 as", slot_filling_assembler())]
-    commands += [("GNU " + name, binutils(name)) for name in ("as", "objcopy")]
+    commands += [("assembler", assembler()), ("June-2000 as", slot_filling_assembler()),
+                 ("linker", linker())]
+    commands += [("GNU " + name, binutils(name)) for name in ("as",)]
     lines = []
     for what, cmd in commands:
         files = [Path(word).resolve() for word in cmd or () if Path(word).is_file()]
@@ -356,6 +363,9 @@ def main(argv=None):
     filling = slot_filling_assembler()
     print("%-17s %s" % ("June-2000 as:", " ".join(filling) if filling else
                         "missing (optional: Sony's libraries build, with other delay slots than retail's)"))
+    sn_ld = linker()
+    print("%-17s %s" % ("linker:", " ".join(sn_ld) if sn_ld else "missing (bin/ps2ld of the SDK's tree)"))
+    ok = ok and sn_ld is not None
     if any(program(r, "cc1plus") is None and find_file(t / "lib" / "gcc-lib" / "ee" / r, "cc1plus")
            for r in RELEASE_BANNERS for t in found):
         print("runner:    none for the Windows programs. Install wibo (github.com/decompals/wibo) or Wine,"

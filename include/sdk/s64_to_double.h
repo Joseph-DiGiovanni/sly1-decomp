@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-double ConvertS64ToDouble(s64 value);
+double ConvertS64ToDouble(s64 value) __asm__("__floatdidf");
 #ifdef __cplusplus
 }
 #endif

@@ -14,7 +14,6 @@ void EnterRecursiveLock(RecursiveLock* self);
 void LeaveRecursiveLock(RecursiveLock* self);
 void CreateRenderThread(void);
 
-extern u8 g_renderThreadStack[] __attribute__((aligned(16)));
 extern ThreadIds g_threadIds;
 
 #endif

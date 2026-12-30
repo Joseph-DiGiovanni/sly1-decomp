@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: CC0-1.0
-// The symbols the linker script defines (link/sly1.ld). None is an object: a length or a size is the
-// symbol's address.
+// The symbols the linker defines: its lists of the global constructors and destructors, and those of its
+// script (link/sly1.ld), none of which is an object: a length or a size is the symbol's address.
 #ifndef LINK_SYMBOLS_H
 #define LINK_SYMBOLS_H
 
 #include "common.h"
+
+// Each list is a count, that many functions and a null.
+extern "C" void* __CTOR_LIST__[];
+extern "C" void* __DTOR_LIST__[];
 
 extern u8 g_codeChecksumLength[];       // the code a CodeChecksum object covers (InitCodeChecksum)
 extern u8 g_codeChecksumSize[];         // the code VerifyCodeChecksum covers

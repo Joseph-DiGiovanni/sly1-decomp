@@ -138,10 +138,10 @@ typedef f32 (*ListenerDistanceFn)(const Vec4* listener, const Vec4* position);
 #define SNEAK_NOTE_STEP_CHOICES 6
 
 // The sound banks, the looping sound entries and the music.
-s32 g_soundBankHandles[SOUND_BANK_COUNT];   // each bank's handle, 0 while not loaded
-s32 g_soundBankLoopsKnown[SOUND_BANK_COUNT]; // set once g_soundEntryLoops holds the bank's sounds
-s32 g_soundEntryLoops[SOUND_ENTRY_COUNT + 1]; // whether each entry loops (EnsureSoundBankLoaded); the last is unused
-s32 g_musicParams[MUSIC_PARAM_CAPACITY];    // the level music's parameters as last set or read
+static s32 g_soundBankHandles[SOUND_BANK_COUNT];   // each bank's handle, 0 while not loaded
+static s32 g_soundBankLoopsKnown[SOUND_BANK_COUNT]; // set once g_soundEntryLoops holds the bank's sounds
+static s32 g_soundEntryLoops[SOUND_ENTRY_COUNT + 1]; // whether each entry loops (EnsureSoundBankLoaded); the last is unused
+static s32 g_musicParams[MUSIC_PARAM_CAPACITY];    // the level music's parameters as last set or read
 
 extern SoundEntry g_soundEntries[];
 

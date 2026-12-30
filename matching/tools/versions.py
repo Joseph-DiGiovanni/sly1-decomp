@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MATCHING = ROOT / "matching"
 CONFIG = MATCHING / "config" / "versions.json"
-# Retail's link layout: what the matching build needs to place each part where retail has it.
+# Where retail has everything (matching/docs/LAYOUT.md): the tools compare with it.
 LAYOUT = MATCHING / "layout" / "us"
 # The matching build's own units, for files of retail whose code src/ does not hold.
 OWN_SOURCES = MATCHING / "src"
@@ -103,7 +103,7 @@ def replaced_files():
 
 
 def asm_files():
-    """[(file, shared file)] of matching/config/asm_files.tsv, in link order: each file of src/asm/
+    """[(file, shared file)] of matching/config/asm_files.tsv: each file of src/asm/
     (C, C++ or assembly) defines the original assembly functions its shared file holds. Raises
     ValueError when a source file of src/asm/ has no row or a row names a file that does not exist
     (anything else there, a dotfile or an editor's backup, is not the build's)."""

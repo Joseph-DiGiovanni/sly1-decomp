@@ -175,9 +175,9 @@ struct CardFileName {
     char path[CARD_PATH_SIZE];
 };
 
-u8 g_backgroundJobStack[BACKGROUND_JOB_STACK_SIZE] __attribute__((aligned(16)));
-CardDirEntry g_cardDirectoryListing[CARD_DIRECTORY_MAX_ENTRIES] __attribute__((aligned(64)));
-char g_cardDirectoryPath[CARD_PATH_SIZE] __attribute__((aligned(64)));
+static CardDirEntry g_cardDirectoryListing[CARD_DIRECTORY_MAX_ENTRIES] __attribute__((aligned(64)));
+static char g_cardDirectoryPath[CARD_PATH_SIZE] __attribute__((aligned(64)));
+static u8 g_backgroundJobStack[BACKGROUND_JOB_STACK_SIZE] __attribute__((aligned(16)));
 
 MemoryCard g_memoryCard = {};
 BackgroundJob g_backgroundJob = {0};
