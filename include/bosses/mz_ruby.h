@@ -30,7 +30,7 @@ struct ObjectPool;         // object_pool.h
 struct PlayerCommandQueue; // player_command_queue.h
 struct RingAnchor;         // ring_params.h
 struct StateGraph;         // state_graph.h
-struct StateWalker;        // state_walker.h
+struct StateWalker;        // state_machine.h
 struct TransformObject;    // transform_object.h
 
 // The notes Mz. Ruby casts, each named for the button that answers it.

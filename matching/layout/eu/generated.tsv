@@ -18,11 +18,11 @@ src/game/ui/portrait_window.cpp	__static_initialization_and_destruction_0	func_0
 src/game/ui/portrait_window.cpp	_GLOBAL_$I$*	func_001E98D8
 src/game/ui/raccoon_logo.cpp	__static_initialization_and_destruction_0	func_00181498
 src/game/ui/raccoon_logo.cpp	_GLOBAL_$I$*	func_001814F0
-src/game/script/script_machine.cpp	__static_initialization_and_destruction_0	func_0011ADF8
-src/game/script/script_machine.cpp	_GLOBAL_$I$*	func_0011AE38
-src/game/script/script_machine.cpp	_GLOBAL_$D$*	func_0011AE58
-src/game/script/script_machine.cpp	__15ScriptCollector	func_0011A678
-src/game/script/script_machine.cpp	_$_15ScriptCollector	func_0011A680
+src/game/script/script_interpreter.cpp	__static_initialization_and_destruction_0	func_0011ADF8
+src/game/script/script_interpreter.cpp	_GLOBAL_$I$*	func_0011AE38
+src/game/script/script_interpreter.cpp	_GLOBAL_$D$*	func_0011AE58
+src/game/script/script_interpreter.cpp	__15ScriptCollector	func_0011A678
+src/game/script/script_interpreter.cpp	_$_15ScriptCollector	func_0011A680
 src/game/ui/binocucom.cpp	__static_initialization_and_destruction_0	func_00137258
 src/game/ui/binocucom.cpp	_GLOBAL_$I$*	func_001374E8
 src/game/ui/binocucom.cpp	Pos__13TextBoxLayoutff	func_00137498
@@ -88,8 +88,8 @@ src/sdk/exception.cpp	__tf13bad_exception	func_00200330
 src/sdk/exception.cpp	_$_9exception	func_00200380
 src/sdk/exception.cpp	__9exception	func_002003B0
 src/sdk/exception.cpp	__tf9exception	func_002003C8
-src/game/ui/selection_menus.cpp	__static_initialization_and_destruction_0	func_0016C9A8
-src/game/ui/selection_menus.cpp	_GLOBAL_$I$*	func_0016CA98
+src/game/ui/hideout_menus.cpp	__static_initialization_and_destruction_0	func_0016C9A8
+src/game/ui/hideout_menus.cpp	_GLOBAL_$I$*	func_0016CA98
 src/game/ui/warp_menu.cpp	__static_initialization_and_destruction_0	func_001F36E0
 src/game/ui/warp_menu.cpp	_GLOBAL_$I$*	func_001F3728
 src/game/ui/sprint_commentary.cpp	__static_initialization_and_destruction_0	func_001E1670

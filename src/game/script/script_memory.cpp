@@ -10,7 +10,7 @@
 #include "world/world.h"
 #include "system/heap.h"
 #include "sdk/memory_set.h"
-#include "script/script_machine.h"
+#include "script/script_interpreter.h"
 #include "system/slot_pool.h"
 #include "script/script_memory.h"
 

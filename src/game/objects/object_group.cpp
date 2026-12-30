@@ -11,11 +11,11 @@
 #include "world/world.h"
 #include "system/buffered_stream.h"
 #include "system/heap.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "script/script_entries.h"
 #include "objects/placed_object.h"
 #include "script/object_loading.h"
-#include "script/script_machine.h"
+#include "script/script_interpreter.h"
 
 // The most members a group is loaded with.
 #define OBJECT_GROUP_MEMBER_CAPACITY 64

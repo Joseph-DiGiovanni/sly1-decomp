@@ -23,7 +23,7 @@ struct LiquidVolume;  // liquid_volume.h
 struct PointObject;   // point_object.h
 struct SpawnPoint;    // spawn_point.h
 struct StateGraph;    // state_graph.h
-struct StateWalker;   // state_walker.h
+struct StateWalker;   // state_machine.h
 struct TikiTorch;     // tiki_torch.h
 struct ZoneShape;     // transform_object.h
 

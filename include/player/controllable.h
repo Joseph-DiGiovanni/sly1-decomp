@@ -17,8 +17,8 @@ struct Effect;              // effect.h
 struct HitRequest;          // hit_request.h
 struct PadRecord;           // pad_record.h
 struct PlayingSound;        // playing_sound.h
-struct SequencePermissions; // step_sequence.h
-struct StepSequence;        // step_sequence.h
+struct SequencePermissions; // dialog.h
+struct StepSequence;        // dialog.h
 
 #define CHARM_DISPLAY_COUNT 3           // one per charm count, 0 to 2
 #define KEY_TRAIL_SOURCE_CAPACITY 4

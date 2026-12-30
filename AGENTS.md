@@ -90,7 +90,8 @@ retail's code does.
 - The single exception is a name spelled by retail's own bytes: the type-name strings of the C++
   runtime's type information in retail's `.rodata` (`9bad_alloc` is the class `bad_alloc`). Use it
   only where a source file needs it, since the compiler writes that string from the class name
-  (docs/NAMING.md). Never a name recalled from the game or another project.
+  (docs/NAMING.md). Retail's messages spell one file name the same way, `989snd.c`. Never a name
+  recalled from the game or another project.
 
 ## Coordinating work
 

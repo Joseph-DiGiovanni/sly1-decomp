@@ -296,7 +296,7 @@ ChoosePlayerLeapTarget's curve loop, matching/nonmatching/func_001CF158.cpp):
 
 ### Solved: the weight and the limit named at the top of the loop (func_001CF158)
 
-ChoosePlayerLeapTarget matched on 2026-11-09 (src/game/player/player_target.cpp). The count was
+ChoosePlayerLeapTarget matched on 2026-11-09 (src/game/player/player_circle_moves.cpp). The count was
 never the lever; the lifetime was:
 
 - **A movable's lifetime is in luids, not insns.** `threshold * savings * lifetime` uses the
@@ -1152,7 +1152,7 @@ kinds of insn are in that count that the final code never shows:
 
 ### A count set in each arm: `li v0,4` at every use, and a bound both loops share (func_001B7280, matched 2026-11-12)
 
-CanFlashlightGuardSeeTarget (src/game/characters/flashlight_guard.cpp) allocates `n << 4` bytes, walks n
+CanFlashlightGuardSeeTarget (src/game/characters/smart_guard.cpp) allocates `n << 4` bytes, walks n
 corners and then tests n spans, and retail never folds the 4: `li v0,4; sll a0,v0,4`, `li v0,4;
 blez v0`, `li s1,4` for the first loop's counter, `slti s2,s1,4` in the second. Read from the
 `-dl -dg` dumps and local-alloc.c, global.c, reload1.c, jump.c and gcse.c of GCC 2.95.3:
@@ -1288,7 +1288,7 @@ near misses that reach retail or come closest at some N (marked *), by address:
 | func_00127B20 | placed_object.cpp | 9-21 |
 | func_0012CD78 | animation.cpp | 9-25 |
 | func_00130C58* | placed_object.cpp | none; 6 lines off at 29-31 (49 at 26-28, 179 at 15-25) |
-| func_00138C00 | world_contacts.cpp | 8-29 (with its constants in locals; plain, 24-31: row at vf30) |
+| func_00138C00 | broadphase.cpp | 8-29 (with its constants in locals; plain, 24-31: row at vf30) |
 | func_0013AD80* | particle_system.cpp | 23-30 (matched there, row at vf30) |
 | func_0013BF68 | explosive.cpp | **15**-17 |
 | func_00140258 | switch.cpp | 8-17 |
@@ -1301,7 +1301,7 @@ near misses that reach retail or come closest at some N (marked *), by address:
 | func_00157B88 | effect_spawner.cpp | 9-18 |
 | func_0015E318 | font.cpp | 14-31 |
 | func_0015FD78 | activation_group.cpp | 8-17 |
-| func_0016C528 | two_bone_chain.cpp | 13-31 |
+| func_0016C528 | ik_solver.cpp | 13-31 |
 | func_00177990 | player.cpp | **15**-31 |
 | func_00178678 | player.cpp | 9-20 |
 | func_0017D5D8 | player_air.cpp | 10-19 |
@@ -1310,20 +1310,20 @@ near misses that reach retail or come closest at some N (marked *), by address:
 | func_00188B48 | matrix.cpp | 10-31 |
 | func_00192DD0 | controllable.cpp | **15**-17 |
 | func_001971B8 | swamp_skiff.cpp | 11-22 |
-| func_0019CF68 | aim_blend_grid.cpp | 14-31 |
+| func_0019CF68 | reach_pose.cpp | 14-31 |
 | func_001A15D8 | effect.cpp | 13-**15** |
 | func_001AF108 | security_device.cpp | 8-22 |
 | func_001B2140 | texture_projector.cpp | 9-31 |
 | func_001B55C0 | material_animator.cpp | 8-20 |
-| func_001BC978 | collider.cpp | 9-17 |
+| func_001BC978 | contact_solver.cpp | 9-17 |
 | func_001C57C8 | character.cpp | 8-17 |
 | func_001C9AF8 | agent.cpp | 10-31 |
 | func_001CC120 | guard_squad.cpp | 9-**15** |
 | func_001CC490 | player_swing.cpp | 9-19 |
-| func_001CF158 | player_target.cpp | 13-18 |
-| func_001CFFD0 | player_target.cpp | 12-31 |
+| func_001CF158 | player_circle_moves.cpp | 13-18 |
+| func_001CFFD0 | player_circle_moves.cpp | 12-31 |
 | func_001D5678 | player_hurt.cpp | 14-31 |
-| func_001D66A8 | player_contact.cpp | 9-28 |
+| func_001D66A8 | player_water.cpp | 9-28 |
 | func_001D7778 | vehicle.cpp | 9-19 |
 | func_001D8E40 | vehicle.cpp | 12-31 |
 | func_001D9488* | vehicle.cpp | 30-31 |
@@ -1411,7 +1411,7 @@ other 32 do not change.
   functions with an upper edge (from `git log -- matching/nonmatching/FUNC.cpp`; 72 of the 79 compile
   today) was built at N = 15 to 31: none is EXACT at any N other than the matched function's
   own range. Three get closer at a higher N, the candidates for a source shaped to fit 79:
-  - func_001CF158 (player_target.cpp): its last near miss before the match (3b7dde15, without
+  - func_001CF158 (player_circle_moves.cpp): its last near miss before the match (3b7dde15, without
     the `const f32&` references at the top of the loop that matched it, "Solved: the weight and
     the limit named at the top of the loop" above) goes from 17 lines at 15 to 6 at every N
     from 20 to 31; what is left is the round-robin of the spilled `%hi` reloads (v0, v1 against

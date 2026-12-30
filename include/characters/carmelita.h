@@ -16,7 +16,7 @@ struct ObjectNotice;           // object_message.h
 struct StateGraph;             // state_graph.h
 struct CarmelitaPerchZone;
 struct CarmelitaAttackPattern; // carmelita_attack_pattern.h
-struct StateWalker;            // state_walker.h
+struct StateWalker;            // state_machine.h
 struct TransformObject;        // transform_object.h
 
 // Carmelita::mode.

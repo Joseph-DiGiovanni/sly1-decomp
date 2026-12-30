@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// Treasure in the Depths, the submarine job of Tide of Terror: the chest hunt with its chests, crabs,
-// spawn points and key holder. The submarine itself is in submarine.cpp.
+// Treasure in the Depths, the submarine job of Tide of Terror: the submarine Sly drives, and the chest
+// hunt with its chests, crabs, spawn points and key holder.
 //
 // The chest hunt manager drops 40 treasure chests into the arena; Sly steers the submarine with the
 // left stick and fires its gun with the right one. Shots break a chest open, which counts it.
@@ -8,66 +8,436 @@
 // free tube; a crab shot on the way drops its chest. Opening every chest wins (the treasure key's
 // holder opens); a single chest carried into a tube loses, and the try-again page opens.
 #include "common.h"
-#include "objects/object_motion.h"
+#include "minigames/chest_hunt.h"
 #include "objects/class_id.h"
-#include "system/game_clock.h"
-#include "ui/pause_menu_page.h"
-#include "math/tuning_blend.h"
+#include "ui/screen_fade.h"
 #include "vu0.h"
 #include "effects/effect_spawner.h"
+#include "camera/camera.h"
+#include "objects/object_link.h"
+#include "objects/object_message.h"
+#include "system/pad_record.h"
+#include "animation/animation.h"
+#include "math/heading_direction.h"
+#include "animation/pose_source.h"
+#include "math/ramp_profile.h"
+#include "objects/object_finder.h"
+#include "audio/playing_sound.h"
+#include "physics/collider.h"
+#include "physics/contact_solver.h"
+#include "math/matrix.h"
+#include "world/level_exit.h"
+#include "objects/placed_object.h"
+#include "objects/object_class.h"
+#include "audio/sound_system.h"
+#include "animation/state_machine.h"
+#include "player/controllable.h"
+#include "math/math_helpers.h"
+#include "math/vector_math.h"
+#include "world/world.h"
+#include "libm/arctangent_of_ratio.h"
+#include "system/game_clock.h"
+#include "world/global_tables.h"
+#include "audio/sound_effect_id.h"
+#include "world/level_data_ids.h"
+#include "math/normalize.h"
+#include "objects/object_motion.h"
+#include "ui/pause_menu_page.h"
+#include "math/tuning_blend.h"
 #include "effects/triggered_effect.h"
 #include "minigames/crab.h"
 #include "minigames/treasure_chest.h"
 #include "objects/spawn_point.h"
 #include "minigames/chest_hunt_key_holder.h"
 #include "minigames/chest_hunt_manager.h"
-#include "minigames/submarine.h"
 #include "objects/point_object.h"
-#include "animation/step_sequence.h"
+#include "animation/dialog.h"
 #include "ui/binocucom.h"
 #include "ui/screen_element.h"
 #include "math/shapes.h"
-#include "objects/object_link.h"
 #include "animation/target_binding.h"
 #include "world/game_progress.h"
-#include "objects/object_message.h"
 #include "objects/object_event.h"
-#include "animation/animation.h"
-#include "math/heading_direction.h"
-#include "animation/pose_source.h"
-#include "math/ramp_profile.h"
-#include "objects/object_finder.h"
 #include "system/list_walk.h"
-#include "audio/playing_sound.h"
 #include "objects/base_object.h"
-#include "physics/collider.h"
 #include "physics/collider_span.h"
-#include "system/heap.h"
-#include "math/matrix.h"
-#include "objects/placed_object.h"
-#include "objects/object_class.h"
-#include "world/assist_controller.h"
-#include "system/object_list.h"
-#include "audio/sound_system.h"
-#include "animation/state_walker.h"
-#include "player/controllable.h"
+#include "system/block_copy.h"
+#include "world/difficulty.h"
+#include "system/linked_list.h"
 #include "ui/element_stack.h"
-#include "math/math_helpers.h"
-#include "math/vector_math.h"
-#include "world/world.h"
 #include "script/world_builtins.h"
 #include "ui/pause_menu.h"
-#include "libm/arctangent_of_ratio.h"
-#include "minigames/chest_hunt.h"
-#include "world/global_tables.h"
 #include "math/math_constants.h"
 #include "objects/pickup.h"
 #include "math/scalar_math.h"
 #include "audio/sound_effect.h"
-#include "audio/sound_effect_id.h"
 #include "libm.h"
-#include "world/level_data_ids.h"
-#include "math/normalize.h"
+
+// The submarine's gun (Submarine::aimState): it fires while the right stick is pushed.
+enum SubmarineAimState {
+    SUBMARINE_AIM_NONE = -1,        // before the first state
+    SUBMARINE_AIM_RESTING = 0,
+    SUBMARINE_AIM_AIMING = 1,
+};
+
+// How far the left stick must be pushed to turn the submarine, and the right one to fire.
+#define SUBMARINE_MOVE_STICK_THRESHOLD 0.3f
+#define SUBMARINE_AIM_STICK_THRESHOLD 0.8f
+
+// How far the engine and the gun's motor are heard, and up to where at full volume.
+#define SUBMARINE_LOOP_FAR_RANGE 10000.0f
+#define SUBMARINE_LOOP_NEAR_RANGE 6000.0f
+// The same for the gun's shots.
+#define SUBMARINE_FIRE_FAR_RANGE 12000.0f
+#define SUBMARINE_FIRE_NEAR_RANGE 8000.0f
+
+ObjectLink g_submarineLoadLinks[] = {
+    { OBJECT_LINK_OPTIONAL, SUBMARINE_GRAPH_ID, offsetof(Submarine, stateGraph) },
+    { OBJECT_LINK_OPTIONAL, SUBMARINE_AIM_GRAPH_ID, offsetof(Submarine, aimStateGraph) },
+};
+
+ObjectLink g_submarineStartLinks[] = {
+    { OBJECT_LINK_NO_START, SUBMARINE_GUN_ID, offsetof(Submarine, gun) },
+    { OBJECT_LINK_NO_START, SUBMARINE_WAKE_ID, offsetof(Submarine, wakeRoot) },
+    { OBJECT_LINK_NO_START, SUBMARINE_LEFT_GUN_SPAWNER_ID, offsetof(Submarine, leftGunSpawner) },
+    { OBJECT_LINK_NO_START, SUBMARINE_RIGHT_GUN_SPAWNER_ID, offsetof(Submarine, rightGunSpawner) },
+    { OBJECT_LINK_OPTIONAL, SUBMARINE_START_CLIP, offsetof(Submarine, startAnimation) },
+    { OBJECT_LINK_OPTIONAL, SUBMARINE_EXIT_CLIP, offsetof(Submarine, exitAnimation) },
+};
+
+RampProfile g_submarineTurnRamp = { { 20.0f, 0.0f, 0.3f }, 0.0f };
+
+void InitSubmarine(Submarine* self)
+{
+    InitControllable(self);
+    self->state = SUBMARINE_STATE_NONE;
+    self->topSpeed = 2000.0f;
+    self->aimState = SUBMARINE_AIM_NONE;
+}
+
+void LoadSubmarine(Submarine* self, BufferedStream* stream)
+{
+    LoadCollider(self, stream);
+    ResolveObjectLinks(self, ARRAY_COUNT(g_submarineLoadLinks), g_submarineLoadLinks);
+}
+
+// Starts the submarine on its start animation. Without a chest hunt manager it leaves the level.
+void StartSubmarine(Submarine* self)
+{
+    StartPlacedObject(self);
+    if (self->chestHunt) {
+        ResolveObjectLinks(self, ARRAY_COUNT(g_submarineStartLinks), g_submarineStartLinks);
+        SetColliderAnchors(self, ANCHOR_FREE, NULL, ANCHOR_LOCKED, NULL);
+        if (self->stateGraph) {
+            self->stateWalker = CreateStateWalker(self->stateGraph, self, STATE_WALKER_KEY_NONE, 0);
+        }
+        if (self->aimStateGraph) {
+            self->aimStateWalker = CreateStateWalker(self->aimStateGraph, self, STATE_WALKER_KEY_NONE,
+                                                     ANIMATION_PLAYER_FOLLOW_CURVES);
+        }
+        self->wakeSpawnerCount = GatherObjectsOfClass(g_currentWorld, OBJECT_SEARCH_DESCENDANTS, CLASS_EFFECT_SPAWNER,
+                                                      self->wakeRoot, SUBMARINE_WAKE_SPAWNER_CAPACITY,
+                                                      self->wakeSpawners);
+        SetSubmarineState(self, SUBMARINE_STATE_STARTING);
+        SetSubmarineAimState(self, SUBMARINE_AIM_RESTING);
+    } else {
+        self->desc->removeFromParent(self);
+    }
+}
+
+// Drives the submarine from the pad: the left stick sets its velocity, the right one the way its
+// gun turns.
+void ControlSubmarine(Submarine* self, PadRecord* pad, f32 dt)
+{
+    Mat3 rot;
+    if (self->stateAnimDone) {
+        StopAnimationPlayer(self->stateAnimPlayer);
+        self->stateAnimPlayer = NULL;
+        self->stateAnimDone = 0;
+    }
+    ReadSubmarineInput(self, pad);
+    ComputePolarOffset(&self->moveVelocity, self->heading, self->moveStickLength * self->topSpeed, 0.0f);
+    RampProfileHead gunTurnRamp = { 30.0f, 0.0f, 0.2f };
+    f32 yaw = ApproachAngleWithRamp(GetRotationHeading(self->gun->worldRot), self->aimHeading, g_gameClock.dt,
+                                    &gunTurnRamp, NULL);
+    BuildYawPitchMatrix(yaw, 0.0f, &rot);
+    TransformRotationBetweenFrames(NULL, self, &rot, &rot);
+    self->gun->descriptor()->setRotation(self->gun, &rot);
+}
+
+// Updates the submarine. While an animation drives it, it takes the animation's position and
+// velocity; on the exit animation it does not jump there but closes the distance along a ramp.
+void UpdateSubmarine(Submarine* self, f32 dt)
+{
+    UpdateControllable(self, dt);
+    if (HasSelfDrivenPoseSource(self)) {
+        Vec4 pos;
+        Vec4 vel;
+        self->positionSource->vt->getPosition(self->positionSource, 0.0f, &pos, &vel);
+        if (self->state == SUBMARINE_STATE_EXITING) {
+            Vec4 toTarget;
+            Vec4 dir;
+            Vec4 sideVel;
+            RampProfileHead ramp;
+            f32 rampSpeed;
+            Vu0::Q(toTarget) = Vu0::Sub(Vu0::Q(pos), Vu0::Q(self->pos));
+            dir = toTarget;
+            f32 distance;
+            Vu0::Set(dir, NormalizeOrWithLength(Vu0::Vec::Of(dir), Vu0::Vec::Of(g_unitXVector), distance));
+            // The target's speed away adds to the ramp's; the rest of its velocity is kept as is.
+            f32 speedAway = SplitVectorAlongAxis(&vel, &dir, NULL, &sideVel);
+            RampProfile* limits = self->positionRamp;
+            ramp.maxSpeed = limits->ramp.maxSpeed + speedAway;
+            ramp.endSpeed = limits->ramp.endSpeed + speedAway;
+            ramp.rampTime = limits->ramp.rampTime;
+            f32 covered = ApproachValueWithRamp(0.0f, distance, g_gameClock.dt, &ramp, &rampSpeed);
+            Vu0::Q(pos) = Vu0::MulAddX(Vu0::Q(self->pos), Vu0::Q(dir), Vu0::Scalar(covered));
+            Vu0::Q(vel) = Vu0::MulAddX(Vu0::Q(sideVel), Vu0::Q(dir), Vu0::LoadScalar(rampSpeed));
+        }
+        self->descriptor()->setPosition(self, &pos);
+        self->descriptor()->setVelocity(self, &vel);
+        self->heading = ArctangentOfRatio(vel.y, vel.x);
+    }
+    s32 state;
+    while ((state = ChooseSubmarineState(self)) != self->state) {
+        SetSubmarineState(self, state);
+    }
+    s32 aimState;
+    while ((aimState = ChooseSubmarineAimState(self)) != self->aimState) {
+        SetSubmarineAimState(self, aimState);
+    }
+    ResetRootRestFrames(self);
+}
+
+// Reads the two sticks. One pushed past its threshold also sets its heading, relative to the camera.
+void ReadSubmarineInput(Submarine* self, PadRecord* pad)
+{
+    if (pad->leftStick.magnitude > SUBMARINE_MOVE_STICK_THRESHOLD) {
+        ComputeCameraRelativeStickHeading(g_camera, pad, CAMERA_RELATIVE_STICK_LEFT, &self->heading);
+    }
+    self->moveStickLength = pad->leftStick.magnitude;
+    if (pad->rightStick.magnitude > SUBMARINE_AIM_STICK_THRESHOLD) {
+        ComputeCameraRelativeStickHeading(g_camera, pad, CAMERA_RELATIVE_STICK_RIGHT, &self->aimHeading);
+    }
+    self->aimStickLength = pad->rightStick.magnitude;
+}
+
+s32 ChooseSubmarineState(Submarine* self)
+{
+    s32 next = self->state;
+    switch (next) {
+    case SUBMARINE_STATE_IDLE:
+        if (self->moveStickLength > 0.0f) {
+            next = SUBMARINE_STATE_MOVING;
+        }
+        break;
+    case SUBMARINE_STATE_MOVING:
+        if (self->moveStickLength == 0.0f) {
+            next = SUBMARINE_STATE_IDLE;
+        }
+        break;
+    case SUBMARINE_STATE_STARTING:
+        if (!self->stateAnimPlayer) {
+            next = SUBMARINE_STATE_MOVING;
+        }
+        break;
+    }
+    return next;
+}
+
+// Switches the submarine's state: its state walker, its wake (none while idle), the start or exit
+// animation and the engine's loop sound. Exiting also begins the level exit.
+void SetSubmarineState(Submarine* self, s32 state)
+{
+    s32 oldState = self->state;
+    if (oldState == state) {
+        return;
+    }
+    Animation* animation = NULL;
+    self->state = state;
+    s32 walkerKey = STATE_WALKER_KEY_NONE;
+    s32 stopWake = 0;
+    s32 loopSound = SOUND_EFFECT_SUBMARINE_ENGINE;
+    switch (state) {
+    case SUBMARINE_STATE_IDLE:
+        walkerKey = SUBMARINE_KEY_IDLE;
+        stopWake = 1;
+        loopSound = SOUND_EFFECT_NONE;
+        break;
+    case SUBMARINE_STATE_MOVING:
+        walkerKey = SUBMARINE_KEY_MOVING;
+        break;
+    case SUBMARINE_STATE_STARTING:
+        walkerKey = SUBMARINE_KEY_MOVING;
+        animation = self->startAnimation;
+        break;
+    case SUBMARINE_STATE_EXITING:
+        walkerKey = SUBMARINE_KEY_MOVING;
+        animation = self->exitAnimation;
+        BeginLevelExit(0, SCREEN_FADE_STYLE_SLOW);
+        break;
+    }
+    for (s32 i = 0; i < self->wakeSpawnerCount; i++) {
+        if (stopWake) {
+            StopEffectSpawner(self->wakeSpawners[i]);
+        } else {
+            ResumeEffectSpawner(self->wakeSpawners[i]);
+        }
+    }
+    if (self->stateWalker) {
+        SendStateWalker(self->stateWalker, walkerKey, oldState);
+    }
+    if (animation) {
+        CreateAnimationPlayerForObject(animation, self, 0.0f, 1.0f, ANIMATION_PLAYER_FOLLOW_CURVES,
+                                       &self->stateAnimPlayer);
+    }
+    if (self->engineSound) {
+        if (loopSound == self->engineSound->entry) {
+            return;
+        }
+        EndPlayingSound(self->engineSound, 0);
+        self->engineSound = NULL;
+    }
+    if (loopSound != SOUND_EFFECT_NONE) {
+        StartSoundEffect(loopSound, &self->engineSound, self, NULL, SUBMARINE_LOOP_FAR_RANGE, SUBMARINE_LOOP_NEAR_RANGE,
+                         0.5f, 0.0f, 0.0f, NULL, NULL);
+    }
+}
+
+s32 ChooseSubmarineAimState(Submarine* self)
+{
+    s32 next = self->aimState;
+    switch (next) {
+    case SUBMARINE_AIM_RESTING:
+        if (self->aimStickLength >= SUBMARINE_AIM_STICK_THRESHOLD) {
+            next = SUBMARINE_AIM_AIMING;
+        }
+        break;
+    case SUBMARINE_AIM_AIMING:
+        if (self->aimStickLength < SUBMARINE_AIM_STICK_THRESHOLD) {
+            next = SUBMARINE_AIM_RESTING;
+        }
+        break;
+    }
+    return next;
+}
+
+// Switches the gun's state: its state walker, whose aiming clip fires the two barrels
+// (HandleSubmarineNotification), and its loop sound.
+void SetSubmarineAimState(Submarine* self, s32 state)
+{
+    s32 oldState = self->aimState;
+    if (oldState == state) {
+        return;
+    }
+    self->aimState = state;
+    s32 walkerKey;
+    s32 loopSound;
+    switch (state) {
+    case SUBMARINE_AIM_RESTING:
+        walkerKey = SUBMARINE_AIM_KEY_RESTING;
+        loopSound = SOUND_EFFECT_NONE;
+        break;
+    case SUBMARINE_AIM_AIMING:
+        walkerKey = SUBMARINE_AIM_KEY_AIMING;
+        loopSound = SOUND_EFFECT_SUBMARINE_GUN_AIM;
+        break;
+    }
+    if (self->aimStateWalker) {
+        SendStateWalker(self->aimStateWalker, walkerKey, oldState);
+    }
+    if (self->gunSound) {
+        if (loopSound == self->gunSound->entry) {
+            return;
+        }
+        EndPlayingSound(self->gunSound, 0);
+        self->gunSound = NULL;
+    }
+    if (loopSound != SOUND_EFFECT_NONE) {
+        StartSoundEffect(loopSound, &self->gunSound, self, NULL, SUBMARINE_LOOP_FAR_RANGE, SUBMARINE_LOOP_NEAR_RANGE,
+                         1.0f, 0.0f, 0.0f, NULL, NULL);
+    }
+}
+
+// Fires a barrel of the gun: its spawner launches a shot.
+static inline void FireSubmarineGun(Submarine* self, EffectSpawner** barrel)
+{
+    StartSoundEffect(SOUND_EFFECT_SUBMARINE_FIRE, NULL, NULL, &self->worldPos, SUBMARINE_FIRE_FAR_RANGE,
+                     SUBMARINE_FIRE_NEAR_RANGE, 0.5f, 0.0f, 0.0f, NULL, NULL);
+    ResumeEffectSpawner(*barrel);
+}
+
+void HandleSubmarineNotification(Submarine* self, s32 kind, ObjectNotice* notice)
+{
+    HandleControllableNotification(self, kind, notice);
+    switch (kind) {
+    case OBJECT_NOTIFY_ANIMATION_MARKER:
+        switch (notice->code) {
+        case SUBMARINE_MARKER_FIRE_LEFT:
+            FireSubmarineGun(self, &self->leftGunSpawner);
+            break;
+        case SUBMARINE_MARKER_FIRE_RIGHT:
+            FireSubmarineGun(self, &self->rightGunSpawner);
+            break;
+        }
+        break;
+    case OBJECT_NOTIFY_ANIMATION_ENDED:
+        if ((AnimationPlayer*)notice == self->stateAnimPlayer) {
+            self->stateAnimDone = 1;
+        }
+        break;
+    }
+}
+
+void StepSubmarine(Submarine* self, f32 dt)
+{
+    Mat3 headingRot;
+    StepCollider(self, dt);
+    BuildYawPitchMatrix(self->heading, 0.0f, &headingRot);
+    TurnColliderTowardRotation(self, g_gameClock.dt, &headingRot, &g_submarineTurnRamp.ramp);
+}
+
+// Drives the submarine by friction: its velocity at the contact is offset against its drive, except along the
+// contact's normal, so that the friction pushes it the way it drives.
+void ResolveSubmarineContact(Submarine* self, BodyContact* contact, s32 index)
+{
+    if (!HasSelfDrivenPoseSource(self)) {
+        ContactEnd* end = &contact->end[index];
+        Vec4 drive;
+        Vu0::Q(drive) = Vu0::PartAcross(Vu0::Q(self->moveVelocity), Vu0::Q(contact->normal));
+        Vu0::V(end->velocity) = Vu0::Sub(Vu0::Vec::Of(end->velocity), Vu0::Vec::Of(drive));
+    }
+}
+
+// Makes the ground grip the submarine hard, so that it follows its drive.
+// Bug: does not turn the normal to the submarine's side of the contact. When the submarine is end 1, it gets this grip
+// on what lies on top of it, and not on the ground.
+void ComputeSubmarineContactMaterial(Submarine* self, BodyContact* contact)
+{
+    if (!HasSelfDrivenPoseSource(self) && contact->normal.z > FLOOR_MIN_NORMAL_Z) {
+        contact->friction = 20.0f;
+    }
+}
+
+// Computes the collider's impulse response. Against a chest or a crab the submarine cannot be moved up or
+// down, so it shoves them aside instead of riding up on them.
+void ComputeSubmarineImpulseResponse(Submarine* self, s32 mode, BodyContact* contact, s32 side, ActiveSetItem* item,
+                                     ImpulseRow* row)
+{
+    Collider* other = contact->end[1 - side].body;
+    VectorConstraint savedAnchor = self->linearAnchor;
+    if (other && (IsObjectOfKind(other, CLASS_TREASURE_CHEST) || IsObjectOfKind(other, CLASS_CRAB))) {
+        self->linearAnchor.mode = ANCHOR_OFF_AXIS;
+        self->linearAnchor.axis = g_unitZVector;
+    }
+    ComputeColliderImpulseResponse(self, mode, contact, side, item, row);
+    self->linearAnchor = savedAnchor;
+}
+
+s32 IsSubmarineCameraFree(void)
+{
+    return 0;
+}
 
 // The random spots DropTreasureChest tries before it gives up until the next frame.
 #define CHEST_DROP_TRIES 8

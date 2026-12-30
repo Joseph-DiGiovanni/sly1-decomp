@@ -9,7 +9,7 @@
 #include "render/deferred_request.h"
 #include "vu0.h"
 #include "effects/trail_ring.h"
-#include "render/draw_requests.h"
+#include "render/render_queue.h"
 #include "math/scalar_math.h"
 #include "math/mul_rotation.h"
 #include "render/gs_color.h"

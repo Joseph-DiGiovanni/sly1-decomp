@@ -12,8 +12,8 @@
 
 struct ChestHuntKeyHolder; // chest_hunt_key_holder.h
 struct ChestHuntManager;
-struct StepSequence;       // step_sequence.h
-struct Submarine;          // submarine.h
+struct StepSequence;       // dialog.h
+struct Submarine;          // chest_hunt.h
 
 // The visits to the level a manager is for: the level places one for each it has a hunt for.
 enum ChestHuntVariant {

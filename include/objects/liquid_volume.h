@@ -8,7 +8,7 @@
 
 #include "world/activation_group.h"
 #include "physics/collider.h"
-#include "objects/contact_hazard.h"
+#include "objects/hazard.h"
 
 struct BodyContact;
 struct Collider;

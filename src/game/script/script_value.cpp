@@ -9,7 +9,7 @@
 #include "script/script_builtin.h"
 #include "math/shapes.h"
 #include "system/heap.h"
-#include "script/script_machine.h"
+#include "script/script_interpreter.h"
 #include "system/buffered_stream.h"
 #include "script/script_memory.h"
 #include "sdk/memory_compare.h"

@@ -11,6 +11,7 @@
 #include "objects/class_id.h"
 #include "math/scalar_math.h"
 #include "system/heap.h"
+#include "system/block_copy.h"
 #include "script/object_loading.h"
 #include "math/math_helpers.h"
 

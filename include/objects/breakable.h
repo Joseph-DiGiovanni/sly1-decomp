@@ -23,7 +23,7 @@ struct ObjectNotice;
 struct SoundParams;
 struct StateGraph;      // state_graph.h
 struct TriggeredEffect; // triggered_effect.h
-struct StateWalker;     // state_walker.h
+struct StateWalker;     // state_machine.h
 struct Breakable;
 struct Alarm;
 struct Controllable;

@@ -13,7 +13,7 @@ from .registry import loader
 # Property index of SpawnSettings::shape.kind, PROPERTY_EFFECT_SOURCE_SHAPE_KIND (include/script/object_property.h).
 PROP_SPAWN_RECORD_KIND = 421
 SPAWN_SHAPE_MESH = 4
-AIM_GRID_SLOT_COUNT = 24      # include/player/aim_blend_grid.h
+AIM_GRID_SLOT_COUNT = 24      # include/player/reach_pose.h
 
 
 def _pos(v):
@@ -270,7 +270,7 @@ def read_spawn_record_colors(s, count):
 
 @loader("LoadZoneShape")
 def read_object_transform_and_tables(s, obj, ctx):
-    """LoadZoneShape (src/game/objects/signal_repeater.cpp)."""
+    """LoadZoneShape (src/game/objects/checkpoint.cpp)."""
     read_transform(s, obj)
     common.read_mesh_tables(s)
     props.read_property_records(s, obj, ctx)
@@ -316,7 +316,7 @@ def load_visibility_area_tree(s, obj, ctx):
 
 @loader("LoadPointGraph")
 def load_point_graph(s, obj, ctx):
-    """LoadPointGraph (src/game/objects/point_graph.cpp)."""
+    """LoadPointGraph (src/game/objects/navmesh.cpp)."""
     common.load_object_properties(s, obj, ctx)
     point_count = s.u16()
     outer = s.u16()
@@ -342,7 +342,7 @@ def load_point_graph(s, obj, ctx):
 
 @loader("LoadAimBlendGrid")
 def load_aim_blend_grid(s, obj, ctx):
-    """LoadAimBlendGrid (src/game/player/aim_blend_grid.cpp); AIM_GRID_SLOT_COUNT slot ids first."""
+    """LoadAimBlendGrid (src/game/player/reach_pose.cpp); AIM_GRID_SLOT_COUNT slot ids first."""
     obj.fields["slots"] = [s.s16() for _ in range(AIM_GRID_SLOT_COUNT)]
     obj.fields["resolution"] = s.s16()
     mesh = common.read_mesh(s)

@@ -18,7 +18,7 @@ struct World;           // world.h: the level every object lives in
 struct BufferedStream;  // buffered_stream.h
 struct ObjectMessage;   // object_message.h
 
-// A list linked through its elements (object_list.cpp; list_walk.h walks one). The same functions
+// A list linked through its elements (linked_list.cpp; list_walk.h walks one). The same functions
 // serve lists of every kind of element: SetListLinkOffset gives each list the place of its link in
 // an element.
 struct ObjectList {

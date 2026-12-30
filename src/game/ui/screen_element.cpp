@@ -7,7 +7,6 @@
 #include "render/gs_color.h"
 #include "world/world_load_request.h"
 #include "ui/glyph_char.h"
-#include "math/rounded_lerp.h"
 #include "ui/frame_style_box.h"
 #include "player/player.h"
 #include "world/world.h"
@@ -40,7 +39,7 @@
 #include "player/player_state.h"
 #include "system/char_class.h"
 #include "ui/element_frame.h"
-#include "render/draw_requests.h"
+#include "render/render_queue.h"
 #include "system/memory_card.h"
 #include "math/math_helpers.h"
 #include "system/text_format.h"
@@ -50,11 +49,9 @@
 #include "sdk/char_class_table.h"
 #include "libm/cosine.h"
 #include "world/global_tables.h"
-#include "sdk/memory_set.h"
 #include "system/pad_input.h"
 #include "minigames/vehicle.h"
 #include "render/render_frame.h"
-#include "ui/screen_element_set.h"
 #include "libm/sine.h"
 #include "sdk/string_compare.h"
 #include "render/screen_to_gs.h"
@@ -275,6 +272,20 @@ static inline f32 GetLetterProgress(f32 blend, f32 end)
 {
     f32 progress = blend / end;
     return progress < 0.0f ? 0.0f : (progress > 1.0f ? 1.0f : progress);
+}
+
+// Initializes a screen element: it is hidden, slides in and out in a quarter of a second and runs on the
+// elapsed clock.
+void InitScreenElement(ScreenElement* self, s32 index)
+{
+    self->place = &g_elementPlaces[index];
+    self->outTime = 0.25f;
+    self->inTime = 0.25f;
+    self->clock = &g_gameClock.elapsed;
+    self->index = index;
+    SetScreenElementSize(self, self->w, self->h);
+    self->x = self->hiddenX;
+    self->y = self->hiddenY;
 }
 
 // Sets an element's defaults: the default font at scale 1, no tint and no text. The other elements'

@@ -43,7 +43,7 @@ struct Material;     // material.h
 struct Font;         // font.h
 struct FrameStyle;   // font_frame.h
 struct PadRecord;    // pad_record.h
-struct StepSequence; // step_sequence.h
+struct StepSequence; // dialog.h
 struct World;        // world.h
 
 // The elements' indices in g_screenElements (ScreenElement::index, ElementPlace::anchor).
@@ -425,6 +425,7 @@ typedef char check_ScreenElement[sizeof(ScreenElement) == 0x570 ? 1 : -1];
 typedef char check_ScreenElement[sizeof(ScreenElement) == 0x260 ? 1 : -1];
 #endif
 
+void InitScreenElement(ScreenElement* self, s32 index);
 void SetupScreenElementText(ScreenElement* self);
 void UpdateScreenElementSlide(ScreenElement* self);
 void SetScreenElementText(ScreenElement* self, const char* text);

@@ -10,7 +10,7 @@
 
 struct DeferredRequest;
 struct GifWriter;
-struct CaptionSpeaker; // caption_speaker.h
+struct CaptionSpeaker; // speaker.h
 struct Light;          // light.h
 struct PlacedObject;   // placed_object.h
 

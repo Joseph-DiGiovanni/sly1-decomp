@@ -14,7 +14,7 @@ struct TriggeredEffect;   // triggered_effect.h
 struct TreasureChest;     // treasure_chest.h
 struct AnimationPlayer;   // pose_source.h
 struct StateGraph;        // state_graph.h
-struct StateWalker;       // state_walker.h
+struct StateWalker;       // state_machine.h
 
 struct Crab;
 struct CrabListLink {

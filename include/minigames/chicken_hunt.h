@@ -2,7 +2,7 @@
 // ChickenHuntManager (g_chickenHuntManagerClass), the manager of Down Home Cooking
 // (chicken_hunt.cpp): Sly has 90 seconds to whack 50 chickens, which come out of the spawns around
 // him, and from three tenths of them on pairs of bomb roosters come out after him. The chickens and the roosters are
-// agents too (ChickenHuntAgent: chicken_hunt_agent.cpp).
+// agents too (ChickenHuntAgent).
 #ifndef CHICKEN_HUNT_H
 #define CHICKEN_HUNT_H
 
@@ -13,13 +13,14 @@
 #include "math/value_range.h"
 #include "objects/object_link.h"
 
+struct HeadingDirection;
 struct ObjectEvent;
 struct TimerElement;
 struct Animation;       // animation.h
 struct AnimationPlayer; // pose_source.h
 struct ObjectPool;      // object_pool.h
 struct StateGraph;      // state_graph.h
-struct StateWalker;     // state_walker.h
+struct StateWalker;     // state_machine.h
 
 // The hunt's tuning over its progress, the share of the goal whacked (ComputeChickenHuntRates).
 struct ChickenHuntTuning {
@@ -114,6 +115,12 @@ typedef char check_ChickenHuntAgent[sizeof(ChickenHuntAgent) == 0xC20 ? 1 : -1];
 typedef char check_Chicken[sizeof(Chicken) == 0xC30 ? 1 : -1];
 typedef char check_BombRooster[sizeof(BombRooster) == 0xC30 ? 1 : -1];
 
+void RegisterChickenHuntAgent(ChickenHuntAgent* self);
+void UnregisterChickenHuntAgent(ChickenHuntAgent* self);
+void CopyChickenHuntAgent(ChickenHuntAgent* self, ChickenHuntAgent* source);
+void InitChicken(Chicken* self);
+void StartChicken(Chicken* self);
+void SetHeadingDirection(f32 heading, HeadingDirection* out);
 void UpdateChickenFleeGoal(Chicken* self, s32 onEntry);
 s32 CanChickenSeeTarget(Chicken* self);
 s32 HandleChickenObjectEvent(Chicken* self, ObjectEvent* event);

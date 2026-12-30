@@ -1,0 +1,2 @@
+symbol	name	evidence
+func_001E9B30	StepMemoryChecksum	runs a table-driven CRC (table g_crc32Table) over up to 32 words of memory per call, starting at 0x100004, keeping pointer, remaining count and running value in globals, and sets g_memoryChecksumFailed once the count reaches 0 with a nonzero value

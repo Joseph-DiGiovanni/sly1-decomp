@@ -8,7 +8,7 @@
 #include "render/deferred_request.h"
 #include "render/material.h"
 #include "render/texture_set.h"
-#include "render/draw_requests.h"
+#include "render/render_queue.h"
 #include "render/model_part.h"
 #include "render/model_part_request.h"
 #include "objects/placed_object.h"

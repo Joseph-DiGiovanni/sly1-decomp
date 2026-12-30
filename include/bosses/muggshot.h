@@ -21,7 +21,7 @@ struct BlendAnimation; // animation.h
 struct ObjectPool;     // object_pool.h
 struct RingAnchor;     // ring_params.h
 struct StateGraph;     // state_graph.h
-struct StateWalker;    // state_walker.h
+struct StateWalker;    // state_machine.h
 
 // Muggshot, the boss of Sunset Snake Eyes. He has three fights, each in its own place (MUGGSHOT_STAGE_KEY_*,
 // level_data_ids.h). The mirrors Sly has turned burn him at the end of each: he retreats after the first two

@@ -4,7 +4,7 @@
 // ambient sounds and the music's parameters.
 //
 // The game's side of the sound works as follows. The IOP's sound server, reached through
-// iop_commands.cpp, does the mixing.
+// 989snd.cpp, does the mixing.
 // - Sound effects are rows of g_soundEntries (a bank and the sound's index in it). Bank 0 stays
 //   loaded; a level loads one more (World::soundBank), and StartSoundEffect drops a sound of any
 //   other bank. A sound with no object, position or handle is a bare voice; any other gets a
@@ -47,10 +47,11 @@
 #include "math/point2.h"
 #include "camera/camera_controller.h"
 #include "system/heap.h"
-#include "audio/iop_commands.h"
+#include "system/block_copy.h"
+#include "audio/989snd.h"
 #include "system/slot_pool.h"
 #include "math/math_helpers.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "sdk/cdvd.h"
 #include "libm/cosine.h"
 #include "world/global_tables.h"
@@ -82,7 +83,7 @@ enum LevelMusicState {
 #define DOPPLER_SCALE_EPSILON 0.0001f
 
 // Voice volumes go to the IOP in 1/1024ths, pitches in 128ths of a semitone, of which the game takes 1524 for an octave
-// (PlayingSound::pitch; PITCH_UNITS_PER_OCTAVE in iop_commands.cpp), fade times in 1/240ths of a second.
+// (PlayingSound::pitch; PITCH_UNITS_PER_OCTAVE in 989snd.cpp), fade times in 1/240ths of a second.
 #define VOICE_VOLUME_SCALE 1024.0f
 #define VOICE_FULL_VOLUME 0x400
 #define VOICE_FADE_OUT_AND_STOP -4   // as a fade's volume: to silence, then the voice ends

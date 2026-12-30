@@ -3,7 +3,7 @@
 // custom properties.
 #include "common.h"
 #include "objects/base_object.h"
-#include "script/script_machine.h"
+#include "script/script_interpreter.h"
 #include "objects/object_class.h"
 #include "script/script_value.h"
 

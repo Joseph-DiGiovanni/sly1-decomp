@@ -3,7 +3,7 @@
 #include "objects/path_curve_object.h"
 #include "world/world.h"
 #include "objects/base_object.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "objects/perch_curve.h"
 
 void RegisterPerchCurve(PerchCurve* self)

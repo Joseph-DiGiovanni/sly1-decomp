@@ -4,7 +4,7 @@
 #include "world/world.h"
 #include "system/slot_pool.h"
 #include "objects/base_object.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "objects/object_fade.h"
 
 // Steps an object's fade. An object that has faded out is taken out of its parent; the fade ends then,

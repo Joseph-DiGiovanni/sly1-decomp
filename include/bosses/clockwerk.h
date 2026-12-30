@@ -26,7 +26,7 @@ struct AnimationPlayer; // pose_source.h
 struct BlendAnimation;  // animation.h
 struct ObjectPool;      // object_pool.h
 struct StateGraph;      // state_graph.h
-struct StateWalker;     // state_walker.h
+struct StateWalker;     // state_machine.h
 
 // ClockwerkBoss::mode, set by the level's script (SetClockwerkBossMode).
 enum ClockwerkBossMode {

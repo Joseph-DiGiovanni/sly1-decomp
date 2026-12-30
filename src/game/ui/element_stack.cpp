@@ -14,7 +14,7 @@
 #include "ui/screen_element.h"
 #include "ui/screen_element_set.h"
 #include "system/pad_input.h"
-#include "system/pad_pattern.h"
+#include "system/rumble.h"
 #include "ui/binocucom.h"
 #include "ui/pause_menu.h"
 #include "ui/element_stack.h"

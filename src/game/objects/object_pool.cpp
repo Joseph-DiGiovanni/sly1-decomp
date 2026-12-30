@@ -30,7 +30,7 @@
 #include "system/move_items.h"
 #include "sdk/memory_set.h"
 #include "objects/object_class.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "objects/placed_object.h"
 #include "world/transform_object.h"
 #include "math/vector_math.h"

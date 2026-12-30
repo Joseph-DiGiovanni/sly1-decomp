@@ -10,24 +10,24 @@
 #include "world/world.h"
 #include "system/buffered_stream.h"
 #include "system/disc_file_range.h"
-#include "ui/load_progress.h"
+#include "ui/progress_bar.h"
 #include "world/game_progress.h"
 #include "system/memory_card.h"
 #include "system/pad_record.h"
 #include "world/level_data_ids.h"
 #include "camera/camera.h"
-#include "objects/signal_repeater.h"
+#include "objects/checkpoint.h"
 #include "system/game_clock.h"
 #include "world/world_load.h"
 #include "world/arrival_point.h"
 #include "system/pad_input.h"
-#include "world/assist_controller.h"
+#include "world/difficulty.h"
 #include "script/object_loading.h"
-#include "ui/selection_menus.h"
+#include "ui/hideout_menus.h"
 #include "audio/sound_system.h"
-#include "physics/world_contacts.h"
+#include "physics/broadphase.h"
 #include "world/world_load_request.h"
-#include "render/draw_requests.h"
+#include "render/render_queue.h"
 #include "sdk/memory_set.h"
 #include "ui/screen_element.h"
 #include "objects/object_finder.h"
@@ -69,7 +69,7 @@ static inline void AutosaveLevelChange(void)
 
 // Carries out the queued load: replaces the world, if another is wanted, and saves the game when autosave is
 // on, then puts Sly at the arrival point. A world that is not on the disc leaves the old one running. The
-// load reports to a loading bar, which is never shown (load_progress.h).
+// load reports to a loading bar, which is never shown (progress_bar.h).
 void RunPendingWorldLoad(WorldLoadRequest* self)
 {
     SetScreenOwner(SCREEN_OWNER_WORLD_LOAD);

@@ -21,7 +21,7 @@ struct Vec4;
 struct Collider;     // collider.h
 struct Effect;       // effect.h
 struct PlacedObject; // placed_object.h
-struct StepSequence; // step_sequence.h
+struct StepSequence; // dialog.h
 
 // A marker the Binocucom keeps on an object in view (UpdateBinocucomMarkersOfKind).
 struct BinocucomMarker {

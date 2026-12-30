@@ -12,6 +12,7 @@
 #include "ui/text_box_layout.h"
 #include "system/buffered_stream.h"
 #include "system/heap.h"
+#include "system/block_copy.h"
 #include "render/texture_upload.h"
 #include "render/gif_writer.h"
 #include "render/material.h"

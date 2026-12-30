@@ -835,7 +835,7 @@ second. The source has `Vu0::Copy` and the store for it.
 
 ### Two passes of copy propagation, one step each: a copy that outlives gcse (func_00191AC8)
 
-Read from the `-da` dumps of FitStepToPointGraph (point_graph.cpp, 2026-11-13, w46-d; the near
+Read from the `-da` dumps of FitStepToPointGraph (navmesh.cpp, 2026-11-13, w46-d; the near
 miss is 96 of 107 instructions with it):
 
 - **purge_addressof runs after cse1.** The `.cse` dump still has `(mem (addressof (reg k)))`

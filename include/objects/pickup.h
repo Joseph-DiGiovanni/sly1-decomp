@@ -28,7 +28,7 @@ struct PlacedObject;
 struct Vec4;
 struct World;
 struct StateGraph;      // state_graph.h
-struct StateWalker;     // state_walker.h
+struct StateWalker;     // state_machine.h
 struct PointObject;     // point_object.h
 struct Pickup;
 

@@ -6,7 +6,7 @@
 #include "render/packet_writer.h"
 #include "render/gs_color.h"
 #include "math/shapes.h"
-#include "render/draw_requests.h"
+#include "render/render_queue.h"
 #include "sdk/system_calls.h"
 #include "system/threads.h"
 #include "render/texture_upload.h"

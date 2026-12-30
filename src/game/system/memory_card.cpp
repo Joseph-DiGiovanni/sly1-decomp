@@ -19,7 +19,7 @@
 #include "system/disc_access.h"
 #include "system/heap.h"
 #include "sdk/memory_card_client.h"
-#include "system/pad_pattern.h"
+#include "system/rumble.h"
 #include "system/shift_jis.h"
 #include "system/text_format.h"
 #include "system/string_helpers.h"

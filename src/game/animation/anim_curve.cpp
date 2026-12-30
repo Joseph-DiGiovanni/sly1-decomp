@@ -14,6 +14,7 @@
 #include "math/curve_segment.h"
 #include "world/global_tables.h"
 #include "system/heap.h"
+#include "system/block_copy.h"
 #include "math/math_helpers.h"
 #include "math/matrix.h"
 #include "sdk/memory_set.h"

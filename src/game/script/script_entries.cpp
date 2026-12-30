@@ -7,7 +7,7 @@
 #include "world/world.h"
 #include "system/heap.h"
 #include "system/buffered_stream.h"
-#include "script/script_machine.h"
+#include "script/script_interpreter.h"
 #include "script/script_entries.h"
 
 // Reads the script entries of a level that is loading, makes the world's script scope with an empty

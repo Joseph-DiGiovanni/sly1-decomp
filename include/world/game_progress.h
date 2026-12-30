@@ -169,7 +169,7 @@ struct LevelProgress {
     s32 flags;              // LevelFlag bits
     f32 elapsedTime;        // the seconds played in the level
     f32 sprintBestTimeLeft; // the most time left at the end of a Master Thief Sprint
-    f32 assistLevel;        // how much help the player gets in the level, from 0 to 1 (assist_controller.h)
+    f32 assistLevel;        // how much help the player gets in the level, from 0 to 1 (difficulty.h)
     f32 extraLifeMeter;     // from 0 to 1; above 0 a drop may be an extra life (DropRewardPickups)
     s32 playedFlags[PLAYED_FLAG_COUNT]; // of the step sequences that play once (GetSequencePlayedSlot)
     LevelSavedValue savedValues[LEVEL_SAVED_VALUE_COUNT];

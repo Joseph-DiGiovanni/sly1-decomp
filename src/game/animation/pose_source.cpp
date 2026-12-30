@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: CC0-1.0
 // The pose sources (pose_source.h): how one is created and copied, how the pose is put on its owner, and most kinds:
 // the owner's rest pose, a stored one, a linked one, an offset to the next source, an aim along the velocity and an
-// animation's track. The sum of layers is in layer_sum_pose_source.cpp, the aim at a target in
-// target_aim_pose_source.cpp.
+// animation's track. The sum of layers is in additive_pose.cpp, the aim at a target in
+// lookat.cpp.
 #include "common.h"
 #include "vu0.h"
 #include "math/mul_rotation.h"
@@ -20,10 +20,10 @@
 #include "math/curve_segment.h"
 #include "system/game_clock.h"
 #include "world/global_tables.h"
-#include "system/heap.h"
+#include "system/block_copy.h"
 #include "math/math_helpers.h"
 #include "math/matrix.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "system/slot_pool.h"
 #include "math/vector_math.h"
 

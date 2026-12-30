@@ -17,7 +17,7 @@ struct StepSequence;
 struct Agent;       // agent.h
 struct ObjectPool;  // object_pool.h
 struct StateGraph;  // state_graph.h
-struct StateWalker; // state_walker.h
+struct StateWalker; // state_machine.h
 
 // A fixed gun that Sly works through the Binocucom's turret sight to cover someone: Murray, at the
 // blasting stations of Murray's Big Gamble and The King of the Hill, or himself in A Temporary Truce,

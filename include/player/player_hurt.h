@@ -12,7 +12,9 @@
 #include "effects/ring_params.h"
 #include "math/value_range.h"
 
+struct Camera;
 struct DeferredRequest;
+struct FadedTransform;
 struct HitRequest;
 struct Player;
 struct Point2;
@@ -39,6 +41,9 @@ void DrawRingAroundAnchors(Vec4* middle, s32 outlineCount, Point2* outline, s32 
 void DrawPlayerShockRing(DeferredRequest* request);
 void DrawPlayerBurnRing(DeferredRequest* request);
 void DrawPlayerElectricRollRing(DeferredRequest* request);
+void QueuePlayerEffectRingDraw(Player* self, Camera* camera, FadedTransform* transform);
+s32 GetPlayerHitPhase(Player* self);
+void RecoverPlayerFromHit(Player* self);
 
 extern RingAnchor g_playerRingAnchors[];
 extern SpringGains g_hurtHoldVelocityGain;
@@ -50,5 +55,7 @@ extern f32 g_hurtLandingSoundPitch;
 extern f32 g_ringFillAngleStep;
 extern Point2 g_ringSevenPoints[];
 extern Point2 g_ringSeventeenPoints[];
+extern PaddedQuadratic g_charmPulseFadeCurve;
+extern PaddedQuadratic g_charmPulseWaveCurve;
 
 #endif

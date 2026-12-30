@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: CC0-1.0
-// Down Home Cooking's chicken hunt: the chickens (Chicken), the bomb roosters (BombRooster) and the
-// manager that lets them out and counts the whacked ones (ChickenHuntManager).
-#include "objects/point_graph_object.h"
+// Down Home Cooking's chicken hunt: the chickens (Chicken) and the bomb roosters (BombRooster), agents
+// that share a list in the world, and the manager that lets them out and counts the whacked ones
+// (ChickenHuntManager).
 #include "common.h"
+#include "minigames/chicken_hunt.h"
+#include "math/heading_direction.h"
+#include "world/world.h"
+#include "characters/agent.h"
+#include "system/linked_list.h"
+#include "math/math_helpers.h"
+#include "objects/point_graph_object.h"
 #include "objects/object_motion.h"
 #include "math/scalar_math.h"
 #include "objects/class_id.h"
 #include "system/game_clock.h"
 #include "characters/hit_kind.h"
 #include "math/tuning_blend.h"
-#include "world/world.h"
 #include "world/game_progress.h"
 #include "ui/screen_element.h"
-#include "minigames/chicken_hunt.h"
 #include "objects/object_link.h"
 #include "objects/object_pool.h"
 #include "characters/hit_request.h"
@@ -21,8 +26,6 @@
 #include "vu0.h"
 #include "system/scope_marker.h"
 #include "objects/object_finder.h"
-#include "characters/agent.h"
-#include "minigames/chicken_hunt_agent.h"
 #include "camera/camera.h"
 #include "physics/collider.h"
 #include "world/transform_object.h"
@@ -30,21 +33,64 @@
 #include "objects/placed_object.h"
 #include "animation/animation.h"
 #include "objects/object_class.h"
-#include "objects/point_graph.h"
-#include "world/assist_controller.h"
-#include "animation/state_walker.h"
+#include "objects/navmesh.h"
+#include "world/difficulty.h"
+#include "animation/state_machine.h"
 #include "player/controllable.h"
 #include "ui/element_stack.h"
-#include "math/math_helpers.h"
 #include "math/vector_math.h"
 #include "script/world_builtins.h"
 #include "world/global_tables.h"
 #include "render/render_frame.h"
-#include "math/heading_direction.h"
 #include "characters/agent_state.h"
 #include "math/math_constants.h"
 #include "libm.h"
 #include "world/level_data_ids.h"
+
+// The number of the next chicken to start, set back to 0 as one is set up.
+static s32 g_chickenCounter;
+
+void RegisterChickenHuntAgent(ChickenHuntAgent* self)
+{
+    RegisterAgent(self);
+    AppendToList(&self->world->chickenHuntAgents, self);
+}
+
+void UnregisterChickenHuntAgent(ChickenHuntAgent* self)
+{
+    UnregisterAgent(self);
+    RemoveFromList(&self->world->chickenHuntAgents, self);
+}
+
+// Copies another agent, but keeps its own place in the world's list.
+void CopyChickenHuntAgent(ChickenHuntAgent* self, ChickenHuntAgent* source)
+{
+    AgentListLink ownLink = self->listLink;
+    CopyAgent(self, source);
+    self->listLink = ownLink;
+}
+
+// Bug: an object pool starts each copy before it sets up the next, so all its copies get the number 0 and
+// choose their way in the same frames.
+void InitChicken(Chicken* self)
+{
+    InitAgent(self);
+    self->countValue = 1;
+    g_chickenCounter = 0;
+}
+
+void StartChicken(Chicken* self)
+{
+    StartAgent(self);
+    self->number = g_chickenCounter++;
+}
+
+// Sets a direction to the horizontal unit vector at a heading.
+void SetHeadingDirection(f32 heading, HeadingDirection* out)
+{
+    ComputeSinCos(heading, &out->y, &out->x);
+    out->z = 0.0f;
+}
 
 #define CHICKEN_FLEE_HEADINGS 16                // the headings a fleeing chicken tries
 #define CHICKEN_FLEE_HEADING_STEP (TWO_PI / CHICKEN_FLEE_HEADINGS)

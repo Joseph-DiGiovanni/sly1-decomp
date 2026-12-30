@@ -114,13 +114,19 @@ the docs; a comment in the source uses plain words ("probably"). This never exte
 nothing from the prototype, another decompilation or port, or memory of the original source's
 symbols, types, fields or files.
 
+The developers' commentary in the released game is public content too: a player hears it on the
+disc. In *The Dread Swamp Path* it calls the guards with flashlights "smart guards", so the file
+that holds them is `src/game/characters/smart_guard.cpp`.
+
 One kind of name is retail's own: the type-name strings the C++ runtime's type information keeps
 in `.rodata` (`9bad_alloc`, `13bad_exception`, `9exception`: a length, then the class's name).
 GCC writes that string from the class's name, so a file that defines the class
 holds retail's `.rodata` only under that name. Such a name is allowed only where retail's bytes
 spell it and a source file needs it, and the mangled names that follow from it
 (`_vt$9bad_alloc`, `__tf9bad_alloc`) go into the matching build's tables with it. It is read from
-retail's data, never remembered, and it opens no door to any other name.
+retail's data, never remembered, and it opens no door to any other name. The one file name retail's
+messages spell is allowed the same way: `989snd.c`, which the sound commands print, names
+`src/game/audio/989snd.cpp`.
 
 ## Workflow
 

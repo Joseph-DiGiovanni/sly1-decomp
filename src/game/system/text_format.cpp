@@ -3,7 +3,7 @@
 #include "common.h"
 #include "system/output_buffer.h"
 #include "ui/glyph_char.h"
-#include "system/heap.h"
+#include "system/block_copy.h"
 #include "math/math_helpers.h"
 #include "libm/logarithm_base10.h"
 #include "sdk/memory_set.h"

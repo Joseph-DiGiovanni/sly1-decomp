@@ -2,7 +2,7 @@
 // The string functions: length, copy, append, search and case, and PAL's for 16-bit characters.
 #include "common.h"
 #include "ui/glyph_char.h"
-#include "system/heap.h"
+#include "system/block_copy.h"
 #include "system/string_helpers.h"
 #include "system/char_class.h"
 

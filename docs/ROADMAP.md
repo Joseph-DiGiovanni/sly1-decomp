@@ -14,7 +14,7 @@ executable: no code, names, maps or splits are taken from other projects or from
   stripped functions, which the build leaves out. PAL's own functions and data are written in the
   shared files under `VERSION_EU`.
 - **The VU microprograms are our own** (`src/vu/`, [VU_MICROCODE.md](VU_MICROCODE.md)).
-- **Source files.** The code and data are split into 287 source files named by role, linked in
+- **Source files.** The code and data are split into 291 source files named by role, linked in
   the order `link/us.txt` and `link/eu.txt` list.
 - **The original's linker.** Both builds link with SN Systems' `ps2ld`, and the matching build's
   executable is retail's with no address of retail's in the link.

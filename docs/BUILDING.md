@@ -137,7 +137,7 @@ matching build, so its functions must be retail's code at other addresses (AGENT
 size, and fails on any whose words differ unless `matching/config/other_code.tsv` gives the
 reason. None does now. The three functions of `src/sdk/launch_patch.cpp` are not in the build at
 all. (`-fconserve-space` makes a file's zeroed globals common symbols, which the linker places,
-instead of data of the file. Two files have it, `object_list.cpp` and `script_memory.cpp`. It
+instead of data of the file. Two files have it, `linked_list.cpp` and `script_memory.cpp`. It
 is not given to a file that constructs a global: with it, GCC 2.95 guards the construction with a
 sentry retail does not have.)
 

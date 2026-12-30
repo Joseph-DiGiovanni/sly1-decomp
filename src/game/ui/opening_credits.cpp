@@ -9,7 +9,6 @@
 #include "world/world.h"
 #include "world/class_descriptors.h"
 #include "system/game_clock.h"
-#include "ui/screen_element_set.h"
 #include "math/scalar_math.h"
 
 // The shortest time a line holds, one frame, and the scale of the lines' text.

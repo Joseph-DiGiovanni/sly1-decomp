@@ -13,7 +13,7 @@ struct ChestHuntManager; // chest_hunt_manager.h
 struct Crab;             // crab.h
 struct TriggeredEffect;  // triggered_effect.h
 struct StateGraph;       // state_graph.h
-struct StateWalker;      // state_walker.h
+struct StateWalker;      // state_machine.h
 
 struct TreasureChest;
 struct TreasureChestListLink {

@@ -7,7 +7,7 @@
 #include "objects/object_finder.h"
 #include "objects/base_object.h"
 #include "physics/collider.h"
-#include "physics/world_contacts.h"
+#include "physics/broadphase.h"
 #include "world/teleport_volume.h"
 #include "world/global_tables.h"
 #include "objects/placed_object.h"

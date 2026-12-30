@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "math/value_range.h"
-struct PadPatternPlayer; // pad_pattern.h
+struct PadPatternPlayer; // rumble.h
 
 // The bits of a pad's button words: the two button bytes of its report, inverted so that a bit is set
 // while its button is down.

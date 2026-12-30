@@ -6,6 +6,7 @@
 #include "ee_registers.h"
 #include "sdk/dma_channel.h"
 #include "system/heap.h"
+#include "system/block_copy.h"
 #include "sdk/dma.h"
 #include "sdk/graph.h"
 #include "kernel_calls.h"

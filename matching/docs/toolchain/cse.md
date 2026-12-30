@@ -78,7 +78,7 @@ max.s`: a dead constant, a dead load, and out->z read back right after it was st
 ### A constant the loop does not own: an untied product (func_001389D0)
 
 Read from local-alloc.c (block_alloc, combine_regs), loop.c, jump.c and stmt.c with `-dL -dl
--dg -dr` dumps (2026-11-08, SortSweepAxes, src/game/physics/world_contacts.cpp):
+-dg -dr` dumps (2026-11-08, SortSweepAxes, src/game/physics/broadphase.cpp):
 
 - **Retail's sign.** `li v0,0x1800; mult a0,a1,v0`: the constant and the product in different
   registers. In ours the constant's pseudo died in the multiply and block_alloc tied the product
@@ -1014,7 +1014,7 @@ StartNextPlayerCommand (2026-11-10):
 ### A float constant declared in the loop body: loop.c's hoist, cse2's copy (func_001D36F0)
 
 Read from gcse.c (cprop_insn, one_cprop_pass) and the `.gcse`, `.loop` dumps of
-func_001D36F0 (2026-11-10, src/game/player/player_blend.cpp):
+func_001D36F0 (2026-11-10, src/game/player/player_gait.cpp):
 
 - **Retail's sign.** `items[0].weight = 1.0f` is stored from `$f0` (`lui at,0x3f80; mtc1`)
   and `mov.s $f20,$f0` follows; the loop's four mover calls pass `mov.s $f13,$f20`, with
@@ -1045,7 +1045,7 @@ func_001D36F0 (2026-11-10, src/game/player/player_blend.cpp):
 ### A constant passed through an inline is no pseudo for cse2 to copy (func_0016BEA0)
 
 Read from calls.c, integrate.c and cse.c with `-dt -dL -dS -dl` dumps (2026-11-10,
-DrawMovieSelector, src/game/ui/selection_menus.cpp):
+DrawMovieSelector, src/game/ui/hideout_menus.cpp):
 
 - **Retail's sign.** `lui/ori/mtc1 $f12` for the push's 1.3 after GetFontById, a second
   `lui/ori/mtc1 $f27` for the loop's 1.3, and `mov.s $f13,$f12` in the call's delay slot. Ours

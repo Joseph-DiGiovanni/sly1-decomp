@@ -18,6 +18,7 @@
 #include "objects/object_finder.h"
 #include "math/value_range.h"
 #include "system/heap.h"
+#include "system/block_copy.h"
 #include "world/transform_object.h"
 #include "audio/sound_system.h"
 #include "math/math_helpers.h"

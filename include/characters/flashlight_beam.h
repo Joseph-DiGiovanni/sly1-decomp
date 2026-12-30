@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // FlashlightBeam: the beam of a flashlight guard, the volume he sees Sly in (IsPointInFlashlightBeam). The
-// guard (flashlight_guard.cpp) finds his beam by id, aims it and sets its target scale by his squad's state
+// guard (smart_guard.cpp) finds his beam by id, aims it and sets its target scale by his squad's state
 // (AimFlashlightBeam).
 #ifndef FLASHLIGHT_BEAM_H
 #define FLASHLIGHT_BEAM_H

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: CC0-1.0
 // The properties of the game's classes, which scripts read and write and level files load. An
 // enumerator is a property's index in g_objectPropertyDescriptors, in the order RegisterObjectProperties
-// registers them (object_host_functions.cpp); a level file names a property by it. Each is named for
+// registers them (script_bindings.cpp); a level file names a property by it. Each is named for
 // the class that has it first and what it holds or does; the classes under that one have it too
-// (property_registry.cpp).
+// (class_properties.cpp).
 #ifndef OBJECT_PROPERTY_H
 #define OBJECT_PROPERTY_H
 

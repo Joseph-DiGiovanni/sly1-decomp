@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // The flag table: what a level remembers of its objects across a lost life, one flag each
-// (signal_repeater.cpp). A checkpoint takes a snapshot of it, which a reload puts back.
+// (checkpoint.cpp). A checkpoint takes a snapshot of it, which a reload puts back.
 #ifndef FLAG_TABLE_H
 #define FLAG_TABLE_H
 

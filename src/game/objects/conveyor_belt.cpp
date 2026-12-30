@@ -8,7 +8,7 @@
 #include "vu0.h"
 #include "system/buffered_stream.h"
 #include "objects/placed_object.h"
-#include "physics/world_contacts.h"
+#include "physics/broadphase.h"
 
 void InitConveyorBelt(ConveyorBelt* self)
 {

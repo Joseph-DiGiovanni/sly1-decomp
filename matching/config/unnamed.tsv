@@ -15,10 +15,10 @@ include/animation/anim_curve.h:ScalarCurveMethods.reserved	no reader	slot 3: 0 i
 include/animation/anim_curve.h:PositionCurveMethods.reserved	no reader	slot 3: 0 in every table of the type (class_descriptors.cpp); never called
 include/animation/anim_curve.h:ScaleCurveMethods.reserved	no reader	slot 3: 0 in every table of the type (class_descriptors.cpp); never called
 include/render/material.h:MaterialAnimatorMethods.reserved	no reader	slot 7: 0 in every table of the type (class_descriptors.cpp); never called
-include/player/aim_blend_grid.h:AimBlendGrid.unusedWordProperty	no reader	an integer property of the class; no code reads the field
-include/player/aim_blend_grid.h:AimBlendGrid.unusedFloat	no reader	LoadAimBlendGrid reads the last float of the grid's level data into it; no code reads the field
+include/player/reach_pose.h:AimBlendGrid.unusedWordProperty	no reader	an integer property of the class; no code reads the field
+include/player/reach_pose.h:AimBlendGrid.unusedFloat	no reader	LoadAimBlendGrid reads the last float of the grid's level data into it; no code reads the field
 include/camera/camera_controller.h:IdleCameraController.unusedValue	no reader	SetIdleCameraControllerValue stores its argument in it; no code reads it
-include/objects/contact_hazard.h:HazardReturnPoints.unusedProperty	no reader	150 at set-up (InitHazardReturnPoints) and a float property of the contact hazards and the liquid volumes; no code reads the field
+include/objects/hazard.h:HazardReturnPoints.unusedProperty	no reader	150 at set-up (InitHazardReturnPoints) and a float property of the contact hazards and the liquid volumes; no code reads the field
 include/physics/contactless_collider.h:ContactlessCollider.unusedVector	no reader	a vector property of the class; no code reads the field
 include/physics/contactless_collider.h:ContactlessCollider.unusedPair	no reader	a pair property of the class; no code reads the field
 include/physics/contactless_collider.h:ContactlessCollider.unusedFloat	no reader	a float property of the class, 1000 to 3000 in the levels; no code reads the field

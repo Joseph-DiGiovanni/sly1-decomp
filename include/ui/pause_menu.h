@@ -10,7 +10,7 @@
 
 struct GameProgress;
 struct PadRecord;
-struct StateWalker; // state_walker.h
+struct StateWalker; // state_machine.h
 
 // The pause menu (g_pauseMenuElement): a box of pages (PauseMenuPage, pause_menu_page.h). Three
 // layers each ask for a page, and the highest one asking shows its page (SetPauseMenuLayerPage); the

@@ -30,7 +30,7 @@
 #include "math/matrix.h"
 #include "script/object_properties.h"
 #include "script/script_memory.h"
-#include "script/script_machine.h"
+#include "script/script_interpreter.h"
 #include "libm/arccosine.h"
 #include "libm/arcsine.h"
 #include "libm/arctangent.h"
@@ -373,7 +373,7 @@ ScriptValue SubtractScriptValues(s32 count, ScriptValue* args, ScriptScope* scop
     return result;
 }
 
-// memory_copy.h declares it with a result, which the copies here do not use.
+// sdk/memory_copy.h declares it with a result, which the copies here do not use.
 extern "C" void CopyBytes(void* dst, const void* src, u32 n);
 
 struct __attribute__((aligned(16))) ScriptMatrixRow {

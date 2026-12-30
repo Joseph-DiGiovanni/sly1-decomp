@@ -18,7 +18,7 @@ struct PlacedObject;
 struct Animation;       // animation.h
 struct AnimationPlayer; // pose_source.h
 struct StateGraph;      // state_graph.h
-struct StateWalker;     // state_walker.h
+struct StateWalker;     // state_machine.h
 
 #define HACKING_AVATAR_STATE_ANIM_COUNT 4
 #define HACKING_AVATAR_PLACE_POINT_CAPACITY 32

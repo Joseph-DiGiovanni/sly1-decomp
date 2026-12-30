@@ -7,7 +7,7 @@
 #include "objects/placed_object.h"
 
 struct StateGraph;  // state_graph.h
-struct StateWalker; // state_walker.h
+struct StateWalker; // state_machine.h
 
 struct Padlock : PlacedObject {
     StateGraph* stateGraph;

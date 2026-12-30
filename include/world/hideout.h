@@ -10,8 +10,8 @@
 #include "ui/screen_element.h"
 
 struct StateGraph;       // state_graph.h
-struct StateWalker;      // state_walker.h
-struct StepSequence;     // step_sequence.h
+struct StateWalker;      // state_machine.h
+struct StepSequence;     // dialog.h
 
 // A state graph of the hideout and the walker SetupHideoutChoices makes on it.
 struct HideoutWalker {

@@ -9,7 +9,7 @@
 #define BUFFERED_STREAM_H
 
 #include "common.h"
-#include "ui/load_progress.h"
+#include "ui/progress_bar.h"
 
 struct CollisionMesh;
 struct DiscFileKey;
@@ -18,7 +18,7 @@ struct Mat3;
 struct Mat4A;
 struct MeshTree;
 struct PlaneNode;
-struct LoadProgress;    // load_progress.h
+struct LoadProgress;    // progress_bar.h
 
 // What a stream reads from (BufferedStream::mode).
 enum BufferedStreamMode {

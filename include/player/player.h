@@ -13,6 +13,7 @@
 #include "objects/placed_object.h"
 #include "math/quadratic_curve.h"
 #include "math/ramp_profile.h"
+#include "physics/contact_solver.h"
 
 struct ActiveSetItem;
 struct BodyContact;
@@ -30,7 +31,7 @@ struct PlacedObject;
 struct SequencePermissions;
 struct StoredPoseSource;
 struct Vec4;
-struct AimBlendGrid;       // aim_blend_grid.h
+struct AimBlendGrid;       // reach_pose.h
 struct AimSpot;            // aim_spot.h
 struct Animation;          // animation.h
 struct Barrel;             // barrel.h
@@ -54,8 +55,8 @@ struct SneakPoint;         // point_object.h
 struct SoundLevelEntry;    // sound_level.h
 struct SpirePoint;         // point_object.h
 struct StateGraph;         // state_graph.h
-struct StateWalker;        // state_walker.h
-struct StepSequence;       // step_sequence.h
+struct StateWalker;        // state_machine.h
+struct StepSequence;       // dialog.h
 struct TriggeredEffect;    // triggered_effect.h
 struct Vault;              // vault.h
 

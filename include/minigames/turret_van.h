@@ -18,7 +18,7 @@ struct PadRecord;
 struct PlacedObject;
 struct Player;
 struct StateGraph;       // state_graph.h
-struct StateWalker;      // state_walker.h
+struct StateWalker;      // state_machine.h
 struct StoredPoseSource; // pose_source.h
 
 // The Cooper Van with its roof turret, in A Hazardous Path: the van drives along its path while Sly

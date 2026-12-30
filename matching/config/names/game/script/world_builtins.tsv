@@ -35,5 +35,5 @@ func_001DDC38	SetWorldHudOwner	stores the object whose showScreenElements method
 func_001DDC40	UpdateWorldHud	calls the showScreenElements method of World::hudOwner, when it has one (UpdateWorld calls it)
 func_001DDC78	AllowWorldVaultReward	sets bit n in World::allowedVaultRewards, the mask GetUsableVaultRewards puts over the saved vault rewards; the script built-in AllowVaultRewardFromScript calls it
 func_001DDC90	DisallowWorldVaultReward	clears bit n in World::allowedVaultRewards, so that GetUsableVaultRewards leaves that reward out in this world (a power-up drops its selection, UpdatePowerUps); the script built-in DisallowVaultRewardFromScript calls it
-func_001DDCB0	GetSavedLuckyCharms	writes g_saveData->luckyCharms through its out pointer: a script property getter (object_host_functions.cpp)
-func_001DDCC8	GetSavedLives	writes g_saveData->lives through its out pointer: a script property getter (object_host_functions.cpp)
+func_001DDCB0	GetSavedLuckyCharms	writes g_saveData->luckyCharms through its out pointer: a script property getter (script_bindings.cpp)
+func_001DDCC8	GetSavedLives	writes g_saveData->lives through its out pointer: a script property getter (script_bindings.cpp)

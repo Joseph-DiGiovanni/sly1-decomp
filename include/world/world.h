@@ -148,7 +148,7 @@ struct World : BaseObject {
     ObjectList hashLists[WORLD_HASH_LIST_COUNT]; // the objects by the hash of their id (GetObjectHashList)
     BaseObject* objectsByClass[CLASS_DESCRIPTOR_COUNT]; // the objects of each class, newest first
 
-    // Contacts (world_contacts.cpp).
+    // Contacts (broadphase.cpp).
     SweepAxis* sweepAxes;   // the three axes the bodies' boxes are sorted along
     u8* contactPairFlags;   // ContactPairFlag bits for each pair of contact tables
     BodyContactTable* contactTables; // one for each body

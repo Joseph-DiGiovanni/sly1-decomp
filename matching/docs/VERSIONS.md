@@ -65,7 +65,7 @@ the difference:
    statements (a loop, an `if` with its block), PAL's lines first: SetupBinocucomScreen's compass
    loop, SetPortraitSpeaker's call. A statement that differs between the versions the same way at many
    sites may instead be a function-like macro defined once per version, which expands to exactly
-   that version's statement (iop_commands.cpp's `PRINT_IOP_DEBUG`: PAL prints only while its debug
+   that version's statement (989snd.cpp's `PRINT_IOP_DEBUG`: PAL prints only while its debug
    prints are on): never a loop, a block or a `do`-`while`, and no `else` may follow a use, since
    the unbraced `if` of PAL's expansion would take it.
 4. **A whole function.** Where the two differ throughout (other locals, other calls every few

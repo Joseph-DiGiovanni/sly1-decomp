@@ -20,7 +20,7 @@ struct PlayingSound;     // playing_sound.h
 struct PointGraphObject; // point_graph_object.h
 struct PointObject;      // point_object.h
 struct StateGraph;       // state_graph.h
-struct StateWalker;      // state_walker.h
+struct StateWalker;      // state_machine.h
 struct ZoneShape;        // transform_object.h
 
 // Vehicle::kind.

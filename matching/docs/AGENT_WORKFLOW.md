@@ -231,7 +231,7 @@ Measured on this compiler; add to this list when you learn something.
   shows where the function sits among the file's data; and the file's `.bss` column in
   `matching/layout/us/files.tsv` gives the records' start. The parameter blocks of
   `DrawPlayerShockRing` and its kin (func_001D5FA8, func_001D60B0, func_001D61C8, whose
-  three guards end player_hurt.cpp's `.data`, and func_0018A510, whose guard sits before
+  three guards lie in player_hurt.cpp's `.data`, and func_0018A510, whose guard sits before
   muggshot.cpp's later globals, so those are defined after the function) are the known
   cases: each is a brace initializer that runs once (include/effects/ring_params.h; a record cleared
   by the compiler's memset call and filled with constants in one block is that form,
@@ -279,10 +279,10 @@ Measured on this compiler; add to this list when you learn something.
     on 8 in every file, and a file that holds only words aligns its `.bss` to 4 (`objdump -h`
     of file_149398.o: `.bss 2**2`), so the two statics D_0027C008 and D_0027C00C can be two
     files' `.bss`. Built whole, the cuts at 0x14A7B8, 0x14A888, 0x14ABD0, 0x14B608 and
-    0x14B6A8 all printed `MATCH`. The cut is at 0x14B6A8 (chicken_hunt.cpp), where the second
-    file's data provably begins; the functions before it could belong to either file or a third.
-    They are now three files cut by role only (opening_credits.cpp, lu_solve.cpp,
-    chicken_hunt_agent.cpp), and file_149398.cpp is camera_controller.cpp, ending at 0x14ABD0.
+    0x14B6A8 all printed `MATCH`. The second file's data provably begins with the functions
+    from 0x14B6A8 on; the functions before it could belong to either file or a third.
+    They are cut by role only: camera_controller.cpp ends at 0x14ABD0, opening_credits.cpp and
+    lu_solve.cpp follow, and chicken_hunt.cpp starts at 0x14B550.
   - The linker takes the files in the order of `link/us.txt` and `link/eu.txt`
     (matching/docs/LAYOUT.md), so a new file, or each half of a cut, gets a line there where retail
     has its code. At the wrong line it moves everything after it, and the full build prints `DIFFER`.
@@ -318,14 +318,14 @@ Measured on this compiler; add to this list when you learn something.
     (`text` = `end` in matching/layout/us/files.tsv, as src/libm/infinity.c), and is linked whole like
     any other.
   - The first stretch of `.rodata` (0x217380 to 0x248D80) is three such files, linked between
-    entry.cpp and object_host_functions.cpp (an empty range at 0x1000C8): class_descriptors.cpp
+    entry.cpp and script_bindings.cpp (an empty range at 0x1000C8): class_descriptors.cpp
     (the class descriptors and method tables, grouped by the file of their methods but in no
     order of those files: oscillator's classes at 0x2178C0, breakable.cpp's at 0x218970,
-    oscillator's again at 0x21C038), property_registry.cpp (the property lists by class id),
+    oscillator's again at 0x21C038), class_properties.cpp (the property lists by class id),
     and global_tables.cpp (tables read all over: the sound table, the classes by id, the disc
     check's checksum table, keys, the level table whose names are in sprint_commentary.cpp's
     own `.rodata`). The last also holds the first 0x58 bytes of `.data`, just before
-    object_host_functions.cpp's: a file with no code comes first in both. The game's GCC
+    script_bindings.cpp's: a file with no code comes first in both. The game's GCC
     vtables, by contrast, are in their files' `.rodata`. Where one of these files ends and the
     next starts the build cannot tell (each cut is on 16, the most any of them aligns to); the
     cuts follow what the data is, and keep each file under the repository's size limit.

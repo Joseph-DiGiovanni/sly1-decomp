@@ -15,7 +15,7 @@
 #include "objects/base_object.h"
 #include "system/game_clock.h"
 #include "world/global_tables.h"
-#include "system/heap.h"
+#include "system/block_copy.h"
 #include "math/math_helpers.h"
 #include "math/matrix.h"
 

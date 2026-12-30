@@ -1,0 +1,4 @@
+symbol	name	evidence
+func_001D4148	CreateStrafeBlend	StartPlayer calls it for the strafe and the two sneaks: measures the velocity of the eight clips, two sides (the clips move him right 120 a second and left) by sideways, ahead, back and still, and blends them (BuildCombinedBlendAnimation)
+func_001D4348	UpdateStrafeBlendWeights	UpdatePlayer and UpdatePlayerContextAnimation call it: chooses the side by the way he moves across his heading, keeps it in strafeSide, and weighs that side's four clips by the heading velocity (SetBlendItemWeights)
+func_001D4698	SetStrafeVelocityFromStick	ControlPlayer calls it in PLAYER_STATE_STRAFE: turns the stick's heading, taken from his own, into the heading velocity (ComputePolarOffset), held to one side by strafeSide and limited by the clips' own speeds

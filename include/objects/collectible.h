@@ -124,11 +124,6 @@ void GetClueBottleFound(ClueBottle* self, s32* found);
 void ApplyClueBottlePendingImpulse(ClueBottle* self, s32 parentMoved);
 s32 HandleClueBottleObjectEvent(ClueBottle* self, ObjectEvent* event);
 void DrawClueBottleTree(ClueBottle* self, Camera* camera, FadedTransform* transformIn);
-void CollectAllClueBottles(s32 arg);
-void SetVaultRewards(s32 value);
-s32 IsLastVaultLocked(s32 reward);
-void UnlockEpisode(s32 index);
-void UnlockAllLevels(s32 arg);
 
 extern f32 g_collectiblePushSpeed;
 extern f32 g_collectibleLiftSpeed;

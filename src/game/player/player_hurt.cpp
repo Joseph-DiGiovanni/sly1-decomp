@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
-// Sly hurt: the hits he takes (ApplyHitToPlayer), PLAYER_STATE_HURT's steps, the recovery or death
-// each hit ends in, and the rings drawn around him while he is shocked, burned or rolling with the
-// Electric Roll (DrawRingAroundAnchors, which the bosses' burn rings use too).
+// What a hit does to Sly: PLAYER_STATE_HURT's steps, the recovery or death each hit ends in, the rings drawn
+// around him while he is shocked, burned or rolling with the Electric Roll (DrawRingAroundAnchors, which the
+// bosses' burn rings use too), and the red pulse of a Lucky Charm's protection.
 #include "common.h"
 #include "audio/sound_effect.h"
 #include "objects/object_motion.h"
@@ -22,17 +22,15 @@
 #include "vu0.h"
 #include "effects/ring_params.h"
 #include "render/deferred_request.h"
-#include "objects/object_finder.h"
 #include "camera/camera.h"
 #include "math/heading_direction.h"
 #include "render/material.h"
 #include "objects/base_object.h"
 #include "physics/collider.h"
-#include "system/heap.h"
-#include "player/player_contact.h"
-#include "player/player_leap.h"
 #include "player/player_hurt.h"
-#include "player/player_target.h"
+#include "player/player_water.h"
+#include "player/player_leap.h"
+#include "player/player_circle_moves.h"
 #include "render/packet_writer.h"
 #include "player/controllable.h"
 #include "math/math_helpers.h"
@@ -48,6 +46,10 @@
 #include "math/scalar_math.h"
 #include "math/vector_tests.h"
 #include "world/level_data_ids.h"
+#include "render/outline_pulse.h"
+#include "render/render_queue.h"
+#include "libm/cosine.h"
+#include "sdk/memory_set.h"
 
 // The parts of Sly a ring goes around, and how far around each it reaches.
 #define PLAYER_RING_ANCHOR_COUNT 7
@@ -716,4 +718,104 @@ void DrawPlayerElectricRollRing(DeferredRequest* request)
     anchor.scale = 60.0f;
     anchor.obj = player;
     DrawRingAroundAnchors(&player->worldPos, RING_SEVENTEEN_POINT_COUNT, g_ringSeventeenPoints, 1, &anchor, &params, request);
+}
+
+// How strongly the charm's pulse colors his outline (OUTLINE_PULSE_COLOR): the product of a curve over the pulse's fade
+// and one over its wave.
+PaddedQuadratic g_charmPulseFadeCurve = { { 1.0f, 0.0f, -0.75f } };
+PaddedQuadratic g_charmPulseWaveCurve = { { 0.7f, 0.3f, 0.0f } };
+
+// Colors Sly's outline: it pulses red while a Lucky Charm protects him, fading once he is over the hit, and has the
+// default color otherwise.
+static inline void UpdatePlayerOutlinePulse(Player* self)
+{
+    Rgba outline;
+    GsColor pulseColor(OUTLINE_PULSE_COLOR);
+    if (self->pulseActive) {
+        f32 fade = self->state == PLAYER_STATE_HURT ? 0.0f
+                                                    : (g_gameClock.time - self->pulseFadeStart) / self->pulseFadeDuration;
+        f32 wave = Cosine((g_gameClock.time - self->pulseStartTime) * OUTLINE_PULSE_RATE);
+        f32 fadeWeight = g_unitRange.Limit(g_charmPulseFadeCurve.Eval(fade));
+        f32 waveWeight = g_unitRange.Limit(g_charmPulseWaveCurve.Eval(wave));
+        BlendOutlineColor(&outline, pulseColor, fadeWeight * waveWeight);
+    } else {
+        outline = g_defaultOutlineColor;
+    }
+    SetObjectTreeOutlineColor(self, outline.word);
+}
+
+// Queues the ring of a shocked, burned or electrically rolling Sly, drawn with the translucent objects.
+static inline void QueuePlayerRing(Player* self, Camera* camera)
+{
+    switch (self->subState) {
+    case PLAYER_SUBSTATE_HURT_SHOCKED:
+    case PLAYER_SUBSTATE_HURT_BURNED:
+        break;
+    case PLAYER_SUBSTATE_ROLL:
+        if (!(GetUsableVaultRewards() & VAULT_REWARD_ELECTRIC_ROLL)) {
+            return;
+        }
+        break;
+    default:
+        return;
+    }
+    DeferredRequest draw;
+    FillMemory(&draw, 0, sizeof(draw));
+    draw.depth = Vu0::ToFloat(Vu0::Dot(Vu0::Sub(Vu0::Q(self->worldPos), Vu0::Q(camera->position)),
+                                       Vu0::Q(camera->forward)));
+    draw.group = DRAW_GROUP_TRANSLUCENT;
+    draw.player = self;
+    switch (self->subState) {
+    case PLAYER_SUBSTATE_ROLL:
+        draw.callback = DrawPlayerElectricRollRing;
+        break;
+    case PLAYER_SUBSTATE_HURT_SHOCKED:
+        draw.callback = DrawPlayerShockRing;
+        break;
+    case PLAYER_SUBSTATE_HURT_BURNED:
+        draw.callback = DrawPlayerBurnRing;
+        break;
+    }
+    QueueDeferredRequest(&draw);
+}
+
+// Queues Sly's ring, if he has one, and pulses his outline red while a Lucky Charm protects him.
+void QueuePlayerEffectRingDraw(Player* self, Camera* camera, FadedTransform* transform)
+{
+    QueuePlayerRing(self, camera);
+    UpdatePlayerOutlinePulse(self);
+}
+
+// Returns how far a hit on Sly has gone (a HitPhase). While a Lucky Charm protects him he still counts as hurt.
+s32 GetPlayerHitPhase(Player* self)
+{
+    if (self->state != PLAYER_STATE_HURT) {
+        return self->pulseActive ? HIT_PHASE_HURT : HIT_PHASE_NONE;
+    }
+    if (self->subState < PLAYER_SUBSTATE_DEATH_KNOCKED) {
+        return HIT_PHASE_HURT;
+    }
+    return HIT_PHASE_DOWN;
+}
+
+// Ends a hit Sly survived: it takes his Lucky Charm if it counted, then does what the hit asks, or
+// else he hops up out of it.
+void RecoverPlayerFromHit(Player* self)
+{
+    if (self->hitCounted) {
+        FinishControllableHit(self);
+        self->hitCounted = 0;
+    }
+    if (self->lastHit.onPlayerHit) {
+        PlayerHitReactionFn onHit = self->lastHit.onPlayerHit;
+        self->lastHit.onPlayerHit = NULL;
+        onHit(self->lastHit.context, self);
+    } else {
+        Vec4 velocity = self->velocity;
+        velocity.z = MaxF(g_hitRecoverHopSpeed, velocity.z);
+        self->descriptor()->setVelocity(self, &velocity);
+        SetPlayerState(self, PLAYER_STATE_AIR, PLAYER_SUBSTATE_LAUNCHED);
+    }
+    self->airSteerSpeed = 0.0f;
+    self->canDoubleJump = 0;
 }

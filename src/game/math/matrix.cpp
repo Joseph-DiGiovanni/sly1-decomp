@@ -13,6 +13,7 @@
 #include "vu0.h"
 #include "objects/placed_object.h"
 #include "system/heap.h"
+#include "system/block_copy.h"
 #include "math/matrix.h"
 #include "math/math_helpers.h"
 #include "math/vector_math.h"

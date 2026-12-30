@@ -5,7 +5,7 @@
 #include "player/attack_kind.h"
 #include "player/aim_spot.h"
 #include "objects/base_object.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "world/transform_object.h"
 
 #define AIM_SPOT_DEFAULT_RADIUS 25.0f

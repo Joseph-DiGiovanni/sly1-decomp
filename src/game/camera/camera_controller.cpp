@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// The camera's controllers but the follow camera (camera_zone.cpp): idle, target, mounted and shot.
+// The camera's controllers but the follow camera (follow_camera.cpp): idle, target, mounted and shot.
 #include "common.h"
 #include "objects/placed_object.h"
 #include "system/game_clock.h"
@@ -15,9 +15,9 @@
 #include "math/mul_rotation.h"
 #include "system/pad_record.h"
 #include "math/ramp_profile.h"
-#include "ui/caption_speaker.h"
+#include "ui/speaker.h"
 #include "camera/camera_shot.h"
-#include "audio/iop_commands.h"
+#include "audio/989snd.h"
 #include "math/matrix.h"
 #include "objects/point_object.h"
 #include "audio/sound_system.h"

@@ -9,6 +9,7 @@
 #include "render/bump_allocator.h"
 #include "render/display.h"
 #include "system/heap.h"
+#include "system/block_copy.h"
 #include "render/texture_upload.h"
 #include "render/texture_upload_packet.h"
 #include "render/gif_writer.h"

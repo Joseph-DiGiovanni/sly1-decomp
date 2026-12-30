@@ -13,7 +13,7 @@ src/game/math/curve_segment.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-
 src/game/ui/aim_reticle.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
 src/game/effects/trail_ribbon.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
 src/game/ui/font.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/physics/world_contacts.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
+src/game/physics/broadphase.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
 src/game/script/script_builtins.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
 src/game/ui/portrait_window.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
 src/game/objects/object_group.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
@@ -115,5 +115,5 @@ src/asm/memory_set.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/mpeg_motion_compensation.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/string_compare.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/strncpy.c	-O2 -G0	2.9-ee-991111-01
-src/game/system/object_list.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
+src/game/system/linked_list.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
 src/game/script/script_memory.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space

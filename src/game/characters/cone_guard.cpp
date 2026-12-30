@@ -6,7 +6,7 @@
 #include "vu0.h"
 #include "objects/object_finder.h"
 #include "characters/agent.h"
-#include "objects/signal_repeater.h"
+#include "objects/checkpoint.h"
 #include "system/heap.h"
 #include "characters/patrol_stop.h"
 #include "script/world_builtins.h"

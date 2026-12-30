@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The screen elements as a set (g_screenElements): the passes over all of them, installation at start-up,
-// set-up for a level, update, draw and reset.
+// The passes over the list of the screen elements (g_screenElements): their installation at start-up, set-up
+// for a level, update, draw and reset.
 #include "common.h"
 #include "ui/aim_reticle.h"
 #include "ui/binocucom.h"
@@ -11,7 +11,6 @@
 #include "ui/screen_element.h"
 #include "ui/sprint_caption.h"
 #include "ui/warp_page.h"
-#include "system/game_clock.h"
 #include "system/pad_record.h"
 #include "ui/screen_fade.h"
 #include "world/class_descriptors.h"
@@ -131,18 +130,4 @@ void DrawScreenElements(void)
     }
     DrawScreenFade(&g_screenFade);
     DrawSavingIconElement(&g_savingIconElement);
-}
-
-// Initializes a screen element: it is hidden, slides in and out in a quarter of a second and runs on the
-// elapsed clock.
-void InitScreenElement(ScreenElement* self, s32 index)
-{
-    self->place = &g_elementPlaces[index];
-    self->outTime = 0.25f;
-    self->inTime = 0.25f;
-    self->clock = &g_gameClock.elapsed;
-    self->index = index;
-    SetScreenElementSize(self, self->w, self->h);
-    self->x = self->hiddenX;
-    self->y = self->hiddenY;
 }

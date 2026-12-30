@@ -5,7 +5,7 @@
 #include "objects/object_finder.h"
 #include "objects/point_object.h"
 #include "objects/base_object.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "player/leap_target_point.h"
 
 ObjectList g_leapTargetPointList = {NULL};

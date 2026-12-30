@@ -24,7 +24,7 @@
 #include "player/controllable.h"
 #include "objects/placed_object.h"
 #include "objects/object_class.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "math/math_helpers.h"
 #include "math/vector_math.h"
 #include "libm/arctangent_of_ratio.h"

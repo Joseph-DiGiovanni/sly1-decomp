@@ -1,4 +1,5 @@
 symbol	name	evidence
+func_001AA1F0	InitScreenElement	the init method of the element tables: picks its 20-byte place from g_elementPlaces by index, sets outTime and inTime to 0.25, installs the default clock, sets its size and starts it at its hidden place
 func_001AA268	SetupScreenElementText	the base element's setUp method: takes the font from g_defaultFont, sets scale 1, color TEXT_COLOR_NO_TINT and an empty text
 func_001AA298	UpdateScreenElementSlide	the base element's updateSlide method: advances the blend by the slide-in, hold or slide-out time, moves the element between its hidden and shown positions, then sets the mode through setMode
 func_001AA4F0	SetScreenElementText	the setText method in the element tables: copies the text (or clears it), measures it with the font and sets the element's size

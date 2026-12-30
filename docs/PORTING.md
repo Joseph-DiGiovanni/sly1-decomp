@@ -65,9 +65,9 @@ another platform stop at them. Most are marked `// Bug:` where they are.
   - src/game/physics/collider.cpp: `radiusSquared` in `UpdateColliderBounds`, compared before it is set
     when the first part it measures has no reach (a port sets it to 0), and `flowVelocity` in
     `ApplyColliderLiquidContact`;
-  - `// Bug:` notes of the same kind in collider_span.cpp, camera_zone.cpp, chicken_hunt.cpp,
-    material_animator.cpp, memory_card.cpp, object_finder.cpp, player_target.cpp,
-    point_graph.cpp, screen_element.cpp, screen_fade.cpp, script_builtins.cpp (two),
+  - `// Bug:` notes of the same kind in collider_span.cpp, follow_camera.cpp, chicken_hunt.cpp,
+    material_animator.cpp, memory_card.cpp, object_finder.cpp, player_circle_moves.cpp,
+    navmesh.cpp, screen_element.cpp, screen_fade.cpp, script_builtins.cpp (two),
     swamp_skiff.cpp (two), switch.cpp (two), text_format.cpp and vehicle_effects.cpp.
 - **Null pointers.** Address 0 is memory on the PS2, so reading or writing through a null pointer
   goes on. The notes name the cases found: in slot_pool.cpp, world.cpp and script_memory.cpp (an
@@ -110,8 +110,8 @@ another platform stop at them. Most are marked `// Bug:` where they are.
     (`MarkPlayingSoundFinished`): a port passes a handle or a pointer to both;
   - **PAL's text table keys.** `GetTextTableEntry` takes an `s32`, and the shared code casts to it the
     entries of tables PAL fills with numbers and US with strings;
-  - **the heap.** `InitHeap` and `CopyMemory` (src/game/system/heap.cpp) align and test addresses as 32-bit
-    integers;
+  - **the heap.** `InitHeap` (src/game/system/heap.cpp) and `CopyMemory`
+    (src/game/system/block_copy.cpp) align and test addresses as 32-bit integers;
   - **the hardware's words**: DMA tags and channel addresses (`g_vif0Channel` and the other
     channels in src/game/render/packet_writer.cpp, `dma.c`), the uncached `0x20000000` segment, the
     IOP request words and the VU microcode addresses, all of which a port replaces with its own
@@ -136,7 +136,7 @@ is not decompiled. The game's side: it loads a bank by its start sector, starts 
 handle and record number with a volume and pitch word, and adjusts and stops the voice the driver
 returns ([DISC.md](DISC.md), "Sound banks", lists the calls and the banks' layout). A port answers
 those calls with its own sound engine, which reads the banks and decodes their SPU ADPCM samples
-itself, and it must answer every call the game waits on: src/game/audio/iop_commands.cpp loops until a
+itself, and it must answer every call the game waits on: src/game/audio/989snd.cpp loops until a
 call is no longer pending or its reply word is no longer -1, and hangs on a call no one answers.
 
 ## A modern compiler

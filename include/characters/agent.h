@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// Agent: a character the AI drives, the base of the guards (flashlight_guard.h, cone_guard.h), the bosses,
+// Agent: a character the AI drives, the base of the guards (smart_guard.h, cone_guard.h), the bosses,
 // Murray (murray.h) and the creatures of the minigames. The states are in agent_state.h, the squad in guard_squad.h.
 #ifndef AGENT_H
 #define AGENT_H

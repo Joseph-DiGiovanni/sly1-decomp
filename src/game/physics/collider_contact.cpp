@@ -14,7 +14,7 @@
 #include "physics/collider_contact.h"
 #include "system/slot_pool.h"
 #include "math/vector_math.h"
-#include "physics/face_tree.h"
+#include "physics/bsp_tree.h"
 #include "system/heap.h"
 #include "sdk/memory_move.h"
 #include "system/pad_input.h"

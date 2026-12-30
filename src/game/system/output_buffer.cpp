@@ -4,7 +4,7 @@
 #include "system/output_buffer.h"
 #include "math/scalar_math.h"
 #include "sdk/formatted_output.h"
-#include "system/heap.h"
+#include "system/block_copy.h"
 #include "sdk/iop_file_client.h"
 
 // The most FlushOutputBuffer prints at once.

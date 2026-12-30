@@ -9,7 +9,7 @@
 #include "player/player.h"
 #include "math/shapes.h"
 #include "world/world.h"
-#include "animation/step_sequence.h"
+#include "animation/dialog.h"
 #include "ui/binocucom.h"
 #include "ui/screen_element.h"
 #include "camera/camera.h"

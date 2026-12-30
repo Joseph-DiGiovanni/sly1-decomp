@@ -17,7 +17,7 @@ struct StateGraph;        // state_graph.h
 struct SecurityDevice;    // security_device.h
 struct PlayingSound;
 struct SoundLevelEntry;
-struct StateWalker;       // state_walker.h
+struct StateWalker;       // state_machine.h
 
 // Alarm::state.
 enum AlarmState {

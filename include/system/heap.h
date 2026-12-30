@@ -34,8 +34,6 @@ void* AllocateZeroedBackMemory(s32 size);
 void PopBackMemoryMark(void);
 void* AllocateObjectMemory(u32 size) __asm__("__builtin_new");
 void FreeObjectMemory(void* object) __asm__("__builtin_delete");
-void CopyQuadwords(void* dst, const void* src, s32 count);
-void CopyMemory(void* dst, const void* src, u32 size);
 
 extern u8* g_heapStart;
 extern u8* g_heapEnd;

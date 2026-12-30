@@ -12,7 +12,7 @@
 #include "camera/camera.h"
 #include "render/model_part.h"
 #include "render/material.h"
-#include "render/draw_requests.h"
+#include "render/render_queue.h"
 #include "math/matrix.h"
 #include "system/spr_transfer.h"
 #include "render/placed_object_model.h"

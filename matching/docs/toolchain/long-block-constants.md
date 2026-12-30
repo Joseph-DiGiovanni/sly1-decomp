@@ -15,7 +15,7 @@ order type (+0), flags (+4), getter (+0xC), f10 (+0x10), putter (+0x14), offset 
 `p->getter = p->f10 = (s32)Function;`. Nothing else: no helper, no merged integer. (f10 is
 `method` in the source. The file now writes the entries with macros, PROPERTY_1 to
 CALLABLE_PROPERTY, which expand to exactly these statements in this order.)
-EXACT on US and PAL (src/game/script/object_host_functions.cpp).
+EXACT on US and PAL (src/game/script/script_bindings.cpp).
 
 **Why inline helpers could not match.** A helper's constant arguments are all set at the start
 of the entry, in parameter order, and the stores follow; a statement sets its constant just

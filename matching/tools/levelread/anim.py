@@ -2,7 +2,7 @@
 """Animations (class 0x83, LoadAnimation), blend animations (0x84, SkipBlendAnimationLoad), state
 graphs (0x88, LoadStateGraph) and step sequences (0x65, LoadStepSequence), with the readers they
 share: the animation curves (src/game/animation/anim_curve.cpp), ReadAnimationEvents
-(src/game/animation/animation.cpp) and ReadSequenceSteps (src/game/animation/step_sequence.cpp).
+(src/game/animation/animation.cpp) and ReadSequenceSteps (src/game/animation/dialog.cpp).
 
 Curves are read and dropped; what tools want (ids, lengths, disc records, captions) goes into
 obj.fields.

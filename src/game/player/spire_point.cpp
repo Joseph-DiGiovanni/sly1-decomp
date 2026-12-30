@@ -4,7 +4,7 @@
 #include "world/world.h"
 #include "objects/point_object.h"
 #include "objects/base_object.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "player/spire_point.h"
 #include "math/math_constants.h"
 

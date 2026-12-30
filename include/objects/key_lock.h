@@ -10,7 +10,7 @@
 
 struct Padlock;             // padlock.h
 struct StateGraph;          // state_graph.h
-struct StateWalker;         // state_walker.h
+struct StateWalker;         // state_machine.h
 
 #define KEY_LOCK_MAX_PADLOCKS 8
 

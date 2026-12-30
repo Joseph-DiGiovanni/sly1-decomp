@@ -13,7 +13,7 @@
 #include "libc.h"
 #include "ui/screen_element.h"
 #include "system/disc_sync.h"
-#include "audio/iop_commands.h"
+#include "audio/989snd.h"
 #include "system/text_format.h"
 #include "system/string_helpers.h"
 #include "sdk/cdvd.h"

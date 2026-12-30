@@ -16,7 +16,7 @@ struct ObjectNotice;
 struct PadRecord;
 struct Player;
 struct StateGraph;  // state_graph.h
-struct StateWalker; // state_walker.h
+struct StateWalker; // state_machine.h
 
 enum HoverBlasterState {
     HOVER_BLASTER_STATE_NONE = -1,     // before the first state is entered

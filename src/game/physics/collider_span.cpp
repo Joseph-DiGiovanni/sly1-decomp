@@ -11,7 +11,7 @@
 #include "sdk/memory_set.h"
 #include "sdk/sort.h"
 #include "math/vector_math.h"
-#include "physics/face_tree.h"
+#include "physics/bsp_tree.h"
 #include "math/math_constants.h"
 #include "physics/mesh_collision.h"
 #include "math/scalar_math.h"

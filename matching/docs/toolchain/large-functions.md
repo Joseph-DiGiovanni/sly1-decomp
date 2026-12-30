@@ -147,9 +147,9 @@ func_00146518, func_001CC818, func_0019ED58, func_00134B48):
   What is now settled (2026-11-08, worked on func_001D5FA8, dumped with
   `-dS -fsched-verbose-5`):
   - **sched2 and the allocators are not the difference; sched1 is.** Built
-    with `-fno-schedule-insns` (a probe only: the file now split into
-    player_blend.cpp and player_hurt.cpp needs sched1, 16 of its 21 matched
-    functions differ without it), an explicit-guard copy of the function
+    with `-fno-schedule-insns` (a probe only: the code of player_gait.cpp,
+    player_strafe.cpp and player_hurt.cpp needs sched1, 16 of the 21 matched
+    functions there differ without it), an explicit-guard copy of the function
     whose locals put the insns in this order compiles to retail's sequence
     but for two registers (-1 and the guard's 1 swap v0 and v1): the
     constants 5.0, 1.0, 0.5 and -100.0 loaded first, then the stores f44,

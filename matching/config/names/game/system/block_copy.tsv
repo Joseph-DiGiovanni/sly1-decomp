@@ -1,0 +1,3 @@
+symbol	name	evidence
+func_0018D780	CopyQuadwords	copies n 128-bit values, the remainder n & 3 first and then four per iteration
+func_0018D800	CopyMemory	byte copy when dst, src or size is not word aligned, word copy when not 16-byte aligned, otherwise 16-byte block copy through CopyQuadwords

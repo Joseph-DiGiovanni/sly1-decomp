@@ -15,13 +15,14 @@
 #include "objects/base_object.h"
 #include "objects/object_finder.h"
 #include "system/heap.h"
-#include "system/object_list.h"
+#include "system/block_copy.h"
+#include "system/linked_list.h"
 #include "script/object_loading.h"
 #include "script/object_properties.h"
-#include "script/script_machine.h"
+#include "script/script_interpreter.h"
 #include "script/script_memory.h"
 #include "math/math_helpers.h"
-#include "script/property_registry.h"
+#include "script/class_properties.h"
 
 // Sets the object up: its class's property defaults, and its place in its parent's list.
 void InitObject(BaseObject* self)

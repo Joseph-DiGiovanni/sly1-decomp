@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// The script machine's mark-and-sweep garbage collector (script_machine.cpp): the roots, which the
+// The script machine's mark-and-sweep garbage collector (script_interpreter.cpp): the roots, which the
 // objects add their scopes and binding lists to, and the stacks of what is marked but not yet
 // walked. The pools it collects are entry_pool.h's.
 #ifndef SCRIPT_COLLECTOR_H

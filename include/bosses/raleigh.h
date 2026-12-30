@@ -11,7 +11,7 @@ struct Collider;
 struct PlacedObject;
 struct Vec4;
 struct StateGraph;  // state_graph.h
-struct StateWalker; // state_walker.h
+struct StateWalker; // state_machine.h
 
 // Sir Raleigh, the boss of Tide of Terror (a cone guard). Swollen with air he bounces after Sly over a
 // ring of platforms; out of bounces he deflates and can be hit. Each of his first three hits brings his next

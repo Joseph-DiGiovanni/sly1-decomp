@@ -4,7 +4,7 @@
 #include "objects/base_object.h"
 #include "world/world.h"
 #include "objects/object_finder.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "player/rail.h"
 #include "math/math_constants.h"
 

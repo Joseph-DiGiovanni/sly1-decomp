@@ -8,7 +8,6 @@
 
 struct World;
 
-void StepMemoryChecksum(void);
 void UpdateWorldGameTime(World* self, f32 dt);
 void SavePreviousPartPositions(World* self);
 void UpdateWorldStepClock(World* self, f32 dt);

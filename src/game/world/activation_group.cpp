@@ -16,7 +16,7 @@
 #include "objects/base_object.h"
 #include "system/heap.h"
 #include "audio/sound_system.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "objects/object_finder.h"
 #include "sdk/memory_move.h"
 

@@ -12,6 +12,7 @@
 #include "math/shapes.h"   // Quad16
 
 struct Vec4;
+struct World;
 
 // The link in World::lights.
 struct Light;
@@ -127,5 +128,14 @@ void SetLightMidAndDarkLevels(Light* self, f32 level);
 void GetLightMidLevel(Light* self, f32* level);
 void SetLightColorRgb(Light* self, Vec4* rgb);
 void GetLightColorRgb(Light* self, Vec4* rgb);
+s32 CompareLightsForGrouping(void* a, void* b);
+void UploadLightVolumes(World* world);
+s32 CollectLightsForSphere(World* world, const Vec4* center, f32 radius, u32 allowedFlags, s32 maxLights,
+                           s32* staticCount, s32* outCount, Light** out);
+
+extern s32 g_lightingChangeFrame;
+extern s32 g_hasDynamicLights;
+extern Light* g_sortedLights[];
+extern s32 g_lightGroupCount;
 
 #endif

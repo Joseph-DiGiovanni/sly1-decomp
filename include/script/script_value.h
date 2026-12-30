@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // The values of the script language (src/game/script/script_value.cpp) and the records they point to. A script is
 // a program in a small Lisp, stored in the level as the lists its evaluator walks
-// (script_machine.cpp): code and data are the same values.
+// (script_interpreter.cpp): code and data are the same values.
 //
 // A value is a tag and one word. Numbers, bools and symbols are held in the word. Vectors,
 // matrices, quadratics, pairs and triples are floats in a reference-counted payload

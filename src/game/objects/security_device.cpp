@@ -18,7 +18,7 @@
 #include "math/matrix.h"
 #include "player/explosive_hat.h"
 #include "player/player.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "audio/sound_system.h"
 #include "player/controllable.h"
 #include "objects/security_device.h"

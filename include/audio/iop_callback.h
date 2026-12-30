@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// A callback of an IOP command (src/game/audio/iop_commands.cpp): the reply, and the argument it was
+// A callback of an IOP command (src/game/audio/989snd.cpp): the reply, and the argument it was
 // queued with.
 #ifndef IOP_CALLBACK_H
 #define IOP_CALLBACK_H
@@ -11,7 +11,7 @@ typedef void (*IopCallbackFn)(s32 reply, s64 callbackArg);
 #ifdef VERSION_EU
 // The flags of PAL's InitIopCommandChannels, which the IOP is sent too.
 enum IopChannelsFlag {
-    IOP_CHANNELS_DEBUG_PRINTS_OFF = 0x2,    // iop_commands.cpp prints none of its debug messages
+    IOP_CHANNELS_DEBUG_PRINTS_OFF = 0x2,    // 989snd.cpp prints none of its debug messages
 };
 #endif
 

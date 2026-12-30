@@ -101,7 +101,7 @@ A US function counts when the build links its C and still prints `MATCH`; a PAL 
   linker writes ([ASM_CLASSIFICATION.md](docs/ASM_CLASSIFICATION.md)).
 - **Original assembly**: the functions not made from C and the linker's leftovers, 262 in US
   (`matching/layout/us/original_asm.tsv`, plus PAL's own in `matching/config/eu/original_asm.tsv`).
-- **File boundaries**: every byte of code, 0x100000 to 0x211DE0, is in one of the 287 source
+- **File boundaries**: every byte of code, 0x100000 to 0x211DE0, is in one of the 291 source
   files of `matching/layout/us/files.tsv`, each proved by building it whole; the linker writes the two
   functions after them. Where retail does not prove an edge, [FILE_EDGES.md](docs/FILE_EDGES.md)
   gives the range it could lie in and why.

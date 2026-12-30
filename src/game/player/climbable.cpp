@@ -4,7 +4,7 @@
 #include "objects/path_curve_object.h"
 #include "objects/object_finder.h"
 #include "objects/base_object.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "player/climbable.h"
 #include "world/global_tables.h"
 #include "math/math_constants.h"

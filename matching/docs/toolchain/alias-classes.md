@@ -662,7 +662,7 @@ radius and segment, then CollectSphereSpans) went from 47 differing lines to ret
 - **A missing float argument.** Retail adds the radius into $f12 and never names $f12 again:
   CollectSphereSpans (func_00141F48) starts `mul.s $f1, $f12, $f12`, so its last parameter is the
   radius, and the call passes `probe->radius`. The argument's copy to $f12 gives the sum a preference
-  for $f12 in local-alloc (explosive.cpp and player_target.cpp already declared it so).
+  for $f12 in local-alloc (explosive.cpp and player_circle_moves.cpp already declared it so).
   With the sum tied to the second operand's register, the lengths are written
   `Length(lowerSegment->pos) + Length(chainTipOffset)`: the RTL `(plus L2 L1)` is retail's `add.s $f12,$f12,$f0`.
 
@@ -2811,7 +2811,7 @@ near miss's notes had stopped.
   the flag on both paths. The mesh object `self->bumper` is read at each use (retail reloads it).
   The last instruction, `lwc1 $f12, 0x3CC(a0)` where ours read `(s0)`, is AddSphereMeshContacts'
   parameter order: declared `(Collider* a, f32 radius, ...)` the move to a0 comes before the
-  float's load, and CSE takes the base from a0. Every other caller (agent.cpp, contact_hazard.cpp,
+  float's load, and CSE takes the base from a0. Every other caller (agent.cpp, hazard.cpp,
   player.cpp) and the definition (collider_contact.cpp, which never reads the float) match with
   that order, so all now declare it.
 

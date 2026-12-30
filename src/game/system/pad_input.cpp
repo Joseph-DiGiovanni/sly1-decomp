@@ -3,7 +3,7 @@
 // through menus with it. Then the button codes, the debug codes entered during play (button_code.h).
 #include "common.h"
 #include "world/current_level.h"
-#include "system/pad_pattern.h"
+#include "system/rumble.h"
 #include "system/button_code.h"
 #include "math/value_range.h"
 #include "camera/camera.h"
@@ -20,7 +20,8 @@
 #include "audio/sound_effect.h"
 #include "audio/sound_effect_id.h"
 #include "system/heap.h"
-#include "objects/collectible.h"
+#include "system/block_copy.h"
+#include "objects/progress_cheats.h"
 #include "world/world_load.h"
 #include "system/text_format.h"
 #include "system/string_helpers.h"

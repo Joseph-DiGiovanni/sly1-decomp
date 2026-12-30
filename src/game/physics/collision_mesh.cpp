@@ -7,7 +7,7 @@
 #include "system/heap.h"
 #include "math/matrix.h"
 #include "physics/collision_mesh.h"
-#include "physics/face_tree.h"
+#include "physics/bsp_tree.h"
 
 // Empties a collision mesh. Its radius and its faces' centers and radii are left as they are.
 void ClearCollisionMesh(CollisionMesh* self)

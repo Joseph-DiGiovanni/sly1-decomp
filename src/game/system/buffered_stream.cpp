@@ -17,9 +17,10 @@
 #include "libm/float_bits.h"
 #include "system/disc_access.h"
 #include "system/heap.h"
-#include "audio/iop_commands.h"
+#include "system/block_copy.h"
+#include "audio/989snd.h"
 #include "sdk/iop_file_client.h"
-#include "ui/load_progress.h"
+#include "ui/progress_bar.h"
 #include "sdk/cdvd.h"
 #include "sdk/memory_copy.h"
 

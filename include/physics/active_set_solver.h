@@ -11,7 +11,7 @@
 
 struct Collider;
 struct BodyContact;
-struct ImpulseRow;      // collider.h
+struct ImpulseRow;      // contact_solver.h
 
 enum ActiveSetItemKind {
     ACTIVE_SET_KIND_CONTACT = 0,

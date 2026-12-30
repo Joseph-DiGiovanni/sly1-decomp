@@ -31,7 +31,7 @@
 #include "script/object_loading.h"
 #include "audio/sound_system.h"
 #include "system/buffered_stream.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "math/math_helpers.h"
 #include "math/vector_math.h"
 #include "system/game_clock.h"

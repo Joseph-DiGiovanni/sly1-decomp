@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// The IOP's volume channels the game sets by number (SetIopVolumeChannel, iop_commands.cpp), and
+// The IOP's volume channels the game sets by number (SetIopVolumeChannel, 989snd.cpp), and
 // the rows of factors whose product makes the volume of each of the first four
 // (g_volumeChannelFactors, SetVolumeChannelFactor in sound_system.cpp).
 #ifndef SOUND_VOLUME_CHANNEL_H
@@ -34,7 +34,7 @@ enum VolumeFactorRow {
     VOLUME_ROW_WORLD_FADE = 6,      // SetWorldFadeVolume: every channel, as the screen fades between levels
     VOLUME_ROW_SOUND_LEVEL = 7,     // music faded while the sound level is below 0
     VOLUME_ROW_STREAM_DUCK = 8,     // every channel but the voices' halved while a locked stream voice plays
-    VOLUME_ROW_SEQUENCE_DIM = 9,    // effects and music at 0.6 during a cutscene that dims them (step_sequence.cpp)
+    VOLUME_ROW_SEQUENCE_DIM = 9,    // effects and music at 0.6 during a cutscene that dims them (dialog.cpp)
     VOLUME_ROW_WORLD_LOAD = 10,     // effects muted while a world loads (world_load.cpp)
 };
 

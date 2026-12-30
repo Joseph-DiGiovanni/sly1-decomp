@@ -22,8 +22,8 @@ A C file (`.c`) goes through the release's `cc1`, a C++ file through its `cc1plu
 | Flags | Files |
 |---|---|
 | `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15` | the game's code (the `default` row) |
-| `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30` | ten game files: particle_system.cpp, vehicle_effects.cpp, curve_segment.cpp, font.cpp, world_contacts.cpp, script_builtins.cpp, trail_ribbon.cpp, portrait_window.cpp, object_group.cpp, aim_reticle.cpp |
-| the `default` row's and `-fconserve-space` | two files, object_list.cpp and script_memory.cpp, whose zeroed globals are common symbols the linker places ([BUILDING.md](BUILDING.md), "Where the code differs from retail's") |
+| `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30` | ten game files: particle_system.cpp, vehicle_effects.cpp, curve_segment.cpp, font.cpp, broadphase.cpp, script_builtins.cpp, trail_ribbon.cpp, portrait_window.cpp, object_group.cpp, aim_reticle.cpp |
+| the `default` row's and `-fconserve-space` | two files, linked_list.cpp and script_memory.cpp, whose zeroed globals are common symbols the linker places ([BUILDING.md](BUILDING.md), "Where the code differs from retail's") |
 | `-O2 -G0 -fno-exceptions` or `-O2 -G0` | the libraries, by file |
 | `-O2 -G0 -fexceptions` | src/sdk/throw.c |
 

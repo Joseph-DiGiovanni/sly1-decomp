@@ -16,7 +16,7 @@
 #include "varargs.h"
 #include "sdk/memory_set.h"
 #include "script/object_properties.h"
-#include "script/property_registry.h"
+#include "script/class_properties.h"
 
 // The case labels of the ScriptArgKinds that are read and written as an int.
 #define CASE_INT_ARG_KINDS \
@@ -448,7 +448,7 @@ ScriptValue SetCustomObjectProperty(BaseObject* object, s32 id, ScriptValue* val
 }
 
 // StoreScriptArguments with the destinations as arguments: the script functions of
-// object_host_functions.cpp pass the addresses of their locals.
+// script_bindings.cpp pass the addresses of their locals.
 ScriptValue StoreScriptArgumentsVa(s32 count, ScriptValue* args, const s32* kinds, ...)
 {
     void* values[SCRIPT_CALL_MAX_ARGS];

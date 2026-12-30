@@ -43,7 +43,7 @@ def load_mz_ruby_dodge_collider(s, obj, ctx):
 
 @loader("LoadSubmarine")
 def load_submarine(s, obj, ctx):
-    """LoadSubmarine (src/game/minigames/submarine.cpp)."""
+    """LoadSubmarine (src/game/minigames/chest_hunt.cpp)."""
     common.load_collider(s, obj, ctx)
 
 

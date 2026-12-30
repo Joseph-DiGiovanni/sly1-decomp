@@ -25,7 +25,7 @@
 #include "math/matrix.h"
 #include "objects/placed_object.h"
 #include "objects/object_class.h"
-#include "animation/state_walker.h"
+#include "animation/state_machine.h"
 #include "player/controllable.h"
 #include "math/math_helpers.h"
 #include "math/scalar_math.h"

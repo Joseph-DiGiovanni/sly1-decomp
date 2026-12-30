@@ -10,20 +10,3 @@ func_0014F058	UpdateDart	Dart's update method: switches on the state, runs Updat
 func_0014F110	SetDartState	Stores the new state of a class 0x46 object, stamps the clock, clears the taker data when leaving state 2.
 func_0014F168	KnockBackFromDart	the hit callback UpdateFlyingDart sends Sly: throws the receiver along the dart's level heading by g_dartKnockbackSpeed and up by g_dartKnockbackLift, and knocks Sly back
 func_0014F270	UpdateFlyingDart	UpdateDart's step in DART_STATE_FLYING: steers the dart at flightTarget, or acts on the part it touches (Sly, a barrel it sticks in, another dart, anything else)
-func_0014F740	InitDartShooter	DartShooter's init method: runs the base initializer InitStrikeBreakable and sets templateDartId to OBJECT_ID_NONE
-func_0014F770	HandleDartShooterNotification	DartShooter's handleNotification method: OBJECT_NOTIFY_WALKER_EDGE_STARTED from walker with the target key DART_SHOOTER_KEY_IDLE either destroys the walker or re-poses launcher and launcherMount
-func_0014F850	PostLoadDartShooter	DartShooter's postLoad method: runs PostLoadPlacedObject, then copies each object of ratIds found with FindNearestObjectById that is of kind CLASS_RAT into rats
-func_0014F900	TargetPlayerWithDartShooter	stores Sly's rig object as the shooter's target; queued by StartDartShooter
-func_0014F920	StartDartShooter	DartShooter's start method: resolves the link table g_dartShooterLinks, copies heldPos, heldRot and heldParent from the object found for templateDartId, makes and starts dartCount - 1 copies of it and creates walker with the key DART_SHOOTER_KEY_IDLE
-func_0014FA88	UpdateDartShooter	DartShooter's update method: runs the base update and moves walker between its keys DART_SHOOTER_KEY_IDLE, DART_SHOOTER_KEY_AIM_AT_SLY, DART_SHOOTER_KEY_AIM_AT_RAT, DART_SHOOTER_KEY_FIRE_AT_SLY and DART_SHOOTER_KEY_FIRE_AT_RAT by playerInRange, ratsInRangeCount and the aim step, through SetDartShooterKey
-func_0014FBE0	TestDartShooterIgnoresContact	overrides TestCollidersIgnoreContact: returns 1 for a class 0x46 object whose taker is itself, else defers to the base
-func_0014FC38	BreakDartShooter	activation slot of the dart shooter, which breaks it as BreakAlarmBox does the alarm box: gives the loaded dart back, closes the launcher and runs BreakOpen
-func_0014FCE8	SetDartShooterKey	sends the shooter's walker to a key and lets the launcher aim (at a rat when the key is DART_SHOOTER_KEY_AIM_AT_RAT)
-func_0014FDA8	UpdateDartShooterAim	with the key DART_SHOOTER_KEY_AIM_AT_SLY clears hasTarget of the launcher's targetAimSource and after fireDelay acquires a dart (DART_SHOOTER_KEY_FIRE_AT_SLY); otherwise keeps targetRat among the rats in range (FindRatInRange), aims at it (AssignAimTarget) and acquires a dart after the delay (DART_SHOOTER_KEY_FIRE_AT_RAT)
-func_0014FEC0	AcquireDart	returns 1 if heldDart is already set; else takes the head of World::darts, sets its shooter to itself, adds it to its parent, places it at heldPos and heldRot, sets its state to DART_STATE_HELD and keeps it in heldDart
-func_00150008	FireHeldDart	throws the loaded dart (heldDart) at Sly's rig or the rat aimed at, leading it by the time of flight, and tells the script (SCRIPT_EVENT_LAUNCHED)
-func_00150298	FreeEarliestStuckDart	unless one fades already, starts the dart stuck longest in any barrel of g_barrelList fading and keeps it as fadingDart
-func_00150338	FindRatInRange	the first of ratsInRange that is attached and neither caught nor hidden
-func_001503E0	AddDartShooterRatId	adds an id to ratIds (at most eight), which PostLoadDartShooter resolves to rats; the class's list property
-func_00150408	ClearDartShooterRange	clears ratsInRangeCount and playerInRange (script function ClearDartShooterRangeFromScript)
-func_00150418	NoteObjectInDartShooterRange	sets playerInRange for Sly, or adds one of the shooter's rats to ratsInRange (script function NoteObjectInDartShooterRangeFromScript, which the level calls for objects inside a zone)

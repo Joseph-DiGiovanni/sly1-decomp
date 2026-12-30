@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // StateGraph (g_stateGraphClass): a graph of states, with an animation along each edge, that state
-// walkers (state_walker.h) play their way through (docs/DISC.md).
+// walkers (state_machine.h) play their way through (docs/DISC.md).
 #ifndef STATE_GRAPH_H
 #define STATE_GRAPH_H
 
@@ -25,7 +25,7 @@ struct StateEdge {
     };
     s32 from;               // the state index its animation starts at
     s32 to;                 // the state index its animation ends at
-    u32 flags;              // STATE_EDGE_FLAG_* (state_walker.cpp)
+    u32 flags;              // STATE_EDGE_FLAG_* (state_machine.cpp)
     f32 weight;             // in the random choice among the edges on equally short ways
 };
 

@@ -38,7 +38,7 @@
 #include "math/math_helpers.h"
 #include "math/matrix.h"
 #include "sdk/memory_set.h"
-#include "system/object_list.h"
+#include "system/linked_list.h"
 #include "system/pad_input.h"
 #include "objects/placed_object.h"
 #include "render/render_frame.h"

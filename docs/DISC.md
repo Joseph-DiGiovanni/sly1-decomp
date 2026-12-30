@@ -335,7 +335,7 @@ streamed sound and 0x33 a video, both named by a disc record; the others start, 
 and adjust animations, objects and the world. [OBJECTS.md](OBJECTS.md) lists every kind's
 payload and what it does, and every object class.
 
-Class 0x65, the step sequence (include/animation/step_sequence.h: the game's conversations, captions and
+Class 0x65, the step sequence (include/animation/dialog.h: the game's conversations, captions and
 in-engine cutscenes; mostly created inline by 0x53) ends with a list of steps (ReadSequenceSteps): an s8
 count of steps, each an s8 kind (0–7, `SequenceStepType`) and its
 payload; kind 0 plays a streamed sound and kind 7 queues a video from a disc record, kinds 1 and

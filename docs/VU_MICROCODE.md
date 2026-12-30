@@ -171,7 +171,7 @@ programs of the models' outlines: the ink lines along a part's silhouette, drawn
 
 The two versions' sections differ in one value, `SCREEN_SCALE_Y` in `src/vu/section.vsm`: 18.1 in
 US and 15.8 in PAL. The edges of the clip space are those of the GS's drawing range, 4096 pixels
-across, of which the projection uses 0.99 (`PROJECTION_EXTENT`, draw_requests.cpp). The clipper
+across, of which the projection uses 0.99 (`PROJECTION_EXTENT`, render_queue.cpp). The clipper
 drops a triangle that lies wholly beyond one edge of the screen, and for that multiplies y by
 4096 * 0.99 over the field's height, 224 lines or 256, and x by 6.34, the same over 640 pixels.
 

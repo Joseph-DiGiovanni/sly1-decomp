@@ -1773,7 +1773,7 @@ func_00141D88 and func_00141F48 (the same head: `c = Dot(pa,pa) - r*r`, `hb = Do
 
 ### Two axes through one inline method: the clamp's store first in its block (func_00185538)
 
-GetAimRotation (target_aim_pose_source.cpp) runs the yaw and the pitch toward its target each through a
+GetAimRotation (lookat.cpp) runs the yaw and the pitch toward its target each through a
 quadratic `a + x*(b + x*c)` and a clamp to a range, from two 0x20-byte records at +0x50 and
 +0x70 of the aim (curve at +0, ValueRange at +0x10). Retail clamps the yaw in one register (sum,
 result and the store all `$f3`), stores it first in the block that starts the pitch, and
@@ -1922,7 +1922,7 @@ the 24 statements, scored by bytes against retail (matching/build/swarm/w49-g/f2
 exchanged). The fourteen are a diagonal walk (xa ahead of xb by a z weight) rather than a nest,
 which is why the 1,728 regular nests missed it. The analysis below is kept as it was written.
 
-Read from the `.sched` trace of ComputeAimGridWeights' last block (aim_blend_grid.cpp,
+Read from the `.sched` trace of ComputeAimGridWeights' last block (reach_pose.cpp,
 2026-11-13, w46-d): eight pair products (priority 8), 24 triple products (5) and 24 stores,
 one multiply a cycle and a store beside it.
 

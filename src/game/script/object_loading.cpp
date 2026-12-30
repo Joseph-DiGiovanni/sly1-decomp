@@ -14,11 +14,11 @@
 #include "world/global_tables.h"
 #include "system/heap.h"
 #include "math/matrix.h"
-#include "script/object_host_functions.h"
-#include "system/object_list.h"
+#include "script/script_bindings.h"
+#include "system/linked_list.h"
 #include "script/script_entries.h"
 #include "script/object_loading.h"
-#include "script/property_registry.h"
+#include "script/class_properties.h"
 #include "script/script_memory.h"
 
 // Sets up the table of object properties when the game starts.

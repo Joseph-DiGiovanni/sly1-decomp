@@ -6,7 +6,7 @@
 #include "common.h"
 #include "world/level_data_ids.h"
 #include "objects/object_message.h"
-#include "animation/state_walker.h"
+#include "animation/state_machine.h"
 
 // Opens or closes the window by a marker that the walker's clip has passed.
 inline void TrackPressWindow(s32* pressArmed, StateWalker* walker, ObjectNotice* notice)

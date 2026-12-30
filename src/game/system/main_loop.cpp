@@ -14,7 +14,7 @@
 #include "system/game_clock.h"
 #include "world/game_progress.h"
 #include "sdk/global_constructors.h"
-#include "render/draw_requests.h"
+#include "render/render_queue.h"
 #include "system/heap.h"
 #include "sdk/iop_file_client.h"
 #include "sdk/iop_module_loader.h"
@@ -40,7 +40,7 @@
 #include "ui/screen_fade.h"
 #include "ui/element_stack.h"
 #include "ee_registers.h"
-#include "ui/load_progress.h"
+#include "ui/progress_bar.h"
 #include "sdk/cdvd.h"
 #include "sdk/dma.h"
 #include "system/main_loop.h"
@@ -178,7 +178,7 @@ void LoadVu1Microprograms()
 }
 
 // Runs the startup initializers. It reports the steps left to a loading bar, which is never shown
-// (load_progress.h), once the DMA channels it would be drawn through are set up.
+// (progress_bar.h), once the DMA channels it would be drawn through are set up.
 // Bug: US starts the count without the steps before that, yet counts them down as well, so it goes below 0.
 void RunStartupInitializers(void)
 {

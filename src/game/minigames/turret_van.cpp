@@ -21,7 +21,7 @@
 #include "objects/object_message.h"
 #include "camera/camera.h"
 #include "physics/collider.h"
-#include "animation/state_walker.h"
+#include "animation/state_machine.h"
 #include "animation/pose_source.h"
 #include "math/ramp_profile.h"
 #include "objects/path_curve.h"

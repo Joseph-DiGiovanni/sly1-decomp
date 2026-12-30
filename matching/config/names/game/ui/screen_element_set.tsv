@@ -6,4 +6,3 @@ func_001AA060	HideScreenElements	calls setMode with SCREEN_ELEMENT_MODE_HIDDEN o
 func_001AA0C0	ResetScreenElements	calls reset on each of the 37 elements
 func_001AA110	QueueEachScreenElementDraw	calls queueDraw of each of the 37 screen elements of g_screenElements whose mode is not SCREEN_ELEMENT_MODE_HIDDEN, when it has one; QueueScreenElementDraws calls it
 func_001AA178	DrawScreenElements	calls draw on each element of g_screenElements whose mode is not SCREEN_ELEMENT_MODE_HIDDEN, then draws g_screenFade and g_savingIconElement
-func_001AA1F0	InitScreenElement	the init method of the element tables: picks its 20-byte place from g_elementPlaces by index, sets outTime and inTime to 0.25, installs the default clock, sets its size and starts it at its hidden place
