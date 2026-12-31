@@ -232,17 +232,10 @@ the pair gives retail's US executable. It does so with the cut at any function s
 - **src/game/objects/alarm.cpp, src/game/objects/placed_object.cpp, src/game/system/code_checksum.cpp,
   src/game/animation/animation.cpp, src/game/world/teleport_volume.cpp, src/game/system/stream_reader.cpp,
   src/game/objects/object_class.cpp, src/game/math/curve_segment.cpp.** alarm.cpp's start is an
-  edge retail proves. No boundary signal shows its end; the cut was decided on 2026-11-12 by two
-  flag sets, which the game did not have (matching/docs/toolchain/loops.md, "One threshold for the whole game:
-  94"), so its evidence is gone. As it was then, by
-  loop.c's threshold: curve_segment.cpp builds at -mvu0-use-vf0-vf30 with a threshold of 94,
-  placed_object.cpp at the default (79). FindShortestHermiteDuration comes within 6 lines
-  of retail only at N = 29 to 31 (179 lines at the default), while SampleAnimationFrameChain
-  (animation.cpp) matches only up to N = 25 and AccumulateFrameChain up to 21
-  (matching/docs/toolchain/loops.md, "The threshold by function"). By the data the cut could lie
-  from 0x12E5D0 to 0x130C58 (.rodata from FindShortestHermiteDuration's FLT_MAX at
-  0x249C90, on 16 after RunSeekAnimationEvents's jump table; no .data or .bss), and N allows any
-  start after SampleAnimationFrameChain; it is at 0x130168, where the curves begin.
+  edge retail proves. No boundary signal shows a cut before the curves: like the six before it, it is
+  by role. By the data it could lie from 0x12E5D0 to 0x130C58 (.rodata from
+  FindShortestHermiteDuration's FLT_MAX at 0x249C90, on 16 after RunSeekAnimationEvents's jump table; no
+  .data or .bss); it is at 0x130168, where the curves begin.
   The six cuts before it are by role, each where its data separates:
   - alarms to placed object: from alarm.cpp's start to InitPlacedObject (0x123ED0), the first
     reader of the default springs; at 0x123DC0, after the alarm's methods.
@@ -292,8 +285,8 @@ the pair gives retail's US executable. It does so with the cut at any function s
   (0x2699C0) first by GetMovieTitle: the cut could lie at 0x18E410 or 0x18E480; it is at 0x18E410,
   FindMovieIndex. movie_player.cpp's static initializer proves its end.
 - **src/game/player/explosive_hat.cpp, src/game/system/output_buffer.cpp, src/game/minigames/vehicle.cpp,
-  src/game/player/player_water.cpp, src/game/minigames/vehicle_effects.cpp, src/game/minigames/vehicle_update.cpp.** No file
-  edge shows from player_water.cpp's start (0x1D66A8) to vehicle_effects.cpp (0x1D8E40):
+  src/game/player/player_water.cpp, src/game/minigames/vehicle_update.cpp.** No file
+  edge shows from player_water.cpp's start (0x1D66A8) to vehicle_update.cpp (0x1D9AC8):
   the .rodata and .data run on with no padding and no static initializer. The player's last data
   (g_swimSurfaceRamp) is read by ApplyPlayerLiquidContact, which ends at 0x1D6CB0, the hat's
   first (g_explosiveHatSpinRate) by StepExplosiveHat at 0x1D6DD8: the cut could lie at 0x1D6CB0,
@@ -301,9 +294,8 @@ the pair gives retail's US executable. It does so with the cut at any function s
   StepExplosiveHat, which ends at 0x1D7018, the vehicle's first by InitVehicle at
   0x1D73A8; the buffer's one datum, the "%s" at 0x24DC90, comes before the vehicle's
   .rodata (0x24DC94), so the output buffer could belong to either neighbor; it is cut by role
-  (0x1D7100 to 0x1D73A8), after the linker remnant func_001D70E8. The cut before
-  vehicle_effects.cpp follows that file's own flags (loop.c's threshold), which no boundary
-  signal shows; the cut after it is a choice too, and world.cpp's end is proved.
+  (0x1D7100 to 0x1D73A8), after the linker remnant func_001D70E8. The cut
+  before vehicle_update.cpp is a choice, which no boundary signal shows, and world.cpp's end is proved.
 - **src/game/render/material.cpp, src/game/render/material_animator.cpp, src/game/system/shift_jis.cpp,
   src/game/render/sky_dome.cpp, src/game/system/slot_pool.cpp, src/game/animation/state_machine.cpp,
   src/game/characters/smart_guard.cpp.** No file edge shows between them: no static initializer, and no

@@ -159,8 +159,7 @@ src/game/player/player_hurt.cpp	001D5530	001D7390	0024EF40	0027E710	0060ECD0	-
 src/game/player/player_water.cpp	001D7390	001D7998	-	0027E8B0	-	-
 src/game/player/explosive_hat.cpp	001D7998	001D7DE8	-	0027E8D8	-	-
 src/game/system/output_buffer.cpp	001D7DE8	001D8090	0024EFE0	-	-	-
-src/game/minigames/vehicle.cpp	001D8090	001D9B28	0024EFE4	0027E920	-	-
-src/game/minigames/vehicle_effects.cpp	001D9B28	001DA7B0	-	0027EC50	-	-
+src/game/minigames/vehicle.cpp	001D8090	001DA7B0	0024EFE4	0027E920	-	-
 src/game/minigames/vehicle_update.cpp	001DA7B0	001DC168	-	0027ED50	-	-
 src/game/world/world.cpp	001DC168	001DE428	0024EFE8	0027ED80	-	-
 src/game/script/world_builtins.cpp	001DE428	001DEB10	-	-	-	-

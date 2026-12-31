@@ -56,7 +56,7 @@
 #include "math/math_helpers.h"
 #include "world/level_exit.h"
 #include "system/pad_input.h"
-#include "minigames/vehicle_effects.h"
+#include "minigames/vehicle.h"
 #include "objects/placed_object.h"
 #include "objects/object_class.h"
 #include "render/render_frame.h"

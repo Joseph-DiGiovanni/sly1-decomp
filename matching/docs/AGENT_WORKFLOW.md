@@ -286,14 +286,11 @@ Measured on this compiler; add to this list when you learn something.
   - The linker takes the files in the order of `link/us.txt` and `link/eu.txt`
     (matching/docs/LAYOUT.md), so a new file, or each half of a cut, gets a line there where retail
     has its code. At the wrong line it moves everything after it, and the full build prints `DIFFER`.
-  - A cut no signal shows, made because one unit at one set of flags cannot build its
-    functions, is a choice too, decided by the maintainer: on 2026-11-12, on loop.c's threshold
-    (matching/docs/toolchain/loops.md, "A threshold of 94" and "The splits on the threshold"; all files
-    have had the same flags since 2026-12-30, so that reason no longer holds),
-    vehicle_effects.cpp (0x1D8E40 to 0x1D9AC8, `-mvu0-use-vf0-vf30`) was cut out of vehicle.cpp
-    for func_001D9488, leaving vehicle.cpp (to 0x1D8E40) and vehicle_update.cpp (from 0x1D9AC8),
-    and curve_segment.cpp (0x130168 to 0x130F48, the same flags) out of placed_object.cpp for
-    func_00130C58, where the role changes inside the range the data allows.
+  - Never cut a file because one set of flags seems unable to build all its functions: every game file
+    has the same flags, and the source is what is wrong. Two files were cut so on 2026-11-12, on loop.c's
+    threshold, and the reason proved false (matching/docs/toolchain/loops.md, "One threshold for the whole
+    game: 94").
+  - A cut no signal shows, such as one by role, is a choice, decided by the maintainer.
     Its edges are where each data section separates with the fewest globals defined in one unit
     and read only in another, every section contiguous and on its unit's alignment (a unit with
     a 16-aligned object starts its `.data` on 16); what crosses is declared `extern`, and

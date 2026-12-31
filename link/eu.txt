@@ -160,7 +160,6 @@ src/game/player/player_water.cpp
 src/game/player/explosive_hat.cpp
 src/game/system/output_buffer.cpp
 src/game/minigames/vehicle.cpp
-src/game/minigames/vehicle_effects.cpp
 src/game/minigames/vehicle_update.cpp
 src/game/world/world.cpp
 src/game/script/world_builtins.cpp

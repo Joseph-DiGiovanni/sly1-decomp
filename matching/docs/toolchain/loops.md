@@ -1659,8 +1659,9 @@ above (79 for most files, 94 for ten) came from our source, not from retail's bu
   value; LoadScalarRef, MulAddX, MulXSum, Ones, Splat and Sqrt give theirs by value.
 - **Functions with no VU0 code.** DrawRaccoonLogo's part loop was 1 to 3 insns short: the projected point is stored as a
   Vec. DrawBinocucomZoomGaugeAndStickHints and UpdatePlayerWaterContact had a local standing in for a constant.
-- **File edges.** vehicle_effects.cpp and curve_segment.cpp were cut out for their flags alone. The files on both sides
-  now have the same flags, so nothing shows those cuts any more; they are left as they are.
+- **File edges.** vehicle_effects.cpp and curve_segment.cpp were cut out for their flags alone. The first is part of
+  vehicle.cpp again. The second stays, as a cut by role: placed_object.cpp, which it came from, has been cut since, and
+  its code now ends five files before the curves (matching/docs/FILE_EDGES.md).
 
 Two things move a function that has the right code but other stack slots or registers. Both were read in gcse.c and
 reload1.c of GCC 2.95.3, and measured by changing the size of gcse's table:

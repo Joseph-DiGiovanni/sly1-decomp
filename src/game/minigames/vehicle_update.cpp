@@ -23,7 +23,6 @@
 #include "math/matrix.h"
 #include "world/transform_object.h"
 #include "system/pad_input.h"
-#include "minigames/vehicle_effects.h"
 #include "objects/placed_object.h"
 #include "objects/object_class.h"
 #include "world/game_progress.h"

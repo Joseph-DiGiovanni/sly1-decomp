@@ -124,7 +124,6 @@ address	size	align	before
 00274EFC	4	8	src/game/player/player_climb.cpp .data
 00274F9C	4	8	src/game/player/player_gait.cpp .data
 002751CC	4	16	src/game/minigames/vehicle.cpp .data
-002754FC	4	16	src/game/minigames/vehicle_effects.cpp .data
 002755FC	4	16	src/game/minigames/vehicle_update.cpp .data
 0027572C	4	16	src/game/physics/chain_link.cpp .data
 00275951	7	8	src/game/system/threads.cpp .data

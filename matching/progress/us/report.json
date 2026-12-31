@@ -14,8 +14,8 @@
   "complete_code_percent": 100.0,
   "complete_data": "431059",
   "complete_data_percent": 100.0,
-  "total_units": 289,
-  "complete_units": 289
+  "total_units": 288,
+  "complete_units": 288
  },
  "units": [
   {
@@ -41112,16 +41112,16 @@
    "name": "game/vehicle",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "6784",
-    "matched_code": "6784",
+    "total_code": "9976",
+    "matched_code": "9976",
     "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 100.0,
-    "total_functions": 10,
-    "matched_functions": 10,
+    "total_functions": 15,
+    "matched_functions": 15,
     "matched_functions_percent": 100.0,
-    "complete_code": "6784",
+    "complete_code": "9976",
     "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 100.0,
@@ -41228,42 +41228,12 @@
       "virtual_address": "1936784",
       "demangled_name": "SteerVehicle"
      }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "progress_categories": [
-     "game"
-    ],
-    "source_path": "src/game/minigames/vehicle.cpp"
-   }
-  },
-  {
-   "name": "game/vehicle_effects",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "3192",
-    "matched_code": "3192",
-    "matched_code_percent": 100.0,
-    "total_data": "0",
-    "matched_data": "0",
-    "matched_data_percent": 100.0,
-    "total_functions": 5,
-    "matched_functions": 5,
-    "matched_functions_percent": 100.0,
-    "complete_code": "3192",
-    "complete_code_percent": 100.0,
-    "complete_data": "0",
-    "complete_data_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
+    },
     {
      "name": "func_001D8E40",
      "size": "1196",
      "fuzzy_match_percent": 100.0,
-     "address": "0",
+     "address": "6808",
      "metadata": {
       "virtual_address": "1936960",
       "demangled_name": "EmitVehicleWheelParticles"
@@ -41273,7 +41243,7 @@
      "name": "func_001D92F0",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "address": "1200",
+     "address": "8008",
      "metadata": {
       "virtual_address": "1938160",
       "demangled_name": "UseNitro"
@@ -41283,7 +41253,7 @@
      "name": "func_001D9338",
      "size": "332",
      "fuzzy_match_percent": 100.0,
-     "address": "1272",
+     "address": "8080",
      "metadata": {
       "virtual_address": "1938232",
       "demangled_name": "RecordLostRace"
@@ -41293,7 +41263,7 @@
      "name": "func_001D9488",
      "size": "492",
      "fuzzy_match_percent": 100.0,
-     "address": "1608",
+     "address": "8416",
      "metadata": {
       "virtual_address": "1938568",
       "demangled_name": "UpdateVehicleMarkers"
@@ -41303,7 +41273,7 @@
      "name": "func_001D9678",
      "size": "1104",
      "fuzzy_match_percent": 100.0,
-     "address": "2104",
+     "address": "8912",
      "metadata": {
       "virtual_address": "1939064",
       "demangled_name": "UpdateVehicleSound"
@@ -41315,7 +41285,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/minigames/vehicle_effects.cpp"
+    "source_path": "src/game/minigames/vehicle.cpp"
    }
   },
   {
@@ -56603,8 +56573,8 @@
     "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 100.0,
-    "total_units": 194,
-    "complete_units": 194
+    "total_units": 193,
+    "complete_units": 193
    }
   },
   {

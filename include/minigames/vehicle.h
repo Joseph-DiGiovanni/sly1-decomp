@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// The race cars and the Cooper Van (vehicle.cpp, vehicle_effects.cpp, vehicle_update.cpp). The van with its roof
-// turret is in turret_van.h.
+// The race cars and the Cooper Van (vehicle.cpp, vehicle_update.cpp). The van with its roof turret is in
+// turret_van.h.
 #ifndef VEHICLE_H
 #define VEHICLE_H
 
@@ -201,6 +201,11 @@ s32 IsVehicleAhead(Vehicle* self, Vehicle* other);
 void ChooseVehicleSideOffset(Vehicle* self, s32* aheadCount);
 void AimVehicleAlongPath(Vehicle* self);
 void SteerVehicle(Vehicle* self);
+void EmitVehicleWheelParticles(Vehicle* self);
+void UseNitro(Vehicle* self);
+void RecordLostRace(Vehicle* self);
+void UpdateVehicleMarkers(Vehicle* self, s32 aheadCount);
+void UpdateVehicleSound(Vehicle* self, f32 dt);
 
 extern f32 g_pathLookAhead;
 extern s32 g_vehicleTallyGoal;
@@ -250,6 +255,27 @@ extern f32 g_cornerSpeedFactor[];
 extern RampProfileHead g_steerAngleRamp;
 extern f32 g_steerAngleLimit;
 extern f32 g_steerAngleGain;
+extern ValueRange g_wheelParticleRiseRange;
+extern ValueRange g_wheelParticleLowRiseRange;
+extern ValueRange g_wheelParticleSpreadRange;
+extern RampProfileHead g_engineSoundSpeedRamp;
+extern f32 g_engineSoundFullSpeed;
+extern PaddedQuadratic g_engineIdlePitchCurve;
+extern PaddedQuadratic g_engineIdleVolumeCurve;
+extern ValueRange g_engineIdleVolumeRange;
+extern PaddedQuadratic g_engineRevPitchCurve;
+extern PaddedQuadratic g_engineRevVolumeCurve;
+extern ValueRange g_engineRevVolumeRange;
+extern PaddedQuadratic g_engineSoundMixCurve;
+extern ValueRange g_engineSoundMixRange;
+extern f32 g_engineSoundBoost;
+extern f32 g_tireSlideFullSpeed;
+extern PaddedQuadratic g_tireSlidePitchCurve;
+extern PaddedQuadratic g_tireSlideVolumeCurve;
+extern ValueRange g_tireSlideVolumeRange;
+extern PaddedQuadratic g_tireSlideGainCurve;
+extern ValueRange g_tireSlideGainRange;
+extern f32 g_tireSlideForwardFactor;
 
 // Returns how far a vehicle is through its race, from 0 to 1, by the lap markers it has passed.
 inline f32 GetRaceProgress(const Vehicle* self)
