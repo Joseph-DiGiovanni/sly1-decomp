@@ -157,7 +157,7 @@ the compiler cannot produce. We use the same kind of helper.
   compiled C around VU0, MMI or system instructions) are matched with helpers of this kind.
 
 **VU0 microprogram interfaces.** This is the only place a helper may name a fixed register. The
-compiler allocates only $vf1 to $vf15. Retail calls its microprograms (`vcallms`) through $vf16 to
+compiled C uses only $vf1 to $vf13. Retail calls its microprograms (`vcallms`) through $vf16 to
 $vf31 and the control registers $vi0 to $vi15.
 
 - Each such helper is still one instruction: a load into one named register, a store from one, a

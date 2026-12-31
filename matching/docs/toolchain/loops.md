@@ -624,7 +624,7 @@ li s5,0x430; lui s4,%hi(D_00261EF0)`, with `move s3,zero` in the `blez` delay sl
   with `-mvu0-use-vf0-vf30` or `-vf31` (T = 94, 95: each freed VU0 register adds one), and
   `-dL` then shows retail's exact split. So the source is retail's in everything but the loop's
   size at the loop pass: at T = 79 retail's pass 1 must count 74 to 76 insns, 15 fewer than ours.
-- **Not a flag.** vf30/vf31 for every game file changes 115 functions in 22 files, among them
+- **Not a flag (wrong: see "One threshold for the whole game: 94").** vf30/vf31 for every game file changes 115 functions in 22 files, among them
   the loop-tuned matches of this chapter (func_00140258, func_001971B8, func_00192DD0,
   func_001CF158, func_00154370) and two in this file (func_001D66A8, func_001D9AC8); the
   threshold 79 stands.
@@ -1215,6 +1215,9 @@ written out with the color in place, leaves one too few; as a helper that moves 
 
 ### A threshold of 94: functions that only a wider VU0 range builds (func_0013AD80, matched; func_001D9488, func_00130C58)
 
+*Superseded on 2026-12-30: the threshold is 94 for every file ("One threshold for the whole game: 94", at
+the end). What follows holds for the source of its time.*
+
 Measured on 2026-11-12 (w38-f5) with `matching/tools/check.py --flags` and `-dL` dumps. loop.c's
 threshold is `1 + n_non_fixed_regs`, and `-mvu0-use-vf0-vfN` un-fixes $vf1..$vfN, so the
 threshold of a loop with a call is 64 + N: 79 with the default row (vf15), 94 with vf30, 95 with
@@ -1268,6 +1271,9 @@ vf31. Three near misses whose notes all read "a life-1 constant moved out of a l
   same flags; a file where none does can take the row.
 
 ### The threshold by function: one value for every matched function, and where a second would cut
+
+*Superseded on 2026-12-30: the threshold is 94 for every file ("One threshold for the whole game: 94", at
+the end). What follows holds for the source of its time.*
 
 Measured on 2026-11-12 (w39-tu): every file of src/game built whole with `matching/tools/check.py --flags
 "-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vfN" FILE FUNC...` for each N from 8 to 31 (94
@@ -1432,6 +1438,9 @@ other 32 do not change.
   not the only way to its code.
 
 ### The splits on the threshold (2026-11-12)
+
+*Superseded on 2026-12-30: the threshold is 94 for every file ("One threshold for the whole game: 94", at
+the end). What follows holds for the source of its time.*
 
 The maintainer decided on 2026-11-12 to split the files the map above shows needing two values
 of N, on the threshold evidence alone: no boundary signal of matching/docs/AGENT_WORKFLOW.md ("Finding and
@@ -1631,3 +1640,37 @@ move the plain form. Read the loop's size in the `-dL` dump before trying forms:
   the responses, which retail does not.
 - DrawBinocucomLabels' `alphaCurve` and `unitRange`: plain is EXACT in PAL. US's loop has 281 insns, and after
   18 moves the threshold is 26, so an address needs a life of 11; the plain form gives 5.
+
+### One threshold for the whole game: 94 (2026-12-30)
+
+Every game file is built with `-mvu0-use-vf0-vf30`, and US and PAL `MATCH`. The two thresholds of the sections
+above (79 for most files, 94 for ten) came from our source, not from retail's build.
+
+- **What was wrong.** loop.c compares a loop's insn count with `1 + n_non_fixed_regs`, counted once per
+  compilation from the options (regclass.c, init_reg_sets_1). A loop that is too short in our source matches only at a
+  lower threshold, so a helper with too few insns looks like a lower N.
+- **What showed it.** Of the 31 functions that matched at vf15 and not at vf30, 29 used the VU0 helpers; of the 13 that
+  needed more than vf15, 11 did not. Of all functions with a call in a loop, 26% do. With every helper
+  taking its vectors by value, and nothing else changed, the functions that differ from retail go from 44 at vf15 down to
+  23 at vf30, and up to 25 at vf31.
+- **The helpers.** A helper of include/vu0.h reads each u128 argument through a struct returned by value
+  (`ByValue(a).q`). The copies are gone after cse2, but loop.c and gcse.c count them. The exceptions, each fixed by
+  matched functions: Cross, MulXSum and MulXSum3 take theirs directly; RotateRows does too and gives its result by
+  value; LoadScalarRef, MulAddX, MulXSum, Ones, Splat and Sqrt give theirs by value.
+- **Functions with no VU0 code.** DrawRaccoonLogo's part loop was 1 to 3 insns short: the projected point is stored as a
+  Vec. DrawBinocucomZoomGaugeAndStickHints and UpdatePlayerWaterContact had a local standing in for a constant.
+- **File edges.** vehicle_effects.cpp and curve_segment.cpp were cut out for their flags alone. The files on both sides
+  now have the same flags, so nothing shows those cuts any more; they are left as they are.
+
+Two things move a function that has the right code but other stack slots or registers. Both were read in gcse.c and
+reload1.c of GCC 2.95.3, and measured by changing the size of gcse's table:
+
+- **The insn count at gcse.** `expr_hash_table_size` is `(max_cuid / 2) | 1`. PRE makes its registers in the table's order,
+  and reload gives stack slots in the order of the registers' numbers (alter_reg), so the function's insn count decides
+  which spilled value gets which slot. AddMeshMeshContacts, MovePickup and SolveHookSwingImpulse were retail's but for
+  their slots, and exact once the count gave retail's table size. Find the size that is exact first, then
+  a form that changes the count without changing the code: in the small inlines, not in a loop near its threshold.
+- **The line of an asm.** An ASM_OPERANDS holds its file name and line, and `hash_expr_1` hashes both. So the place of a
+  helper in include/vu0.h can decide the order too. StepVehicle is the one matched function that depends on it (its
+  scale of dt, made by ScalarInGpr and shared by two statements): up to 44 lines can be added above the helpers
+  before it differs. If it stops matching after an edit of vu0.h, move ScalarInGpr rather than change StepVehicle.

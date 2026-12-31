@@ -8,7 +8,7 @@ What retail shows, and what the compiler does:
 - **The compiler allocates the vector registers.** Retail's $vf numbers change
   from function to function and its lqc2/sqc2 are scheduled among the other
   loads and stores: they are the compiler's, for `j` operands
-  (`-mvu0-use-vf0-vf15`, above). So a helper is one `__asm__` with `j`
+  (`-mvu0-use-vf0-vf30`). So a helper is one `__asm__` with `j`
   operands holding only the arithmetic; the loads and stores are C.
 - **Operands are 128-bit scalars.** A struct or union as a `j` input stops the
   compiler (internal errors in expr.c and function.c), and a float is not

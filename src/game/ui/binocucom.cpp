@@ -509,7 +509,6 @@ void DrawBinocucomZoomGaugeAndStickHints(BinocucomScreen* self, GifWriter* gs)
                 GIF_REGS5(GIF_REG_RGBAQ, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2, GIF_REG_XYZF2));
     f32 gaugeBottom = ZOOM_GAUGE_BOTTOM;
     f32 bandHeight = 1.0f / 15.0f;      // as a share of 60 units
-    f32 meanWeight = 0.5f;
     for (s32 i = 0; i < ZOOM_GAUGE_BANDS; i++) {
         f32 zoom = g_camera->targetController.zoomFraction;
         const GsColor* const lit = &g_binocucomBlueColor;
@@ -520,7 +519,7 @@ void DrawBinocucomZoomGaugeAndStickHints(BinocucomScreen* self, GifWriter* gs)
         f32 topHalfWidth = ((1.0f - bandEnd) * 55.0f + 1.0f) - 9.0f;
         f32 bottomY = gaugeBottom - bandStart * 60.0f;
         f32 topY = gaugeBottom - bandEnd * 60.0f;
-        GsColor color = (bandStart + bandEnd) * meanWeight <= zoom ? *lit : *dim;
+        GsColor color = (bandStart + bandEnd) * 0.5f <= zoom ? *lit : *dim;
         AddGifRgbaEntry(gs, color.word);
         s32 bottomLeft = ScreenToGs::X(SCREEN_CENTER_X - bottomHalfWidth);
         s32 gsBottomY = ScreenToGs::Y(bottomY);
@@ -805,17 +804,17 @@ s32 CompareObjectsFarthestFirst(const void* first, const void* second)
     return aIsNearer == 0 ? -1 : 1;
 }
 
+// The color of a text that keeps its own colors.
+struct UntintedTextColor : AlignedRgba {
+    UntintedTextColor() { word = TEXT_COLOR_NO_TINT; }
+};
+
 // Sets a layout to the whole screen, with no tint, aligned to the top left.
 static inline void ResetLabelLayout(LayoutBuilder* layout)
 {
     layout->Pos(0.0f, 0.0f);
     layout->Size(SCREEN_WIDTH, SCREEN_HEIGHT);
-#ifdef VERSION_EU
-    WordColor color(TEXT_COLOR_NO_TINT);
-#else
-    Rgba color;
-    color.word = TEXT_COLOR_NO_TINT;
-#endif
+    UntintedTextColor color;
     layout->Color(&color);
 #ifdef VERSION_EU
     layout->SetLines(NULL);
@@ -841,7 +840,7 @@ void DrawBinocucomLabels(BinocucomScreen* self, GifWriter* gs)
         Vec4 position;
         Vec4 projected;
         ConvertPositionToWorld(label, &position);
-        Vu0::Vec fromCamera = Vu0::Sub(Vu0::Vec::Of(position), Vu0::Vec::Of(g_camera->position));
+        Vu0::Vec fromCamera = Vu0::Sub(Vu0::V(position), Vu0::V(g_camera->position));
         if (Vu0::ToFloat(Vu0::Length(fromCamera)) > BINOCUCOM_LABEL_RANGE) {
             continue;
         }

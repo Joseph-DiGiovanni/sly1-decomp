@@ -1513,7 +1513,8 @@ void DrawDashedOutlineEffect(Effect* self, Camera* cam)
             Vu0::Vec start = Vu0::Vec::Of(p->world);
             u128 endWeight = Vu0::Scalar(t);
             Vu0::Vec end = Vu0::Vec::Of(p[1].world);
-            Vu0::Q(v) = Vu0::MulXSum3(start.q, startWeight, end.q, endWeight, Vu0::Q(rot.r[2]), Vu0::Scalar(height * scaleMin));
+            Vu0::V(v) = Vu0::Vec::Of(Vu0::MulXSum3(start.q, startWeight, end.q, endWeight, Vu0::Q(rot.r[2]),
+                                                  Vu0::Scalar(height * scaleMin)));
             Vu0::Q(scale) = Vu0::Splat(scaleMin);
             BuildScaledTransformMatrix(&v, &rot, &scale, &draw.matrix);
             QueueEffectModel(self, cam, &draw);

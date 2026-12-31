@@ -145,8 +145,8 @@ void SimulateChain(ChainLink* self)
         for (i = first; i < self->stepCount; i++) {
             step = &self->steps[i];
             prev = &self->steps[i - 1];
-            Vu0::Set(segment, Vu0::Sub(Vec::Of(step->pos), Vec::Of(prev->pos)));
-            Vu0::Set(relVel, Vu0::Sub(Vec::Of(step->vel), Vec::Of(prev->vel)));
+            Vu0::Set(segment, Vu0::Vec::Of(Vu0::Sub(Vec::Of(step->pos), Vec::Of(prev->pos))).q);
+            Vu0::Set(relVel, Vu0::Vec::Of(Vu0::Sub(Vec::Of(step->vel), Vec::Of(prev->vel))));
             f32 angle = ComputeAngleBetweenVectors(&segment, &bendFrom, &axis);
             if (angle > self->maxBend) {
                 Mat3 unbend;

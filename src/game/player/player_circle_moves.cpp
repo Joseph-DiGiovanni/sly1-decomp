@@ -773,7 +773,7 @@ s32 ChoosePlayerLeapTarget(Player* self, BaseObject* target)
         FindLocalMinimum(ScoreClimbableAt, &search, nearestLength, CLIMB_SEARCH_STEP, CLIMB_EDGE_INSET,
                          climbable->curve->vt->endLength(climbable->curve) - CLIMB_EDGE_INSET, &climbLength, &cost);
         if (climbable != target) {
-            if (cost >= g_leapTargetMaxCost) {
+            if (g_leapTargetMaxCost <= cost) {
                 continue;
             }
             cost = BiasLeapTargetCost(self, climbable, cost, g_climbableTargetBias);

@@ -153,11 +153,7 @@ void FindNearestPolylineSegment(Vec4* pos, VectorConstraint* anchor, s32 count, 
         f32 length = NormalizeVector(segment);
         // How far along the segment pos projects, kept within its ends.
         f32 along = Vu0::ToFloat(Vu0::Dot(Vu0::Q(segment), Vu0::Q(toPos)));
-        if (along < 0.0f) {
-            along = 0.0f;
-        } else if (length < along) {
-            along = length;
-        }
+        along = ClampBetween(along, 0.0f, length);
         // The squared distance from that point to pos.
         Vu0::Q(away) = Vu0::MulAddX(Vu0::Q(toPos), Vu0::Q(segment), Vu0::Scalar(-along));
         f32 distSq = Vu0::ToFloat(Vu0::Dot(Vu0::Q(away), Vu0::Q(away)));

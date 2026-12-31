@@ -719,8 +719,8 @@ void CheckFollowCameraTargetInSight(FollowCameraController* self, Vec4* center)
     lo = hi = cam->position;
     basis.r[2] = g_unitZVector;
     Vu0::Set(basis.r[1], Vu0::NormalizeOr(
-        Vu0::Cross(Vu0::Vec::Of(g_unitZVector), Vu0::Sub(Vu0::Vec::Of(target->worldPos), Vu0::Vec::Of(cam->position))),
-        Vu0::Vec::Of(g_unitXVector)));
+        Vu0::Cross(Vu0::Q(g_unitZVector), Vu0::Sub(Vu0::Q(target->worldPos), Vu0::Q(cam->position))),
+        Vu0::Q(g_unitXVector)));
     Vu0::V(basis.r[0]) = Vu0::Cross(Vu0::Vec::Of(basis.r[2]), Vu0::Vec::Of(basis.r[1]));
     for (i = 0; i < FOLLOW_CAMERA_PROBE_COUNT; i++) {
         Vu0::Vec probe = Vu0::Add(Vu0::Vec::Of(target->worldPos),

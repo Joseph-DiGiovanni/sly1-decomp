@@ -134,9 +134,7 @@ the pair gives retail's US executable. It does so with the cut at any function s
   src/game/effects/particle_system.cpp.** buffered_stream.cpp starts at binocucom.cpp's proved end. The
   cut to the world's contact pairs could lie from 0x138550 to 0x1385A0 (neither side reads data
   of its own). The contact pairs (0x1385A0 to 0x138FF0) and the blend animations (0x138FF0 to
-  0x139B70) have no data of their own: their edges follow the change of role. The contact pairs
-  build at -mvu0-use-vf0-vf30, which nothing in the two files beside them contradicts
-  (matching/docs/toolchain/README.md, "Flags and options"). No function before
+  0x139B70) have no data of their own: their edges follow the change of role. No function before
   0x139C38 reads .rodata or .data, so the cut to the particle systems could lie from 0x139B38 to
   0x139C38. particle_system.cpp ends at explosive.cpp's proved start.
 - **src/game/camera/camera_zone.cpp, src/game/camera/follow_camera.cpp, src/game/physics/volume_tree.cpp,
@@ -234,7 +232,9 @@ the pair gives retail's US executable. It does so with the cut at any function s
 - **src/game/objects/alarm.cpp, src/game/objects/placed_object.cpp, src/game/system/code_checksum.cpp,
   src/game/animation/animation.cpp, src/game/world/teleport_volume.cpp, src/game/system/stream_reader.cpp,
   src/game/objects/object_class.cpp, src/game/math/curve_segment.cpp.** alarm.cpp's start is an
-  edge retail proves. No boundary signal shows its end; the cut was decided on 2026-11-12 by
+  edge retail proves. No boundary signal shows its end; the cut was decided on 2026-11-12 by two
+  flag sets, which the game did not have (matching/docs/toolchain/loops.md, "One threshold for the whole game:
+  94"), so its evidence is gone. As it was then, by
   loop.c's threshold: curve_segment.cpp builds at -mvu0-use-vf0-vf30 with a threshold of 94,
   placed_object.cpp at the default (79). FindShortestHermiteDuration comes within 6 lines
   of retail only at N = 29 to 31 (179 lines at the default), while SampleAnimationFrameChain

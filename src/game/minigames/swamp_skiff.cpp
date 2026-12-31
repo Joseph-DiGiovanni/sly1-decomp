@@ -573,7 +573,7 @@ void ApplySwampSkiffLiquidContact(SwampSkiff* self, LiquidVolume* liquid, f32 dt
         }
         Vu0::Q(targetVelAcross) = Vu0::Add(Vu0::Q(self->velocity), Vu0::Q(velAcross));
         SteerColliderTowardPosition(self, NULL, NULL, &targetVelAcross, gains.gains, dt);
-        Vu0::Q(spinChange) = Vu0::Sub(Vu0::Q(g_zeroVector), Vu0::Q(self->spin));
+        Vu0::V(spinChange) = Vu0::Sub(Vu0::Vec::Of(g_zeroVector), Vu0::Vec::Of(self->spin));
         SplitVectorAlongAxis(&spinChange, &normal, &spinAlong, &spinAcross);
         for (i = 0; i < 3; i++) {
             gains.gains[i] = g_swampSkiffContactSpinGain.gains[i] * depth * drag;

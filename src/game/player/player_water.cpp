@@ -24,6 +24,9 @@
 #include "objects/object_message.h"
 #include "math/scalar_math.h"
 
+// The least time between two splashes of an emitter.
+#define SPLASH_MIN_INTERVAL 0.05f
+
 // How fast Sly hops up out of the water, or out of any other hit he survives (RecoverPlayerFromHit), at least.
 f32 g_hitRecoverHopSpeed = 650.0f;
 // How far above and below Sly the surface of the water is looked for (ProbeColliderSurfaceAtPlayer).
@@ -75,11 +78,10 @@ void UpdatePlayerWaterContact(Player* self)
     if (!inWater || !ProbeColliderSurfaceAtPlayer(self, self->liquidVolume, &surface)) {
         return;
     }
-    f32 minInterval = 0.05f; // between two splashes of an emitter
     for (u32 i = 0; i < PLAYER_SPLASH_EMITTER_COUNT; i++) {
         SplashEmitter* splash = &self->splashEmitters[i];
         TriggeredEffect* emitter = splash->emitter;
-        if (!emitter || g_gameClock.time - splash->time < minInterval) {
+        if (!emitter || g_gameClock.time - splash->time < SPLASH_MIN_INTERVAL) {
             continue;
         }
         TriggeredEffect* members[TRIGGERED_EFFECT_GROUP_CAPACITY];

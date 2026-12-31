@@ -223,6 +223,12 @@ void UpdateChickenFleeGoal(Chicken* self, s32 onEntry)
 
 // A chicken notices Sly when he heads toward it from nearby, and forgets him only once he is farther
 // away.
+// The direction of v at length 1, or the x axis for a v of almost no length.
+static inline Vu0::Vec GetDirectionOrX(const Vu0::Vec& v)
+{
+    return Vu0::NormalizeOr(v, Vu0::Vec::Of(g_unitXVector));
+}
+
 s32 CanChickenSeeTarget(Chicken* self)
 {
     if (IsPadSelectFlagHeld(self->world)) {
@@ -238,9 +244,8 @@ s32 CanChickenSeeTarget(Chicken* self)
     if (!target) {
         return 0;
     }
-    Vu0::Vec toChicken;
-    toChicken.q = Vu0::Sub(Vu0::Q(self->worldPos), Vu0::Q(target->worldPos));
-    f32 distance = Vu0::ToFloat(Vu0::Length(toChicken.q));
+    Vu0::Vec toChicken = Vu0::Vec::Of(Vu0::Sub(Vu0::Q(self->worldPos), Vu0::Q(target->worldPos)));
+    f32 distance = Vu0::ToFloat(Vu0::Length(toChicken));
     if (self->targetNear != 0) {
         if (distance > g_chickenFarRadius) {
             self->targetNear = 0;
@@ -248,10 +253,8 @@ s32 CanChickenSeeTarget(Chicken* self)
         return self->targetNear;
     }
     if (distance < g_chickenNearRadius) {
-        Vu0::Vec heading;
-        heading.q = Vu0::NormalizeOr(Vu0::Q(target->velocity), Vu0::Q(g_unitXVector));
-        u128 toward = Vu0::NormalizeOr(toChicken.q, Vu0::Q(g_unitXVector));
-        if (Vu0::ToFloat(Vu0::Dot(heading.q, toward)) > CHICKEN_SEE_FACING_COS) {
+        if (Vu0::ToFloat(Vu0::Dot(GetDirectionOrX(Vu0::V(target->velocity)), GetDirectionOrX(toChicken)))
+            > CHICKEN_SEE_FACING_COS) {
             self->targetNear = 1;
         }
     }

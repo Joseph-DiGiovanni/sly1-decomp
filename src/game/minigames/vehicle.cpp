@@ -420,7 +420,7 @@ void StepVehicle(Vehicle* self, f32 dt)
     if (self->targetSpeed != 0.0f && self->kind == VEHICLE_KIND_RACE) {
         LimitRaceAcceleration(self, localVelocity.x, nitroAccel, dt, &localAccel.x);
     }
-    Vu0::Q(worldAccel) = Vu0::Rotate(self->rot, Vu0::Q(localAccel));
+    Vu0::V(worldAccel) = Vu0::Rotate(self->rot, Vu0::Vec::Of(localAccel));
     AddColliderForce(self, &worldAccel);
     // The wheels throw up particles, the more the further its velocity is from the one it wants
     for (i = 0; i < VEHICLE_WHEEL_COUNT; i++) {

@@ -21,8 +21,7 @@ A C file (`.c`) goes through the release's `cc1`, a C++ file through its `cc1plu
 
 | Flags | Files |
 |---|---|
-| `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15` | the game's code (the `default` row) |
-| `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30` | ten game files: particle_system.cpp, vehicle_effects.cpp, curve_segment.cpp, font.cpp, broadphase.cpp, script_builtins.cpp, trail_ribbon.cpp, portrait_window.cpp, object_group.cpp, aim_reticle.cpp |
+| `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30` | all the game's code (the `default` row) |
 | the `default` row's and `-fconserve-space` | two files, linked_list.cpp and script_memory.cpp, whose zeroed globals are common symbols the linker places ([BUILDING.md](BUILDING.md), "Where the code differs from retail's") |
 | `-O2 -G0 -fno-exceptions` or `-O2 -G0` | the libraries, by file |
 | `-O2 -G0 -fexceptions` | src/sdk/throw.c |
@@ -32,13 +31,14 @@ A C file (`.c`) goes through the release's `cc1`, a C++ file through its `cc1plu
 - `-fno-rtti`: retail's game vtables begin with a zero word, where RTTI would put the type
   descriptor. The libraries' vtables (the runtime's `bad_alloc` and its exception classes) do
   fill that word; they have their own rows.
-- `-mvu0-use-vf0-vf15` lets the compiler keep 128-bit values in the VU0 registers $vf1 to $vf15:
+- `-mvu0-use-vf0-vf30` lets the compiler keep 128-bit values in the VU0 registers $vf1 to $vf30:
   constraint `j` (class `VU_REGS`) names them, and the compiler loads, stores and moves such
   values itself (`lqc2`, `sqc2`, `qmtc2`, `qmfc2`). Without it the class has no registers, and the
   helpers of include/vu0.h do not compile. The range also sets the threshold at which the
   compiler hoists a loop invariant out of a loop that contains a call (64 + N for
-  `-mvu0-use-vf0-vfN`), which is why ten files use `-mvu0-use-vf0-vf30`: retail's code in them
-  needs the higher threshold.
+  `-mvu0-use-vf0-vfN`), and that threshold is what shows the range: 94, so N is 30
+  ([matching/docs/toolchain/loops.md](../matching/docs/toolchain/loops.md), "One threshold for the
+  whole game: 94").
 
 ## The pipeline
 

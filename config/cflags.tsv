@@ -6,17 +6,7 @@
 # 2.9-ee-991111, and the math library, the compiler's runtime and the C
 # library's C files with its Linux build 2.9-ee-991111-01 (docs/TOOLCHAIN.md).
 compiler	2.95.3
-default	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15
-src/game/effects/particle_system.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/minigames/vehicle_effects.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/math/curve_segment.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/ui/aim_reticle.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/effects/trail_ribbon.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/ui/font.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/physics/broadphase.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/script/script_builtins.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/ui/portrait_window.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
-src/game/objects/object_group.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
+default	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
 src/sdk/divide.c	-O2 -G0	2.9-ee-991111-01
 src/sdk/divide_unsigned.c	-O2 -G0	2.9-ee-991111-01
 src/sdk/remainder.c	-O2 -G0	2.9-ee-991111-01
@@ -115,5 +105,5 @@ src/asm/memory_set.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/mpeg_motion_compensation.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/string_compare.c	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/asm/strncpy.c	-O2 -G0	2.9-ee-991111-01
-src/game/system/linked_list.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
-src/game/script/script_memory.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15 -fconserve-space
+src/game/system/linked_list.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30 -fconserve-space
+src/game/script/script_memory.cpp	-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30 -fconserve-space

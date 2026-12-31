@@ -288,7 +288,8 @@ Measured on this compiler; add to this list when you learn something.
     has its code. At the wrong line it moves everything after it, and the full build prints `DIFFER`.
   - A cut no signal shows, made because one unit at one set of flags cannot build its
     functions, is a choice too, decided by the maintainer: on 2026-11-12, on loop.c's threshold
-    (matching/docs/toolchain/loops.md, "A threshold of 94" and "The splits on the threshold"),
+    (matching/docs/toolchain/loops.md, "A threshold of 94" and "The splits on the threshold"; all files
+    have had the same flags since 2026-12-30, so that reason no longer holds),
     vehicle_effects.cpp (0x1D8E40 to 0x1D9AC8, `-mvu0-use-vf0-vf30`) was cut out of vehicle.cpp
     for func_001D9488, leaving vehicle.cpp (to 0x1D8E40) and vehicle_update.cpp (from 0x1D9AC8),
     and curve_segment.cpp (0x130168 to 0x130F48, the same flags) out of placed_object.cpp for

@@ -89,13 +89,13 @@ void CreateSwingBlend(Collider* owner, BlendItemSlot* clips, BlendAnimation** ou
 // The sum of three responses, each times its impulse.
 static inline Vu0::Vec CombineResponses(const Vec4& response0, const Vec4& response1, const Vec4& response2, const f32* impulse)
 {
-    Vu0::Vec weight0 = Vu0::Vec::LoadScalar(impulse[0]);
+    u128 weight0 = Vu0::LoadScalar(impulse[0]);
     Vu0::Vec term0 = Vu0::Vec::Of(response0);
-    Vu0::Vec weight1 = Vu0::Vec::LoadScalar(impulse[1]);
+    u128 weight1 = Vu0::LoadScalar(impulse[1]);
     Vu0::Vec term1 = Vu0::Vec::Of(response1);
-    Vu0::Vec weight2 = Vu0::Vec::LoadScalar(impulse[2]);
+    u128 weight2 = Vu0::LoadScalar(impulse[2]);
     Vu0::Vec term2 = Vu0::Vec::Of(response2);
-    return Vu0::MulXSum3(term0, weight0, term1, weight1, term2, weight2);
+    return Vu0::Vec::Of(Vu0::MulXSum3(term0.q, weight0, term1.q, weight1, term2.q, weight2));
 }
 
 // Shares the swing's acceleration at the hook (point) between the player and the body the hook hangs from:
@@ -124,13 +124,13 @@ void SolveHookSwingImpulse(PlacedObject* playerBody, PlacedObject* anchorBody, V
     bodies[1] = (Collider*)anchorBody;
     points[0] = playerBody->worldPos;
     points[1] = *point;
-    s32 opposite = 1;   // the body that takes the impulse the other way
     for (axisIndex = 0; axisIndex < 3; axisIndex++) {
         for (bodyIndex = 0; bodyIndex < 2; bodyIndex++) {
             Collider* body = bodies[bodyIndex];
             axis = g_identityMatrix.r[axisIndex];
-            if (bodyIndex == opposite) {
-                Vu0::Set(axis, Vu0::Negate(Vu0::Vec::Of(axis)));
+            // The second body takes the impulse the other way.
+            if (bodyIndex == 1) {
+                Vu0::Set(axis, Vu0::Negate(Vu0::V(axis)));
             }
             Vu0::Vec arm = Vu0::Sub(Vu0::Vec::Of(points[bodyIndex]), Vu0::Vec::Of(body->worldPos));
             Vu0::Set(torqueArm, Vu0::Cross(arm, Vu0::Vec::Of(axis)));
@@ -147,8 +147,8 @@ void SolveHookSwingImpulse(PlacedObject* playerBody, PlacedObject* anchorBody, V
     for (axisIndex = 0; axisIndex < 3; axisIndex++) {
         f32* systemRow = system[axisIndex];
         for (s32 column = 0; column < 3; column++) {
-            Vu0::StoreX(systemRow[column], Vu0::Dot(Vu0::Vec::Of(g_identityMatrix.r[column]),
-                                                    Vu0::Vec::Of(relativeResponse[axisIndex])).q);
+            Vu0::StoreX(systemRow[column], Vu0::Dot(Vu0::V(g_identityMatrix.r[column]),
+                                                    Vu0::V(relativeResponse[axisIndex])).q);
         }
         wanted[axisIndex] = (*target)[axisIndex];
     }
@@ -157,8 +157,9 @@ void SolveHookSwingImpulse(PlacedObject* playerBody, PlacedObject* anchorBody, V
     for (bodyIndex = 0; bodyIndex < 2; bodyIndex++) {
         Vu0::V(out[bodyIndex].linear) = CombineResponses(responses[bodyIndex][0].linear, responses[bodyIndex][1].linear,
                                                          responses[bodyIndex][2].linear, impulse);
-        Vu0::V(out[bodyIndex].angular) = CombineResponses(responses[bodyIndex][0].angular, responses[bodyIndex][1].angular,
-                                                          responses[bodyIndex][2].angular, impulse);
+        Vu0::V(out[bodyIndex].angular) = Vu0::Vec::Of(CombineResponses(responses[bodyIndex][0].angular,
+                                                                       responses[bodyIndex][1].angular,
+                                                                       responses[bodyIndex][2].angular, impulse));
         TransformDirectionBetweenFrames(NULL, bodies[bodyIndex]->parent, &out[bodyIndex].linear, &out[bodyIndex].linear);
         TransformDirectionBetweenFrames(NULL, bodies[bodyIndex]->parent, &out[bodyIndex].angular, &out[bodyIndex].angular);
     }

@@ -247,9 +247,11 @@ void MovePickup(Pickup* self, f32 dt, s32 parentMoved)
         }
         // While it orbits, motionPos is an angle, a distance and a height around the charm anchor.
         ComputePolarOffset(&offset, self->motionPos.x, self->motionPos.y, self->motionPos.z);
-        Vu0::V(self->pos) = Vu0::Add(Vu0::Vec::Of(collector->charmAnchor->worldPos), Vu0::Vec::Of(offset));
+        Vu0::Set(self->pos, Vu0::Vec::Of(Vu0::Add(Vu0::Vec::Of(collector->charmAnchor->worldPos),
+                                                  Vu0::Vec::Of(offset))));
         self->velocity = g_zeroVector;
-        Vu0::Q(offset) = Vu0::Sub(Vu0::Q(collector->charmAnchor->worldPos), Vu0::Q(self->pos));
+        Vu0::V(offset) = Vu0::Vec::Of(Vu0::Sub(Vu0::Vec::Of(collector->charmAnchor->worldPos),
+                                               Vu0::Vec::Of(self->pos)));
         offset.z *= g_pickupAimZScale;
         BuildBasisFromX(&offset, &facing);
         BuildAxisAngleMatrix(&g_unitXVector, CHARM_ORBIT_TILT, &tilt);
@@ -290,9 +292,10 @@ void MovePickup(Pickup* self, f32 dt, s32 parentMoved)
     default: {
         f32 drag = (self->state == PICKUP_STATE_IDLE || self->state == PICKUP_STATE_VANISHING)
             ? g_pickupDragRate * dt + 1.0f : 1.0f;
-        Vu0::Q(self->motionVel) = Vu0::MulXSum(Vu0::Q(self->motionVel), Vu0::Scalar(drag),
-                                               Vu0::Q(self->motionAccel), Vu0::Scalar(dt));
-        Vu0::Q(self->motionPos) = Vu0::MulAddX(Vu0::Q(self->motionPos), Vu0::Q(self->motionVel), Vu0::Scalar(dt));
+        Vu0::V(self->motionVel) = Vu0::Vec::Of(Vu0::MulXSum(Vu0::Vec::Of(self->motionVel), Vu0::Vec::Scalar(drag),
+                                                            Vu0::Vec::Of(self->motionAccel), Vu0::Vec::Scalar(dt)));
+        Vu0::Set(self->motionPos, Vu0::Vec::Of(Vu0::MulAddX(Vu0::Vec::Of(self->motionPos),
+                                                            Vu0::Vec::Of(self->motionVel), Vu0::Vec::Scalar(dt))));
         self->pos = self->motionPos;
         self->velocity = self->motionVel;
         break;

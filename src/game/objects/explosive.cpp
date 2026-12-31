@@ -438,8 +438,8 @@ static inline void LaunchDebris(Explosive* self, Collider* piece, f32 launchSpee
     f32 velX = RandomFloatInRange(0.0f, launchSpeed * EXPLOSIVE_DEBRIS_FORWARD_SCALE);
     f32 velY = RandomFloatInRange(-launchSpeed, launchSpeed);
     f32 velZ = RandomFloatInRange(-launchSpeed, launchSpeed);
-    Vu0::Q(launch) = Vu0::FromFloats(velX, velY, velZ);
-    Vu0::Q(rotatedLaunch) = Vu0::Rotate(self->worldRot, Vu0::Q(launch));
+    Vu0::V(launch) = Vu0::Vec::Of(Vu0::FromFloats(velX, velY, velZ));
+    Vu0::V(rotatedLaunch) = Vu0::Vec::Of(Vu0::Rotate(self->worldRot, Vu0::Q(launch)));
     piece->descriptor()->setVelocity(piece, &rotatedLaunch);
     f32 spinX = RandomFloatInRange(-launchSpin, launchSpin);
     f32 spinY = RandomFloatInRange(-launchSpin, launchSpin);

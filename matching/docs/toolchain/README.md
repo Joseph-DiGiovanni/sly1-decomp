@@ -24,8 +24,8 @@ has, the section is in one of these files: search this folder for its title.
 ## The compiler the game was built with
 
 The game is C++ compiled by **SN Systems' GCC 2.95.3 for the PlayStation 2**,
-with `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf15` (a few files
-`-vf30`). The EE GNU assembler of the same period assembled the output.
+with `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30`, every file alike.
+The EE GNU assembler of the same period assembled the output.
 
 The test, run on 2026-10-28: seven retail functions of `SCUS_971.98`. They are
 a list push, a loop that adds an item only when it is missing, a pop, two calls
@@ -61,14 +61,14 @@ release; all of those functions have matched since.
 | `-fno-exceptions` | Without it, each file gets C++ exception frame records in `.data`. Retail has just four, all in library code. |
 | `-fno-rtti` | Retail's game vtables (method tables of its C++ classes) begin with a zero word, where RTTI would put the type descriptor. GCC 2.95 with RTTI fills that word and emits descriptors, so a whole file with classes stops matching. Matched game files build identically either way. The library's vtables (the runtime's `bad_alloc` and its exception classes) do fill the word; they use their own compiler and rows. |
 | `-fdata-sections` | Added where a tool compiles a file to check its functions one by one (matching/tools/check.py, a worker's attempt, a near miss), so that it can find each global the file defines by its section. The build compiles each whole file of `matching/layout/us/files.tsv` without it, as the original was. No compile gets `-ffunction-sections`: functions share one `.text`, as in the original, and the tools find each by its symbol. |
-| `-mvu0-use-vf0-vf15` | Opens the VU0 registers to the compiler; details below. |
+| `-mvu0-use-vf0-vf30` | Opens the VU0 registers to the compiler; details below. |
 
 The preprocessor is `cpp.exe` from the toolchain. tools/compile.py passes it
 the macros the compiler driver would define.
 
-#### `-mvu0-use-vf0-vf15`
+#### `-mvu0-use-vf0-vf30`
 
-- With it, constraint `j` (class `VU_REGS`) assigns $vf1..$vf15 to 128-bit
+- With it, constraint `j` (class `VU_REGS`) assigns $vf1..$vf30 to 128-bit
   values. The compiler then loads, stores and moves them on its own (lqc2,
   sqc2, qmtc2, qmfc2).
 - Without it the class has no registers, and an asm naming it fails to compile.
@@ -78,24 +78,11 @@ the macros the compiler driver would define.
   plainly, it matches with the option and fails without it.
 - Retail's compiled C goes up to $vf13 ([The VU0 helpers](vu0-helpers.md)).
 
-The range also feeds loop.c's threshold: 64 + N for a loop containing a call.
-Some files therefore have their own row with `-mvu0-use-vf0-vf30`:
-
-| File | Why |
-|---|---|
-| src/game/effects/particle_system.cpp | func_0013AD80's frame loop matches retail only at a threshold of 87 to 94. Nothing else in the file changes with the range. |
-| src/game/minigames/vehicle_effects.cpp | Split out on 2026-11-12 for func_001D9488 (retail only at a threshold of 94 to 96). It sat between two files whose functions need thresholds of 79 to 83 and 79 to 88. |
-| src/game/math/curve_segment.cpp | Split from placed_object.cpp for func_00130C58. |
-| src/game/ui/font.cpp | Since 2026-12-05. The font classes' methods are real virtual functions, and the compiler writes both of the file's vtables (include/ui/font.h). A virtual call keeps the vtable entry's address in a register of its own: one insn per call more than the explicit-table form it replaced. That puts DrawAlignedText's draw loop at 80 insns, and retail hoists the loop's constant 2, which needs a threshold of 80 or more. func_0015C638 needs 86 or more and func_0015E318 83 or more, so the whole file is retail's from vf22 to vf30. DrawAlignedText and DrawFontString no longer need locals standing in for their constants. |
-| src/game/physics/broadphase.cpp | Since 2026-12-23. Two functions match in plain C++ only above the default. UpdateWorldContacts (func_00138C00): the loop over a body's contact rows has 79 insns, and retail hoists its four constants (the settled state and three flag masks), each lowering the threshold by 3; it needs vf24 or more. SortSweepAxes (func_001389D0): retail hoists the stride of `self->sweepAxes[axis]`; it needs vf21 or more. At the default range they matched only with locals standing in for the constants. The file's other functions are the same at both ranges, in US and PAL. |
-| src/game/effects/trail_ribbon.cpp | Since 2026-12-23. With it DrawTrailRibbon indexes the ring's points and writes its constants in place; under vf15 it matched only with the point size, the 0 and the 255 in locals. The file's other functions are the same either way. |
-| src/game/script/script_builtins.cpp | Since 2026-12-23, for SampleScriptAnimation's inner loop (67 insns in pass 1, a call: threshold 64 + N). The `48` of `&rotations[i]` (sizeof(Mat3)) is its sixth invariant, after five moves of 3 each, with life 1 and savings 1: at vf17 the threshold is 81 - 15 = 66, under 67, and the `.loop` dump says `not desirable`, so the multiplication is no giv until pass 2 and its registers come after the other three; from vf18 (82 - 15 = 67) it moves in pass 1, `giv reg 173 ... mult 48` is reduced there with the others, and the code is retail's. The `.gcse` dumps of vf17 and vf18 are the same, and every function of the file is EXACT in US and PAL at vf18 and vf30. At vf15 only a byte offset kept in a local gave retail's code. |
-| src/game/ui/portrait_window.cpp | InitPortraitWindow's loop over the scan lines hoists two constants, which needs a threshold of 92 or more (vf28 to vf31); below that it matched only with locals standing in for them. Every other function of the file is the same with either range. |
-| src/game/objects/object_group.cpp | Since 2026-12-23, for LoadObjectGroup's loop over the overrides (75 insns in loop.c's pass 2, a call: threshold 64 + N). Retail loads `DEFAULT_OUTER_FADE_DISTANCE` before the loop. The constant has life 1 and savings 1 and comes after two moves of 3 each: at vf15 the threshold is 79 - 6 = 73, under 75, and the `.loop` dump says `not desirable`; at vf17 (81 - 6 = 75) it moves. That one move is all the plain form lacks at vf15, where it matched only with the constant in a local. The file's other functions are the same either way, in US and PAL. |
-| src/game/ui/aim_reticle.cpp | Since 2026-12-23, for DrawAimReticle's loop over the corners (66 insns in pass 1, a call: threshold 64 + N). The 1728 of `ScreenToGs::X` (GS_FIELD_LEFT) is its seventh invariant, after six moves of 3 each, with life 1 and savings 1: at vf19 the threshold is 83 - 18 = 65, under 66, and the `.loop` dump says `not desirable`, so it moves only in pass 2, behind the 16 of GS_SUBPIXELS (life 12), and the two saved registers change places; from vf20 (84 - 18 = 66) it moves in pass 1 ahead of the 16, and the code is retail's (exact at vf20 to vf31). The `.gcse` dumps of vf19 and vf20 are the same. At the default range it matched only with GS_FIELD_LEFT in a local inside the loop. The file's other function is EXACT either way, in US and PAL. |
-
-The threshold work is in [loops.md](loops.md), "A threshold of 94" and
-"The splits on the threshold".
+The range also feeds loop.c's threshold: 64 + N for a loop containing a call. That is what
+shows it is vf30: with the helpers of include/vu0.h taking their vectors by value, every game
+file is retail's at N = 30, in US and PAL. Until 2026-12-30 the default was vf15 and ten files had
+a row at vf30; the ones at vf15 matched there only because the helpers were too short
+([loops.md](loops.md), "One threshold for the whole game: 94").
 
 ### The assembler matters
 

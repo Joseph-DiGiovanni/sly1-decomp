@@ -578,11 +578,11 @@ void DrawRingAroundAnchors(Vec4* middle, s32 outlineCount, Point2* outline, s32 
     boundsMin = boundsMax = center;
     for (i = count - 1; i >= 0; i--) {
         entry = &entries[i];
-        Vu0::V(boundsMin) = Vu0::Min(Vu0::Vec::Of(boundsMin), Vu0::Vec::Of(entry->pos));
-        Vu0::V(boundsMax) = Vu0::Max(Vu0::Vec::Of(boundsMax), Vu0::Vec::Of(entry->pos));
+        Vu0::Q(boundsMin) = Vu0::Min(Vu0::Q(boundsMin), Vu0::Q(entry->pos));
+        Vu0::Q(boundsMax) = Vu0::Max(Vu0::Q(boundsMax), Vu0::Q(entry->pos));
     }
-    Vu0::V(center) = Vu0::MulXSum(Vu0::Vec::Of(boundsMin), Vu0::Vec::Scalar(0.5f), Vu0::Vec::Of(boundsMax),
-                                  Vu0::Vec::Scalar(0.5f));
+    Vu0::Q(center) = Vu0::MulXSum(Vu0::Q(boundsMin), Vu0::Scalar(0.5f), Vu0::Q(boundsMax),
+                                  Vu0::Scalar(0.5f));
     // Add the points straight above and below the center.
     for (i = count - 1; i >= 0; i--) {
         entry = &entries[i];
@@ -615,7 +615,7 @@ void DrawRingAroundAnchors(Vec4* middle, s32 outlineCount, Point2* outline, s32 
                 Vec4 fromCenter;
                 RingEntry* added = &entries[count++];
                 Vu0::V(added->pos) = Vu0::MulXSum(corner, Vu0::Vec::Scalar(1.0f - fraction), from, Vu0::Vec::Scalar(fraction));
-                Vu0::V(fromCenter) = Vu0::Sub(Vu0::Vec::Of(added->pos), Vu0::Vec::Of(center));
+                Vu0::Q(fromCenter) = Vu0::Sub(Vu0::Q(added->pos), Vu0::Q(center));
                 added->angle = ArctangentOfRatio(fromCenter.y, fromCenter.x);
             }
         }
@@ -644,7 +644,7 @@ void DrawRingAroundAnchors(Vec4* middle, s32 outlineCount, Point2* outline, s32 
             Vec4 fromCenter;
             Point2 texCoord;
             entry = &entries[i];
-            Vu0::V(fromCenter) = Vu0::Sub(Vu0::Vec::Of(entry->pos), Vu0::Vec::Of(center));
+            Vu0::Set(fromCenter, Vu0::Sub(Vu0::Q(entry->pos), Vu0::Q(center)));
             f32 angle = entry->angle;
             while (angle < lastAngle) {
                 angle += TWO_PI;

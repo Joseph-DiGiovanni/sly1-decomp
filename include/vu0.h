@@ -27,6 +27,12 @@
 typedef int s128 __attribute__((mode(TI)));
 
 struct Vu0 {
+    // A vector as a helper takes it: a value of its own.
+    struct Value {
+        u128 q;
+    };
+    static Value ByValue(u128 v) { Value r; r.q = v; return r; }
+
     // A 16-byte object as one value.
     template <class T> static u128& Q(T& v) { return *(u128*)&v; }
     template <class T> static const u128& Q(const T& v) { return *(const u128*)&v; }
@@ -47,28 +53,28 @@ struct Vu0 {
     {
         u128 r;
         __asm__("vmaxw.xyzw %0, vf0, vf0w" : "=j"(r));
-        return r;
+        return ByValue(r).q;
     }
 
     // A copy.
     static u128 Copy(u128 a)
     {
         u128 r;
-        __asm__("vmove.xyzw %0, %1" : "=j"(r) : "j"(a));
+        __asm__("vmove.xyzw %0, %1" : "=j"(r) : "j"(ByValue(a).q));
         return r;
     }
 
     static u128 Add(u128 a, u128 b)
     {
         u128 r;
-        __asm__("vadd.xyzw %0, %1, %2" : "=j"(r) : "j"(a), "j"(b));
+        __asm__("vadd.xyzw %0, %1, %2" : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q));
         return r;
     }
 
     static u128 Sub(u128 a, u128 b)
     {
         u128 r;
-        __asm__("vsub.xyzw %0, %1, %2" : "=j"(r) : "j"(a), "j"(b));
+        __asm__("vsub.xyzw %0, %1, %2" : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q));
         return r;
     }
 
@@ -100,14 +106,14 @@ struct Vu0 {
     {
         u128 r;
         __asm__("qmtc2 %1, %0" : "=j"(r) : "rV"(*(const u32*)&f));
-        return *(u128*)&(s128)r;
+        return ByValue(*(u128*)&(s128)r).q;
     }
 
     // x, through a general register.
     static f32 ToFloat(u128 a)
     {
         f32 r;
-        __asm__("qmfc2 %0, %1" : "=r"(r) : "j"(a));
+        __asm__("qmfc2 %0, %1" : "=r"(r) : "j"(ByValue(a).q));
         return r;
     }
 
@@ -115,7 +121,7 @@ struct Vu0 {
     static f32 ToFpuFloat(u128 a)
     {
         f32 r;
-        __asm__("mtc1 %1, %0" : "=f"(r) : "*r"(a));
+        __asm__("mtc1 %1, %0" : "=f"(r) : "*r"(ByValue(a).q));
         return r;
     }
 
@@ -129,7 +135,7 @@ struct Vu0 {
     static f32 ToFloatY(u128 a)
     {
         f32 r;
-        __asm__("prot3w %0, %1" : "=r"(r) : "r"(a));
+        __asm__("prot3w %0, %1" : "=r"(r) : "r"(ByValue(a).q));
         return r;
     }
 
@@ -137,7 +143,7 @@ struct Vu0 {
     static f32 ToFloatZ(u128 a)
     {
         f32 r;
-        __asm__("pextuw %0, $0, %1" : "=r"(r) : "r"(a));
+        __asm__("pextuw %0, $0, %1" : "=r"(r) : "r"(ByValue(a).q));
         return r;
     }
 
@@ -154,7 +160,7 @@ struct Vu0 {
     {
         u128 r;
         __asm__("pextlw %1, %1, %1\n\tpextlw %0, %1, %1" : "=r"(r) : "r"(f));
-        return r;
+        return ByValue(r).q;
     }
 
     // Three floats in x, y and z.
@@ -170,7 +176,7 @@ struct Vu0 {
     static u128 MulX(u128 a, u128 s)
     {
         u128 r;
-        __asm__("vmulx.xyzw %0, %2, %1x" : "=j"(r) : "j"(s), "j"(a));
+        __asm__("vmulx.xyzw %0, %2, %1x" : "=j"(r) : "j"(ByValue(s).q), "j"(ByValue(a).q));
         return r;
     }
 
@@ -181,8 +187,9 @@ struct Vu0 {
     static u128 MulAddX(u128 a, u128 b, u128 s)
     {
         u128 r;
-        __asm__("vadda.xyzw ACC, %1, vf0\n\tvmaddx.xyzw %0, %3, %2x" : "=j"(r) : "j"(a), "j"(s), "j"(b));
-        return r;
+        __asm__("vadda.xyzw ACC, %1, vf0\n\tvmaddx.xyzw %0, %3, %2x"
+                : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(s).q), "j"(ByValue(b).q));
+        return ByValue(r).q;
     }
 
     // a + b s.x + c t.x, each scale after its vector; w comes out 1 too large.
@@ -190,7 +197,8 @@ struct Vu0 {
     {
         u128 r;
         __asm__("vadda.xyzw ACC, %1, vf0\n\tvmaddax.xyzw ACC, %2, %3x\n\tvmaddx.xyzw %0, %4, %5x"
-                : "=j"(r) : "j"(a), "j"(b), "j"(s), "j"(c), "j"(t));
+                : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q), "j"(ByValue(s).q), "j"(ByValue(c).q),
+                  "j"(ByValue(t).q));
         return r;
     }
 
@@ -199,7 +207,8 @@ struct Vu0 {
     {
         u128 r;
         __asm__("vadda.xyzw ACC, %1, vf0\n\tvmaddax.xyzw ACC, %2, %3x\n\tvmaddx.xyzw %0, %4, %5x"
-                : "=j"(r) : "j"(a), "j"(b), "j"(s), "j"(c), "j"(t));
+                : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q), "j"(ByValue(s).q), "j"(ByValue(c).q),
+                  "j"(ByValue(t).q));
         return r;
     }
 
@@ -209,7 +218,8 @@ struct Vu0 {
         u128 r;
         __asm__("vadda.xyzw ACC, %1, vf0\n\tvmaddax.xyzw ACC, %2, %3x\n\tvmaddax.xyzw ACC, %4, %5x\n\t"
                 "vmaddx.xyzw %0, %6, %7x"
-                : "=j"(r) : "j"(a), "j"(b), "j"(s), "j"(c), "j"(t), "j"(d), "j"(u));
+                : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q), "j"(ByValue(s).q), "j"(ByValue(c).q),
+                  "j"(ByValue(t).q), "j"(ByValue(d).q), "j"(ByValue(u).q));
         return r;
     }
 
@@ -218,7 +228,7 @@ struct Vu0 {
     {
         u128 r, one;
         __asm__("vmul.xyz %0, %2, %3\n\tvaddw.x %1, vf0, vf0w\n\tvadday.x ACC, %0, %0y\n\tvmaddz.x %0, %1, %0z"
-                : "=j"(r), "=j"(one) : "j"(a), "j"(b));
+                : "=j"(r), "=j"(one) : "j"(ByValue(a).q), "j"(ByValue(b).q));
         return r;
     }
 
@@ -226,7 +236,7 @@ struct Vu0 {
     static u128 DotXY(u128 a, u128 b)
     {
         u128 r;
-        __asm__("vmul.xy %0, %1, %2\n\tvaddy.x %0, %0, %0y" : "=j"(r) : "j"(a), "j"(b));
+        __asm__("vmul.xy %0, %1, %2\n\tvaddy.x %0, %0, %0y" : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q));
         return r;
     }
 
@@ -234,15 +244,15 @@ struct Vu0 {
     static u128 Sqrt(u128 a)
     {
         u128 r;
-        __asm__("vsqrt Q, %1x\n\tvwaitq\n\tvaddq.x %0, vf0, Q" : "=j"(r) : "j"(a));
-        return r;
+        __asm__("vsqrt Q, %1x\n\tvwaitq\n\tvaddq.x %0, vf0, Q" : "=j"(r) : "j"(ByValue(a).q));
+        return ByValue(r).q;
     }
 
     // a times the reciprocal of s's x; that of 0 is the largest float.
     static u128 DivX(u128 a, u128 s)
     {
         u128 r;
-        __asm__("vdiv Q, vf0w, %1x\n\tvwaitq\n\tvmulq.xyzw %0, %2, Q" : "=j"(r) : "j"(s), "j"(a));
+        __asm__("vdiv Q, vf0w, %1x\n\tvwaitq\n\tvmulq.xyzw %0, %2, Q" : "=j"(r) : "j"(ByValue(s).q), "j"(ByValue(a).q));
         return r;
     }
 
@@ -287,7 +297,7 @@ struct Vu0 {
     static u128 Min(u128 a, u128 b)
     {
         u128 r;
-        __asm__("vmini.xyz %0, %1, %2" : "=j"(r) : "j"(a), "j"(b));
+        __asm__("vmini.xyz %0, %1, %2" : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q));
         return r;
     }
 
@@ -295,96 +305,7 @@ struct Vu0 {
     static u128 Max(u128 a, u128 b)
     {
         u128 r;
-        __asm__("vmax.xyz %0, %1, %2" : "=j"(r) : "j"(a), "j"(b));
-        return r;
-    }
-
-    // v through a 3x3 matrix: x times row 0 plus y times row 1 plus z times row 2. Keeps v's w.
-    template <class M> static u128 Rotate(const M& m, u128 v)
-    {
-        const u128* r = (const u128*)&m;
-        u128 out;
-        __asm__("vmulax.xyz ACC, %1, %4x\n\tvmadday.xyz ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
-                : "=j"(out) : "j"(r[0]), "j"(r[1]), "j"(r[2]), "0"(v));
-        return out;
-    }
-
-    // v through the 3x3 matrix of three rows.
-    static u128 RotateRows(u128 r0, u128 r1, u128 r2, u128 v)
-    {
-        u128 out;
-        __asm__("vmulax.xyz ACC, %1, %4x\n\tvmadday.xyz ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
-                : "=j"(out) : "j"(r0), "j"(r1), "j"(r2), "j"(v));
-        return out;
-    }
-
-    // v through a 4x4 matrix whose row 3 is a translation: a point with w 1, a direction with w 0.
-    template <class M> static u128 Transform(const M& m, u128 v, f32 w)
-    {
-        const u128* r = (const u128*)&m;
-        u128 s = Scalar(w);
-        u128 out;
-        __asm__("vmulax.xyz ACC, %1, %5x\n\tvmadday.xyz ACC, %2, %5y\n\tvmaddaz.xyz ACC, %3, %5z\n\t"
-                "vmaddx.xyz %0, %4, %6x"
-                : "=j"(out) : "j"(r[0]), "j"(r[1]), "j"(r[2]), "j"(r[3]), "j"(v), "j"(s));
-        return out;
-    }
-
-    // The same through a matrix given as four rows.
-    static u128 TransformRows(u128 r0, u128 r1, u128 r2, u128 r3, u128 v, f32 w)
-    {
-        u128 s = Scalar(w);
-        u128 out;
-        __asm__("vmulax.xyz ACC, %1, %5x\n\tvmadday.xyz ACC, %2, %5y\n\tvmaddaz.xyz ACC, %3, %5z\n\t"
-                "vmaddx.xyz %0, %4, %6x"
-                : "=j"(out) : "j"(r0), "j"(r1), "j"(r2), "j"(r3), "j"(v), "j"(s));
-        return out;
-    }
-
-    // The 4-vector v through the 4x4 matrix of four rows, all lanes.
-    static u128 Transform4(u128 m0, u128 m1, u128 m2, u128 m3, u128 v)
-    {
-        u128 out;
-        __asm__("vmulax.xyzw ACC, %1, %5x\n\tvmadday.xyzw ACC, %2, %5y\n\tvmaddaz.xyzw ACC, %3, %5z\n\t"
-                "vmaddw.xyzw %0, %4, %5w"
-                : "=j"(out) : "j"(m0), "j"(m1), "j"(m2), "j"(m3), "j"(v));
-        return out;
-    }
-
-    // The product a^T b of two 3x3 matrices.
-    template <class M> static void MulTransposed(M& out, const M& a, const M& b)
-    {
-        const u128* p = (const u128*)&a;
-        const u128* q = (const u128*)&b;
-        u128 b0 = q[0], b1 = q[1], b2 = q[2];
-        u128 a0 = p[0], a1 = p[1], a2 = p[2];
-        u128* r = (u128*)&out;
-        __asm__("vmulax.xyzw ACC, %1, %4x\n\tvmaddax.xyzw ACC, %2, %5x\n\tvmaddx.xyzw %0, %3, %6x"
-                : "=j"(r[0]) : "j"(b0), "j"(b1), "j"(b2), "j"(a0), "j"(a1), "j"(a2));
-        __asm__("vmulay.xyzw ACC, %1, %4y\n\tvmadday.xyzw ACC, %2, %5y\n\tvmaddy.xyzw %0, %3, %6y"
-                : "=j"(r[1]) : "j"(b0), "j"(b1), "j"(b2), "j"(a0), "j"(a1), "j"(a2));
-        __asm__("vmulaz.xyzw ACC, %1, %4z\n\tvmaddaz.xyzw ACC, %2, %5z\n\tvmaddz.xyzw %0, %3, %6z"
-                : "=j"(r[2]) : "j"(b0), "j"(b1), "j"(b2), "j"(a0), "j"(a1), "j"(a2));
-    }
-
-    // v through the transpose of a 3x3 matrix: its dot product with each row. Undoes Rotate for a rotation.
-    template <class M> static u128 RotateTransposed(const M& m, u128 v)
-    {
-        const u128* r = (const u128*)&m;
-        u128 out, p0, p1, p2, one;
-        __asm__("vmul.xyzw %2, %5, %8\n\tvmaxw.xyzw %1, vf0, vf0w\n\tvmul.xyzw %3, %6, %8\n\tvmul.xyzw %4, %7, %8\n\t"
-                "vadday.x ACC, %2, %2y\n\tvmaddz.x %0, %1, %2z\n\tvaddax.y ACC, %3, %3x\n\tvmaddz.y %0, %1, %3z\n\t"
-                "vaddax.z ACC, %4, %4x\n\tvmaddy.z %0, %1, %4y"
-                : "=&j"(out), "=&j"(one), "=&j"(p0), "=&j"(p1), "=&j"(p2)
-                : "j"(r[0]), "j"(r[1]), "j"(r[2]), "j"(v));
-        return out;
-    }
-
-    // a s.x + b t.x.
-    static u128 MulXSum(u128 a, u128 s, u128 b, u128 t)
-    {
-        u128 r;
-        __asm__("vmulax.xyzw ACC, %2, %1x\n\tvmaddx.xyzw %0, %4, %3x" : "=j"(r) : "j"(s), "j"(a), "j"(t), "j"(b));
+        __asm__("vmax.xyz %0, %1, %2" : "=j"(r) : "j"(ByValue(a).q), "j"(ByValue(b).q));
         return r;
     }
 
@@ -415,6 +336,97 @@ struct Vu0 {
         return *(const u128*)&slot;
     }
 
+    // v through a 3x3 matrix: x times row 0 plus y times row 1 plus z times row 2. Keeps v's w.
+    template <class M> static u128 Rotate(const M& m, u128 v)
+    {
+        const u128* r = (const u128*)&m;
+        u128 out;
+        __asm__("vmulax.xyz ACC, %1, %4x\n\tvmadday.xyz ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
+                : "=j"(out) : "j"(r[0]), "j"(r[1]), "j"(r[2]), "0"(ByValue(v).q));
+        return out;
+    }
+
+    // v through the 3x3 matrix of three rows.
+    static u128 RotateRows(u128 r0, u128 r1, u128 r2, u128 v)
+    {
+        u128 out;
+        __asm__("vmulax.xyz ACC, %1, %4x\n\tvmadday.xyz ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
+                : "=j"(out) : "j"(r0), "j"(r1), "j"(r2), "j"(v));
+        return ByValue(out).q;
+    }
+
+    // v through a 4x4 matrix whose row 3 is a translation: a point with w 1, a direction with w 0.
+    template <class M> static u128 Transform(const M& m, u128 v, f32 w)
+    {
+        const u128* r = (const u128*)&m;
+        u128 s = Scalar(w);
+        u128 out;
+        __asm__("vmulax.xyz ACC, %1, %5x\n\tvmadday.xyz ACC, %2, %5y\n\tvmaddaz.xyz ACC, %3, %5z\n\t"
+                "vmaddx.xyz %0, %4, %6x"
+                : "=j"(out) : "j"(r[0]), "j"(r[1]), "j"(r[2]), "j"(r[3]), "j"(ByValue(v).q), "j"(s));
+        return out;
+    }
+
+    // The same through a matrix given as four rows.
+    static u128 TransformRows(u128 r0, u128 r1, u128 r2, u128 r3, u128 v, f32 w)
+    {
+        u128 s = Scalar(w);
+        u128 out;
+        __asm__("vmulax.xyz ACC, %1, %5x\n\tvmadday.xyz ACC, %2, %5y\n\tvmaddaz.xyz ACC, %3, %5z\n\t"
+                "vmaddx.xyz %0, %4, %6x"
+                : "=j"(out) : "j"(ByValue(r0).q), "j"(ByValue(r1).q), "j"(ByValue(r2).q), "j"(ByValue(r3).q),
+                  "j"(ByValue(v).q), "j"(s));
+        return out;
+    }
+
+    // The 4-vector v through the 4x4 matrix of four rows, all lanes.
+    static u128 Transform4(u128 m0, u128 m1, u128 m2, u128 m3, u128 v)
+    {
+        u128 out;
+        __asm__("vmulax.xyzw ACC, %1, %5x\n\tvmadday.xyzw ACC, %2, %5y\n\tvmaddaz.xyzw ACC, %3, %5z\n\t"
+                "vmaddw.xyzw %0, %4, %5w"
+                : "=j"(out) : "j"(ByValue(m0).q), "j"(ByValue(m1).q), "j"(ByValue(m2).q), "j"(ByValue(m3).q),
+                  "j"(ByValue(v).q));
+        return out;
+    }
+
+    // The product a^T b of two 3x3 matrices.
+    template <class M> static void MulTransposed(M& out, const M& a, const M& b)
+    {
+        const u128* p = (const u128*)&a;
+        const u128* q = (const u128*)&b;
+        u128 b0 = q[0], b1 = q[1], b2 = q[2];
+        u128 a0 = p[0], a1 = p[1], a2 = p[2];
+        u128* r = (u128*)&out;
+        __asm__("vmulax.xyzw ACC, %1, %4x\n\tvmaddax.xyzw ACC, %2, %5x\n\tvmaddx.xyzw %0, %3, %6x"
+                : "=j"(r[0]) : "j"(b0), "j"(b1), "j"(b2), "j"(a0), "j"(a1), "j"(a2));
+        __asm__("vmulay.xyzw ACC, %1, %4y\n\tvmadday.xyzw ACC, %2, %5y\n\tvmaddy.xyzw %0, %3, %6y"
+                : "=j"(r[1]) : "j"(b0), "j"(b1), "j"(b2), "j"(a0), "j"(a1), "j"(a2));
+        __asm__("vmulaz.xyzw ACC, %1, %4z\n\tvmaddaz.xyzw ACC, %2, %5z\n\tvmaddz.xyzw %0, %3, %6z"
+                : "=j"(r[2]) : "j"(b0), "j"(b1), "j"(b2), "j"(a0), "j"(a1), "j"(a2));
+    }
+
+    // v through the transpose of a 3x3 matrix: its dot product with each row. Undoes Rotate for a rotation.
+    template <class M> static u128 RotateTransposed(const M& m, u128 v)
+    {
+        const u128* r = (const u128*)&m;
+        u128 out, p0, p1, p2, one;
+        __asm__("vmul.xyzw %2, %5, %8\n\tvmaxw.xyzw %1, vf0, vf0w\n\tvmul.xyzw %3, %6, %8\n\tvmul.xyzw %4, %7, %8\n\t"
+                "vadday.x ACC, %2, %2y\n\tvmaddz.x %0, %1, %2z\n\tvaddax.y ACC, %3, %3x\n\tvmaddz.y %0, %1, %3z\n\t"
+                "vaddax.z ACC, %4, %4x\n\tvmaddy.z %0, %1, %4y"
+                : "=&j"(out), "=&j"(one), "=&j"(p0), "=&j"(p1), "=&j"(p2)
+                : "j"(r[0]), "j"(r[1]), "j"(r[2]), "j"(ByValue(v).q));
+        return out;
+    }
+
+    // a s.x + b t.x.
+    static u128 MulXSum(u128 a, u128 s, u128 b, u128 t)
+    {
+        u128 r;
+        __asm__("vmulax.xyzw ACC, %2, %1x\n\tvmaddx.xyzw %0, %4, %3x" : "=j"(r) : "j"(s), "j"(a), "j"(t), "j"(b));
+        return ByValue(r).q;
+    }
+
     // Which of four planes a sphere at v of radius s.x reaches the inner side of, wholly or in part: 0x80, 0x40,
     // 0x20 and 0x10. The planes' normals are the columns of the rows r0, r1 and r2, all through the
     // origin and pointing out of the view; ones is Ones(). When a sphere touches a plane exactly, lower bits are set
@@ -424,7 +436,8 @@ struct Vu0 {
         u32 flags;
         __asm__("vmulax.xyzw ACC, %1, %4x\n\tvmadday.xyzw ACC, %2, %4y\n\tvmaddaz.xyzw ACC, %3, %4z\n\t"
                 "vmsubax.xyzw ACC, %5, %6x\n\tvnop\n\tvnop\n\tvnop\n\tvnop\n\tcfc2 %0, $vi17"
-                : "=r"(flags) : "j"(r0), "j"(r1), "j"(r2), "j"(v), "j"(ones), "j"(s));
+                : "=r"(flags) : "j"(ByValue(r0).q), "j"(ByValue(r1).q), "j"(ByValue(r2).q), "j"(ByValue(v).q),
+                  "j"(ByValue(ones).q), "j"(ByValue(s).q));
         return flags;
     }
 
@@ -443,7 +456,8 @@ struct Vu0 {
         u128 r;
         __asm__("vmulax.xyzw ACC, %2, %1x\n\tvmaddax.xyzw ACC, %3, %4x\n\tvmaddax.xyzw ACC, %5, %6x\n\t"
                 "vmaddx.xyzw %0, %7, %8x"
-                : "=j"(r) : "j"(s), "j"(a), "j"(b), "j"(t), "j"(c), "j"(u), "j"(d), "j"(v));
+                : "=j"(r) : "j"(ByValue(s).q), "j"(ByValue(a).q), "j"(ByValue(b).q), "j"(ByValue(t).q),
+                  "j"(ByValue(c).q), "j"(ByValue(u).q), "j"(ByValue(d).q), "j"(ByValue(v).q));
         return r;
     }
 

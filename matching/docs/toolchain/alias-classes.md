@@ -2748,7 +2748,7 @@ one register each (95.5%).
   pair fewer than ours (three: the table's, the clock's, g_unitRange's). The likely one is
   g_unitRange's `%lo` (Limit's `this`), which loop.c's second pass moves with a life of 4 (the
   inline's two block notes count); no clamp form tried keeps it in the loop with retail's code.
-- **loop.c's threshold for a loop with a call is 79** (1 + n_non_fixed_regs; measured
+- **loop.c's threshold for a loop with a call is 79 at vf15** (94 at vf30, the game's flags since 2026-12-30; 1 + n_non_fixed_regs; measured
   2026-11-09 on synthetic loops of N calls: a life-1, savings-1 invariant moves at 79 real
   insns and not at 80). In func_00134B48's second pass (234 insns) a move-insn moves when
   its life is 3 or more. Limit's `this` copy is set before expand_inline_function's contour

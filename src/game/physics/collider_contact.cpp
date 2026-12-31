@@ -235,7 +235,7 @@ static inline f32 DotProduct(Vu0::Vec a, Vu0::Vec b)
 
 static inline f32 DotProduct(const Vec4& a, const Vec4& b)
 {
-    return DotProduct(Vu0::Vec::Of(a), Vu0::Vec::Of(b));
+    return Vu0::ToFpuFloat(Vu0::Dot(Vu0::Q(a), Vu0::Q(b)));
 }
 
 // Projects p on the infinite line through a and b: *t gets the projection's fraction of the way from a to

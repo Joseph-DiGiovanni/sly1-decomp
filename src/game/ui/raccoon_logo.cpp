@@ -105,7 +105,7 @@ static inline void SetUpLogoDrawing()
 // projected takes its place on the screen, in layout units.
 static inline void AddProjectedLogoPoint(const Mat4A& matrix, const LogoPoint& point, LogoPoint& projected)
 {
-    projected.v = TransformVector4(&matrix, point.v);
+    Vu0::Set(projected, Vu0::Vec::Of(TransformVector4(&matrix, point.v)));
     AddScreenVertex(&g_gsPacketWriter, projected.x, projected.y);
 }
 
