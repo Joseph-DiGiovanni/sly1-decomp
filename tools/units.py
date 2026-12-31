@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: CC0-1.0
-"""The game's versions and their source: the files each version links, in link order (link/<key>.txt),
-the macro each compiles with, and a file's text as a version's compiler sees it.
+"""The game's versions and their source: the files each version's build compiles and links, the macro
+each compiles with, and a file's text as a version's compiler sees it.
+
+    python3 tools/units.py VERSION      # the version's files, one path per line (the Makefile's)
+
+A version's build takes every source file of src/ but those only another version links
+(src/<version>/only/). Their order means nothing: it is the paths' own.
 
 NTSC-U (`us`) is the primary version; PAL (`eu`) compiles every file with VERSION_EU defined, and
 the file says where PAL differs under that macro: a type laid out per version in its header, a
@@ -9,6 +14,7 @@ constant, a few lines of a body, or a whole definition (`#ifdef VERSION_EU`, PAL
 """
 
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,15 +30,22 @@ class VersionSourceError(Exception):
     pass
 
 
-def link_list(key):
-    """The version's files in link order (link/<key>.txt): sources of src/ (C, C++, assembly, VU)."""
-    path = ROOT / "link" / ("%s.txt" % key)
-    return [ROOT / l.strip() for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")]
+# The VU microprograms are one unit: this file includes the others beside it.
+VU_SECTION = ROOT / "src" / "vu" / "section.vsm"
+
+
+def files(key):
+    """Every file the version's build compiles or assembles, by path: the C, C++ and assembly of src/,
+    but for the files only another version links (src/<version>/only/), and the VU section."""
+    others = [ROOT / "src" / k / "only" for k in VERSIONS if k != key]
+    found = [p for p in (ROOT / "src").rglob("*") if p.suffix in (".c", ".cpp", ".s")
+             and not p.name.startswith(".") and not any(d in p.parents for d in others)]
+    return sorted(found + [VU_SECTION])
 
 
 def sources(key=PRIMARY):
-    """The C and C++ files the version compiles, in link order."""
-    return [p for p in link_list(key) if p.suffix in (".c", ".cpp")]
+    """The C and C++ files the version compiles."""
+    return [p for p in files(key) if p.suffix in (".c", ".cpp")]
 
 
 # A preprocessor conditional, and the macro a version's code is written under (VERSION_EU).
@@ -128,3 +141,16 @@ def active(text, key):
 def view(text, key):
     """active(text, key), or the text itself where it holds no version conditional or no key is given."""
     return active(text, key) if key is not None and "VERSION_" in text else text
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1 or argv[0] not in VERSIONS:
+        print("usage: python3 tools/units.py %s" % "|".join(VERSIONS), file=sys.stderr)
+        return 2
+    print("\n".join(p.relative_to(ROOT).as_posix() for p in files(argv[0])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

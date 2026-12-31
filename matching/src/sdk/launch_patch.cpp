@@ -13,8 +13,8 @@
 // kernel store into its own code. The patch gives a jump to its routine for it, not an address.
 #define SYSCALL_LAUNCH_PROGRAM ((s32)0xFFFFC402)
 
-// The patch, and this file's own stubs. The build links none of them: src/asm/launch_patch.cpp stands
-// in for this whole file. The patch begins with the handler of SYSCALL_FIND_PATCHED_HANDLER.
+// The patch, and this file's own stubs. Only the matching build compiles this file: src/asm/launch_patch.cpp
+// stands in for it in the game's build. The patch begins with the handler of SYSCALL_FIND_PATCHED_HANDLER.
 extern u32 g_launchPatchCode[];
 extern "C" void SetSystemCallHandlerForLaunchPatch(s32 number, u32 handler);
 extern "C" void CopyIntoKernelForLaunchPatch(u32 dst, void* src, s32 size);

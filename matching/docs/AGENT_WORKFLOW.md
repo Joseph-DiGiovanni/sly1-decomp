@@ -283,9 +283,9 @@ Measured on this compiler; add to this list when you learn something.
     from 0x14B6A8 on; the functions before it could belong to either file or a third.
     They are cut by role only: camera_controller.cpp ends at 0x14ABD0, opening_credits.cpp and
     lu_solve.cpp follow, and chicken_hunt.cpp starts at 0x14B550.
-  - The linker takes the files in the order of `link/us.txt` and `link/eu.txt`
-    (matching/docs/LAYOUT.md), so a new file, or each half of a cut, gets a line there where retail
-    has its code. At the wrong line it moves everything after it, and the full build prints `DIFFER`.
+  - The rebuild gives the linker the files in the order of their code in `matching/layout/<version>/files.tsv`
+    (matching/docs/LAYOUT.md), so a new file, or each half of a cut, gets a row there. In the wrong place it
+    moves everything after it, and the full build prints `DIFFER`.
   - Never cut a file because one set of flags seems unable to build all its functions: every game file
     has the same flags, and the source is what is wrong. Two files were cut so on 2026-11-12, on loop.c's
     threshold, and the reason proved false (matching/docs/toolchain/loops.md, "One threshold for the whole

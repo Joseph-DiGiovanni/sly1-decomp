@@ -15,11 +15,11 @@ these: read [matching/AGENTS.md](matching/AGENTS.md) before that work.
   The linker: SN Systems' `ps2ld`, from the same SDK (docs/TOOLCHAIN.md).
 - `make` (docs/BUILDING.md) builds `build/us/SCUS_971.98` from the repository, your compiler and
   its linker alone, with no disc. It compiles the C and C++ of `src/`, the hand-written files of
-  `src/asm/` and the VU microprograms of `src/vu/`, and links the files `link/us.txt` lists, in
-  that order, with the linker script `link/sly1.ld`. `make VERSION=eu` builds PAL's
+  `src/asm/` and the VU microprograms of `src/vu/`, every file there is, and links them, in no order
+  that matters, with the linker script `link/sly1.ld`. `make VERSION=eu` builds PAL's
   `build/eu/SCES_509.17` from the same source, with `VERSION_EU` defined (PAL's code is written in
-  the shared files under that macro), linking `link/eu.txt`, which adds the whole files only PAL
-  links (`src/eu/only/`).
+  the shared files under that macro), with the whole files only PAL links (`src/eu/only/`), which
+  the US build leaves out.
 - `src/` is also the source of the matching build ([matching/README.md](matching/README.md)),
   which rebuilds the retail executables byte for byte. Every change to `src/`, except `src/asm/`
   and `src/vu/`, follows the matching rules (matching/AGENTS.md). Nothing in the game's build
@@ -32,7 +32,6 @@ Paths are relative to the repository's root.
 | Path | Contents | Written by |
 | --- | --- | --- |
 | `Makefile` | `make` (`VERSION=eu` for PAL), `make check`, `make clean` | by hand |
-| `link/us.txt`, `link/eu.txt` | the files each version links, in link order, for both builds | by hand |
 | `link/sly1.ld` | the linker script of both versions and both builds: the sections, and the stack, heap, global pointer and checksum symbols | by hand |
 | `config/cflags.tsv` | the compiler and the flags for each source file | by hand |
 | `config/modern_baseline.tsv` | the port errors each file may still have in the modern compiler's check | `tools/modern_check.py --baseline` |

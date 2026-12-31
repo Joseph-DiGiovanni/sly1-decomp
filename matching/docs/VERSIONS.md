@@ -110,7 +110,7 @@ definition. Nothing of PAL's is kept in a file of its own but a whole object onl
 ("Files only one version links" below).
 
 The matching build of PAL (`matching/tools/verify.py --version eu`) links those units too, with
-the whole files only PAL links, in the order of `link/eu.txt` (matching/docs/LAYOUT.md), and prints
+the whole files only PAL links, in the order of `matching/layout/eu/files.tsv` (matching/docs/LAYOUT.md), and prints
 `MATCH` with the number of functions from C. Each unit is compiled with its markers put back from
 `matching/config/markers.tsv` and `SLY1_MATCHING=eu`: its assembly markers include PAL's own
 functions, which matching/tools/rebuild.py writes to `matching/build/eu/asm/` from PAL's

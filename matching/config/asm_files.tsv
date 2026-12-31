@@ -1,9 +1,8 @@
 # The hand-written files of src/asm/ (docs/BUILDING.md): each defines, for the game's build, the
 # original assembly functions of its shared file, those the matching build marks ASM_FUNC there
 # (matching/config/markers.tsv). One row per file; matching/tools/versions.py reads them.
-# `whole` in the third column: the file stands in for the whole shared file, C and data too, which
-# the game's build does not link (src/asm/launch_patch.cpp says why for its own).
-file	shared	whole
+# src/asm/launch_patch.cpp stands in for its shared file's C and data too, and says why.
+file	shared
 src/asm/command_channel.cpp	src/sdk/command_channel.cpp
 src/asm/global_constructors.cpp	src/sdk/global_constructors.cpp
 src/asm/iop_reset.s	src/sdk/iop_reset.cpp
@@ -13,7 +12,7 @@ src/asm/memory_move.c	src/sdk/memory_move.cpp
 src/asm/memory_set.c	src/sdk/memory_set.cpp
 src/asm/mpeg_motion_compensation.c	src/sdk/mpeg_motion_compensation.cpp
 src/asm/alarm_patch.s	src/sdk/alarm_patch.cpp
-src/asm/launch_patch.cpp	src/sdk/launch_patch.cpp	whole
+src/asm/launch_patch.cpp	src/sdk/launch_patch.cpp
 src/asm/tlb_patch.s	src/sdk/tlb_patch.cpp
 src/asm/string_compare.c	src/sdk/string_compare.cpp
 src/asm/strncpy.c	src/sdk/strncpy.c

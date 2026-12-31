@@ -72,7 +72,7 @@ Both builds link with SN Systems' own linker, `ps2ld`, from the same SDK as the 
 - `-T link/sly1.ld`: the linker script.
 
 `tools/link.py` runs it, in a terminal of its own, since it prints its errors only to one.
-[BUILDING.md](BUILDING.md), "How it works", describes the link and its order.
+[BUILDING.md](BUILDING.md), "How it works", describes the link.
 
 ## Getting the compilers
 

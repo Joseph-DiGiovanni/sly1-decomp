@@ -44,13 +44,10 @@ The Makefile's variables:
 
 ## How it works
 
-- **The link lists.** `link/us.txt` and `link/eu.txt` list the files each version links, one
-  path per line, in link order: C and C++ files, the files of `src/asm/`, and
-  `src/vu/section.vsm` last. Lines starting with `#` are comments (the Makefile skips every line
-  that starts with punctuation). PAL's list leaves out the one file PAL does not link
-  (`src/sdk/substring.cpp`) and adds the files only PAL links
-  (`src/eu/only/`). Neither lists `src/sdk/launch_patch.cpp`: `src/asm/launch_patch.cpp` stands in
-  for it (below). The matching build links in the order of the same lists.
+- **The files.** The build compiles and links every source file of `src/` (`tools/units.py` names them):
+  the C and C++ files, the files of `src/asm/`, and `src/vu/section.vsm`, which includes the other
+  microprograms. Only `src/eu/only/`, the files only PAL links, is left out of the US build. The order of the
+  files means nothing here ("The order of the files" below); retail's order is the matching build's.
 - **Compiling.** `tools/compile.py SRC OUT` compiles each C or C++ file with its compiler and
   flags from `config/cflags.tsv` ([TOOLCHAIN.md](TOOLCHAIN.md)): the preprocessor, `cc1` or
   `cc1plus`, then the compiler's assembler. For PAL the Makefile adds `-D VERSION_EU`.
@@ -67,7 +64,7 @@ The Makefile's variables:
 - **Linking.** Both versions link with SN Systems' linker, `ps2ld`, as the game was linked
   (`tools/link.py` runs it), and with `link/sly1.ld`, which lays out one load
   segment from the program's base address: `.text`, `.vutext`, `.rodata`, `.data`,
-  `.gcc_except_table`, `.sbss` and `.bss`, each object's sections in the list's order. Nothing else
+  `.gcc_except_table`, `.sbss` and `.bss`, each object's sections in the order the linker is given them. Nothing else
   has a fixed address. The script sets the names the program entry uses (`_bss_start`, `_stack`,
   `_stack_size`, `_end`), the heap's start, `$gp`'s value and the lengths of the checksums' ranges.
   `-strip-unused` leaves out the functions nothing uses.
@@ -93,8 +90,8 @@ header, and links the executable again. Since only the program's start is fixed,
 that grows or shrinks moves everything after it, and the executable still runs; the checksums are
 computed for the new code.
 
-- **A new file** gets a line in `link/us.txt` (and `link/eu.txt` if PAL links it), where its code
-  belongs, and a row in `config/cflags.tsv` if it needs flags or a compiler other than the `default` row's. Its static
+- **A new file** is compiled and linked as soon as it is in `src/` (in `src/eu/only/`, for PAL alone).
+  It gets a row in `config/cflags.tsv` if it needs flags or a compiler other than the `default` row's. Its static
   initializers run at start-up: the linker's lists take them in.
 - **A buffer that goes to the IOP by SIF DMA** needs its 64-byte alignment in the source: the linker
   lays data out as it likes. With the sound library's command buffers on 8-byte boundaries the game
@@ -103,6 +100,22 @@ computed for the new code.
   differs (matching/docs/VERSIONS.md, "PAL's own C"). The files of `src/asm/` and the VU section
   source are shared; the section is assembled with `--version eu`, which changes only the height of
   the screen the clipper tests against.
+
+## The order of the files
+
+The build gives the linker the files by path, not in retail's order, so nothing in the source may count on
+which file comes before another. What could was checked in both versions:
+
+- **Static initializers.** The files with one (17 in each version) set only their own file's objects. What
+  they read of another file is constant data, already in the executable (`g_zeroVector` in `controllable.cpp`),
+  and the constructors they call in another file set only the object they are given. So they can run in any
+  order. A new initializer must not read what another file's sets.
+- **The checksums' range.** The game's checks read everything from the start of the code to
+  `g_codeChecksumWords`, in `.rodata`, and the game writes into some strings of `.rodata`: it breaks the
+  memory card's message into lines where it lies. Were such a string before the words, the checks would fail
+  and the game would play its tricks on a changed copy. `link/sly1.ld` therefore puts the files up to
+  the words first in `.rodata`, as retail has them.
+- **Alignment.** A buffer that needs more than its type's alignment says so in the source (above).
 
 ## The files of src/asm/
 
@@ -121,7 +134,7 @@ Sony's manuals, which are confidential.
 | command_channel.cpp | WriteBackDataCacheRange | C around a one-instruction `cache` helper, eight lines a pass, with a `sync` between any two operations |
 | global_constructors.cpp | ResumeFromSavedContext, RunConstructorList | an exception return: a saved context in our own layout (a C struct), restored by a file-scope asm block generated from a register list, with its handler entry kept at +0x40 (where the kernel patch installs it); the constructor walk in C |
 | system_calls.s, iop_reset.s, tlb.s, and the end of alarm_patch.s and tlb_patch.s | the kernel call stubs | assembly, a line each by the macro of `include/sdk/syscall_stub.inc` |
-| launch_patch.cpp | InstallLaunchPatch, in place of the whole of src/sdk/launch_patch.cpp | does nothing. Retail patches the kernel of the oldest consoles (those that do not keep a field of their settings, as BIOS 1.00) to end the running program's threads and handlers before it starts another. The game starts no other program, and on its way out the kernel ends them itself: in PCSX2 with BIOS 1.00 the game comes back to the console's menu without the patch too |
+| launch_patch.cpp | InstallLaunchPatch, in place of the whole of retail's file (matching/src/sdk/launch_patch.cpp) | does nothing. Retail patches the kernel of the oldest consoles (those that do not keep a field of their settings, as BIOS 1.00) to end the running program's threads and handlers before it starts another. The game starts no other program, and on its way out the kernel ends them itself: in PCSX2 with BIOS 1.00 the game comes back to the console's menu without the patch too |
 | alarm_patch.s | the patch src/sdk/alarm_patch.cpp copies into the kernel's memory (`g_alarmPatchCode`): the handlers of the four system calls on alarms, of timer 3's interrupt and of the call that ends an alarm's function, and the one that finds them; and the code that runs an alarm's function in user mode (`g_alarmHandlerCallerCode`) | assembly, for COP0's registers, `ei` and `eret`: a slot for each alarm's number and a list of the numbers in the order they are due, where retail moves whole records. It shares no run of four instructions with retail's, nops aside |
 | tlb_patch.s | the patch src/sdk/tlb_patch.cpp copies into the kernel's memory (`g_tlbPatchCode`): the handlers of the five system calls on the TLB, and the one that finds them | assembly, for the TLB's instructions and COP0's registers: a table of handlers indexed by the call's number, and handlers that use no stack and call nothing. The longest runs it shares with retail's are two of nine instructions, in the two calls that write an entry: the moves of the arguments to COP0, the write between its two `sync.p` and what follows it |
 | entry.cpp | EnterProgram, EndMainThread, ExitProgram | C, but for a short prologue that sets `$gp` and a boot stack (no C can run before it): the C clears `.bss` and the stack, creates the main thread and the heap with kernel calls, then runs the game |
@@ -135,7 +148,7 @@ Apart from `src/asm/` and the VU section, the game's build compiles the same sou
 matching build, so its functions must be retail's code at other addresses (AGENTS.md, "Rules").
 `matching/tools/address_check.py` compares each with retail's, relocations aside, whatever its
 size, and fails on any whose words differ unless `matching/config/other_code.tsv` gives the
-reason. None does now. The three functions of `src/sdk/launch_patch.cpp` are not in the build at
+reason. None does now. The three functions of `matching/src/sdk/launch_patch.cpp` are not in the build at
 all. (`-fconserve-space` makes a file's zeroed globals common symbols, which the linker places,
 instead of data of the file. Two files have it, `linked_list.cpp` and `script_memory.cpp`. It
 is not given to a file that constructs a global: with it, GCC 2.95 guards the construction with a

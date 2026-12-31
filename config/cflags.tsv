@@ -65,7 +65,6 @@ src/sdk/random.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/substring.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/tlb.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/tlb_patch.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
-src/sdk/launch_patch.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/alarm_patch.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/request_thread.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/formatted_output.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111

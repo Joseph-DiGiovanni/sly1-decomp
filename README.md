@@ -61,7 +61,7 @@ make clean      # removes build/
 ```
 
 - **The game's code checksums** (four CRC-32 checks of its own code) are computed after the link, so an edited build does not trip them.
-- **A new file** gets a line in the link list, `link/us.txt` (and `link/eu.txt` if PAL links it), where its code belongs. Its static initializers run at start-up: the linker lists every file's.
+- **A new file** needs no list: the build compiles and links everything in `src/`, but for `src/eu/only/`, which only PAL links. Its static initializers run at start-up: the linker lists every file's.
 
 ---
 

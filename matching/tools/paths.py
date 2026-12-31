@@ -5,7 +5,7 @@ Everything the matching build reads or makes lives under matching/: your discs (
 output (asm/, assets/), what it builds (build/), its tables (config/), the near misses
 (nonmatching/) and where retail has everything (layout/<version>/). It shares with the build of the
 game the source (src/, PAL's code under VERSION_EU and src/eu/only/ among it), the headers (include/),
-the build's configuration (config/), the linker script and the link lists (link/), and the tools of
+the build's configuration (config/), the linker script (link/), and the tools of
 tools/ (units.py and the others), which the matching tools import.
 """
 

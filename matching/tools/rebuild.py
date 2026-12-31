@@ -3,12 +3,12 @@
 
     python3 matching/tools/rebuild.py [--version us] [-j N]
 
-Compiles every file of link/<version>.txt with its compiler and flags and with its assembly markers back
+Compiles every file of retail (matching/layout/<version>/files.tsv) with its compiler and flags and with its assembly markers back
 in place (matching/tools/markers.py), so that each object holds the original assembly of its file, taken
-from the disassembly of your disc; a file of src/asm/ gives way to the one it completes, in src/ or in
-matching/src/ (matching/config/asm_files.tsv). Then it links them with SN Systems' linker and link/sly1.ld,
-in the order of that list, as `make` does. No address of retail's takes part: where a function or a global
-ends up follows from the files and their order. Last come the game's code checksums (tools/checksums.py).
+from the disassembly of your disc (the replacements of src/asm/ are not compiled here). Then it links them
+with SN Systems' linker and link/sly1.ld, as `make` does, but in retail's order, which that table gives.
+No address of retail's takes part in the link: where a function or a global ends up follows from the files
+and their order. Last come the game's code checksums (tools/checksums.py).
 
 What this adds to `make`'s link is what the source cannot show of the original's:
 
@@ -52,7 +52,7 @@ import vu  # noqa: E402
 
 ROOT = paths.ROOT
 SCRIPT = ROOT / "link" / "sly1.ld"
-VU_SECTION = ROOT / "src" / "vu" / "section.vsm"
+VU_SECTION = units.VU_SECTION
 WORD = re.compile(r"/\*\s*[0-9A-F]+ ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s*(\S+)\s*(.*)")
 INCLUDED = re.compile(r'\.include "matching/build/\w+/asm_func/')
 CODE_MARKER = re.compile(r"^(ASM_FUNC|INCLUDE_ASM|LINKER_REMNANT(?:_AFTER_INIT)?)\((func_[0-9A-F]{8})\);", re.M)
@@ -184,11 +184,11 @@ def little(word):
 
 
 def link_order(key):
-    """The files linked for a version, in the order of link/<key>.txt: a file of src/asm/ gives way to the
-    one it completes, which stands at its place where the list does not name it itself."""
-    completes = {path: shared for path, shared, _whole in versions.asm_rows()}
-    files = units.link_list(key)
-    return [completes.get(p, p) for p in files if completes.get(p) not in files]
+    """The files linked for a version, in retail's order: the version's files.tsv by where each file's
+    code starts (one with data alone, before the file its empty code starts with), then the VU section."""
+    files = layout_tables.read_whole_files(paths.table(key, "files.tsv"))
+    sections = ("text", "end", "rodata", "data", "bss")
+    return [ROOT / f for f in sorted(files, key=lambda f: [files[f][s] or 0 for s in sections])] + [VU_SECTION]
 
 
 class Build:

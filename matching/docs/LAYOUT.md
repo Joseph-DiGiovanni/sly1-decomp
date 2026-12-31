@@ -2,8 +2,8 @@
 
 `python3 matching/tools/verify.py [--version eu]` rebuilds a version's executable and compares it with
 retail's. The rebuild (matching/tools/rebuild.py) links it as the game was linked: the same linker as
-`make` (docs/BUILDING.md), the same script (`link/sly1.ld`), the same order of files. No address of
-retail's takes part. Where a function or a global ends up follows from the files and their order, so a
+`make` (docs/BUILDING.md), the same script (`link/sly1.ld`), with the files in retail's order. No address
+of retail's takes part in the link. Where a function or a global ends up follows from the files and their order, so a
 `MATCH` shows that these are right too.
 
 ## The link
@@ -21,16 +21,15 @@ options:
 given them, each at its own alignment. The small common symbols (8 bytes or less) go into `.sbss`; the
 others follow every file's `.bss`.
 
-The order of the objects is the order of `link/us.txt`, or of `link/eu.txt` for PAL: one path per line, the
-C and C++ files, the files of `src/asm/` and, last, `src/vu/section.vsm`. The rebuild puts retail's own code
-in the place of two kinds of line:
+The order of the objects is the order of the files' code in `matching/layout/<version>/files.tsv`, with the VU
+section last; `make` gives the linker the files by path instead. The script itself puts the files up to
+`g_codeChecksumWords` first in `.rodata`, where retail's order has them too (docs/BUILDING.md, "The order of the
+files"). The rebuild links retail's own code where `make` has ours:
 
-- A file of `src/asm/` gives way to the file whose original assembly it replaces
-  (`matching/config/asm_files.tsv`). Where the list names that file too (`src/sdk/tlb.cpp` beside
-  `src/asm/tlb.s`), the line of `src/asm/` falls out, as the file holds its assembly at its markers. Where
-  it does not, the file takes that line: one that is only assembly is in `matching/src/`, at its `src/`
-  path (`src/asm/memory_copy.c` stands for `src/sdk/memory_copy.cpp`), and `src/asm/launch_patch.cpp` stands
-  for `src/sdk/launch_patch.cpp`.
+- The files of `src/asm/` are left out. Each file whose original assembly they replace
+  (`matching/config/asm_files.tsv`) holds it at its markers. One that `src/asm/` replaces whole is in
+  `matching/src/`, at its `src/` path: `src/sdk/memory_copy.cpp`, for which `make` has
+  `src/asm/memory_copy.c`, or `src/sdk/launch_patch.cpp`.
 - `src/vu/section.vsm` gives way to `vutext.o`, the VU microprograms of your disc, under the names the
   source gives their parts.
 
@@ -91,12 +90,13 @@ build (`make`) that way.
 - A marker names a function by its US address, or by PAL's own (`func_eu_X`). The rebuild finds PAL's
   function through `matching/layout/eu/map.tsv` and takes its words from PAL's disassembly. A marker of a
   function PAL does not have is left out.
-- The order of the files is `link/eu.txt`'s.
+- The order of the files is that of `matching/layout/eu/files.tsv`.
 
 ## The tables of matching/layout/
 
 `matching/layout/us/` and `matching/layout/eu/` say where retail has everything. They never hold its
-bytes, and no build reads them to place anything: the tools compare with them.
+bytes, and no build reads an address from them to place anything: the tools compare with them, and the rebuild
+takes the order of the files from `files.tsv`.
 
 | Table | Contents |
 | --- | --- |

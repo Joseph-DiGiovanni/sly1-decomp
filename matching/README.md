@@ -16,12 +16,12 @@ outside `src/asm/` and `src/vu/` must still print `MATCH` here.
 
 Everything this build needs or makes is under `matching/`. It shares with the game's build the
 source (PAL's own code under `VERSION_EU` and the whole files only PAL links, `src/eu/only/`,
-included), the headers of `include/`, `config/cflags.tsv`, the linker script and the
-link lists of `link/`, and imports the shared modules of `tools/` (the compile, `tools/compile.py`;
-the linker, `tools/link.py`; the versions' link lists and units, `tools/units.py`).
+included), the headers of `include/`, `config/cflags.tsv`, and the linker
+script of `link/`, and imports the shared modules of `tools/` (the compile, `tools/compile.py`;
+the linker, `tools/link.py`; the versions' files and units, `tools/units.py`).
 The game's build never reads `matching/`: tests/test_separation.py checks that the modules the
-Makefile's tools import never name it, and that the Makefile, the linker script and the link
-lists of `link/` name nothing under it. Paths below are relative to the repository's root.
+Makefile's tools import never name it, and that the Makefile and the linker script name nothing
+under it. Paths below are relative to the repository's root.
 
 | Path | Contents |
 |---|---|
@@ -30,7 +30,7 @@ lists of `link/` name nothing under it. Paths below are relative to the reposito
 | `config/` | the splat configurations, retail's symbols, the class and function-pointer maps, the results of the PAL checks; the readable names (`names/`), each version's serial and checksums (`versions.json`), the assembly markers (`markers.tsv`), the original assembly each file of `src/asm/` replaces (`asm_files.tsv`), the fields that have no role name (`unnamed.tsv`), the flags of `matching/src/` (`cflags.tsv`), the holes in `.bss` that stripped functions left (`stripped.tsv`), and the zeroed globals whose definitions the checks of one function leave out (`commons.txt`) |
 | `layout/` | where retail has everything, one folder per version (`us`, `eu`), for the tools to compare with: the functions, the source files and where their sections start, the regions of the executable, the runtime's names, the original assembly and linker leftovers, the labels, the code checksums, and for PAL its pairing with US's |
 | `include/` | `asm_func.h` (the markers' macros), included before every unit this build compiles, `names.h` (the address name of each readable name), included before a unit whose functions are checked one by one, and `macro.inc` (the disassembly listings' label macros) |
-| `src/` | the files of retail that hold nothing but original assembly, at their `src/` paths |
+| `src/` | the files of retail that `src/asm/` stands in for whole (nothing but original assembly, or the launch patch the game does without), at their `src/` paths |
 | `progress/` | the ByteMatch reports |
 | `nonmatching/` | near misses, never linked |
 | `docs/` | the matching method ([AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md)), how the compiler builds retail's code ([toolchain/](docs/toolchain/README.md)), the link ([LAYOUT.md](docs/LAYOUT.md)), the original assembly ([ASM_CLASSIFICATION.md](docs/ASM_CLASSIFICATION.md)), the file edges retail does not prove ([FILE_EDGES.md](docs/FILE_EDGES.md)), the versions ([VERSIONS.md](docs/VERSIONS.md)), retail's VU microprograms and the simulator ([VU_RETAIL.md](docs/VU_RETAIL.md)), the May 2002 prototype ([PROTOTYPE.md](docs/PROTOTYPE.md)) |
@@ -44,8 +44,8 @@ lists of `link/` name nothing under it. Paths below are relative to the reposito
 
 The source in `src/` is written as an ordinary program: its readable names are its symbols, and
 it names no address of retail. `matching/tools/rebuild.py` compiles the same files under the same
-names and links them as `make` does: with SN Systems' linker and `link/sly1.ld`, in the order of
-`link/<version>.txt`. It adds what the source cannot show ([LAYOUT.md](docs/LAYOUT.md)):
+names and links them as `make` does, with SN Systems' linker and `link/sly1.ld`, but in retail's order,
+which `matching/layout/<version>/files.tsv` gives. It adds what the source cannot show ([LAYOUT.md](docs/LAYOUT.md)):
 
 - **Markers.** A whole file of retail keeps its original assembly and the linker's leftovers
   between its C functions. `src/` holds no marker for them: `matching/config/markers.tsv`
@@ -53,9 +53,10 @@ names and links them as `make` does: with SN Systems' linker and `link/sly1.ld`,
   line it follows and the one that follows it, and `matching/tools/markers.py` puts them back
   into the unit this build compiles (`matching/build/<version>/units/`). Adding, moving or
   removing a marker means editing that table; `python3 matching/tools/markers.py check` checks
-  that every row still finds its place in `src/`. The files of retail that hold nothing but
-  markers (the entry, the memory and string routines, the movies' motion compensation) are under
-  `matching/src/`, at their `src/` paths, with their flags in `matching/config/cflags.tsv`.
+  that every row still finds its place in `src/`. The files of retail that `src/asm/`
+  stands in for whole (the entry, the memory and string routines, the movies' motion compensation, the
+  launch patch) are under `matching/src/`, at their `src/` paths, with their flags in
+  `matching/config/cflags.tsv`. One that holds nothing but markers has them written in it.
 - **What the linker stripped.** A leftover goes in as the end of a function nothing uses, which the
   linker strips again. `matching/config/stripped.tsv` lists the holes in `.bss` that files held for
   stripped functions.
@@ -157,7 +158,7 @@ program's base. `verify.py` then compares the output with the retail executable.
   address that differs and what lies there, and exit status 1. Edited source still links: what
   follows an edit moves along, and the game's code checksums are computed after the link (for
   unchanged source they come out as retail's words).
-- **The order of the files** is `link/us.txt`'s and `link/eu.txt`'s. A file at the wrong line moves
+- **The order of the files** is that of their code in `matching/layout/<version>/files.tsv`. A file in the wrong place moves
   what follows it, and `verify.py` prints `DIFFER`.
 - **The tables.** Most of `matching/config/` and `matching/layout/` is written from the
   disassembly by a tool with a `--check` mode (`inventory.py`, `classify_asm.py`, `layout.py`,

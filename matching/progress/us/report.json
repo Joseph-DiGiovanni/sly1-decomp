@@ -49444,8 +49444,7 @@
     "complete": true,
     "progress_categories": [
      "lib"
-    ],
-    "source_path": "src/sdk/launch_patch.cpp"
+    ]
    }
   },
   {

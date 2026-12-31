@@ -27,8 +27,11 @@ $(error VERSION is us or eu)
 endif
 
 BUILD ?= build/$(VERSION)
-# The lines of the link list that are not comments.
-SOURCES := $(shell grep -v '^[[:punct:]]' link/$(VERSION).txt)
+# Every source file of src/, but for what only another version links.
+SOURCES := $(shell $(PYTHON) tools/units.py $(VERSION))
+ifeq ($(SOURCES),)
+$(error tools/units.py names no source files)
+endif
 OBJECTS := $(SOURCES:%=$(BUILD)/%.o)
 ASFLAGS := -EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -I include
 # What every compiled object depends on besides its source and headers: the flags, the compile's
@@ -65,10 +68,14 @@ $(BUILD)/src/vu/section.vsm.o: $(wildcard src/vu/*.vsm) tools/vu.py $(ASSEMBLED_
 	$(PYTHON) tools/vu.py asm src/vu/section.vsm --version $(VERSION) -o $(@:.o=.bin) --gas $(@:.o=.s)
 	$(AS) $(ASFLAGS) $(@:.o=.s) -o $@
 
+# What the linker is given, written again only when a source file comes or goes, which links again.
+$(BUILD)/objects.txt: FORCE
+	+@mkdir -p $(@D)
+	+@printf '%s\n' $(OBJECTS) | cmp -s - $@ || printf '%s\n' $(OBJECTS) > $@
+
 # SN Systems' linker, as the game was linked: it leaves out the functions nothing uses (-strip-unused) and
 # writes the lists of the global constructors and of the C++ frame tables (-collect2).
-$(BUILD)/$(TARGET).elf: $(OBJECTS) link/$(VERSION).txt link/sly1.ld
-	@printf '%s\n' $(OBJECTS) > $(BUILD)/objects.txt
+$(BUILD)/$(TARGET).elf: $(OBJECTS) $(BUILD)/objects.txt link/sly1.ld
 	$(PYTHON) tools/link.py -collect2 -strip-unused -T link/sly1.ld \
 		-Map $(BUILD)/$(TARGET).map -o $@ @$(BUILD)/objects.txt
 

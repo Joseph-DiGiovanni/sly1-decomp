@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: CC0-1.0 */
 /* The game's executable, from the program's base address: the code, the VU microprograms (src/vu/), the
    read-only data, the data, the C++ exception tables and .bss, one after another, each object's sections
-   in the order the Makefile names the objects. The main thread's stack lies above .bss, and the heap
+   in the order the linker is given the objects. The main thread's stack lies above .bss, and the heap
    starts where the stack ends. */
 
 ENTRY(EnterProgram)
@@ -12,7 +12,15 @@ SECTIONS
 {
     .text 0x100000 : { *(.text) }
     .vutext ALIGN(16) : { *(.vutext) }
-    .rodata ALIGN(128) : { *(.rodata) }
+    /* The files up to g_codeChecksumWords (global_tables.cpp) come first, in any link. The game's checks of its
+       code read everything before those words, and the game writes into some of the other files' strings: it
+       breaks a message into lines where it lies. */
+    .rodata ALIGN(128) : {
+        *class_descriptors.cpp.o(.rodata)
+        *class_properties.cpp.o(.rodata)
+        *global_tables.cpp.o(.rodata)
+        *(.rodata)
+    }
     /* CONSTRUCTORS: the linker's lists of the constructors, the destructors and the frame tables. */
     .data ALIGN(128) : { *(.data) CONSTRUCTORS }
     .gcc_except_table ALIGN(128) : { *(.gcc_except_table) }

@@ -1,5 +1,6 @@
 # The compiler and flags of the files only the matching build compiles (matching/src/), as
 # config/cflags.tsv gives the others.
+src/sdk/launch_patch.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/memory_compare.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/memory_copy.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111
 src/sdk/memory_move.cpp	-O2 -G0 -fno-exceptions	2.9-ee-991111

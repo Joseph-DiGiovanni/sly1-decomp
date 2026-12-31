@@ -4,8 +4,9 @@
 The shared source is src/: the game (src/game/), Sony's libraries and the compiler's runtime
 (src/sdk/), the math library (src/libm/). The matching build compiles each of its files as a whole
 file of retail (matching/layout/us/files.tsv), with its assembly markers back in place
-(matching/tools/markers.py). A few of retail's files hold nothing but original assembly: their
-units are matching/src/, under the path src/ would give them (source_file). The game's own code in
+(matching/tools/markers.py). A few of retail's files are not in src/, as a file of src/asm/ stands in
+for the whole of each (nothing but original assembly, or a patch the game does without): their units are
+matching/src/, under the path src/ would give them (source_file). The game's own code in
 src/ that retail has no file for (the replacements of src/asm/, matching/config/asm_files.tsv) is
 never compiled here.
 """
@@ -83,31 +84,13 @@ def source_text(path, **kw):
     return source_file(path).read_text(**kw)
 
 
-def asm_rows():
-    """[(file, shared file, whole)] of matching/config/asm_files.tsv, as asm_files() and
-    replaced_files() give them."""
-    rows = []
-    for line in ASM_FILES.read_text().splitlines():
-        if line and not line.startswith(("#", "file\t")):
-            path, shared, *whole = line.split("\t")
-            if whole not in ([], ["whole"]):
-                raise ValueError("matching/config/asm_files.tsv: %s: the third column is `whole` or left out" % path)
-            rows.append((ROOT / path, ROOT / shared, bool(whole)))
-    return rows
-
-
-def replaced_files():
-    """The shared files the game's build does not link: a file of src/asm/ stands in for the whole
-    of each (asm_files.tsv, the column `whole`)."""
-    return [shared for _, shared, whole in asm_rows() if whole]
-
-
 def asm_files():
     """[(file, shared file)] of matching/config/asm_files.tsv: each file of src/asm/
-    (C, C++ or assembly) defines the original assembly functions its shared file holds. Raises
+    (C, C++ or assembly) stands in for the original assembly functions its shared file holds. Raises
     ValueError when a source file of src/asm/ has no row or a row names a file that does not exist
     (anything else there, a dotfile or an editor's backup, is not the build's)."""
-    rows = [(path, shared) for path, shared, _ in asm_rows()]
+    rows = [tuple(ROOT / p for p in line.split("\t")) for line in ASM_FILES.read_text().splitlines()
+            if line and not line.startswith(("#", "file\t"))]
     missing = [str(p.relative_to(ROOT)) for row in rows for p in row if not source_file(p).is_file()]
     listed = {p for p, _ in rows}
     unlisted = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src" / "asm").iterdir()

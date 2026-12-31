@@ -158,7 +158,7 @@ def markers(text_):
 def problems():
     out = []
     for rel in sorted(rows()):
-        path = ROOT / rel
+        path = versions.source_file(ROOT / rel)
         if not path.exists():
             out.append("%s: no such file" % rel)
             continue

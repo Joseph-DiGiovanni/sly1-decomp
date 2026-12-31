@@ -16,7 +16,9 @@ import layout_tables  # noqa: E402
 import mcompile as compile  # noqa: E402
 import rebuild  # noqa: E402
 import short_loops  # noqa: E402
+import units  # noqa: E402
 import verify  # noqa: E402
+import version_units  # noqa: E402
 import versions  # noqa: E402
 import volatile_slots  # noqa: E402
 
@@ -48,10 +50,6 @@ class VersionsTest(unittest.TestCase):
             table.write_text("file\tshared\nsrc/asm/a.s\tsrc/game/a.cpp\n")
             with mock.patch.object(versions, "ROOT", root), mock.patch.object(versions, "ASM_FILES", table):
                 self.assertEqual(versions.asm_files(), [(asm / "a.s", game / "a.cpp")])
-                self.assertEqual(versions.replaced_files(), [])
-                table.write_text("file\tshared\twhole\nsrc/asm/a.s\tsrc/game/a.cpp\twhole\n")
-                self.assertEqual(versions.asm_files(), [(asm / "a.s", game / "a.cpp")])
-                self.assertEqual(versions.replaced_files(), [game / "a.cpp"])
                 (asm / "b.cpp").write_text("")
                 with self.assertRaisesRegex(ValueError, r"has no row for src/asm/b\.cpp$"):
                     versions.asm_files()
@@ -60,6 +58,12 @@ class VersionsTest(unittest.TestCase):
         found = versions.sources()
         self.assertIn(versions.ROOT / "src" / "sdk" / "throw.c", found)
         self.assertTrue(all(p.suffix in (".cpp", ".c") for p in found))
+
+    def test_every_source_file_has_a_place_in_a_version(self):
+        placed = {f for key in units.VERSIONS for f in rebuild.link_order(key)}
+        shared = set(versions.sources()) | {p for key in units.VERSIONS for p in version_units.only_sources(key)}
+        self.assertEqual(placed, shared | {units.VU_SECTION})
+
 
 class LinkMapTest(unittest.TestCase):
     MAP = """Address  Size     Align Out     In      File    Symbol

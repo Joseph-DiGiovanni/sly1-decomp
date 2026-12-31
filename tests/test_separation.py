@@ -4,8 +4,8 @@
 `make` runs the tools of tools/ its Makefile names. Every module they import, directly or through
 another, must be one of tools/, and none may name a path under matching/ (its tools, tables,
 discs or output) or put its tools on the import path. The matching build builds on these modules,
-never the other way round. The Makefile, the linker script and the link lists name nothing under
-matching/ either, and every file a version links is one of src/.
+never the other way round. The Makefile and the linker script name nothing under
+matching/ either.
 """
 import ast
 import os
@@ -80,15 +80,14 @@ class SeparationTest(unittest.TestCase):
             self.assertIsNone(re.search(r"matching/|[\"']matching[\"']", path.read_text()),
                               "%s names a path of the matching build" % path.relative_to(ROOT))
 
-    def test_each_version_links_only_files_of_src(self):
+    def test_a_version_leaves_out_only_the_files_of_another(self):
         sys.path.insert(0, str(TOOLS))
         import units
-        for key in units.VERSIONS:
-            files = units.link_list(key)
-            self.assertTrue(files, key)
-            for f in files:
-                self.assertTrue(f.exists(), "link/%s.txt: %s does not exist" % (key, f))
-                self.assertIn(ROOT / "src", f.parents, "link/%s.txt: %s is not in src/" % (key, f))
+        every = {p for p in (ROOT / "src").rglob("*") if p.suffix in (".c", ".cpp", ".s")} | {units.VU_SECTION}
+        only_pal = {p for p in every if ROOT / "src" / "eu" / "only" in p.parents}
+        self.assertTrue(only_pal)
+        self.assertEqual(set(units.files("us")), every - only_pal)
+        self.assertEqual(set(units.files("eu")), every)
 
 
 if __name__ == "__main__":
