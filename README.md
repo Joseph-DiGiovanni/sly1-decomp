@@ -7,7 +7,7 @@
 
 A complete **decompilation** of the PlayStation 2 game *Sly Cooper and the Thievius Raccoonus* (Sucker Punch Productions, 2002) to C++. It covers two releases: NTSC-U v1.00 (`SCUS_971.98`) and PAL (`SCES_509.17`, *Sly Raccoon*). The project is part of **[OpenThievius](https://github.com/OpenThievius/OpenThievius)**.
 
-`make` builds the NTSC-U executable from this repository and the original compiler and linker, with no disc; `make VERSION=eu` builds the PAL one. A second build, the matching build in [`matching/`](matching/README.md), rebuilds both retail executables byte for byte from the same C++, which proves the source is the game's own code, compiled as the original was. It holds everything about the original executables' addresses and layout. It needs your disc, because there the assembly functions and VU microprograms are retail's own instructions, which can't be hosted here. `make` uses replacements written for this project instead (`src/asm/`, `src/vu/`).
+`make` builds the game with the toolchain it was made with, and needs no disc. The same source builds both retail executables byte for byte, which [`matching/`](matching/README.md) proves with your own disc.
 
 > [!NOTE]
 > The repository contains **no game assets, retail executables or disassembly**. Playing the game requires a legally owned copy of it. Read [`LEGAL.md`](LEGAL.md) before contributing.
@@ -16,62 +16,38 @@ A complete **decompilation** of the PlayStation 2 game *Sly Cooper and the Thiev
 
 ## Building the game
 
-### Requirements
-
-| Requirement | Notes |
-|---|---|
-| Python 3.9 or later, `make` and git | |
-| GNU binutils for MIPS | `brew install mips-linux-gnu-binutils`, or `binutils-mips-linux-gnu` from the distribution |
-| The compiler and the linker | SN Systems' GCC 2.95.3, which built the game, Sony's 2.9-ee-991111, which built its libraries, and SN Systems' linker `ps2ld`, all from Sony's PlayStation 2 SDK 2.4 |
-| [wibo](https://github.com/decompals/wibo) or Wine | Runs the linker, and the compilers where they are Windows programs (the SDK's); native Linux builds of the compilers run without it ([`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)) |
-
-### Building
-
-1. Clone the repository.
-   ```sh
-   git clone https://github.com/OpenThievius/sly1-decomp.git
-   cd sly1-decomp
-   ```
-
-2. Supply the compiler and the linker. They are proprietary: the project does not distribute them or say where to get them, and you must obtain them yourself. Link the SDK's `ee/gcc` directory, which holds both, and wibo into the checkout (git ignores both links; [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) has what the tools expect).
-   ```sh
-   ln -s /path/to/ee/gcc toolchain
-   ln -s /path/to/wibo wibo
-   python3 tools/toolchain.py        # finds the programs and compiles a test unit
-   ```
-
-3. Build.
-   ```sh
-   make                              # built: build/us/SCUS_971.98
-   make VERSION=eu                   # built: build/eu/SCES_509.17, the PAL version
-   ```
-
-4. Run it in a PS2 emulator with your disc for the game's data: `pcsx2-qt -elf build/us/SCUS_971.98 -- <disc image>` (the PAL executable with the PAL disc).
-
-[`docs/BUILDING.md`](docs/BUILDING.md) describes what the build does and how its hand-written parts (`src/asm/`, `src/vu/`) were checked against retail's.
-
-### Editing the source
-
-Edit or add files in `src/` and run `make`: it compiles what changed and links `build/us/SCUS_971.98`. Only the program's start has a fixed address, so when code or data grows or shrinks, everything after it moves and the executable still runs.
+You need `make`, Python 3.9 or later, Sony's PlayStation 2 SDK 2.4, which holds the original compilers, assemblers and linker, and [wibo](https://github.com/decompals/wibo) or Wine to run them. The SDK is proprietary: the project does not distribute it or say where to get it.
 
 ```sh
-make            # built: build/us/SCUS_971.98
-make check      # the source checks and the unit tests (no disc, no compiler)
-make clean      # removes build/
+git clone https://github.com/OpenThievius/sly1-decomp.git
+cd sly1-decomp
+ln -s /path/to/ee/gcc toolchain   # the SDK's; git ignores both links
+ln -s /path/to/wibo wibo
+make -j8                          # built: build/us/SCUS_971.98
+make -j8 VERSION=eu               # built: build/eu/SCES_509.17, the PAL version
 ```
 
-- **The game's code checksums** (four CRC-32 checks of its own code) are computed after the link, so an edited build does not trip them.
-- **A new file** needs no list: the build compiles and links everything in `src/`, but for `src/eu/only/`, which only PAL links. Its static initializers run at start-up: the linker lists every file's.
+Run it in a PS2 emulator with your disc for the game's data: `pcsx2-qt -elf build/us/SCUS_971.98 -- <disc image>` (the PAL executable with the PAL disc).
+
+This repository is the source of the game as it shipped, and does not change it: no fixes, features or mods. Each function compiles to retail's code, except where that cannot be done legally: the parts retail wrote in assembly, which are our own here. [`docs/BUILDING.md`](docs/BUILDING.md#where-it-differs-from-retail) lists every difference, with 20 library functions that the SDK's assembler leaves a `nop` in.
+
+### The source
+
+| Folder | Contents |
+|---|---|
+| `src/game/`, `include/` | the game, by area: `player`, `characters`, `bosses`, `objects`, `minigames`, `world`, `script`, `ui`, `camera`, `animation`, `physics`, `effects`, `render`, `audio`, `math`, `system` |
+| `src/sdk/` | Sony's libraries |
+| `src/runtime/`, `src/libm/` | the C and C++ runtime and the math library |
+| `src/vu/` | the microprograms of the vector units |
+| `tools/`, `tests/` | what the build and `make check` run |
+| `matching/` | the proof that the source is the retail game's |
 
 ---
 
 ## Supported versions
 
-- **NTSC-U** (`SCUS_971.98`) is the primary target.
-- **PAL** (`SCES_509.17`, *Sly Raccoon*) uses the same source, with its own code where its bytes differ written under `VERSION_EU`, and the one library only it links in `src/eu/only/`. `make VERSION=eu` builds it.
-- The tools recognize the May 2002 prototype, but nothing is derived from it ([`matching/docs/PROTOTYPE.md`](matching/docs/PROTOTYPE.md)).
-
-The game is C++, compiled with SN Systems' GCC 2.95.3 ([`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). Its data is stored on the disc outside the file system and contains no code ([`docs/DISC.md`](docs/DISC.md)).
+- **NTSC-U** (`SCUS_971.98`) is the primary version.
+- **PAL** (`SCES_509.17`, *Sly Raccoon*) is the same source with `VERSION_EU` defined.
 
 ---
 
@@ -79,14 +55,14 @@ The game is C++, compiled with SN Systems' GCC 2.95.3 ([`docs/TOOLCHAIN.md`](doc
 
 | Document | Contents |
 |---|---|
-| [`docs/BUILDING.md`](docs/BUILDING.md) | Building the game, and its hand-written parts |
-| [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) | Compiler, assembler and flags, and how each was measured |
+| [`docs/BUILDING.md`](docs/BUILDING.md) | How the build works, and the hand-written code |
+| [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) | The original programs and flags |
 | [`docs/PORTING.md`](docs/PORTING.md) | Where the PS2-specific code is, for porting |
-| [`docs/VU_MICROCODE.md`](docs/VU_MICROCODE.md) | The VU microprograms and their assembler |
+| [`docs/VU_MICROCODE.md`](docs/VU_MICROCODE.md) | The VU microprograms |
 | [`docs/DISC.md`](docs/DISC.md), [`docs/OBJECTS.md`](docs/OBJECTS.md) | The disc's data formats, and the level data's object classes and events |
 | [`docs/NAMING.md`](docs/NAMING.md) | How functions, globals and types are named |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Completed and planned work |
-| [`AGENTS.md`](AGENTS.md) | Repository layout, the rules and every tool |
+| [`AGENTS.md`](AGENTS.md) | The rules |
 
 ---
 
@@ -96,6 +72,7 @@ Contributions are welcome in several areas: code readability, research into the 
 
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md) first. The core rules: derive everything from the retail executable of your own disc and public hardware documentation, take nothing from anyone else's work, and commit nothing proprietary.
 - Claim tasks in the pinned **[Contributor coordination](https://github.com/OpenThievius/sly1-decomp/issues/1)** issue.
+- The game does not change: after any change to `src/` or `include/`, both versions still match ([`matching/`](matching/README.md)).
 - Run `make check` before committing.
 - Discussion, questions and coordination take place on **[Discord](https://discord.gg/58HZCCvxHh)**.
 

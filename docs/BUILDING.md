@@ -2,109 +2,58 @@
 
     make                  # build/us/SCUS_971.98, the NTSC-U version
     make VERSION=eu       # build/eu/SCES_509.17, the PAL version
-    make check            # the source checks and the unit tests
+    make check            # the source checks and the unit tests; no compiler needed
     make clean            # removes build/
 
-`make` compiles the C and C++ of `src/` that changed, assembles the files of `src/asm/` and the VU
-microprograms of `src/vu/`, links everything into `build/us/SCUS_971.98` (with the `.elf` and the
-linker's `.map` beside it) and prints `built: build/us/SCUS_971.98`. It needs no disc: the
-repository, your compiler and its linker are enough. The result is the game, but not retail's
-executable byte for byte: the functions retail wrote in assembly and the microprograms are our own
-here (below). The byte-for-byte rebuild is the matching build's
-([matching/README.md](../matching/README.md)).
+The build needs no disc: the repository and the original toolchain are enough. A clean parallel build takes a few
+seconds.
 
 ## What you need
 
 | Requirement | Notes |
 |---|---|
-| Python 3.9 or later, and `make` | |
-| GNU binutils for MIPS | `brew install mips-linux-gnu-binutils`, or `binutils-mips-linux-gnu` from your distribution; another prefix through `MIPS_PREFIX` |
-| The compiler and the linker, linked as `toolchain` | SN Systems' GCC 2.95.3, which built the game, Sony's 2.9-ee-991111, which built its libraries, and SN Systems' linker `ps2ld`, all from Sony's PlayStation 2 SDK 2.4 ([TOOLCHAIN.md](TOOLCHAIN.md)). They are proprietary: you must obtain them yourself |
-| [wibo](https://github.com/decompals/wibo) or Wine, linked as `wibo` | runs the linker, and the compilers where they are Windows programs (the SDK's); native Linux builds of the compilers run without it ([TOOLCHAIN.md](TOOLCHAIN.md)) |
+| `make`, Python 3.9 or later | |
+| Sony's PlayStation 2 SDK 2.4, linked as `toolchain` | the compilers, the assemblers and the linker the game was made with ([TOOLCHAIN.md](TOOLCHAIN.md)). They are proprietary: you must obtain them yourself |
+| [wibo](https://github.com/decompals/wibo) or Wine, linked as `wibo` or on `PATH` | runs the SDK's Windows programs |
 
 ```sh
 ln -s /path/to/ee/gcc toolchain
 ln -s /path/to/wibo wibo
-python3 tools/toolchain.py        # finds the programs and compiles a test unit
-make                              # built: build/us/SCUS_971.98
+make -j8                          # built: build/us/SCUS_971.98
 ```
-
-To play it, a PS2 emulator boots it with your disc for the game's data ("Checking that it runs").
-
-The Makefile's variables:
-
-| Variable | Default | Use |
-|---|---|---|
-| `VERSION` | `us` | `us` or `eu` |
-| `BUILD` | `build/$(VERSION)` | the output folder |
-| `PYTHON` | `python3` | |
-| `COMPILE` | `$(PYTHON) tools/compile.py` | the command that compiles one C or C++ file |
-| `COMPILE_DEPS` | | more files that `COMPILE` is made of: a change to one compiles everything again, as a change to `tools/compile.py`, `config/cflags.tsv` or the toolchain does |
-| `MIPS_PREFIX` | `mips-linux-gnu-` | the prefix of GNU as |
 
 ## How it works
 
-- **The files.** The build compiles and links every source file of `src/` (`tools/units.py` names them):
-  the C and C++ files, the files of `src/asm/`, and `src/vu/section.vsm`, which includes the other
-  microprograms. Only `src/eu/only/`, the files only PAL links, is left out of the US build. They are
-  linked by path; nothing may depend on that order ("The order of the files" below). Retail's order is the
-  matching build's.
-- **Compiling.** `tools/compile.py SRC OUT` compiles each C or C++ file with its compiler and
-  flags from `config/cflags.tsv` ([TOOLCHAIN.md](TOOLCHAIN.md)): the preprocessor, `cc1` or
-  `cc1plus`, then the compiler's assembler. For PAL the Makefile adds `-D VERSION_EU`.
-  It also writes `OUT.d`, the file's header dependencies, which the Makefile includes. The
-  toolchain's programs, the linker and GNU as among them, are recorded in
-  `build/<version>/toolchain.txt`, so that another toolchain compiles everything again.
-- **Functions written in assembly.** Retail has functions its developers wrote in assembly. Their
-  definitions here are the files of `src/asm/`, written from what each function does (below). A
-  C or C++ file there is compiled like any other; a `.s` file is assembled with GNU as.
-- **VU microprograms.** `tools/vu.py` assembles the `.vutext` section from `src/vu/section.vsm`
-  ([VU_MICROCODE.md](VU_MICROCODE.md)): the two DMA chains sent at startup and the two blocks the
-  draws send, around our own microprograms, which it includes from the files beside it. The C
-  refers to the section's parts and the VU1 entries by the labels the source exports.
-- **Linking.** Both versions link with SN Systems' linker, `ps2ld`, as the game was linked
-  (`tools/link.py` runs it), and with `link/sly1.ld`, which lays out one load
-  segment from the program's base address: `.text`, `.vutext`, `.rodata`, `.data`,
-  `.gcc_except_table`, `.sbss` and `.bss`, each object's sections in the order the linker is given them. Nothing else
-  has a fixed address. The script sets the names the program entry uses (`_bss_start`, `_stack`,
-  `_stack_size`, `_end`), the heap's start, `$gp`'s value and the lengths of the checksums' ranges.
-  `-strip-unused` leaves out the functions nothing uses.
-- **Link errors.** `ps2ld` prints its errors only to a terminal, so `tools/link.py` gives it one and
-  passes on what it says, wherever the output of `make` goes.
-- **Start-up lists.** The compiler emits no `.ctors` section: a file with static objects gets a
-  static initializer (`_GLOBAL_$I$...`), one with exception handlers its frame table. With
-  `-collect2` the linker writes the lists of the constructors and the destructors
-  (`__CTOR_LIST__`, `__DTOR_LIST__`) and of the frame tables (`sn_frame_table`), and the two
-  functions that hand the frame tables to the C++ runtime. `RunConstructorList`
-  (`src/asm/global_constructors.cpp`) runs the constructors at start-up.
-- **The compiler's own calls.** The compiler calls some functions by names of its own: `memset`,
-  `__divdi3`, `dpadd`. The source gives these functions readable names, and their declarations
-  give them the compiler's as their symbol, with `__asm__("memset")`.
-- **The checksums.** The game checks its own code with four CRC-32 sums. After the link,
-  `tools/checksums.py` writes the four words of `g_codeChecksumWords` so that each check comes to
-  zero over its range, and writes the executable. An edited build therefore passes its checks.
+The [Makefile](../Makefile) runs the SDK's own programs:
 
-## Editing the source
+| Step | Program |
+|---|---|
+| `src/game/`, the game | `ee-gcc2953`, SN Systems' GCC 2.95.3 |
+| `src/sdk/`, Sony's libraries and their `.s` files | `ee-gcc`, Sony's GCC 2.9-ee-991111 |
+| `src/runtime/` and `src/libm/`, the C and C++ runtime and the math library | `ee-gcc` of the Linux build, 2.9-ee-991111-01 |
+| `src/vu/microprograms.dsm`, which includes the VU microprograms ([VU_MICROCODE.md](VU_MICROCODE.md)) | `ee-dvp-as` |
+| the link, with `link/sly1.ld` | `ps2ld`, SN Systems' linker |
 
-Edit files in `src/` and run `make`: it recompiles what changed, and what includes a changed
-header, and links the executable again. Since only the program's start is fixed, code or data
-that grows or shrinks moves everything after it, and the executable still runs; the checksums are
-computed for the new code.
+- **A file's folder says how it is compiled.** The Makefile has the flags of each folder, and of the three files that
+  need one more. Every source file is compiled and linked: a new one needs no entry anywhere.
+- **PAL** compiles the same files with `VERSION_EU` defined. What differs is written under that macro, at the
+  smallest unit that differs.
+- **The linker** leaves out the functions nothing uses (`-strip-unused`), and writes the lists of the static
+  constructors and of the exception frame tables (`-collect2`). It prints its errors only to a terminal, so
+  `tools/link.py` gives it one.
+- **The layout** is one load segment from 0x100000. Nothing else has a fixed address.
+- **The checksums.** The game checks its own code with four CRC-32 sums. `tools/checksums.py` writes the four words
+  of `g_codeChecksumWords` that make them pass: our own assembly and its
+  place give other sums than retail's.
+- **Names the compiler calls.** The source gives `memset`, `__divdi3` and the like readable names, and their
+  declarations give them the compiler's (`__asm__("memset")`).
 
-- **A new file** is compiled and linked as soon as it is in `src/` (in `src/eu/only/`, for PAL alone).
-  It gets a row in `config/cflags.tsv` if it needs flags or a compiler other than the `default` row's. Its static
-  initializers run at start-up: the linker's lists take them in.
-- **A buffer that goes to the IOP by SIF DMA** needs its 64-byte alignment in the source: the linker
-  lays data out as it likes. With the sound library's command buffers on 8-byte boundaries the game
-  stops on a black screen after its first frame.
-- **PAL's code** is written in the shared files under `VERSION_EU`, at the smallest unit that
-  differs (matching/docs/VERSIONS.md, "PAL's own C"). The files of `src/asm/` and the VU section
-  source are shared; the section is assembled with `--version eu`, which changes only the height of
-  the screen the clipper tests against.
+`make assembly` writes the compiler's assembly of every C and C++ file beside its object. After a change of toolchain,
+run `make clean`.
 
 ## The order of the files
 
-The build gives the linker the files by path, not in retail's order, so nothing in the source may count on
+The build gives the linker the files by path, so nothing in the source may count on
 which file comes before another. What did or could:
 
 - **Static initializers.** The files with one (17 in each version) set only their own file's objects. What
@@ -115,64 +64,46 @@ which file comes before another. What did or could:
   `g_codeChecksumWords`, in `.rodata`, and the game writes into some strings of `.rodata`: it breaks the
   memory card's message into lines where it lies. Were such a string before the words, the checks would fail
   and the game would play its tricks on a changed copy. `link/sly1.ld` therefore puts the files up to
-  the words first in `.rodata`, as retail has them.
+  the words first in `.rodata`.
 - **Alignment.** What DMA reads or writes, or the CPU uses past its cache, needs whole cache lines: 64
   bytes. It must say so in the source (`__attribute__((aligned(64)))`), or it is right only where the link
   happens to put it. The compiler gives a global 8. The packets the EE and the IOP exchange
   (`command_channel.cpp`, `remote_call.cpp`) did not say so, and the screen stayed black in most orders.
 
-## The files of src/asm/
+## Where it differs from retail
 
-They replace retail's assembly, and what binds them is doing what retail's function does. Plain C
-where C can say it; assembly, inline or in a `.s` file, only for what C cannot express (system
-calls, `di` and `ei`, cache operations, `eret`, COP0 and VU0 control registers, and the program
-entry, which runs before any C can) or cannot do fast enough for the game (the movies' motion
-compensation). Each function is written from what it does, never pasted from the disassembly,
-with a comment on why any assembly is needed. Only public sources are cited, never
-Sony's manuals, which are confidential.
+The build is the game as it shipped, function by function. It is not the same file byte for byte, for these reasons
+alone:
+
+| Difference | Why |
+|---|---|
+| The functions retail wrote in assembly, the kernel patches and the VU microprograms | their only source is retail's own code, which cannot legally be copied here. Ours do the same work (below) |
+| A `nop` or more in 20 functions of Sony's libraries | not a legal limit: Sony assembled its libraries with another build of the assembler than the SDK has, one that fills more delay slots. The C is the same and matches with that assembler ([matching/README.md](../matching/README.md)) |
+| The launch patch, for the oldest consoles: `InstallLaunchPatch` does nothing here, and two functions it uses are left out | the kernel code it installs is retail's assembly, and ours has no replacement for it, as the game never uses it (below). The three functions' own C matches, and is in `matching/launch_patch.cpp` |
+| Addresses, and the checksums' four words | they follow from the rows above and from the order of the files |
+
+Every other C and C++ function, 4,525 in NTSC-U and 4,549 in PAL, compiles to retail's code. `matching/` checks it: it
+puts retail's assembly back from your disc and compares the whole executable.
+
+## Hand-written code
+
+Some functions of the original were written in assembly. Theirs here are our own, written from what each does: C
+where C can say it, and assembly only for what C cannot express (system calls, interrupts, cache operations, `eret`,
+COP0's registers, the program's entry) or cannot do fast enough (the movies' motion compensation). Each says why it
+needs any. They are in `src/sdk/` where no folder is given.
 
 | File | Functions | How |
 |---|---|---|
-| memory_compare.c, memory_copy.c, memory_move.c, memory_set.c, string_compare.c, strncpy.c | CompareMemory, CopyBytes, MoveMemory, FillMemory, CompareStrings, CopyStringBounded | C on 8- and 16-byte words, with one-instruction helpers for the EE's multimedia instructions where C has no form (building a fill pattern, comparing 16 bytes); faster than retail's at the sizes and alignments the game uses, much faster on unaligned data |
+| memory_compare.c, memory_copy.c, memory_move.c, memory_set.c, string_compare.c, src/runtime/strncpy.c | CompareMemory, CopyBytes, MoveMemory, FillMemory, CompareStrings, CopyStringBounded | C on 8- and 16-byte words, with one-instruction helpers for the EE's multimedia instructions where C has no form (building a fill pattern, comparing 16 bytes); faster than retail's at the sizes and alignments the game uses, much faster on unaligned data |
 | mpeg_motion_compensation.c | the 16 prediction routines, AddAndClampMacroblock, ClampMacroblock | C on 128-bit values with one-instruction helpers for the EE's multimedia instructions, as fast as retail's or faster. Written one pixel at a time in C, the movies ran several times too slowly to keep up with their sound |
-| command_channel.cpp | WriteBackDataCacheRange | C around a one-instruction `cache` helper, eight lines a pass, with a `sync` between any two operations |
-| global_constructors.cpp | ResumeFromSavedContext, RunConstructorList | an exception return: a saved context in our own layout (a C struct), restored by a file-scope asm block generated from a register list, with its handler entry kept at +0x40 (where the kernel patch installs it); the constructor walk in C |
+| cache.cpp | WriteBackDataCacheRange | C around a one-instruction `cache` helper, eight lines a pass, with a `sync` between any two operations |
+| constructor_list.cpp | ResumeFromSavedContext, RunConstructorList | an exception return: a saved context in our own layout (a C struct), restored by a file-scope asm block generated from a register list, with its handler entry kept at +0x40 (where the kernel patch installs it); the constructor walk in C |
 | system_calls.s, iop_reset.s, tlb.s, and the end of alarm_patch.s and tlb_patch.s | the kernel call stubs | assembly, a line each by the macro of `include/sdk/syscall_stub.inc` |
-| launch_patch.cpp | InstallLaunchPatch, in place of the whole of retail's file (matching/src/sdk/launch_patch.cpp) | does nothing. Retail patches the kernel of the oldest consoles (those that do not keep a field of their settings, as BIOS 1.00) to end the running program's threads and handlers before it starts another. The game starts no other program, and on its way out the kernel ends them itself: in PCSX2 with BIOS 1.00 the game comes back to the console's menu without the patch too |
+| launch_patch.cpp | InstallLaunchPatch, | does nothing. Retail patches the kernel of the oldest consoles (those that do not keep a field of their settings, as BIOS 1.00) to end the running program's threads and handlers before it starts another. The game starts no other program, and on its way out the kernel ends them itself: in PCSX2 with BIOS 1.00 the game comes back to the console's menu without the patch too |
 | alarm_patch.s | the patch src/sdk/alarm_patch.cpp copies into the kernel's memory (`g_alarmPatchCode`): the handlers of the four system calls on alarms, of timer 3's interrupt and of the call that ends an alarm's function, and the one that finds them; and the code that runs an alarm's function in user mode (`g_alarmHandlerCallerCode`) | assembly, for COP0's registers, `ei` and `eret`: a slot for each alarm's number and a list of the numbers in the order they are due, where retail moves whole records. It shares no run of four instructions with retail's, nops aside |
 | tlb_patch.s | the patch src/sdk/tlb_patch.cpp copies into the kernel's memory (`g_tlbPatchCode`): the handlers of the five system calls on the TLB, and the one that finds them | assembly, for the TLB's instructions and COP0's registers: a table of handlers indexed by the call's number, and handlers that use no stack and call nothing. The longest runs it shares with retail's are two of nine instructions, in the two calls that write an entry: the moves of the arguments to COP0, the write between its two `sync.p` and what follows it |
 | entry.cpp | EnterProgram, EndMainThread, ExitProgram | C, but for a short prologue that sets `$gp` and a boot stack (no C can run before it): the C clears `.bss` and the stack, creates the main thread and the heap with kernel calls, then runs the game |
-| src/vu/: constants.vsm, vu0.vsm, vu1_startup.vsm, group_main.vsm, group_finish.vsm, particle_outline.vsm | the VU0 programs, the VU1 startup, the group program (prologues, skinning, morphs, lighting, tails; finishing, clipper, projector) and the particle and outline program | VU microcode of our own structure, assembled by tools/vu.py; compared with retail's `.vutext` as aligned 8-byte instruction pairs, the only runs of five or more that the two share are two runs of six, ours at 0x470 against retail's at 0x2D0 and 0x320 (US and PAL alike): a program's end (a NOP with the E bit and the NOP in its delay slot) followed by the packet's closing VIF MSCAL, its DMA end tag and their zero padding, none of it microcode of its own. The VU0 particle step keeps retail's arithmetic and timing: StepParticlesVu0 stores two of its results without waiting for it, so the EE races it |
-
-Each replacement was checked against retail's function, for its results and for its speed.
-
-## Where the code differs from retail's
-
-Apart from `src/asm/` and the VU section, the game's build compiles the same source as the
-matching build, so its functions must be retail's code at other addresses (AGENTS.md, "Rules").
-`matching/tools/address_check.py` compares each with retail's, relocations aside, whatever its
-size, and fails on any whose words differ unless `matching/config/other_code.tsv` gives the
-reason. None does now. The three functions of `matching/src/sdk/launch_patch.cpp` are not in the build at
-all. (`-fconserve-space` makes a file's zeroed globals common symbols, which the linker places,
-instead of data of the file. Two files have it, `linked_list.cpp` and `script_memory.cpp`. It
-is not given to a file that constructs a global: with it, GCC 2.95 guards the construction with a
-sentry retail does not have.)
-
-Retail's globals are not always each its own memory. The game's largest buffers are one block
-that loading a level, drawing the game and playing a movie take in turn (`g_sharedBuffers`,
-`include/render/shared_buffers.h`), and the source defines it as one union of the three layouts, so the
-game's build lays it out as retail does.
-
-The compiler's choice between two equally good registers can depend on how a name is spelled.
-Both builds compile the source with its readable names, so a new name can give a function other
-registers than retail's: `matching/tools/verify.py` then prints `DIFFER`, and `address_check.py`
-reports the function as "compiled to other code than retail's". `matching/tools/check.py`, which
-compares single functions, does not see it: it compiles with the address names
-(`matching/include/names.h`, `D_00274720`). Three functions are known to depend on a name:
-`DrawBinocucomRim`, `SetupHideoutChoices` and `UnloadLevelMusic`, each of which can trade two
-callee-saved registers (`s2` and `s3`, `s7` and `s8`, `s0` and `s1`) because of one global. Those
-globals are named `g_binocucomBlueColor`, `g_hideoutCaptionText` and `g_levelMusicPlayState`,
-spellings that give retail's registers in US and PAL alike.
+| src/vu/: constants.vsm, vu0.vsm, vu1_startup.vsm, group_main.vsm, group_finish.vsm, particle_outline.vsm | the VU0 programs, the VU1 startup, the group program (prologues, skinning, morphs, lighting, tails; finishing, clipper, projector) and the particle and outline program | VU microcode of our own structure, compared with retail's `.vutext` as aligned 8-byte instruction pairs, the only runs of five or more that the two share are two runs of six, ours at 0x470 against retail's at 0x2D0 and 0x320 (US and PAL alike): a program's end (a NOP with the E bit and the NOP in its delay slot) followed by the packet's closing VIF MSCAL, its DMA end tag and their zero padding, none of it microcode of its own. The VU0 particle step keeps retail's arithmetic and timing: StepParticlesVu0 stores two of its results without waiting for it, so the EE races it |
 
 ## Checking that it runs
 
@@ -187,5 +118,3 @@ Look at
   (its memory view). Each is 0 when its check passed;
 - a movie, for its picture, speed and sound, and a level with lit and skinned characters, outlines,
   particles, the HUD and the menus.
-
-Both builds were last played on 2026-12-21, in PCSX2 2.8.2, and worked as they should.

@@ -3,11 +3,10 @@
 #
 # ByteMatch takes objdiff's report.json from an artifact called "<VERSION>_report"
 # of a successful push run on the default branch. Nothing is built here, because
-# neither the compiler nor the retail executable may be redistributed. Instead,
-# matching/tools/progress.py generates the reports from committed tables and they are
-# committed as matching/progress/<version>/report.json. This workflow makes sure they are
-# up to date, has objdiff validate them, and uploads them. The reports contain
-# names, addresses and sizes only, never retail bytes.
+# neither the toolchain nor the retail executable may be redistributed. Instead,
+# matching/Makefile writes each version's report after a match, and they are committed as
+# matching/progress/<version>.json. This workflow has objdiff validate them, and uploads
+# them. The reports contain names, addresses and sizes only, never retail bytes.
 #
 # Registering the repository on https://bytematch.dev is a one-time manual step
 # (sign in with GitHub, Manage, Add project); this workflow does not do it.
@@ -31,16 +30,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      # Stops the run when C was added or removed but the reports were not
-      # regenerated, or when a C function lacks a row in matching/config/eu/c_status.tsv.
-      - name: Make sure the committed reports are up to date
-        run: python matching/tools/progress.py --check
-
       # A pinned objdiff-cli release, verified by its SHA-256, reads each report.
       - name: Have objdiff validate both reports
         run: |
@@ -48,7 +37,7 @@ jobs:
             https://github.com/encounter/objdiff/releases/download/v3.8.1/objdiff-cli-linux-x86_64
           echo "c8290281e82114bcc1a06ff73061110d3902a177822e750337de2537188e358f  $RUNNER_TEMP/objdiff-cli" | sha256sum --check
           chmod +x "$RUNNER_TEMP/objdiff-cli"
-          for r in matching/progress/us/report.json matching/progress/eu/report.json; do
+          for r in matching/progress/us.json matching/progress/eu.json; do
             "$RUNNER_TEMP/objdiff-cli" report changes "$r" "$r" -o "$RUNNER_TEMP/validation.json"
           done
 
@@ -56,7 +45,7 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
-          for version, path in (("SCUS_971.98", "matching/progress/us/report.json"), ("SCES_509.17", "matching/progress/eu/report.json")):
+          for version, path in (("SCUS_971.98", "matching/progress/us.json"), ("SCES_509.17", "matching/progress/eu.json")):
               m = json.load(open(path))["measures"]
               print("%s: %.2f%% code, %s / %s functions  " % (version, m["matched_code_percent"],
                                                             m["matched_functions"], m["total_functions"]))
@@ -67,12 +56,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SCUS_971.98_report
-          path: matching/progress/us/report.json
+          path: matching/progress/us.json
           if-no-files-found: error
 
       - name: Publish the SCES_509.17 report
         uses: actions/upload-artifact@v4
         with:
           name: SCES_509.17_report
-          path: matching/progress/eu/report.json
+          path: matching/progress/eu.json
           if-no-files-found: error

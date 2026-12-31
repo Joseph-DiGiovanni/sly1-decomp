@@ -8,15 +8,16 @@ people and agents equally, and [LEGAL.md](LEGAL.md).
 1. Get the compiler ready and build the game ([README](README.md#building-the-game),
    [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md)).
 2. Choose a task from [docs/ROADMAP.md](docs/ROADMAP.md).
-3. Run `make check` (the source checks, `python3 -m unittest discover -s tests` and
-   `python3 tests/check_repository.py`).
+3. Run `make check`. If you touched `src/`, `include/` or the build, run the check of the match for both
+   versions too ([matching/README.md](matching/README.md)). Both must print `MATCH`.
 4. Push a branch of your fork and open a pull request against `master`. State what you checked.
 
 ## Rules
 
 | Rule | Details |
 |---|---|
-| Work things out yourself | Your sources are the retail executable of a disc you own and public hardware documentation; nothing is taken from anyone else's work. The toolchain's library archives may be read only as AGENTS.md's archive rule says. Not allowed: other decompilations or ports of this game, third-party code, the May 2002 prototype ([matching/docs/PROTOTYPE.md](matching/docs/PROTOTYPE.md)), Sony's SDK source, samples or headers, and leaked or NDA material. |
+| Work things out yourself | Your sources are the retail executable of a disc you own and public hardware documentation; nothing is taken from anyone else's work. Not allowed: other decompilations or ports of this game, third-party code, the May 2002 prototype, Sony's SDK source, samples or headers, and leaked or NDA material. |
+| The game does not change | This is the source of the game as it shipped. Improve its names, types, structure and comments, never what it compiles to. Fixes, features, mods and ports belong in projects of their own. |
 | Nothing proprietary | Game data, SDK files and toolchain files stay out of the repository, issues, pull requests and chats. That includes what a tool produced from your own disc. Describe what you see in words. `tests/check_repository.py` has to pass. |
 | CC0 1.0 | Contributing dedicates your work to the public domain under CC0 1.0 ([LICENSE](LICENSE)). Each new source file begins with `SPDX-License-Identifier: CC0-1.0`. |
 | Plain, short docs | Use plain English and short sentences, with lists and tables where useful. When you shorten a doc, keep its facts: numbers, paths, commands, decisions and links. |
@@ -47,9 +48,9 @@ What changed and why, wrapped at 72 columns, and what you verified.
 Examples:
 
 ```
-feat(tools): add a VU assembler, simulator and map of the microprograms
-fix(eu): take the third kernel patch's handlers from the functions
-feat(us): match ReadCycleCounter as C
+fix(us,eu): align the buffers the EE and the IOP exchange
+refactor(player): name the states of the cane's swings
+docs(disc): give the format of a level's collision
 ```
 
 ## Pull requests

@@ -3,9 +3,7 @@
 The `.vutext` section of the executable holds the game's microprograms for the two vector units.
 The build ([BUILDING.md](BUILDING.md)) assembles it from our own source in `src/vu/`. This page
 is the map of that section: where each program sits, how the EE uploads and starts it, what it
-reads and writes, which names and layouts the EE depends on, and the assembler that builds it.
-
-    python3 tools/vu.py asm SOURCE.vsm -o OUT.bin [--version us] [-D NAME=EXPR] [--gas OUT.s] [--symbols OUT.sym]
+reads and writes, which names and layouts the EE depends on, and how the source is written.
 
 ## The section
 
@@ -21,8 +19,7 @@ needs them. In order:
 | `g_particleOutlineMicroprogram` .. `g_particleOutlineMicroprogramEnd` | the same for the particle and outline program |
 
 Each block is followed by zeros (VIF NOPs) up to the next quadword. The names are the labels of
-`src/vu/section.vsm`. Retail's own section is measured in
-[matching/docs/VU_RETAIL.md](../matching/docs/VU_RETAIL.md).
+`src/vu/microprograms.dsm`.
 
 ### How the EE sends it
 
@@ -50,7 +47,7 @@ Each block is followed by zeros (VIF NOPs) up to the next quadword. The names ar
   rounded up to a quadword, so the bytes after its end up to the next 16-byte boundary are sent too
   and must be harmless VIF codes: zeros are NOPs).
 - The 32 VU1 entries the EE passes to MSCAL (the absolute symbols of the tables below), which
-  `src/vu/section.vsm` exports under their readable names.
+  `src/vu/microprograms.dsm` exports under their readable names.
 - The VU0 `vcallms` immediates 0x10, 0x60 and 0x168, which are in the C (include/vu0.h's helpers,
   used by StepParticlesVu0 and CollectLightsForSphere): VU0's entries must stay at those
   addresses.
@@ -169,7 +166,7 @@ programs of the models' outlines: the ink lines along a part's silhouette, drawn
 
 ### The versions
 
-The two versions' sections differ in one value, `SCREEN_SCALE_Y` in `src/vu/section.vsm`: 18.1 in
+The two versions' sections differ in one value, `SCREEN_SCALE_Y` in `src/vu/microprograms.dsm`: 18.1 in
 US and 15.8 in PAL. The edges of the clip space are those of the GS's drawing range, 4096 pixels
 across, of which the projection uses 0.99 (`PROJECTION_EXTENT`, render_queue.cpp). The clipper
 drops a triangle that lies wholly beyond one edge of the screen, and for that multiplies y by
@@ -202,45 +199,16 @@ written 7 cycles after DIV and SQRT and 13 after RSQRT; MAC, status and clip fla
 four cycles after the instruction that sets them; the I register loaded by a pair is seen from
 the next pair.
 
-## The tools
+## The source
 
-### Where the encodings come from
+Sony's assembler `ee-dvp-as` assembles `src/vu/microprograms.dsm`, after the C preprocessor. That file lays out the
+section (`DMAcnt`, `MPG`, `MSCAL`), exports the names the EE uses and includes the names the programs share
+(`constants.vsm`) and the programs themselves (`vu0.vsm`, `vu1_startup.vsm`, `group_main.vsm`, `group_finish.vsm`,
+`particle_outline.vsm`).
 
-- **Shared with the EE.** The upper instructions and the lower instructions of the second table
-  (IADD, ISUB, IADDI, IAND, IOR, MOVE, MR32, LQI, SQI, LQD, SQD, DIV, SQRT, RSQRT, WAITQ, MTIR,
-  MFIR, ILWR, ISWR, RNEXT, RGET, RINIT, RXOR) are the EE's VU0 macro instructions with other bits
-  above bit 24. tests/test_vu.py assembles every one with GNU as (`mips-linux-gnu-as
-  -march=r5900`) and compares bits 0-24. GNU as writes VADDA's and VMSUBA's two sources in each
-  other's fields (the sum and the product are the same), and repeats SQRT's field select in the
-  unused bits 21-22; tools/vu.py does the latter too.
-- **The flags.** The upper word's bits 27-31 (T, D, M, E, I) are ps2tek's (VU Instruction Format
-  and Decoding). Upper bits 25-26 are zero in every retail word; the lower word of the second
-  table has 0x40 in bits 25-31, as the canonical lower NOP 0x8000033C shows.
-- **The rest of the lower instructions** (LQ, SQ, ILW, ISW, IADDIU, ISUBIU, the flag tests,
-  the branches, JR, JALR, MFP, XTOP, XITOP, XGKICK, WAITP and the EFU) have no macro form. Their
-  opcodes and fields were read from retail's microcode, where every one is consistent: each of
-  retail's 2,702 pairs decodes and encodes back to its own 64 bits under these tables. Of the EFU
-  instructions retail uses only ESIN, ESQRT, ERSQRT and ERLENG; the encodings of ESADD, ERSADD,
-  ELENG, EATAN, EATANXY, EATANXZ, ESUM, ERCPR and EEXP, and of RNEXT's and RGET's use on VU1,
-  are tabled but not confirmed by any retail word.
-
-### The assembler
-
-`tools/vu.py` reads our own syntax (its docstring has the reference): one pair per line,
-`upper | lower`, flags as a suffix (`nop[e]`), `loi VALUE` for the I bit (a float, bits, or a
-symbol), labels, expressions, `.micro NAME, ORG` blocks for each micro-memory image, and outside
-them the section's stream: `.dma cnt/end`, `.vif CODE`, `.mpg IMAGE` (MPG chunks of at most 256
-pairs, each payload 8-byte aligned), `.align`, `.word`, `.global`; `.include "FILE"` and
-`.if EXPR / .else / .endif` anywhere, with `VERSION_<KEY>` set to 1 for the version assembled for
-(`asm --version`, `-D NAME=EXPR`). `--gas` writes a GNU as file with the section's words, its
-exported labels and each exported image label as an absolute symbol (what the EE's entry
-names are); `--symbols` lists every symbol with its value.
-
-### The section source
-
-`src/vu/section.vsm` is the build's `.vutext`. It holds the section's layout, the screen's scale
-for the version (above) and the exports, and includes the names the programs share (`constants.vsm`)
-and the programs: each part file holds only pairs, labels and constants, its image starting at
-address 0 (`vu0.vsm` in `vu0_main`, `vu1_startup.vsm` in `vu1_init`, `group_main.vsm` then
-`group_finish.vsm` in `vu1_group`, `particle_outline.vsm` in `vu1_particle_outline`). All files share
-one namespace of labels; the entries are labeled by the names the EE's code uses for them.
+- A line is one pair: the upper instruction, then the lower. `nop[e]` sets the E bit. `loi` takes the lower half.
+- A label in a program is a branch's target. As an immediate it is the address in pairs, which `jr` and `MSCAL` take;
+  what the EE sees by an exported label is its address in bytes.
+- `MPG` splits a program into uploads of at most 256 pairs, and puts a VIF NOP before each where its payload needs it.
+- VU0's entries are at 0x10, 0x60 and 0x168, one right after another. A change of one's length moves the next, whose
+  address is in the C.

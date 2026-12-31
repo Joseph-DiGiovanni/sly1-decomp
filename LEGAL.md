@@ -26,9 +26,8 @@ decompiled source reconstructs how that program behaves. The contributors give
 up their own rights in that work. They grant no right at all to the original
 game, its code or its assets.
 
-`matching/layout/` and `matching/config/` hold facts about the retail
-executables. These are addresses, sizes, the layout of sections, checksums,
-and the names the project chose. No game code is in those tables.
+The tables of `matching/` hold facts about the retail executables: addresses,
+sizes and the names the project chose. No game code is in them.
 
 ## Our own work only
 
@@ -44,15 +43,15 @@ ends. Nothing from them enters the repository (AGENTS.md, "Rules").
 |---|---|
 | Code from any other project | No. That includes other decompilations and ports of this game. Their code, symbol maps, file splits, names and notes are all off limits. |
 | Libraries inside the retail executable (Sony's libraries, the compiler's runtime) | Decompiled from retail, the same as the game's own code. |
-| The May 2002 preview disc | Never. The tools recognize it, but no code, data, names, types or file lists come from it ([matching/docs/PROTOTYPE.md](matching/docs/PROTOTYPE.md)). |
-| Free tools the project runs (splat, spimdisasm, wibo and others) | Each contributor installs them. They are not in the repository. |
+| The May 2002 preview disc | Never. No code, data, names, types or file lists come from it. |
+| Free tools the project runs (wibo, Clang) | Each contributor installs them. They are not in the repository. |
 
 ## Never in the repository
 
 None of the following may be committed, even for a moment on a branch:
 
 - a disc image, a boot executable, or any other file from a disc;
-- anything generated from those files: `matching/asm/`, `matching/assets/`, `build/`, dumps;
+- anything generated from those files: `matching/build/`, dumps;
 - a compiler, assembler, linker or other SDK binary;
 - Sony SDK source, samples or headers, or a recreation of them;
 - leaked or NDA material.
@@ -82,9 +81,9 @@ When a function resembles SDK sample code, work it out from the assembly.
 ## What this means in practice
 
 A clone holds tools and source code. It never holds assets or the retail
-executables. Building the game needs a compiler each contributor supplies, and
-playing it needs the game's data from a disc the player owns. The matching
-build ([matching/README.md](matching/README.md)) reads the retail executable
+executables. Building the game needs a toolchain each contributor supplies, and
+playing it needs the game's data from a disc the player owns. The check of
+the match ([matching/README.md](matching/README.md)) reads the retail executable
 from that disc too, on the contributor's own machine.
 
 *Sly Cooper* is a trademark of Sony Interactive Entertainment. This fan

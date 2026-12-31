@@ -15,8 +15,7 @@ permissions:
 
 jobs:
   checks:
-    # Not ubuntu-latest: 26.04's runner reads the amd64v3 packages, which lack binutils-mips-linux-gnu.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       # The whole history: the check of game data reads each commit of a pull request.
       - name: Fetch the repository
@@ -30,21 +29,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      # GNU as checks the VU assembler's encodings (tests/test_vu.py skips that without it).
-      - name: Install GNU binutils for MIPS
-        run: sudo apt-get update && sudo apt-get install -y binutils-mips-linux-gnu
-
       - name: Run the test suite
         run: python -m unittest discover -s tests -v
-
-      - name: Run the matching build's test suite
-        run: python -m unittest discover -s matching/tests -t matching/tests -v
 
       - name: Check headers and absence of game data
         run: python tests/check_repository.py
 
       - name: Byte-compile tools and tests
-        run: python -m compileall -q tools tests matching/tools matching/tests
+        run: python -m compileall -q tools tests matching
 
       # CLANG set: a runner without Clang fails here instead of skipping the check.
       - name: Parse the source with Clang (syntax check)
@@ -60,8 +52,8 @@ jobs:
 
   makefile-macos:
     # macOS ships GNU Make 3.81, which parses some constructs differently from
-    # the 4.x on Ubuntu. A dry run reads the whole Makefile and both link lists
-    # without needing the compiler or the linker.
+    # the 4.x on Ubuntu. A dry run reads the whole Makefile without needing
+    # the toolchain.
     runs-on: macos-latest
     steps:
       - name: Fetch the repository

@@ -64,9 +64,9 @@ Both versions match with it. Without it, `delay_slots.py` makes the same moves i
 
 ## Changing the source
 
-A change to `src/game/`, `src/runtime/`, `src/libm/` or `src/sdk/` that is not meant to change the game keeps
-`MATCH` for both versions. The files of `src/` that replace retail's assembly, and `src/vu/`, are not compared
-([docs/BUILDING.md](../docs/BUILDING.md), "Hand-written code").
+The game does not change, so every change to the source keeps `MATCH` for both versions. Only the files of `src/`
+that replace retail's assembly, and `src/vu/`, are not compared: a match of those would be a copy of retail's code
+([docs/BUILDING.md](../docs/BUILDING.md), "Where it differs from retail").
 
 - A new source file, or a renamed or divided one, needs its line in both `files.tsv`, where retail has its code.
 - A renamed function that `assembly.tsv` or `names.tsv` names needs its new name there.

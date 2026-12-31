@@ -1,140 +1,56 @@
 # The toolchain
 
-You bring the compilers and the linker yourself. They are proprietary: the repository never holds
-them and copies nothing out of them. The tools look for them outside the tree.
+The game is built with the programs it was made with, all from Sony's PlayStation 2 SDK, release 2.4. They are
+proprietary: the repository never holds them, and each contributor supplies them.
 
-## The compilers
+## Setting it up
 
-All of them come from Sony's PlayStation 2 SDK, release 2.4. Each is a folder under the SDK's
-`ee/gcc/lib/gcc-lib/ee/`:
+```sh
+ln -s /path/to/ee/gcc toolchain     # the SDK's ee/gcc folder, or a folder that holds it
+ln -s /path/to/wibo wibo            # or wibo or wine on PATH
+```
 
-| Folder | Banner | Builds |
+Git ignores both links. The Makefile looks for these, in `toolchain/` or in a folder of it:
+
+| Program | Banner | Builds |
 |---|---|---|
-| `2.95.3` | GCC 2.95.3 SN BUILD 1.14 (SN Systems) | the game's code (`src/game/`): C++ |
-| `2.9-ee-991111` | GNU 2.9-ee-991111b (Sony's) | most of `src/sdk/`: Sony's libraries (the kernel calls, DMA and graphics, the IOP clients, the memory card, pad and CD libraries, the IPU and the MPEG decoder) and part of the C library |
-| `2.9-ee-991111-01` | Sony's Linux build of the same release | the math library (`src/libm/`), and in `src/sdk/` the compiler's runtime (division, soft float, the unwinder), the C++ runtime and the rest of the C library |
+| `bin/ee-gcc2953.exe` | GCC 2.95.3 SN BUILD 1.14 (SN Systems) | `src/game/` |
+| `bin/ee-gcc.exe` | 2.9-ee-991111b (Sony) | `src/sdk/` |
+| `ee-gcc-2.9-991111-01/bin/ee-gcc` | 2.9-ee-991111-01, Sony's Linux build | `src/runtime/`, `src/libm/` |
+| `bin/ee-dvp-as.exe` | 2.9-ee-991111b | `src/vu/` |
+| `bin/ps2ld.exe` | ps2ld 2.1.7.619 (SN Systems) | the link |
 
-`config/cflags.tsv` gives each file its compiler and flags: one row per file, never per function.
-A C file (`.c`) goes through the release's `cc1`, a C++ file through its `cc1plus`.
+`ee-gcc-2.9-991111-01` is a package of its own, unpacked into the folder. It is a 32-bit x86 Linux program and runs
+without wibo, on x86 Linux.
+
+## Variables
+
+| Variable | Default |
+|---|---|
+| `TOOLCHAIN` | `toolchain` |
+| `RUN` | `./wibo`, else `wibo` or `wine` on `PATH`: what runs the Windows programs |
+| `GAME_CC`, `SDK_CC`, `RUNTIME_CC` | the three compilers' commands. A native build of one goes here |
+| `VU_AS`, `LD` | the VU assembler's and the linker's |
 
 ## Flags
 
 | Flags | Files |
 |---|---|
-| `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30` | all the game's code (the `default` row) |
-| the `default` row's and `-fconserve-space` | two files, linked_list.cpp and script_memory.cpp, whose zeroed globals are common symbols the linker places ([BUILDING.md](BUILDING.md), "Where the code differs from retail's") |
-| `-O2 -G0 -fno-exceptions` or `-O2 -G0` | the libraries, by file |
-| `-O2 -G0 -fexceptions` | src/sdk/throw.c |
+| `-O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30` | the game |
+| the same and `-fconserve-space` | `linked_list.cpp`, `script_memory.cpp`: their zeroed globals are common symbols |
+| `-O2 -G0 -fno-exceptions` | Sony's libraries |
+| `-O2 -G0` | the runtime and the math library; `throw.c` with `-fexceptions` |
 
-- `-fno-exceptions`: without it, each file gets C++ exception frame records in `.data`. Retail
-  has just four, all in library code.
-- `-fno-rtti`: retail's game vtables begin with a zero word, where RTTI would put the type
-  descriptor. The libraries' vtables (the runtime's `bad_alloc` and its exception classes) do
-  fill that word; they have their own rows.
-- `-mvu0-use-vf0-vf30` lets the compiler keep 128-bit values in the VU0 registers $vf1 to $vf30:
-  constraint `j` (class `VU_REGS`) names them, and the compiler loads, stores and moves such
-  values itself (`lqc2`, `sqc2`, `qmtc2`, `qmfc2`). Without it the class has no registers, and the
-  helpers of include/vu0.h do not compile. The range also sets the threshold at which the
-  compiler hoists a loop invariant out of a loop that contains a call (64 + N for
-  `-mvu0-use-vf0-vfN`), and that threshold is what shows the range: 94, so N is 30
-  ([matching/docs/toolchain/loops.md](../matching/docs/toolchain/loops.md), "One threshold for the
-  whole game: 94").
+- `-mvu0-use-vf0-vf30` lets the compiler keep 128-bit values in the VU0 registers `$vf1` to `$vf30`: constraint `j`
+  names them in inline assembly, and the helpers of `include/vu0.h` need it. It also sets how readily the compiler
+  moves a loop's constants out of a loop that holds a call.
+- `-fno-exceptions` keeps the frame records out of each file's data, and `-fno-rtti` the type descriptors out of the
+  vtables.
 
-## The pipeline
+## What to know of these compilers
 
-tools/compile.py runs the compiler driver's steps one by one: the release's preprocessor `cpp`
-with the macros the driver would define, then `cc1plus` (or `cc1`), then the assembler,
-`ee/bin/as` of 2.9-ee-991111 (GNU as 2.9-ee-991111b), with the driver's options (`-G0 -O2`).
-2.9-ee-991111-01 takes the preprocessor of 2.9-ee-991111. Sony's libraries, the files compiled with
-2.9-ee-991111, take Sony's June-2000 assembler instead where the toolchain has it ("Getting the
-compilers"), as retail's did, all but the graphics library (src/sdk/graph.c). The assembler matters, because
-the compiler leaves macro expansion and hazards to it:
-
-- it expands `move` to `daddu`, as retail does (a current GNU as writes `or`);
-- it puts no `nop` after `mtc1` before the register is used, as retail does
-  (`bin/ee-as.exe`, another build of the same release, inserts one);
-- it pads short loops for the R5900's short-loop erratum, putting nops before the backward
-  branch until five instructions precede it.
-
-Where a toolchain's assemblers differ from the ones that built retail, the matching build corrects
-the text it gives them, each correction only where a probe of the assembler shows it is needed
-(matching/docs/LAYOUT.md). The game's build makes no correction: without the June-2000 assembler
-it still builds, with a `nop` in some delay slots of Sony's libraries that retail fills.
-
-## The linker
-
-Both builds link with SN Systems' own linker, `ps2ld`, from the same SDK as the compilers:
-`bin/ps2ld.exe` of the SDK's `ee/gcc` directory. Its options are
-
-- `-collect2`: it writes the lists of the global constructors and destructors and of the C++ frame
-  tables itself;
-- `-strip-unused`: it leaves out the functions nothing uses;
-- `-T link/sly1.ld`: the linker script.
-
-`tools/link.py` runs it, in a terminal of its own, since it prints its errors only to one.
-[BUILDING.md](BUILDING.md), "How it works", describes the link.
-
-## Getting the compilers
-
-The project does not distribute the compilers or the linker; you must obtain them yourself and keep
-them outside the repository. `SLY1_TOOLCHAIN`, or a `toolchain` link in the repository's root, names
-where they are: one folder, or several separated by `:` (`;` on Windows), each either
-
-- a **toolchain tree**, a folder that holds `lib/gcc-lib/ee/RELEASE/` (`cpp`, `cc1`, `cc1plus`)
-  and maybe `ee/bin/as` and `bin/ps2ld`, such as the SDK's `ee/gcc` directory, which holds
-  `lib/gcc-lib/ee/2.95.3/`, `lib/gcc-lib/ee/2.9-ee-991111/`, the assembler and the linker; or
-- a **folder of toolchain trees**, one per release, such as a set of compilers built from
-  source: every subfolder that is a tree is used. One of the trees must hold `bin/ps2ld`.
-
-```sh
-ln -s /path/to/ee/gcc toolchain     # or: export SLY1_TOOLCHAIN=/path/to/ee/gcc
-export SLY1_TOOLCHAIN=/path/to/trees  # a folder of trees (one per release)
-```
-
-The [OpenThievius](https://github.com/OpenThievius/OpenThievius) repository's
-`tools/openthievius.py setup` creates the `toolchain` link for you.
-
-How each program is found and run (tools/toolchain.py):
-
-- A program may be a Windows one (`cc1plus.exe`) or a native one (`cc1plus`, executable). A
-  native one is used first; the SDK's folders also hold old Linux builds of some programs, which
-  are not executable and are skipped.
-- The Windows programs run under [wibo](https://github.com/decompals/wibo) or Wine: the runner is
-  `SLY1_RUNNER` if set, else a `wibo` link in the repository's root, else `wibo` or `wine` on
-  `PATH`. The SDK's linker is a Windows program, so the build needs a runner even where the
-  compilers are native.
-- A native program is a 32-bit x86 Linux one: on x86 Linux it runs directly, elsewhere in an
-  i386 Docker container (`SLY1_LINUX_RUNNER` overrides this).
-- Where two trees hold one release, the one whose compiler prints the banner of the table above
-  is used (SN's GCC 2.95.3 exists in several builds; the game needs 1.14).
-- The assembler is `ee/bin/as` of the tree that holds 2.9-ee-991111, whatever other trees hold.
-- The linker is `bin/ps2ld` of the first tree that has it.
-- Optionally, Sony's own June-2000 build of 2.9-ee-991111-01's `ee/bin/as`, in any tree or
-  package: `python3 tools/toolchain.py` lists it as `June-2000 as` when it finds it. That build
-  moves the instruction before a jump or a return into its delay slot in reorder mode, where the
-  build of its released source (the one most packages hold) and 2.9-ee-991111b's leave the
-  slot empty, and a probe tells them apart. Both builds assemble Sony's libraries, all but the
-  graphics library, with it; where it is missing, the matching build stands in for it
-  (matching/docs/LAYOUT.md).
-
-The toolchain and runner links are ignored by git, and `tests/check_repository.py` refuses them
-if they are ever staged.
-
-Sony's own package of the Linux build 2.9-ee-991111-01 also works where it is unpacked into a
-folder of a tree (`ee-gcc-2.9-991111-01` or `ee-gcc-2.9-dtls13010`), or wherever
-`SLY1_LINUX_TOOLCHAIN` points: its `cc1.bin` and `cc1plus.bin` run through the package's loader
-`lib/ld-2.3.6.so`. Without any 2.9-ee-991111-01, the Windows 2.9-ee-991111 compiles those files:
-the game still builds, but their code differs from retail's.
-
-Check the setup with:
-
-```sh
-python3 tools/toolchain.py      # finds each release's programs and compiles a test unit with each
-```
-
-## GNU binutils
-
-GNU binutils for MIPS assemble the `.s` files of `src/asm/` and the VU section:
-`mips-linux-gnu-as`, with `-march=r5900 -mabi=eabi`. Install
-them with `brew install mips-linux-gnu-binutils` or your distribution's
-`binutils-mips-linux-gnu`; `MIPS_PREFIX` sets another prefix.
+- C++ is the C++ of 1999, with g++'s extensions: the operators `<?` and `>?`, and named return values.
+- The assembler expands `move` to `daddu`, and pads loops shorter than six instructions for an erratum of the
+  processor.
+- In a `.s` file, `%hi` of a plain number leaves out the carry of a negative low half: write that half out.
+- The warning `asm operand 1 probably doesn't match constraints`, of `include/system.h`, is harmless.
