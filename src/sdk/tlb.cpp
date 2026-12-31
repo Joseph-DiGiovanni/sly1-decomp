@@ -32,7 +32,7 @@ struct TlbSetup {
 
 extern TlbSetup g_tlbSetup;
 
-// This file's own stub (src/asm/tlb.s).
+// This file's own stub (src/sdk/tlb.s).
 extern "C" void WriteTlbEntryForSetUp(s32 index, u32 pageMask, u32 entryHi, u32 entryLo0, u32 entryLo1);
 
 #define TLB_ENTRY_COUNT 48

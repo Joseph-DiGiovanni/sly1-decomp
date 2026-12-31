@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: CC0-1.0
+//
+// The .vutext section: the VU microprograms as the EE sends them (docs/VU_MICROCODE.md, "The section").
+// Two DMA chains, sent once at startup with the tags' upper halves as VIF codes, then two blocks of VIF
+// codes, which a draw group sends by reference. The labels are the C's: an address in the section, or, of a
+// label in a program, in the VU's memory, where MSCAL and MSCALF start it.
+
+// What the clipper multiplies clip-space x and y by so that the screen's edges are at -w and w. The clip
+// space's own edges are those of the GS's drawing range, 4096 pixels across, of which the projection
+// uses 0.99 and a field takes 640 by 224 (US) or 256 (PAL). The versions differ in nothing else here.
+#define SCREEN_SCALE_X 6.34
+#ifdef VERSION_EU
+#define SCREEN_SCALE_Y 15.8
+#else
+#define SCREEN_SCALE_Y 18.1
+#endif
+
+#include "constants.vsm"
+
+        .section .vutext, "ax"
+        .align 4
+
+// The programs the EE starts with MSCAL or MSCALF (include/render/vu_programs.h). VU0's are fixed by the
+// `vcallms` immediates in the C and need no names here.
+        .global g_batchTransformProgram, g_batchHeaderCopyProgram, g_texCoordOffsetProgram
+        .global g_skinWeightProgram, g_litSkinWeightProgram
+        .global g_positionMorphProgram, g_normalMorphProgram, g_normalizeNormalsProgram
+        .global g_texCoordOscillationProgram, g_unlitPositionOscillationProgram, g_litPositionOscillationProgram
+        .global g_startLightingProgram, g_directionalLightProgram, g_pointLightProgram, g_spotLightProgram
+        .global g_finishLightingProgram
+        .global g_unlitBatchProjectProgram, g_unlitFourPassBatchProjectProgram, g_litBatchProjectProgram
+        .global g_unlitBatchFinishProgram, g_unlitFourPassBatchFinishProgram
+        .global g_litBatchFinishProgram, g_litBatchLightLayersProgram, g_textureProjectorProgram
+        .global g_plainParticleProgram, g_stretchedParticleProgram, g_spinningParticleProgram
+        .global g_outlineTransformProgram, g_outlineHeaderCopyProgram, g_outlineMorphProgram
+        .global g_outlineEdgeProgram, g_outlineEndProgram
+
+// VIF0's chain: uploads the VU0 program and starts it at 0.
+        .global g_vu0ProgramChain
+g_vu0ProgramChain:
+        DMAcnt *
+        MPG 0, *
+#include "vu0.vsm"
+        .EndMPG
+        MSCAL 0
+        .EndDmaData
+        DMAend
+        .align 4
+
+// VIF1's chain: the same for the VU1 startup program.
+        .global g_vu1ProgramChain
+g_vu1ProgramChain:
+        DMAcnt *
+        MPG 0, *
+#include "vu1_startup.vsm"
+        .EndMPG
+        MSCAL 0
+        .EndDmaData
+        DMAend
+        .align 4
+
+// The blocks a draw sends by a DMA ref tag, in whole quadwords from each start. So each starts on a
+// quadword, and the zeros after its end are sent too.
+        .global g_meshMicroprogram, g_meshMicroprogramEnd
+g_meshMicroprogram:
+        MPG 0, *
+#include "group_main.vsm"
+#include "group_finish.vsm"
+        .EndMPG
+g_meshMicroprogramEnd:
+        .align 4
+
+        .global g_particleOutlineMicroprogram, g_particleOutlineMicroprogramEnd
+g_particleOutlineMicroprogram:
+        MPG 0, *
+#include "particle_outline.vsm"
+        .EndMPG
+g_particleOutlineMicroprogramEnd:
+        .align 4

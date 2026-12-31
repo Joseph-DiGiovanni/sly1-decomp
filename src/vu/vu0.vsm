@@ -1,243 +1,243 @@
-; SPDX-License-Identifier: CC0-1.0
-;
-; The VU0 program, which section.vsm includes as an image of its own: loaded once at address 0 by the
-; startup chain, which then starts it there. The EE starts the other three entries with `vcallms`, whose
-; immediates are in its C (include/vu0.h), so each stays at its address: 0x10, 0x60 and 0x168. None of
-; them writes VU0's data memory, and each changes only the registers its comment lists, all of them scratch
-; for the EE.
+// SPDX-License-Identifier: CC0-1.0
+//
+// The VU0 program, which microprograms.dsm includes as an image of its own: loaded once at address 0 by the
+// startup chain, which then starts it there. The EE starts the other three entries with `vcallms`, whose
+// immediates are in its C (include/vu0.h), so each stays at its address: 0x10, 0x60 and 0x168. None of
+// them writes VU0's data memory, and each changes only the registers its comment lists, all of them scratch
+// for the EE.
 
-; Nothing to prepare: the startup chain's MSCAL 0 only has to find an end.
+// Nothing to prepare: the startup chain's MSCAL 0 only has to find an end.
 V0_startup:
-        nop[e]
-        nop
+        nop[e]                          nop
+        nop                             nop
 
-; ---------------------------------------------------------------------------------------------
-; Particle step (0x10), one call per particle from StepParticlesVu0.
-;   in:  vf31..vf28  the rows of the particle system's matrix (vf28: the translation row)
-;        vf27.x      the time step
-;        vf24        the particle's velocity (w: its expiry time), vf23 its position
-;        vf26, vf25  the running minimum and maximum of the positions so far
-;   out: vf22.xyz    the velocity through the matrix (rows 0..2 by x, y, z, then row 3);
-;                    vf22.w = vf24.w
-;        vf21.xyz    position + vf22 * step; vf21.w = vf23.w
-;        vf26, vf25  widened by vf21 (xyz)
-;   Uses ACC only besides its outputs.
-; ---------------------------------------------------------------------------------------------
-.org 0x10
+// ---------------------------------------------------------------------------------------------
+// Particle step (0x10), one call per particle from StepParticlesVu0.
+//   in:  vf31..vf28  the rows of the particle system's matrix (vf28: the translation row)
+//        vf27.x      the time step
+//        vf24        the particle's velocity (w: its expiry time), vf23 its position
+//        vf26, vf25  the running minimum and maximum of the positions so far
+//   out: vf22.xyz    the velocity through the matrix (rows 0..2 by x, y, z, then row 3);
+//                    vf22.w = vf24.w
+//        vf21.xyz    position + vf22 * step; vf21.w = vf23.w
+//        vf26, vf25  widened by vf21 (xyz)
+//   Uses ACC only besides its outputs.
+// ---------------------------------------------------------------------------------------------
+// At 0x10, which the EE has in its code.
 V0_particleStep:
-        ; The bounds must be written on these cycles. StepParticlesVu0 stores vf26 and vf25 after its
-        ; last `vcallms 0x10` without waiting for the program, and that last run is on the slot after
-        ; the last particle, whose bounds it must not get.
-        mulax.xyz acc, vf31, vf24           | move.w vf22, vf24
-        madday.xyz acc, vf30, vf24
-        maddaz.xyz acc, vf29, vf24          | move.w vf21, vf23
-        maddw.xyz vf22, vf28, vf0           ; + the translation row, times 1
-        mulx.xyz vf21, vf22, vf27
-        add.xyz vf21, vf21, vf23
-        mini.xyz vf26, vf26, vf21
-        max.xyz vf25, vf25, vf21
-        nop[e]
-        nop
+        // The bounds must be written on these cycles. StepParticlesVu0 stores vf26 and vf25 after its
+        // last `vcallms 0x10` without waiting for the program, and that last run is on the slot after
+        // the last particle, whose bounds it must not get.
+        mulax.xyz ACC, vf31, vf24x      move.w vf22, vf24
+        madday.xyz ACC, vf30, vf24y     nop
+        maddaz.xyz ACC, vf29, vf24z     move.w vf21, vf23
+        maddw.xyz vf22, vf28, vf0w      nop                                  // + the translation row, times 1
+        mulx.xyz vf21, vf22, vf27x      nop
+        add.xyz vf21, vf21, vf23        nop
+        mini.xyz vf26, vf26, vf21       nop
+        max.xyz vf25, vf25, vf21        nop
+        nop[e]                          nop
+        nop                             nop
 
-; ---------------------------------------------------------------------------------------------
-; Point lights (0x60): which of a group reach a sphere. CollectLightsForSphere.
-;   in:  vf31        the sphere: center (xyz), radius (w)
-;        vi3         the group's first quadword in data memory; one per light:
-;                    (-position, range)
-;        vi4         the number of lights
-;   out: vi2         light k sets bit count-1-k when
-;                    |center - position|^2 < (range + radius)^2
-;                    (the EE reads only the low `count` bits; the ones above are left over)
-;   Uses vf1..vf4, vf11..vf14, vi3, vi4, vi8, vi11..vi14.
-;
-; Lights go four at a time: a pass takes the four sums of one group in vf11..vf14 while the next
-; group loads into vf1..vf4. Each difference's sign flag is read (FMEQ gives 1 when only x is negative)
-; on the cycle it arrives, at the top of the following pass, and shifted into vi2 there, so the first
-; pass shifts in four bits from before the call. The last group's answers are read after the loop, and
-; V0_pointLast shifts in only those of its real lights. Nothing is read past the group after the last.
-; ---------------------------------------------------------------------------------------------
-.org 0x60
+// ---------------------------------------------------------------------------------------------
+// Point lights (0x60): which of a group reach a sphere. CollectLightsForSphere.
+//   in:  vf31        the sphere: center (xyz), radius (w)
+//        vi3         the group's first quadword in data memory; one per light:
+//                    (-position, range)
+//        vi4         the number of lights
+//   out: vi2         light k sets bit count-1-k when
+//                    |center - position|^2 < (range + radius)^2
+//                    (the EE reads only the low `count` bits; the ones above are left over)
+//   Uses vf1..vf4, vf11..vf14, vi3, vi4, vi8, vi11..vi14.
+//
+// Lights go four at a time: a pass takes the four sums of one group in vf11..vf14 while the next
+// group loads into vf1..vf4. Each difference's sign flag is read (FMEQ gives 1 when only x is negative)
+// on the cycle it arrives, at the top of the following pass, and shifted into vi2 there, so the first
+// pass shifts in four bits from before the call. The last group's answers are read after the loop, and
+// V0_pointLast shifts in only those of its real lights. Nothing is read past the group after the last.
+// ---------------------------------------------------------------------------------------------
+// At 0x60, which the EE has in its code.
 V0_pointLightTest:
-        nop                                 | iaddiu vi8, vi0, MAC_X_NEGATIVE
-        nop                                 | iaddi vi4, vi4, -4      ; lights after the first group
-        nop                                 | lqi.xyzw vf1, (vi3++)
-        nop                                 | lqi.xyzw vf2, (vi3++)
-        nop                                 | lqi.xyzw vf3, (vi3++)
-        nop                                 | lqi.xyzw vf4, (vi3++)
+        nop                             iaddiu vi8, vi0, MAC_X_NEGATIVE
+        nop                             iaddi vi4, vi4, -4                   // lights after the first group
+        nop                             lqi.xyzw vf1, (vi3++)
+        nop                             lqi.xyzw vf2, (vi3++)
+        nop                             lqi.xyzw vf3, (vi3++)
+        nop                             lqi.xyzw vf4, (vi3++)
 V0_pointGroup:
-        ; d = center - position, s = range + radius; the last group's answers arrive
-        add.xyzw vf11, vf1, vf31            | fmeq vi11, vi8
-        add.xyzw vf12, vf2, vf31            | fmeq vi12, vi8
-        add.xyzw vf13, vf3, vf31            | fmeq vi13, vi8
-        add.xyzw vf14, vf4, vf31            | fmeq vi14, vi8
-        ; squares; the next group can be loaded now
-        mul.xyzw vf11, vf11, vf11           | lqi.xyzw vf1, (vi3++)
-        mul.xyzw vf12, vf12, vf12           | lqi.xyzw vf2, (vi3++)
-        mul.xyzw vf13, vf13, vf13           | lqi.xyzw vf3, (vi3++)
-        mul.xyzw vf14, vf14, vf14           | lqi.xyzw vf4, (vi3++)
-        ; dx^2 + dy^2, while the last group's answers go into the mask
-        addy.x vf11, vf11, vf11             | iadd vi2, vi2, vi2
-        addy.x vf12, vf12, vf12             | iadd vi2, vi2, vi11
-        addy.x vf13, vf13, vf13             | iadd vi2, vi2, vi2
-        addy.x vf14, vf14, vf14             | iadd vi2, vi2, vi12
-        ; ... + dz^2
-        addz.x vf11, vf11, vf11             | iadd vi2, vi2, vi2
-        addz.x vf12, vf12, vf12             | iadd vi2, vi2, vi13
-        addz.x vf13, vf13, vf13             | iadd vi2, vi2, vi2
-        addz.x vf14, vf14, vf14             | iadd vi2, vi2, vi14
-        ; ... - s^2: negative when the light reaches the sphere. Again while lights are left; the exit
-        ; is taken before the last two subtractions, which V0_pointEnd makes itself
-        subw.x vf11, vf11, vf11             | iblez vi4, V0_pointEnd
-        subw.x vf12, vf12, vf12             | iaddi vi4, vi4, -4
-        subw.x vf13, vf13, vf13             | b V0_pointGroup
-        subw.x vf14, vf14, vf14
+        // d = center - position, s = range + radius; the last group's answers arrive
+        add.xyzw vf11, vf1, vf31        fmeq vi11, vi8
+        add.xyzw vf12, vf2, vf31        fmeq vi12, vi8
+        add.xyzw vf13, vf3, vf31        fmeq vi13, vi8
+        add.xyzw vf14, vf4, vf31        fmeq vi14, vi8
+        // squares; the next group can be loaded now
+        mul.xyzw vf11, vf11, vf11       lqi.xyzw vf1, (vi3++)
+        mul.xyzw vf12, vf12, vf12       lqi.xyzw vf2, (vi3++)
+        mul.xyzw vf13, vf13, vf13       lqi.xyzw vf3, (vi3++)
+        mul.xyzw vf14, vf14, vf14       lqi.xyzw vf4, (vi3++)
+        // dx^2 + dy^2, while the last group's answers go into the mask
+        addy.x vf11, vf11, vf11y        iadd vi2, vi2, vi2
+        addy.x vf12, vf12, vf12y        iadd vi2, vi2, vi11
+        addy.x vf13, vf13, vf13y        iadd vi2, vi2, vi2
+        addy.x vf14, vf14, vf14y        iadd vi2, vi2, vi12
+        // ... + dz^2
+        addz.x vf11, vf11, vf11z        iadd vi2, vi2, vi2
+        addz.x vf12, vf12, vf12z        iadd vi2, vi2, vi13
+        addz.x vf13, vf13, vf13z        iadd vi2, vi2, vi2
+        addz.x vf14, vf14, vf14z        iadd vi2, vi2, vi14
+        // ... - s^2: negative when the light reaches the sphere. Again while lights are left; the exit
+        // is taken before the last two subtractions, which V0_pointEnd makes itself
+        subw.x vf11, vf11, vf11w        iblez vi4, V0_pointEnd
+        subw.x vf12, vf12, vf12w        iaddi vi4, vi4, -4
+        subw.x vf13, vf13, vf13w        b V0_pointGroup
+        subw.x vf14, vf14, vf14w        nop
 V0_pointEnd:
-        subw.x vf13, vf13, vf13
-        subw.x vf14, vf14, vf14
-        ; the last group's answers, each on the cycle it arrives
-        nop                                 | fmeq vi11, vi8
-        nop                                 | fmeq vi12, vi8
-        nop                                 | fmeq vi13, vi8
-        nop                                 | b V0_pointLast
-        nop                                 | fmeq vi14, vi8
+        subw.x vf13, vf13, vf13w        nop
+        subw.x vf14, vf14, vf14w        nop
+        // the last group's answers, each on the cycle it arrives
+        nop                             fmeq vi11, vi8
+        nop                             fmeq vi12, vi8
+        nop                             fmeq vi13, vi8
+        nop                             b V0_pointLast
+        nop                             fmeq vi14, vi8
 
-; ---------------------------------------------------------------------------------------------
-; Spot lights (0x168): which of a group touch a sphere. CollectLightsForSphere.
-;   in:  vf31        the sphere: center (xyz), radius (w)
-;        vi3         the group's first quadword; six per light, one plane each:
-;                    (normal, distance)
-;        vi4         the number of lights
-;   out: vi2         light k sets bit count-1-k when normal . center + distance < radius
-;                    for all six planes (the EE reads only the low `count` bits)
-;   Uses vf1..vf6, vf11..vf16, vi3, vi4, vi8, vi10.
-;
-; Each plane is worked on in its own register: its normal times the center (xyz; the w keeps
-; the distance), then x + y, + z, + w, so the register's x ends as normal . center + distance.
-; The sphere touches the light's volume when every one of the six is below the radius, which is when
-; their largest is: they are folded with MAX and the radius is subtracted once. The sign of that is
-; tested (FMEQ gives 1 when only x is negative) five cycles after the subtraction, with no FMAC
-; instruction in the two cycles after it, so the answer does not depend on the exact flag latency.
-;
-; Lights alternate between two banks: a light in bank A is held whole in vf1..vf6, and a light in
-; bank B has its normals in vf11..vf16 (x, y, z only: the test leaves their w alone) and its
-; distances in the w of vf1..vf6, loaded there once the light before has added its own. While
-; one light's sums are folded, the next light (loaded meanwhile) has its products started, so a
-; light takes 32 cycles and nothing waits. A light's answer is read in the next light's pass and
-; shifted into vi2 there, so the first pass shifts in one bit from before the call, and the pass
-; after the last light stops once it has shifted that light's answer. Nothing is read past the light
-; after the last.
-; ---------------------------------------------------------------------------------------------
-.org 0x168
+// ---------------------------------------------------------------------------------------------
+// Spot lights (0x168): which of a group touch a sphere. CollectLightsForSphere.
+//   in:  vf31        the sphere: center (xyz), radius (w)
+//        vi3         the group's first quadword; six per light, one plane each:
+//                    (normal, distance)
+//        vi4         the number of lights
+//   out: vi2         light k sets bit count-1-k when normal . center + distance < radius
+//                    for all six planes (the EE reads only the low `count` bits)
+//   Uses vf1..vf6, vf11..vf16, vi3, vi4, vi8, vi10.
+//
+// Each plane is worked on in its own register: its normal times the center (xyz; the w keeps
+// the distance), then x + y, + z, + w, so the register's x ends as normal . center + distance.
+// The sphere touches the light's volume when every one of the six is below the radius, which is when
+// their largest is: they are folded with MAX and the radius is subtracted once. The sign of that is
+// tested (FMEQ gives 1 when only x is negative) five cycles after the subtraction, with no FMAC
+// instruction in the two cycles after it, so the answer does not depend on the exact flag latency.
+//
+// Lights alternate between two banks: a light in bank A is held whole in vf1..vf6, and a light in
+// bank B has its normals in vf11..vf16 (x, y, z only: the test leaves their w alone) and its
+// distances in the w of vf1..vf6, loaded there once the light before has added its own. While
+// one light's sums are folded, the next light (loaded meanwhile) has its products started, so a
+// light takes 32 cycles and nothing waits. A light's answer is read in the next light's pass and
+// shifted into vi2 there, so the first pass shifts in one bit from before the call, and the pass
+// after the last light stops once it has shifted that light's answer. Nothing is read past the light
+// after the last.
+// ---------------------------------------------------------------------------------------------
+// At 0x168, which the EE has in its code.
 V0_spotLightTest:
-        nop                                 | lqi.xyzw vf1, (vi3++)
-        nop                                 | lqi.xyzw vf2, (vi3++)
-        nop                                 | lqi.xyzw vf3, (vi3++)
-        nop                                 | lqi.xyzw vf4, (vi3++)
-        mul.xyz vf1, vf1, vf31              | lqi.xyzw vf5, (vi3++)
-        mul.xyz vf2, vf2, vf31              | lqi.xyzw vf6, (vi3++)
-        mul.xyz vf3, vf3, vf31              | iaddiu vi8, vi0, MAC_X_NEGATIVE
-        mul.xyz vf4, vf4, vf31
-        mul.xyz vf5, vf5, vf31
-        mul.xyz vf6, vf6, vf31
-        addy.x vf1, vf1, vf1
-        addy.x vf2, vf2, vf2
-        addy.x vf3, vf3, vf3
-        nop                                 ; settles the flags the first pass reads
+        nop                             lqi.xyzw vf1, (vi3++)
+        nop                             lqi.xyzw vf2, (vi3++)
+        nop                             lqi.xyzw vf3, (vi3++)
+        nop                             lqi.xyzw vf4, (vi3++)
+        mul.xyz vf1, vf1, vf31          lqi.xyzw vf5, (vi3++)
+        mul.xyz vf2, vf2, vf31          lqi.xyzw vf6, (vi3++)
+        mul.xyz vf3, vf3, vf31          iaddiu vi8, vi0, MAC_X_NEGATIVE
+        mul.xyz vf4, vf4, vf31          nop
+        mul.xyz vf5, vf5, vf31          nop
+        mul.xyz vf6, vf6, vf31          nop
+        addy.x vf1, vf1, vf1y           nop
+        addy.x vf2, vf2, vf2y           nop
+        addy.x vf3, vf3, vf3y           nop
+        nop                             nop                                  // settles the flags the first pass reads
 V0_spotA:
-        ; light in bank A; the next one loads into bank B
-        nop
-        addy.x vf4, vf4, vf4
-        addy.x vf5, vf5, vf5
-        addy.x vf6, vf6, vf6                | fmeq vi10, vi8          ; the last light's answer
-        addz.x vf1, vf1, vf1                | iadd vi2, vi2, vi2
-        addz.x vf2, vf2, vf2                | iadd vi2, vi2, vi10
-        addz.x vf3, vf3, vf3                | iblez vi4, V0_spotDone
-        addz.x vf4, vf4, vf4                | iaddi vi4, vi4, -1
-        addz.x vf5, vf5, vf5                | lq.xyz vf11, 0(vi3)
-        addz.x vf6, vf6, vf6                | lq.xyz vf12, 1(vi3)
-        addw.x vf1, vf1, vf1                | lq.xyz vf13, 2(vi3)
-        addw.x vf2, vf2, vf2                | lq.xyz vf14, 3(vi3)
-        addw.x vf3, vf3, vf3                | lq.xyz vf15, 4(vi3)
-        addw.x vf4, vf4, vf4                | lq.xyz vf16, 5(vi3)
-        addw.x vf5, vf5, vf5                | lq.w vf1, 0(vi3)
-        addw.x vf6, vf6, vf6                | lq.w vf2, 1(vi3)
-        max.x vf1, vf1, vf2                 | lq.w vf3, 2(vi3)
-        mul.xyz vf11, vf11, vf31            | lq.w vf4, 3(vi3)
-        max.x vf3, vf3, vf4                 | lq.w vf5, 4(vi3)
-        mul.xyz vf12, vf12, vf31            | lq.w vf6, 5(vi3)
-        max.x vf5, vf5, vf6                 | iaddiu vi3, vi3, 6
-        mul.xyz vf13, vf13, vf31
-        max.x vf1, vf1, vf3
-        mul.xyz vf14, vf14, vf31
-        mul.xyz vf15, vf15, vf31
-        mul.xyz vf16, vf16, vf31
-        max.x vf1, vf1, vf5
-        addy.x vf11, vf11, vf11
-        addy.x vf12, vf12, vf12
-        addy.x vf13, vf13, vf13
-        subw.x vf1, vf1, vf31               ; the test: negative when the sphere reaches in
-        nop
+        // light in bank A; the next one loads into bank B
+        nop                             nop
+        addy.x vf4, vf4, vf4y           nop
+        addy.x vf5, vf5, vf5y           nop
+        addy.x vf6, vf6, vf6y           fmeq vi10, vi8                       // the last light's answer
+        addz.x vf1, vf1, vf1z           iadd vi2, vi2, vi2
+        addz.x vf2, vf2, vf2z           iadd vi2, vi2, vi10
+        addz.x vf3, vf3, vf3z           iblez vi4, V0_spotDone
+        addz.x vf4, vf4, vf4z           iaddi vi4, vi4, -1
+        addz.x vf5, vf5, vf5z           lq.xyz vf11, 0(vi3)
+        addz.x vf6, vf6, vf6z           lq.xyz vf12, 1(vi3)
+        addw.x vf1, vf1, vf1w           lq.xyz vf13, 2(vi3)
+        addw.x vf2, vf2, vf2w           lq.xyz vf14, 3(vi3)
+        addw.x vf3, vf3, vf3w           lq.xyz vf15, 4(vi3)
+        addw.x vf4, vf4, vf4w           lq.xyz vf16, 5(vi3)
+        addw.x vf5, vf5, vf5w           lq.w vf1, 0(vi3)
+        addw.x vf6, vf6, vf6w           lq.w vf2, 1(vi3)
+        max.x vf1, vf1, vf2             lq.w vf3, 2(vi3)
+        mul.xyz vf11, vf11, vf31        lq.w vf4, 3(vi3)
+        max.x vf3, vf3, vf4             lq.w vf5, 4(vi3)
+        mul.xyz vf12, vf12, vf31        lq.w vf6, 5(vi3)
+        max.x vf5, vf5, vf6             iaddiu vi3, vi3, 6
+        mul.xyz vf13, vf13, vf31        nop
+        max.x vf1, vf1, vf3             nop
+        mul.xyz vf14, vf14, vf31        nop
+        mul.xyz vf15, vf15, vf31        nop
+        mul.xyz vf16, vf16, vf31        nop
+        max.x vf1, vf1, vf5             nop
+        addy.x vf11, vf11, vf11y        nop
+        addy.x vf12, vf12, vf12y        nop
+        addy.x vf13, vf13, vf13y        nop
+        subw.x vf1, vf1, vf31w          nop                                  // the test: negative when the sphere reaches in
+        nop                             nop
 V0_spotB:
-        ; light in bank B; the next one loads into bank A once this one has its distances
-        nop
-        addy.x vf14, vf14, vf14
-        addy.x vf15, vf15, vf15
-        addy.x vf16, vf16, vf16             | fmeq vi10, vi8
-        addz.x vf11, vf11, vf11             | iadd vi2, vi2, vi2
-        addz.x vf12, vf12, vf12             | iadd vi2, vi2, vi10
-        addz.x vf13, vf13, vf13             | iblez vi4, V0_spotDone
-        addz.x vf14, vf14, vf14             | iaddi vi4, vi4, -1
-        addz.x vf15, vf15, vf15
-        addz.x vf16, vf16, vf16
-        addw.x vf11, vf11, vf1              | lqi.xyzw vf1, (vi3++)
-        addw.x vf12, vf12, vf2              | lqi.xyzw vf2, (vi3++)
-        addw.x vf13, vf13, vf3              | lqi.xyzw vf3, (vi3++)
-        addw.x vf14, vf14, vf4              | lqi.xyzw vf4, (vi3++)
-        addw.x vf15, vf15, vf5              | lqi.xyzw vf5, (vi3++)
-        addw.x vf16, vf16, vf6              | lqi.xyzw vf6, (vi3++)
-        max.x vf11, vf11, vf12
-        mul.xyz vf1, vf1, vf31
-        max.x vf13, vf13, vf14
-        mul.xyz vf2, vf2, vf31
-        max.x vf15, vf15, vf16
-        mul.xyz vf3, vf3, vf31
-        max.x vf11, vf11, vf13
-        mul.xyz vf4, vf4, vf31
-        mul.xyz vf5, vf5, vf31
-        mul.xyz vf6, vf6, vf31
-        max.x vf11, vf11, vf15
-        addy.x vf1, vf1, vf1
-        addy.x vf2, vf2, vf2
-        addy.x vf3, vf3, vf3
-        subw.x vf11, vf11, vf31             | b V0_spotA
-        nop
+        // light in bank B; the next one loads into bank A once this one has its distances
+        nop                             nop
+        addy.x vf14, vf14, vf14y        nop
+        addy.x vf15, vf15, vf15y        nop
+        addy.x vf16, vf16, vf16y        fmeq vi10, vi8
+        addz.x vf11, vf11, vf11z        iadd vi2, vi2, vi2
+        addz.x vf12, vf12, vf12z        iadd vi2, vi2, vi10
+        addz.x vf13, vf13, vf13z        iblez vi4, V0_spotDone
+        addz.x vf14, vf14, vf14z        iaddi vi4, vi4, -1
+        addz.x vf15, vf15, vf15z        nop
+        addz.x vf16, vf16, vf16z        nop
+        addw.x vf11, vf11, vf1w         lqi.xyzw vf1, (vi3++)
+        addw.x vf12, vf12, vf2w         lqi.xyzw vf2, (vi3++)
+        addw.x vf13, vf13, vf3w         lqi.xyzw vf3, (vi3++)
+        addw.x vf14, vf14, vf4w         lqi.xyzw vf4, (vi3++)
+        addw.x vf15, vf15, vf5w         lqi.xyzw vf5, (vi3++)
+        addw.x vf16, vf16, vf6w         lqi.xyzw vf6, (vi3++)
+        max.x vf11, vf11, vf12          nop
+        mul.xyz vf1, vf1, vf31          nop
+        max.x vf13, vf13, vf14          nop
+        mul.xyz vf2, vf2, vf31          nop
+        max.x vf15, vf15, vf16          nop
+        mul.xyz vf3, vf3, vf31          nop
+        max.x vf11, vf11, vf13          nop
+        mul.xyz vf4, vf4, vf31          nop
+        mul.xyz vf5, vf5, vf31          nop
+        mul.xyz vf6, vf6, vf31          nop
+        max.x vf11, vf11, vf15          nop
+        addy.x vf1, vf1, vf1y           nop
+        addy.x vf2, vf2, vf2y           nop
+        addy.x vf3, vf3, vf3y           nop
+        subw.x vf11, vf11, vf31w        b V0_spotA
+        nop                             nop
 V0_spotDone:
-        nop[e]
-        nop
+        nop[e]                          nop
+        nop                             nop
 
-; ---------------------------------------------------------------------------------------------
-; The end of the point-light test, for which there is no room before the entry at 0x168.
-; vi11..vi14 hold the last group's answers and vi4 = r - 8, where r (1..4) is the number of
-; real lights in it. Only those r answers are shifted into vi2, so that light k ends at bit
-; count-1-k. Each further light's doubling is made ahead in vi11, so it costs four pairs. No branch tests
-; a VI register the pair just before it writes.
-; ---------------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------------------------
+// The end of the point-light test, for which there is no room before the entry at 0x168.
+// vi11..vi14 hold the last group's answers and vi4 = r - 8, where r (1..4) is the number of
+// real lights in it. Only those r answers are shifted into vi2, so that light k ends at bit
+// count-1-k. Each further light's doubling is made ahead in vi11, so it costs four pairs. No branch tests
+// a VI register the pair just before it writes.
+// ---------------------------------------------------------------------------------------------
 V0_pointLast:
-        nop                                 | iadd vi2, vi2, vi2
-        nop                                 | iadd vi2, vi2, vi11     ; the group's first light
-        nop                                 | iaddi vi4, vi4, 6       ; r - 2: below 0 if it was the only one
-        nop                                 | iadd vi11, vi2, vi2
-        nop                                 | ibltz vi4, V0_pointDone
-        nop                                 | iaddi vi4, vi4, -1
-        nop                                 | iadd vi2, vi11, vi12     ; the second
-        nop                                 | iadd vi11, vi2, vi2
-        nop                                 | ibltz vi4, V0_pointDone
-        nop                                 | iaddi vi4, vi4, -1
-        nop                                 | iadd vi2, vi11, vi13     ; the third
-        nop                                 | iadd vi11, vi2, vi2
-        nop                                 | ibltz vi4, V0_pointDone
-        nop
-        nop                                 | iadd vi2, vi11, vi14     ; the fourth
+        nop                             iadd vi2, vi2, vi2
+        nop                             iadd vi2, vi2, vi11                  // the group's first light
+        nop                             iaddi vi4, vi4, 6                    // r - 2: below 0 if it was the only one
+        nop                             iadd vi11, vi2, vi2
+        nop                             ibltz vi4, V0_pointDone
+        nop                             iaddi vi4, vi4, -1
+        nop                             iadd vi2, vi11, vi12                 // the second
+        nop                             iadd vi11, vi2, vi2
+        nop                             ibltz vi4, V0_pointDone
+        nop                             iaddi vi4, vi4, -1
+        nop                             iadd vi2, vi11, vi13                 // the third
+        nop                             iadd vi11, vi2, vi2
+        nop                             ibltz vi4, V0_pointDone
+        nop                             nop
+        nop                             iadd vi2, vi11, vi14                 // the fourth
 V0_pointDone:
-        nop[e]
-        nop
+        nop[e]                          nop
+        nop                             nop

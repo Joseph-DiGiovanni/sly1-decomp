@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // Turns the interrupt causes and the DMA channels' interrupts on and off (kernel library), by the kernel's
-// calls, made with interrupts off. The stubs of the calls are in src/asm/system_calls.s.
+// calls, made with interrupts off. The stubs of the calls are in src/sdk/system_calls.s.
 #include "common.h"
 #include "system.h"
 #include "kernel_calls.h"

@@ -1,9 +1,9 @@
-; SPDX-License-Identifier: CC0-1.0
-;
-; The VU1 startup program, which section.vsm includes as an image of its own. The startup chain runs it
-; once. It leaves vf1 = (1, 1, 1, 1), the larger of vf0's w, which is 1, and each field of vf0; the group
-; program and the particle and outline program read it, and no program writes it.
+// SPDX-License-Identifier: CC0-1.0
+//
+// The VU1 startup program, which microprograms.dsm includes as an image of its own. The startup chain runs it
+// once. It leaves vf1 = (1, 1, 1, 1), the larger of vf0's w, which is 1, and each field of vf0; the group
+// program and the particle and outline program read it, and no program writes it.
 S_vu1Startup:
-        maxw.xyzw vf1, vf0, vf0
-        nop[e]
-        nop
+        maxw.xyzw vf1, vf0, vf0w        nop
+        nop[e]                          nop
+        nop                             nop

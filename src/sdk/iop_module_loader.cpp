@@ -8,7 +8,7 @@
 #include "sdk/memory_copy.h"
 #include "sdk/memory_set.h"
 #include "sdk/remote_call.h"
-#include "sdk/strncpy.h"
+#include "runtime/strncpy.h"
 #include "sdk/system_calls.h"
 
 #define MODULE_LOADER_SERVICE_ID 0x80000006

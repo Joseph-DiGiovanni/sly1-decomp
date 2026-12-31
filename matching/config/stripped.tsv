@@ -1,7 +1,0 @@
-# .bss a file held for functions the linker stripped from the original, after its own
-# (matching/tools/rebuild.py, matching/docs/LAYOUT.md). [inference]: retail shows the hole, not the functions.
-file	bytes	why
-src/game/effects/effect_spawner.cpp	0x100	a hole of 0x100 bytes after the statics of InitSpawnSettings
-src/game/system/spr_transfer.cpp	8	a hole of 8 bytes before the statics of character.cpp
-src/sdk/command_channel.cpp	0x1000	a hole of 0x1000 bytes before the .bss of global_constructors.cpp
-src/sdk/soft_float.c	0x10	a hole of 0x10 bytes before the .bss of throw.c

@@ -1,5 +1,0 @@
-symbol	name	evidence
-func_0020C1A0	PrepareMacroblockPrediction	for macroblock n, checks its motion type (reporting "Invalid modion type -- ignored" outside 1 to 3), computes its motion vectors and prediction and waits for the IPU's output DMA channel before marking the buffer
-func_0020C3F0	QueueMacroblockPredictions	works out a macroblock's motion vectors from its position and flags and fetches its prediction through QueuePrediction (PrepareMacroblockPrediction calls it); each QueuePrediction call adds one to the macroblock's list, which FinishMacroblock runs
-func_0020CAF8	QueuePrediction	fills in the next entry of the macroblock's predictions (luma and chroma blocks, the routines from g_lumaBlockFunctions and g_chromaBlockFunctions by averaging and half pixels, the two source macroblocks) and counts it; FinishMacroblock runs them
-func_0020CF18	FinishMacroblock	adds the prediction to the decoded residual through the hand-written routines AddAndClampMacroblock and ClampMacroblock (DecodeAllMacroblocks calls it); it runs the queued predictions, then adds the residual

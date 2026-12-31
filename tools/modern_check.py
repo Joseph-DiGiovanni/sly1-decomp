@@ -3,7 +3,7 @@
 
     python3 tools/modern_check.py             # counts by kind, and the errors a port must fix
     python3 tools/modern_check.py --check     # fail if a file has more port errors than the baseline
-    python3 tools/modern_check.py --baseline  # rewrite config/modern_baseline.tsv
+    python3 tools/modern_check.py --baseline  # rewrite tools/modern_baseline.tsv
 
 The game is built with a 1999 compiler, which accepts things a current one does not. This tool
 compiles every C and C++ unit of src/ the way the game is built (32-bit little-endian MIPS, C++98
@@ -20,8 +20,7 @@ sorts each error:
                 own compiler's <stdarg.h> and runtime. Counted, not listed.
     port        everything else: code a modern compiler rejects, which a port must change.
 
-Every file another version links is checked with that version's macro defined (VERSION_EU), besides
-the check of the files the primary version links.
+Every file is checked as each version compiles it (with and without VERSION_EU).
 
 Two g++ 2.95 extensions removed from later compilers are rewritten on a copy of the tree first,
 so the rest of each file is still checked: the minimum and maximum operators (`a <? b`,
@@ -29,7 +28,7 @@ so the rest of each file is still checked: the minimum and maximum operators (`a
 functions use, docs/TOOLCHAIN.md), listed in the report as changes a port must make. The report
 also lists the functions a file defines `inline` and other units call (g++ 2.95 writes them out
 after the file's static initializer); a syntax-only compile cannot see that standard C++ needs
-their definition in every unit that uses them. config/modern_baseline.tsv records each file's port errors; `--check`
+their definition in every unit that uses them. tools/modern_baseline.tsv records each file's port errors; `--check`
 fails when a file has more than its baseline, so a change cannot add new ones. Needs `clang`
 (or $CLANG); without it, `--check` says so and passes, unless $CLANG names one (CI sets it).
 """
@@ -48,7 +47,7 @@ from pathlib import Path
 import units as units_
 
 ROOT = Path(__file__).resolve().parent.parent
-BASELINE = ROOT / "config" / "modern_baseline.tsv"
+BASELINE = ROOT / "tools" / "modern_baseline.tsv"
 FLAGS = ["-fsyntax-only", "-w", "-ferror-limit=0", "--target=mipsel-linux-gnu", "-Iinclude",
          "-Isrc", "-D__GNUC__=2", "-D__GNUC_MINOR__=9", "-D__mips__", "-D__R5900__",
          "-D__mips_single_float", "-fno-color-diagnostics", "-fno-spell-checking"]
@@ -72,8 +71,8 @@ class ClangError(Exception):
 def units():
     """[(unit, defines)] of every C and C++ file each version links, compiled with its macros (a
     header's types and constants may differ)."""
-    return [(p.relative_to(ROOT).as_posix(), ["-D%s=1" % d for d in version["defines"]])
-            for key, version in units_.VERSIONS.items() for p in units_.sources(key)]
+    return [(p.relative_to(ROOT).as_posix(), ["-D%s=1" % d for d in macros])
+            for macros in units_.VERSIONS.values() for p in units_.sources()]
 
 
 def sanitize(text):
@@ -245,7 +244,7 @@ def write_baseline(counts):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="fail if a file has more port errors than the baseline")
-    ap.add_argument("--baseline", action="store_true", help="rewrite config/modern_baseline.tsv")
+    ap.add_argument("--baseline", action="store_true", help="rewrite tools/modern_baseline.tsv")
     ap.add_argument("--all", action="store_true", help="list every port error (default: the first 40)")
     args = ap.parse_args(argv)
     clang = os.environ.get("CLANG") or shutil.which("clang")

@@ -1,0 +1,44 @@
+address	kind	name
+00185DB8	code	RunMainLoop
+001F7C20	code	SyncCache
+001FB238	code	InitKernelLibrary
+001FB408	code	TerminateProgram
+001FC128	code	RunConstructorList
+000018C0	vu program	g_batchTransformProgram
+000018F8	vu program	g_batchHeaderCopyProgram
+000027C0	vu program	g_texCoordOffsetProgram
+00002008	vu program	g_skinWeightProgram
+00002088	vu program	g_litSkinWeightProgram
+000023B8	vu program	g_positionMorphProgram
+000023D8	vu program	g_normalMorphProgram
+000023F0	vu program	g_normalizeNormalsProgram
+00003A80	vu program	g_texCoordOscillationProgram
+00003A90	vu program	g_unlitPositionOscillationProgram
+00003AA0	vu program	g_litPositionOscillationProgram
+00000288	vu program	g_startLightingProgram
+00000BF0	vu program	g_directionalLightProgram
+00000D30	vu program	g_pointLightProgram
+00000EF0	vu program	g_spotLightProgram
+00001210	vu program	g_finishLightingProgram
+00001A50	vu program	g_unlitBatchProjectProgram
+00001A80	vu program	g_unlitFourPassBatchProjectProgram
+00001AB0	vu program	g_litBatchProjectProgram
+000002F8	vu program	g_unlitBatchFinishProgram
+000036D0	vu program	g_unlitFourPassBatchFinishProgram
+00000010	vu program	g_litBatchFinishProgram
+000000F0	vu program	g_litBatchLightLayersProgram
+000003B0	vu program	g_textureProjectorProgram
+00000000	vu program	g_plainParticleProgram
+00000398	vu program	g_stretchedParticleProgram
+00000880	vu program	g_spinningParticleProgram
+00000FA0	vu program	g_outlineTransformProgram
+00000FD8	vu program	g_outlineHeaderCopyProgram
+00001298	vu program	g_outlineMorphProgram
+00001368	vu program	g_outlineEdgeProgram
+00000ED8	vu program	g_outlineEndProgram
+002132D0	vu data	g_vu0ProgramChain
+002135D0	vu data	g_vu1ProgramChain
+00213620	vu data	g_meshMicroprogram
+00217110	vu data	g_meshMicroprogramEnd
+00217120	vu data	g_particleOutlineMicroprogram
+00218808	vu data	g_particleOutlineMicroprogramEnd

@@ -46,7 +46,7 @@ UNDECLARED = {
     "g_terminateHandler": "its users read it in a view of their own",
     "g_binocucomCompassLabelWidth": "its own file's alone, and placed by its definition",
 }
-# Functions a source declares itself though a header does (matching/docs/VERSIONS.md, rule 4).
+# Functions a source declares itself though a header does.
 OWN_DECLARATIONS = {
     ("src/game/script/script_builtins.cpp", "CopyBytes"),
 }
@@ -266,25 +266,23 @@ def local_typedefs(path):
 
 
 def sources():
-    """The C and C++ files both versions compile. src/eu/only/ is a library file only PAL links."""
-    return [p for p in sorted((ROOT / "src").rglob("*")) if p.suffix in (".c", ".cpp") and ONLY_PAL not in p.parents]
+    return units.sources()
 
 
 def headers():
     return sorted((ROOT / "include").rglob("*.h"))
 
 
-ONLY_PAL = ROOT / "src" / "eu" / "only"
 # Functions the compiler provides itself, and the lists the linker writes.
 BUILTINS = {"abs", "fabsf", "strcpy", "__CTOR_LIST__", "__DTOR_LIST__"}
 
 
 def defined_elsewhere():
     """The names the headers may declare that no file of sources() defines: every word of the assembly and VU
-    files (their macros define symbols too), of the linker script and of the library only PAL links, and
+    files (their macros define symbols too), of the linker script, and
     the compiler's builtins."""
     out = set(BUILTINS)
-    for path in [p for glob in ("*.s", "*.vsm") for p in (ROOT / "src").rglob(glob)] + list((ROOT / "link").glob("*.ld")) + list(ONLY_PAL.rglob("*.c")):
+    for path in [p for glob in ("*.s", "*.dsm", "*.vsm") for p in (ROOT / "src").rglob(glob)] + list((ROOT / "link").glob("*.ld")):
         out |= set(IDENT.findall(path.read_text(errors="replace")))
     return out
 

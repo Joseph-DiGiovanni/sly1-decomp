@@ -34,7 +34,7 @@ inline u32 HalvedAlphaBits(u32 alpha)
 inline void FadeColorAlpha(Rgba* color, f32 blend)
 {
     u8* alpha = &color->a;
-    *alpha = *alpha * blend;
+    *alpha = (u8)(*alpha * blend);
 }
 
 // A color built in place: from another color, with another alpha if given, from its word

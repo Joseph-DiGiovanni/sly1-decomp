@@ -16,7 +16,7 @@
 #define SYSCALL_TLB_PROBE 0x58              // finds a page's entry and reads it
 #define SYSCALL_TLB_EXTEND_SCRATCHPAD 0x59  // maps memory right after the scratchpad
 
-// The patch, and this file's own stubs (src/asm/tlb_patch.s). The patch begins with the handler of
+// The patch, and this file's own stubs (src/sdk/tlb_patch.s). The patch begins with the handler of
 // SYSCALL_FIND_PATCHED_HANDLER, which returns the handlers of the calls it adds.
 extern u32 g_tlbPatchCode[];
 extern "C" void CopyIntoKernelForTlbPatch(u32 dst, void* src, s32 size);

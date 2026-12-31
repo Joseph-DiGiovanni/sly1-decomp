@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // A block of a macroblock's prediction, for the motion compensation routines
-// (src/asm/mpeg_motion_compensation.c). C and C++.
+// (src/sdk/mpeg_motion_compensation.c). C and C++.
 #ifndef MPEG_BLOCK_PART_H
 #define MPEG_BLOCK_PART_H
 

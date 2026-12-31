@@ -1,6 +1,0 @@
-symbol	name	evidence
-func_0019AF00	InitRail	Rail's init method: InitObject, then sets steerGuideId to OBJECT_ID_NONE and maxHeightAbove to the largest float
-func_0019AF38	RegisterRail	Rail's registerInWorld method: RegisterObject, then appends itself to the world's rails
-func_0019AF70	UnregisterRail	Rail's unregisterFromWorld method: UnregisterObject, then removes itself from the world's rails
-func_0019AFA8	StartRail	Rail's start method: StartObject, then finds its steerGuide by steerGuideId (FindFirstObjectById)
-func_0019AFF0	CopyRail	Rail's copyFrom method: keeps its own link across the base copy CopyObjectData

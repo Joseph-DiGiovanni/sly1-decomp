@@ -31,7 +31,7 @@ from pathlib import Path
 
 MAX_BYTES = 512 * 1024
 # Generated reports that are large by nature: names, addresses and sizes of every function.
-LARGE_OK = re.compile(r"^matching/progress/[a-z0-9_]+/report\.json$")
+LARGE_OK = re.compile(r"^matching/progress/(?:us|eu)\.json$")
 LARGE_MAX = 2_500_000
 
 BINARY_SUFFIXES = {

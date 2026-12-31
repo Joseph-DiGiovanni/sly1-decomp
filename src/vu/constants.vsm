@@ -1,109 +1,109 @@
-; SPDX-License-Identifier: CC0-1.0
-;
-; The names the microprograms share: the bits of the flags and of what the GS reads, and what lies where
-; in VU1's data memory (docs/VU_MICROCODE.md, "Data memory"). section.vsm includes this file ahead of the
-; programs.
+// SPDX-License-Identifier: CC0-1.0
+//
+// The names the microprograms share: the bits of the flags and of what the GS reads, and what lies where
+// in VU1's data memory (docs/VU_MICROCODE.md, "Data memory"). microprograms.dsm includes this file ahead of the
+// programs.
 
-; The MAC flags (FMAND, FMEQ): which fields of a result are negative or zero.
-MAC_X_NEGATIVE = 0x80
-MAC_Y_NEGATIVE = 0x40
-MAC_Z_NEGATIVE = 0x20
-MAC_W_NEGATIVE = 0x10
-MAC_X_ZERO = 0x8
-MAC_W_ZERO = 0x1
+// The MAC flags (FMAND, FMEQ): which fields of a result are negative or zero.
+#define MAC_X_NEGATIVE 0x80
+#define MAC_Y_NEGATIVE 0x40
+#define MAC_Z_NEGATIVE 0x20
+#define MAC_W_NEGATIVE 0x10
+#define MAC_X_ZERO 0x8
+#define MAC_W_ZERO 0x1
 
-; The status flags (FSAND): whether any field of a result is zero, or negative.
-STATUS_ZERO = 0x1
-STATUS_NEGATIVE = 0x2
+// The status flags (FSAND): whether any field of a result is zero, or negative.
+#define STATUS_ZERO 0x1
+#define STATUS_NEGATIVE 0x2
 
-; The clip flags: six for each of the last four CLIPs, which plane of the clip space the position is
-; beyond. The last CLIP's are the lowest.
-CLIP_RIGHT = 0x01               ; x > w
-CLIP_LEFT = 0x02                ; x < -w
-CLIP_ABOVE = 0x04               ; y > w
-CLIP_BELOW = 0x08               ; y < -w
-CLIP_NEAR = 0x10                ; z > w
-CLIP_FAR = 0x20                 ; z < -w
-CLIP_OUTSIDE = 0x3F             ; any of them
-IN_LAST_THREE = 0x001041        ; a plane's flag times this: the last three CLIPs'
-IN_LAST_FOUR = 0x041041         ; and all four's
+// The clip flags: six for each of the last four CLIPs, which plane of the clip space the position is
+// beyond. The last CLIP's are the lowest.
+#define CLIP_RIGHT 0x01                 // x > w
+#define CLIP_LEFT 0x02                  // x < -w
+#define CLIP_ABOVE 0x04                 // y > w
+#define CLIP_BELOW 0x08                 // y < -w
+#define CLIP_NEAR 0x10                  // z > w
+#define CLIP_FAR 0x20                   // z < -w
+#define CLIP_OUTSIDE 0x3F               // any of them
+#define IN_LAST_THREE 0x001041          // a plane's flag times this: the last three CLIPs'
+#define IN_LAST_FOUR 0x041041           // and all four's
 
-; FCOR's immediate, which gives 1 when the last three positions are all beyond a plane.
-ALL_RIGHT = 0xFFFFFF & ~(CLIP_RIGHT * IN_LAST_THREE)
-ALL_LEFT = 0xFFFFFF & ~(CLIP_LEFT * IN_LAST_THREE)
-ALL_ABOVE = 0xFFFFFF & ~(CLIP_ABOVE * IN_LAST_THREE)
-ALL_BELOW = 0xFFFFFF & ~(CLIP_BELOW * IN_LAST_THREE)
-ALL_NEAR = 0xFFFFFF & ~(CLIP_NEAR * IN_LAST_THREE)
-ALL_FAR = 0xFFFFFF & ~(CLIP_FAR * IN_LAST_THREE)
+// FCOR's immediate, which gives 1 when the last three positions are all beyond a plane.
+#define ALL_RIGHT (0xFFFFFF & ~(CLIP_RIGHT * IN_LAST_THREE))
+#define ALL_LEFT (0xFFFFFF & ~(CLIP_LEFT * IN_LAST_THREE))
+#define ALL_ABOVE (0xFFFFFF & ~(CLIP_ABOVE * IN_LAST_THREE))
+#define ALL_BELOW (0xFFFFFF & ~(CLIP_BELOW * IN_LAST_THREE))
+#define ALL_NEAR (0xFFFFFF & ~(CLIP_NEAR * IN_LAST_THREE))
+#define ALL_FAR (0xFFFFFF & ~(CLIP_FAR * IN_LAST_THREE))
 
-; The bit of a GIF tag's first word that ends the packet, and the bit of a vertex's w that keeps the GS
-; from drawing a triangle that ends at it.
-GIF_TAG_EOP = 0x8000
-VERTEX_NOT_DRAWN = 0x8000
+// The bit of a GIF tag's first word that ends the packet, and the bit of a vertex's w that keeps the GS
+// from drawing a triangle that ends at it.
+#define GIF_TAG_EOP 0x8000
+#define VERTEX_NOT_DRAWN 0x8000
 
-; What a tail adds to that w, an integer in a float's low bits, for a vertex that does not draw its
-; triangle and for one whose triangle faces away.
-VERTEX_W_NOT_DRAWN = 32768.0
-VERTEX_W_FACING_AWAY = 16384.0
-; A pixel in a projected position: 16 of the GS's steps, each 1024 of the float (PROJECTION_BIAS_UNIT).
-ONE_PIXEL = 16384.0
+// What a tail adds to that w, an integer in a float's low bits, for a vertex that does not draw its
+// triangle and for one whose triangle faces away.
+#define VERTEX_W_NOT_DRAWN 32768.0
+#define VERTEX_W_FACING_AWAY 16384.0
+// A pixel in a projected position: 16 of the GS's steps, each 1024 of the float (PROJECTION_BIAS_UNIT).
+#define ONE_PIXEL 16384.0
 
-; ---------------------------------------------------------------------------------------------
-; VU1's data memory, in quadwords. First what is at a fixed place.
-; ---------------------------------------------------------------------------------------------
-VU1_PROJECTION_SCALE = 0
-VU1_PROJECTION_OFFSET = 1
-VU1_EMPTY_PACKET = 2            ; made by B_KickEmptyPacket
-VU1_LIGHTING_PARAMS = 3         ; x, y: the world's light in its dark and its middle tone
-VU1_VIEW_PROJECTION = 4         ; four quadwords
-VU1_INVERSE_VIEW_PROJECTION = 8 ; four
-VU1_CLIP_GIF_TAG = 12           ; the tag the clipped polygon after it is kicked behind
-VU1_CLIP_POLYGON = 13           ; up to nine vertices of three quadwords
+// ---------------------------------------------------------------------------------------------
+// VU1's data memory, in quadwords. First what is at a fixed place.
+// ---------------------------------------------------------------------------------------------
+#define VU1_PROJECTION_SCALE 0
+#define VU1_PROJECTION_OFFSET 1
+#define VU1_EMPTY_PACKET 2              // made by B_KickEmptyPacket
+#define VU1_LIGHTING_PARAMS 3           // x, y: the world's light in its dark and its middle tone
+#define VU1_VIEW_PROJECTION 4           // four quadwords
+#define VU1_INVERSE_VIEW_PROJECTION 8   // four
+#define VU1_CLIP_GIF_TAG 12             // the tag the clipped polygon after it is kicked behind
+#define VU1_CLIP_POLYGON 13             // up to nine vertices of three quadwords
 
-; The two buffers the batches go in by turns are at 0x28 and 0x214: TOP is the one of the batch at
-; hand, and this less TOP the other.
-VU1_BUFFER_BASE_SUM = 0x23C
+// The two buffers the batches go in by turns are at 0x28 and 0x214: TOP is the one of the batch at
+// hand, and this less TOP the other.
+#define VU1_BUFFER_BASE_SUM 0x23C
 
-; A batch, from TOP (the C's PartBatchHeader and StripUnpackHeader). Addresses it holds are from TOP too.
-BATCH_TRANSFORM = 0             ; four quadwords
-BATCH_INVERSE = 4               ; the transform's rigid inverse, four
-BATCH_FOG = 8                   ; Camera::fogTerms. x: 2^23 plus the fog's constant term, what an integer
-                                ;   in a float's low bits is added to; y: what the nearness, 1 up to the
-                                ;   distance z and z / depth past it, is multiplied by; w: x plus 0x9000,
-                                ;   the w of a vertex whose triangle is to be clipped
-BATCH_LIGHTING = 9              ; x: the alpha scale, y: the LightingMode, z: whether faces turned away are
-                                ;   culled, w: the brightest LightTone of the lights
-BATCH_CENTER = 10               ; the object's position, w: the brightness of the world
-BATCH_ARRAYS = 11               ; x: the vertices, y: their end, z: the bone matrices, w: the bones'
-                                ;   weights, the morphs' weights or an oscillation's terms
-BATCH_FRAMES = 12               ; x, y, z: the GIF data of up to three frames, w: a quadword a vertex, for the
-                                ;   morph deltas and then the light; a four-pass strip's four GIF tags
-BATCH_STATE = 13                ; x: the quadwords of a vertex, y: added to the light in the middle tone, a
-                                ;   fraction of 32768, z: set when a triangle is to be clipped, w: set once
-                                ;   the vertices' light is started
-BATCH_COMBINED = 14             ; the transform and the camera's view-projection, four quadwords
-BATCH_PASS = 22                 ; the parameters of the program at hand
+// A batch, from TOP (the C's PartBatchHeader and StripUnpackHeader). Addresses it holds are from TOP too.
+#define BATCH_TRANSFORM 0               // four quadwords
+#define BATCH_INVERSE 4                 // the transform's rigid inverse, four
+#define BATCH_FOG 8                     // Camera::fogTerms. x: 2^23 plus the fog's constant term, what an integer
+                                //   in a float's low bits is added to; y: what the nearness, 1 up to the
+                                //   distance z and z / depth past it, is multiplied by; w: x plus 0x9000,
+                                //   the w of a vertex whose triangle is to be clipped
+#define BATCH_LIGHTING 9                // x: the alpha scale, y: the LightingMode, z: whether faces turned away are
+                                //   culled, w: the brightest LightTone of the lights
+#define BATCH_CENTER 10                 // the object's position, w: the brightness of the world
+#define BATCH_ARRAYS 11                 // x: the vertices, y: their end, z: the bone matrices, w: the bones'
+                                //   weights, the morphs' weights or an oscillation's terms
+#define BATCH_FRAMES 12                 // x, y, z: the GIF data of up to three frames, w: a quadword a vertex, for the
+                                //   morph deltas and then the light; a four-pass strip's four GIF tags
+#define BATCH_STATE 13                  // x: the quadwords of a vertex, y: added to the light in the middle tone, a
+                                //   fraction of 32768, z: set when a triangle is to be clipped, w: set once
+                                //   the vertices' light is started
+#define BATCH_COMBINED 14               // the transform and the camera's view-projection, four quadwords
+#define BATCH_PASS 22                   // the parameters of the program at hand
 
-; A light's parameters.
-LIGHT_COLOR = BATCH_PASS
-LIGHT_SLOPES = BATCH_PASS + 1       ; the lines of the three tones: x dark, y middle, z bright
-LIGHT_INTERCEPTS = BATCH_PASS + 2
-LIGHT_DIRECTION = BATCH_PASS + 3    ; a directional light's, or the one a grouped light is given
-POINT_FALLOFF = BATCH_PASS + 3      ; x + y / distance
-POINT_POSITION = BATCH_PASS + 4
-SPOT_INTERCEPTS = BATCH_PASS + 3    ; the lines of the four falloffs of a spot light
-SPOT_SLOPES = BATCH_PASS + 4
-SPOT_DIRECTION = BATCH_PASS + 5
-SPOT_VIEW = BATCH_PASS + 6          ; four quadwords
+// A light's parameters.
+#define LIGHT_COLOR (BATCH_PASS)
+#define LIGHT_SLOPES (BATCH_PASS + 1)   // the lines of the three tones: x dark, y middle, z bright
+#define LIGHT_INTERCEPTS (BATCH_PASS + 2)
+#define LIGHT_DIRECTION (BATCH_PASS + 3) // a directional light's, or the one a grouped light is given
+#define POINT_FALLOFF (BATCH_PASS + 3)  // x + y / distance
+#define POINT_POSITION (BATCH_PASS + 4)
+#define SPOT_INTERCEPTS (BATCH_PASS + 3) // the lines of the four falloffs of a spot light
+#define SPOT_SLOPES (BATCH_PASS + 4)
+#define SPOT_DIRECTION (BATCH_PASS + 5)
+#define SPOT_VIEW (BATCH_PASS + 6)      // four quadwords
 
-; A texture projector's parameters.
-PROJECTOR_VIEW = BATCH_PASS         ; four quadwords
-PROJECTOR_COLOR = BATCH_PASS + 4
-PROJECTOR_DEPTHS = BATCH_PASS + 5   ; x: near, y: far, w: nothing is drawn nearer than this
-PROJECTOR_IMAGE = BATCH_PASS + 6    ; the packet that sets the GS up for the image
+// A texture projector's parameters.
+#define PROJECTOR_VIEW (BATCH_PASS)     // four quadwords
+#define PROJECTOR_COLOR (BATCH_PASS + 4)
+#define PROJECTOR_DEPTHS (BATCH_PASS + 5) // x: near, y: far, w: nothing is drawn nearer than this
+#define PROJECTOR_IMAGE (BATCH_PASS + 6) // the packet that sets the GS up for the image
 
-; The outline of what the clipper cuts from a four-pass strip (B_FillOutline), over the parts of the
-; batch that are done with: its GIF tag, up to 19 points, and x: the end of those in the list.
-FAN_GIF_TAG = 14
-FAN_POINTS = 15
-FAN_END = 34
+// The outline of what the clipper cuts from a four-pass strip (B_FillOutline), over the parts of the
+// batch that are done with: its GIF tag, up to 19 points, and x: the end of those in the list.
+#define FAN_GIF_TAG 14
+#define FAN_POINTS 15
+#define FAN_END 34

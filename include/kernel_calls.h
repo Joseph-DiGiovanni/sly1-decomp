@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// The EE kernel's calls. src/asm/system_calls.s has a stub for each, which enters the kernel with the
+// The EE kernel's calls. src/sdk/system_calls.s has a stub for each, which enters the kernel with the
 // call's number. The calls named FromInterrupt are for interrupt handlers. C and C++.
 #ifndef KERNEL_CALLS_H
 #define KERNEL_CALLS_H

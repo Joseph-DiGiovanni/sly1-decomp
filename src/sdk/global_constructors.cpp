@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // Runs the program's global constructors, before its main loop. The room for a saved context's registers is
-// not used: ResumeFromSavedContext (src/asm/global_constructors.cpp) restores one of its own.
+// not used: ResumeFromSavedContext (src/sdk/constructor_list.cpp) restores one of its own.
 #include "common.h"
 #include "sdk/global_constructors.h"
 

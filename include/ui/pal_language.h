@@ -30,9 +30,4 @@ enum SystemLanguage {
     SYSTEM_LANGUAGE_NONE = 100      // no setting: the console has no Korean
 };
 
-#ifdef __cplusplus
-extern "C"
-#endif
-u32 GetSystemLanguage(void);
-
 #endif

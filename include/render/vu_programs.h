@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
-// The labels of the VU section: the two VU1 programs, one for meshes (group_main.vsm, group_finish.vsm) and one for
-// particles and outlines (particle_outline.vsm), their entry points, the DMA chains that upload them (section.vsm), and
-// the layout of the batches the mesh program reads.
+// The labels of src/vu/microprograms.dsm: the two VU1 programs, one for meshes (group_main.vsm, group_finish.vsm)
+// and one for particles and outlines (particle_outline.vsm), their entry points, the DMA chains that upload them,
+// and the layout of the batches the mesh program reads.
 #ifndef VU_PROGRAMS_H
 #define VU_PROGRAMS_H
 
@@ -46,7 +46,7 @@ extern u8 g_unlitBatchProjectProgram[];
 extern u8 g_unlitPositionOscillationProgram[];
 extern u8 g_unlitFourPassBatchProjectProgram[];
 
-// section.vsm
+// The blocks of microprograms.dsm
 extern u8 g_particleOutlineMicroprogram[];
 extern u8 g_particleOutlineMicroprogramEnd[];
 extern u8 g_meshMicroprogram[];

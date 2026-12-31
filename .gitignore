@@ -1,10 +1,7 @@
 # Game data stays out of git (LEGAL.md; enforced by tests/check_repository.py):
-# disc images, extracted executables, splat output and anything built. The
-# matching build keeps your discs and what is made from them under matching/.
+# disc images, executables and anything built.
 /matching/baserom/*
 !/matching/baserom/README.md
-/matching/asm/
-/matching/assets/
 /matching/build/
 /build/
 *.iso
@@ -13,12 +10,9 @@
 *.elf
 *.o
 
-# Compiler supplied by each contributor (see docs/TOOLCHAIN.md)
+# The toolchain, supplied by each contributor (see docs/TOOLCHAIN.md)
 /toolchain
 /wibo
-
-# Third-party tools fetched locally and never redistributed (decomp-permuter)
-/matching/tools/ext/
 
 # Python environments and caches, editor and OS files
 venv/

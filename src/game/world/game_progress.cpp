@@ -38,6 +38,7 @@
 #include "player/power_up.h"
 #ifdef VERSION_EU
 #include "ui/pal_language.h"
+#include "sdk/system_configuration.h"
 #endif
 
 static GameProgress g_saveDataBlock;

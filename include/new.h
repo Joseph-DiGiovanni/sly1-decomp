@@ -5,7 +5,7 @@
 #define NEW_H
 #pragma interface
 
-#include "sdk/exception.h"
+#include "runtime/exception.h"
 
 class bad_alloc : public exception {
 public:

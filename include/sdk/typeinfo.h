@@ -7,7 +7,7 @@
 #pragma interface
 
 #include "common.h"
-#include "sdk/exception.h"
+#include "runtime/exception.h"
 #include "placement.h"
 
 class type_info {

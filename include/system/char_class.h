@@ -5,7 +5,7 @@
 #define CHAR_CLASS_H
 
 #include "common.h"
-#include "sdk/char_class_table.h"
+#include "runtime/char_class_table.h"
 
 enum CharClassFlag {
     CHAR_CLASS_UPPER = 0x01,        // A to Z

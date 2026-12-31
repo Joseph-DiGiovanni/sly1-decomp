@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import proprietary  # noqa: E402
 
 SPDX = "SPDX-License-Identifier: CC0-1.0"
-NEEDS_SPDX = {".py", ".sh", ".c", ".cpp", ".h", ".hpp", ".s", ".inc", ".ld", ".vsm"}
+NEEDS_SPDX = {".py", ".sh", ".c", ".cpp", ".h", ".hpp", ".s", ".inc", ".ld", ".vsm", ".dsm"}
 
 
 def main():

@@ -12,7 +12,7 @@
 #define SYSCALL_FIND_PATCHED_HANDLER 0x5B
 
 // The system call whose handler is the second half of ResumeFromSavedContext
-// (src/asm/global_constructors.cpp), and that half's offset.
+// (src/sdk/constructor_list.cpp), and that half's offset.
 #define SYSCALL_RESUME_SAVED_CONTEXT 0x54
 #define RESUME_FROM_SAVED_CONTEXT_RESTORE 0x40
 

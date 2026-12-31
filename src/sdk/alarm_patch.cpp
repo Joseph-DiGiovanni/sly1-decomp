@@ -26,7 +26,7 @@
 #define SYSCALL_TIMER3_INTERRUPT 0x12C
 #define SYSCALL_END_ALARM_HANDLER 0x8
 
-// The patch, and this file's own stubs (src/asm/alarm_patch.s). The patch begins with the handler of
+// The patch, and this file's own stubs (src/sdk/alarm_patch.s). The patch begins with the handler of
 // SYSCALL_FIND_PATCHED_HANDLER, which returns the handlers of the calls it replaces. The other code runs an
 // alarm's handler outside the kernel: it sets up a stack, calls the handler and returns to the kernel
 // with system call -8.

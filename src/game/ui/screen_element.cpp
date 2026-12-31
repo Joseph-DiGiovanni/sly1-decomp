@@ -46,7 +46,7 @@
 #include "system/string_helpers.h"
 #include "render/gif_writer.h"
 #include "world/world_load.h"
-#include "sdk/char_class_table.h"
+#include "runtime/char_class_table.h"
 #include "libm/cosine.h"
 #include "world/global_tables.h"
 #include "system/pad_input.h"

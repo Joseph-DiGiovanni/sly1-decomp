@@ -110,7 +110,7 @@ union CardTransfer {
 #include "system/text_format.h"
 #include "sdk/command_channel.h"
 #include "sdk/memory_card_client.h"
-#include "sdk/strncpy.h"
+#include "runtime/strncpy.h"
 #include "kernel_calls.h"
 
 // The library's name and version, 16 characters without a terminator.

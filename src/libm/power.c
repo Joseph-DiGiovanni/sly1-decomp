@@ -2,7 +2,7 @@
 /* The power x ** y of floats (powf). */
 #include "libm/math_error.h"
 #include "math/math_constants.h"
-#include "sdk/errno.h"
+#include "runtime/errno.h"
 #include "libm/error_hook.h"
 #include "libm/error_mode.h"
 #include "libm/infinity.h"
