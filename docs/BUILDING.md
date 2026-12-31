@@ -46,8 +46,9 @@ The Makefile's variables:
 
 - **The files.** The build compiles and links every source file of `src/` (`tools/units.py` names them):
   the C and C++ files, the files of `src/asm/`, and `src/vu/section.vsm`, which includes the other
-  microprograms. Only `src/eu/only/`, the files only PAL links, is left out of the US build. The order of the
-  files means nothing here ("The order of the files" below); retail's order is the matching build's.
+  microprograms. Only `src/eu/only/`, the files only PAL links, is left out of the US build. They are
+  linked by path; nothing may depend on that order ("The order of the files" below). Retail's order is the
+  matching build's.
 - **Compiling.** `tools/compile.py SRC OUT` compiles each C or C++ file with its compiler and
   flags from `config/cflags.tsv` ([TOOLCHAIN.md](TOOLCHAIN.md)): the preprocessor, `cc1` or
   `cc1plus`, then the compiler's assembler. For PAL the Makefile adds `-D VERSION_EU`.
@@ -104,7 +105,7 @@ computed for the new code.
 ## The order of the files
 
 The build gives the linker the files by path, not in retail's order, so nothing in the source may count on
-which file comes before another. What could was checked in both versions:
+which file comes before another. What did or could:
 
 - **Static initializers.** The files with one (17 in each version) set only their own file's objects. What
   they read of another file is constant data, already in the executable (`g_zeroVector` in `controllable.cpp`),
@@ -115,7 +116,10 @@ which file comes before another. What could was checked in both versions:
   memory card's message into lines where it lies. Were such a string before the words, the checks would fail
   and the game would play its tricks on a changed copy. `link/sly1.ld` therefore puts the files up to
   the words first in `.rodata`, as retail has them.
-- **Alignment.** A buffer that needs more than its type's alignment says so in the source (above).
+- **Alignment.** What DMA reads or writes, or the CPU uses past its cache, needs whole cache lines: 64
+  bytes. It must say so in the source (`__attribute__((aligned(64)))`), or it is right only where the link
+  happens to put it. The compiler gives a global 8. The packets the EE and the IOP exchange
+  (`command_channel.cpp`, `remote_call.cpp`) did not say so, and the screen stayed black in most orders.
 
 ## The files of src/asm/
 

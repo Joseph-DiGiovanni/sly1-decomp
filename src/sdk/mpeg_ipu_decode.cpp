@@ -1314,8 +1314,8 @@ struct SourceChainTag {
     u64 unused;
 };
 
-// The chain that fetches a macroblock's predictions.
-static SourceChainTag g_blockChainTags[32];
+// The chain that fetches a macroblock's predictions. Written uncached and read by DMA.
+static SourceChainTag g_blockChainTags[32] __attribute__((aligned(64)));
 
 // Starts fetching the current macroblock's predictions into its work area in the scratchpad, two
 // transfers each.

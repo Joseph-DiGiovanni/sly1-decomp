@@ -15,9 +15,9 @@ these: read [matching/AGENTS.md](matching/AGENTS.md) before that work.
   The linker: SN Systems' `ps2ld`, from the same SDK (docs/TOOLCHAIN.md).
 - `make` (docs/BUILDING.md) builds `build/us/SCUS_971.98` from the repository, your compiler and
   its linker alone, with no disc. It compiles the C and C++ of `src/`, the hand-written files of
-  `src/asm/` and the VU microprograms of `src/vu/`, every file there is, and links them, in no order
-  that matters, with the linker script `link/sly1.ld`. `make VERSION=eu` builds PAL's
-  `build/eu/SCES_509.17` from the same source, with `VERSION_EU` defined (PAL's code is written in
+  `src/asm/` and the VU microprograms of `src/vu/`, every file there is, and links them by path
+  (docs/BUILDING.md, "The order of the files") with the linker script `link/sly1.ld`.
+  `make VERSION=eu` builds PAL's `build/eu/SCES_509.17` from the same source, with `VERSION_EU` defined (PAL's code is written in
   the shared files under that macro), with the whole files only PAL links (`src/eu/only/`), which
   the US build leaves out.
 - `src/` is also the source of the matching build ([matching/README.md](matching/README.md)),

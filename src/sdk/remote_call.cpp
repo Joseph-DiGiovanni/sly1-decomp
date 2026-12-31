@@ -123,9 +123,10 @@ struct RemoteCallState {
 
 s32 g_remoteCallsReady = 0;
 
-static RemoteCallPacket g_remoteRequestPackets[REMOTE_POOL_PACKET_COUNT];
-static RemoteCallPacket g_remoteReplyPackets[REMOTE_POOL_PACKET_COUNT];
-static RemoteCallPacket g_remoteSparePackets[REMOTE_POOL_PACKET_COUNT];
+// The packets are sent by DMA and used uncached, so each has a cache line to itself.
+static RemoteCallPacket g_remoteRequestPackets[REMOTE_POOL_PACKET_COUNT] __attribute__((aligned(64)));
+static RemoteCallPacket g_remoteReplyPackets[REMOTE_POOL_PACKET_COUNT] __attribute__((aligned(64)));
+static RemoteCallPacket g_remoteSparePackets[REMOTE_POOL_PACKET_COUNT] __attribute__((aligned(64)));
 static RemoteCallState g_remoteCallState;
 
 // Sets the remote calls up and waits for the IOP's side to be ready; later calls do nothing. mode

@@ -59,9 +59,10 @@ struct HeapBaseRecord { s32 word; void* heapBase; };
 static HeapBaseRecord g_heapBaseRecord = { 0, g_heapBase };
 static s32 g_commandChannelReady = 0;
 
-static u8 g_commandReceiveBuffer[128];
-static u8 g_unusedCommandBuffer[64];
-static ChannelAddressPacket g_channelAddressPacket;
+// What DMA reads or writes takes whole cache lines.
+static u8 g_commandReceiveBuffer[128] __attribute__((aligned(64)));
+static u8 g_unusedCommandBuffer[64] __attribute__((aligned(64)));
+static ChannelAddressPacket g_channelAddressPacket __attribute__((aligned(64)));
 static s32 g_commandDmaHandlerId;
 static CommandChannel g_commandChannel;
 static HandlerSlot g_commandSystemHandlers[COMMAND_SYSTEM_SLOT_COUNT];
