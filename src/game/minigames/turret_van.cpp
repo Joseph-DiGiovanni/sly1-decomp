@@ -38,7 +38,6 @@
 #include "player/controllable.h"
 #include "characters/character.h"
 #include "math/math_helpers.h"
-#include "minigames/vehicle_update.h"
 #include "script/world_builtins.h"
 #include "libm/cosine.h"
 #include "world/global_tables.h"

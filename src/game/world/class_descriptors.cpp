@@ -138,7 +138,6 @@
 #include "ui/binocucom.h"
 #include "characters/character.h"
 #include "ui/warp_menu.h"
-#include "minigames/vehicle_update.h"
 #include "ui/pause_menu.h"
 #include "player/climbable.h"
 #include "player/leap_target_point.h"

@@ -103,7 +103,7 @@
 #include "characters/guard_squad.h"
 #include "characters/flashlight_beam.h"
 #include "objects/object_class.h"
-#include "minigames/vehicle_update.h"
+#include "minigames/vehicle.h"
 #include "script/world_builtins.h"
 
 // Filled at startup by RegisterObjectProperties.

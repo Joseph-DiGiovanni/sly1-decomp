@@ -14,8 +14,8 @@
   "complete_code_percent": 100.0,
   "complete_data": "431059",
   "complete_data_percent": 100.0,
-  "total_units": 288,
-  "complete_units": 288
+  "total_units": 287,
+  "complete_units": 287
  },
  "units": [
   {
@@ -41112,16 +41112,16 @@
    "name": "game/vehicle",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "9976",
-    "matched_code": "9976",
+    "total_code": "16512",
+    "matched_code": "16512",
     "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 100.0,
-    "total_functions": 15,
-    "matched_functions": 15,
+    "total_functions": 39,
+    "matched_functions": 39,
     "matched_functions_percent": 100.0,
-    "complete_code": "9976",
+    "complete_code": "16512",
     "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 100.0,
@@ -41278,42 +41278,12 @@
       "virtual_address": "1939064",
       "demangled_name": "UpdateVehicleSound"
      }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "progress_categories": [
-     "game"
-    ],
-    "source_path": "src/game/minigames/vehicle.cpp"
-   }
-  },
-  {
-   "name": "game/vehicle_update",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "6536",
-    "matched_code": "6536",
-    "matched_code_percent": 100.0,
-    "total_data": "0",
-    "matched_data": "0",
-    "matched_data_percent": 100.0,
-    "total_functions": 24,
-    "matched_functions": 24,
-    "matched_functions_percent": 100.0,
-    "complete_code": "6536",
-    "complete_code_percent": 100.0,
-    "complete_data": "0",
-    "complete_data_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
+    },
     {
      "name": "func_001D9AC8",
      "size": "464",
      "fuzzy_match_percent": 100.0,
-     "address": "0",
+     "address": "10016",
      "metadata": {
       "virtual_address": "1940168",
       "demangled_name": "PushVehicleContacts"
@@ -41323,7 +41293,7 @@
      "name": "func_001D9C98",
      "size": "224",
      "fuzzy_match_percent": 100.0,
-     "address": "464",
+     "address": "10480",
      "metadata": {
       "virtual_address": "1940632",
       "demangled_name": "UpdateVehicle"
@@ -41333,7 +41303,7 @@
      "name": "func_001D9D78",
      "size": "1012",
      "fuzzy_match_percent": 100.0,
-     "address": "688",
+     "address": "10704",
      "metadata": {
       "virtual_address": "1940856",
       "demangled_name": "ControlVehicle"
@@ -41343,7 +41313,7 @@
      "name": "func_001DA170",
      "size": "416",
      "fuzzy_match_percent": 100.0,
-     "address": "1704",
+     "address": "11720",
      "metadata": {
       "virtual_address": "1941872",
       "demangled_name": "UpdateVehicleScreenElements"
@@ -41353,7 +41323,7 @@
      "name": "func_001DA310",
      "size": "16",
      "fuzzy_match_percent": 100.0,
-     "address": "2120",
+     "address": "12136",
      "metadata": {
       "virtual_address": "1942288",
       "demangled_name": "ReleaseVehicleContacts"
@@ -41363,7 +41333,7 @@
      "name": "func_001DA320",
      "size": "956",
      "fuzzy_match_percent": 100.0,
-     "address": "2136",
+     "address": "12152",
      "metadata": {
       "virtual_address": "1942304",
       "demangled_name": "CollideVehicleWithObject"
@@ -41373,7 +41343,7 @@
      "name": "func_001DA6E0",
      "size": "252",
      "fuzzy_match_percent": 100.0,
-     "address": "3096",
+     "address": "13112",
      "metadata": {
       "virtual_address": "1943264",
       "demangled_name": "ComputeVehicleContactMaterial"
@@ -41383,7 +41353,7 @@
      "name": "func_001DA7E0",
      "size": "568",
      "fuzzy_match_percent": 100.0,
-     "address": "3352",
+     "address": "13368",
      "metadata": {
       "virtual_address": "1943520",
       "demangled_name": "UpdateVehicleBoneMatrices"
@@ -41393,7 +41363,7 @@
      "name": "func_001DAA18",
      "size": "516",
      "fuzzy_match_percent": 100.0,
-     "address": "3920",
+     "address": "13936",
      "metadata": {
       "virtual_address": "1944088",
       "demangled_name": "DrawVehicle"
@@ -41403,7 +41373,7 @@
      "name": "func_001DAC20",
      "size": "144",
      "fuzzy_match_percent": 100.0,
-     "address": "4440",
+     "address": "14456",
      "metadata": {
       "virtual_address": "1944608",
       "demangled_name": "UpdateVehicleBounds"
@@ -41413,7 +41383,7 @@
      "name": "func_001DACB0",
      "size": "120",
      "fuzzy_match_percent": 100.0,
-     "address": "4584",
+     "address": "14600",
      "metadata": {
       "virtual_address": "1944752",
       "demangled_name": "StartVehicleKeyScene"
@@ -41423,7 +41393,7 @@
      "name": "func_001DAD28",
      "size": "236",
      "fuzzy_match_percent": 100.0,
-     "address": "4704",
+     "address": "14720",
      "metadata": {
       "virtual_address": "1944872",
       "demangled_name": "LocateVehicleOnPath"
@@ -41433,7 +41403,7 @@
      "name": "func_001DAE18",
      "size": "44",
      "fuzzy_match_percent": 100.0,
-     "address": "4944",
+     "address": "14960",
      "metadata": {
       "virtual_address": "1945112",
       "demangled_name": "RecomputeVehicleFrame"
@@ -41443,7 +41413,7 @@
      "name": "func_001DAE48",
      "size": "28",
      "fuzzy_match_percent": 100.0,
-     "address": "4992",
+     "address": "15008",
      "metadata": {
       "virtual_address": "1945160",
       "demangled_name": "CaptureVehiclePose"
@@ -41453,7 +41423,7 @@
      "name": "func_001DAE68",
      "size": "160",
      "fuzzy_match_percent": 100.0,
-     "address": "5024",
+     "address": "15040",
      "metadata": {
       "virtual_address": "1945192",
       "demangled_name": "HandleVehicleActivation"
@@ -41463,7 +41433,7 @@
      "name": "func_001DAF08",
      "size": "172",
      "fuzzy_match_percent": 100.0,
-     "address": "5184",
+     "address": "15200",
      "metadata": {
       "virtual_address": "1945352",
       "demangled_name": "HandleVehicleNotification"
@@ -41473,7 +41443,7 @@
      "name": "func_001DAFB8",
      "size": "268",
      "fuzzy_match_percent": 100.0,
-     "address": "5360",
+     "address": "15376",
      "metadata": {
       "virtual_address": "1945528",
       "demangled_name": "SetVehiclePath"
@@ -41483,7 +41453,7 @@
      "name": "func_001DB0C8",
      "size": "72",
      "fuzzy_match_percent": 100.0,
-     "address": "5632",
+     "address": "15648",
      "metadata": {
       "virtual_address": "1945800",
       "demangled_name": "SetVehicleRacingLine"
@@ -41493,7 +41463,7 @@
      "name": "func_001DB110",
      "size": "212",
      "fuzzy_match_percent": 100.0,
-     "address": "5704",
+     "address": "15720",
      "metadata": {
       "virtual_address": "1945872",
       "demangled_name": "AddVehicleLapMarker"
@@ -41503,7 +41473,7 @@
      "name": "func_001DB1E8",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "address": "5920",
+     "address": "15936",
      "metadata": {
       "virtual_address": "1946088",
       "demangled_name": "AddVehicleZoneMarker"
@@ -41513,7 +41483,7 @@
      "name": "func_001DB238",
      "size": "88",
      "fuzzy_match_percent": 100.0,
-     "address": "6000",
+     "address": "16016",
      "metadata": {
       "virtual_address": "1946168",
       "demangled_name": "SetVehicleMode"
@@ -41523,7 +41493,7 @@
      "name": "func_001DB290",
      "size": "436",
      "fuzzy_match_percent": 100.0,
-     "address": "6088",
+     "address": "16104",
      "metadata": {
       "virtual_address": "1946256",
       "demangled_name": "ResetVehicle"
@@ -41533,7 +41503,7 @@
      "name": "func_001DB448",
      "size": "20",
      "fuzzy_match_percent": 100.0,
-     "address": "6528",
+     "address": "16544",
      "metadata": {
       "virtual_address": "1946696"
      }
@@ -41542,7 +41512,7 @@
      "name": "func_001DB460",
      "size": "32",
      "fuzzy_match_percent": 100.0,
-     "address": "6552",
+     "address": "16568",
      "metadata": {
       "virtual_address": "1946720",
       "demangled_name": "AddWeightedVectors"
@@ -41554,7 +41524,7 @@
     "progress_categories": [
      "game"
     ],
-    "source_path": "src/game/minigames/vehicle_update.cpp"
+    "source_path": "src/game/minigames/vehicle.cpp"
    }
   },
   {
@@ -56573,8 +56543,8 @@
     "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 100.0,
-    "total_units": 193,
-    "complete_units": 193
+    "total_units": 192,
+    "complete_units": 192
    }
   },
   {

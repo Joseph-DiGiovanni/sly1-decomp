@@ -188,7 +188,7 @@ typedef char check_RoboFalcon[sizeof(RoboFalcon) == 0x6F0 ? 1 : -1];
 #define ANCHOR_PRESET_NONE -1
 
 // A breakable that breaks open on the update after an object that can break it touches it: only what the
-// player controls at set-up. A vehicle's wheels break it too (vehicle_update.cpp); the tally kind of vehicle scores the
+// player controls at set-up. A vehicle's wheels break it too (vehicle.cpp); the tally kind of vehicle scores the
 // ones of VEHICLE_TALLY_COLLIDER_ID by who broke them (Burning Rubber's computers).
 struct ContactBreakable : Breakable {
     f32 touchedMassScale;   // its mass is multiplied by this when it is touched; 1 at set-up

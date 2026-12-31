@@ -285,8 +285,8 @@ the pair gives retail's US executable. It does so with the cut at any function s
   (0x2699C0) first by GetMovieTitle: the cut could lie at 0x18E410 or 0x18E480; it is at 0x18E410,
   FindMovieIndex. movie_player.cpp's static initializer proves its end.
 - **src/game/player/explosive_hat.cpp, src/game/system/output_buffer.cpp, src/game/minigames/vehicle.cpp,
-  src/game/player/player_water.cpp, src/game/minigames/vehicle_update.cpp.** No file
-  edge shows from player_water.cpp's start (0x1D66A8) to vehicle_update.cpp (0x1D9AC8):
+  src/game/player/player_water.cpp.** No file edge shows from player_water.cpp's start
+  (0x1D66A8) to vehicle.cpp's end (0x1DB480):
   the .rodata and .data run on with no padding and no static initializer. The player's last data
   (g_swimSurfaceRamp) is read by ApplyPlayerLiquidContact, which ends at 0x1D6CB0, the hat's
   first (g_explosiveHatSpinRate) by StepExplosiveHat at 0x1D6DD8: the cut could lie at 0x1D6CB0,
@@ -294,8 +294,7 @@ the pair gives retail's US executable. It does so with the cut at any function s
   StepExplosiveHat, which ends at 0x1D7018, the vehicle's first by InitVehicle at
   0x1D73A8; the buffer's one datum, the "%s" at 0x24DC90, comes before the vehicle's
   .rodata (0x24DC94), so the output buffer could belong to either neighbor; it is cut by role
-  (0x1D7100 to 0x1D73A8), after the linker remnant func_001D70E8. The cut
-  before vehicle_update.cpp is a choice, which no boundary signal shows, and world.cpp's end is proved.
+  (0x1D7100 to 0x1D73A8), after the linker remnant func_001D70E8.
 - **src/game/render/material.cpp, src/game/render/material_animator.cpp, src/game/system/shift_jis.cpp,
   src/game/render/sky_dome.cpp, src/game/system/slot_pool.cpp, src/game/animation/state_machine.cpp,
   src/game/characters/smart_guard.cpp.** No file edge shows between them: no static initializer, and no
@@ -423,7 +422,7 @@ the pair gives retail's US executable. It does so with the cut at any function s
   static initializer ends it; portrait_window.cpp's `_GLOBAL_$I$` ends it. The cut between them is
   by role: it could lie from 0x1E55D0 (after StartTurret) to 0x1E6188
   (CreatePortraitLight); it is at 0x1E5E70.
-- **src/game/minigames/vehicle_update.cpp, src/game/world/world.cpp, src/game/script/world_builtins.cpp.** Three
+- **src/game/minigames/vehicle.cpp, src/game/world/world.cpp, src/game/script/world_builtins.cpp.** Three
   files, cut by role. No signal shows a boundary inside; world_builtins.cpp's end is
   proved. The vehicle's last data (g_wheelReturnRamp) is read before 0x1DAA18 (DrawVehicle), the world's
   first by ReadLevelFileHeader at 0x1DB928: the cut could lie from the one to the other; it is at 0x1DB480,

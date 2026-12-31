@@ -115,7 +115,7 @@ src/game/script/script_memory.cpp	}	40	ScriptFloatPair* AcquirePairPayload(void)
 src/game/script/script_memory.cpp	}	43	ScriptFloatTriple* AcquireTriplePayload(void)	\nLINKER_REMNANT(func_0011C960);\n\n	\n
 src/game/math/vector_math.cpp	}	10	f32 ComputeAngleBetweenVectors(const Vec4* a, const Vec4* b, Vec4* axis)	\nLINKER_REMNANT(func_001ED900);\n\n	\n
 src/game/render/vif_writer.cpp	}	1	void PadPacketToQuadSlot(VifWriter* self, s32 slot)	\nLINKER_REMNANT(func_001EE360);\n\n	\n
-src/game/minigames/vehicle_update.cpp	}	104	Quadword AddWeightedVectors(Quadword firstWeight, Quadword first, Quadword secondWeight, Quadword second)	\nLINKER_REMNANT(func_001DB448);\n\n	\n
+src/game/minigames/vehicle.cpp	}	104	Quadword AddWeightedVectors(Quadword firstWeight, Quadword first, Quadword secondWeight, Quadword second)	\nLINKER_REMNANT(func_001DB448);\n\n	\n
 src/game/script/world_builtins.cpp	}	44	SoundLevelEntry* PushWorldSoundLevel(World* self, s32 level)	\nLINKER_REMNANT(func_001DDBF0);\n\n	\n
 src/sdk/cdvd.c	}	4	void EndDiscCommand(volatile s32* code)	\nLINKER_REMNANT(func_00202D98);\n\n	\n
 src/sdk/cdvd.c	}	7	void CopyDiscReadEnds(ReadHeadTail* reply)	\nLINKER_REMNANT(func_00202E40);\n\n	\n

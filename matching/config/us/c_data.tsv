@@ -261,8 +261,7 @@ D_00274FA0	00274FA0	32	.data	src/game/player/player_gait.cpp
 D_00274FC0	00274FC0	416	.data	src/game/player/player_hurt.cpp
 D_00275160	00275160	40	.data	src/game/player/player_water.cpp
 D_00275188	00275188	68	.data	src/game/player/explosive_hat.cpp
-D_002751D0	002751D0	1068	.data	src/game/minigames/vehicle.cpp
-D_00275600	00275600	48	.data	src/game/minigames/vehicle_update.cpp
+D_002751D0	002751D0	1120	.data	src/game/minigames/vehicle.cpp
 D_00275630	00275630	252	.data	src/game/world/world.cpp
 D_00275730	00275730	16	.data	src/game/physics/chain_link.cpp
 D_00275740	00275740	400	.data	src/game/minigames/hover_blaster.cpp

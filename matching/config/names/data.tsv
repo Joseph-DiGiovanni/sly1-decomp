@@ -1343,7 +1343,7 @@ D_0026CBC8	g_keyCountCaption	screen element 5, the counter caption InitCounterCa
 D_0026CE48	g_coinCountCaption	screen element 6, the counter caption InitCounterCaption points at g_saveData->coins; SetCoinPickupState shows it when a coin is picked up and CollectCoin sets its done callback to the charm or life the 100th coin buys
 D_0026D0C8	g_chestCountCaption	caption SetChestHuntState sets in CHEST_HUNT_STATE_PLAYING: target=&self->chestsOpened, limit=&self->chestTotal, shown by ShowChestHuntCount when the menus are clear
 D_0026D348	g_minigameCountCaption	the count caption of the minigames: HandleChickenHuntManagerNotification points it at the chickens whacked and HandleSwampSkiffNotification at the torches lit, each with its goal
-D_0026D5C8	g_raceLapCaption	screen element 9: HandleVehicleActivation points it at the race vehicle's lap out of its lap count; shown and hidden by vehicle_update.cpp
+D_0026D5C8	g_raceLapCaption	screen element 9: HandleVehicleActivation points it at the race vehicle's lap out of its lap count; shown and hidden by vehicle.cpp
 D_0026D848	g_nitroCountCaption	screen element 10, the counter caption HandleVehicleActivation points at the race vehicle's nitros (through g_nitroCountCaptionTarget)
 D_0026DAAC	g_nitroCountCaptionTarget	g_nitroCountCaption's target word (CounterCaption::target, given its own label by the split); HandleVehicleActivation stores &Vehicle::nitros in it
 D_0026DAC8	g_racePlaceCaption	screen element 11: HandleVehicleActivation points it at the race vehicle's place out of the number of racers

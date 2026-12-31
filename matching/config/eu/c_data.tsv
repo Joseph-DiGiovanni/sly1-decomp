@@ -262,8 +262,7 @@ D_0027E6F0	0027E6F0	32	.data	src/game/player/player_gait.cpp
 D_0027E710	0027E710	416	.data	src/game/player/player_hurt.cpp
 D_0027E8B0	0027E8B0	40	.data	src/game/player/player_water.cpp
 D_0027E8D8	0027E8D8	68	.data	src/game/player/explosive_hat.cpp
-D_0027E920	0027E920	1068	.data	src/game/minigames/vehicle.cpp
-D_0027ED50	0027ED50	48	.data	src/game/minigames/vehicle_update.cpp
+D_0027E920	0027E920	1120	.data	src/game/minigames/vehicle.cpp
 D_0027ED80	0027ED80	344	.data	src/game/world/world.cpp
 D_0027EEE0	0027EEE0	16	.data	src/game/physics/chain_link.cpp
 D_0027EEF0	0027EEF0	400	.data	src/game/minigames/hover_blaster.cpp

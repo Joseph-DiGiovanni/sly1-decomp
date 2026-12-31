@@ -140,8 +140,7 @@ src/game/minigames/hover_blaster.cpp	001DE798	001DFD48	0024DCA8	00275740	-	-
 src/game/player/player_water.cpp	001D66A8	001D6CB0	-	00275160	-	-
 src/game/player/explosive_hat.cpp	001D6CB0	001D7100	-	00275188	-	-
 src/game/system/output_buffer.cpp	001D7100	001D73A8	0024DC90	-	-	-
-src/game/minigames/vehicle.cpp	001D73A8	001D9AC8	0024DC94	002751D0	-	-
-src/game/minigames/vehicle_update.cpp	001D9AC8	001DB480	-	00275600	-	-
+src/game/minigames/vehicle.cpp	001D73A8	001DB480	0024DC94	002751D0	-	-
 src/game/world/world.cpp	001DB480	001DD5F8	0024DC98	00275630	-	-
 src/game/script/world_builtins.cpp	001DD5F8	001DDCE0	-	-	-	-
 src/game/physics/collider.cpp	001B7968	001BC760	0024D280	002746C0	-	-

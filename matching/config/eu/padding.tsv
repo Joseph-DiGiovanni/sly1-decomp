@@ -125,7 +125,6 @@ address	size	align	before
 0027E64C	4	8	src/game/player/player_climb.cpp .data
 0027E6EC	4	8	src/game/player/player_gait.cpp .data
 0027E91C	4	16	src/game/minigames/vehicle.cpp .data
-0027ED4C	4	16	src/game/minigames/vehicle_update.cpp .data
 0027EED8	8	16	src/game/physics/chain_link.cpp .data
 0027F0C9	7	8	src/game/system/threads.cpp .data
 0027F294	4	8	src/game/objects/turret.cpp .data

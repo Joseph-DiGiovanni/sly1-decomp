@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// The race cars and the Cooper Van (vehicle.cpp, vehicle_update.cpp). The van with its roof turret is in
-// turret_van.h.
+// The race cars and the Cooper Van (vehicle.cpp). The van with its roof turret is in turret_van.h.
 #ifndef VEHICLE_H
 #define VEHICLE_H
 
@@ -11,16 +10,23 @@
 #include "objects/object_link.h"
 #include "math/quadratic_curve.h"
 #include "math/ramp_profile.h"
+#include "math/scaled_quadword.h"
 
-struct ValueRange;
 struct Agent;            // agent.h
+struct BodyContact;      // collider.h
+struct Camera;           // camera.h
+struct ColliderPose;     // collider_pose.h
 struct EffectSpawner;    // effect_spawner.h
+struct FaceTreeNode;     // collider.h
+struct FadedTransform;   // faded_transform.h
+struct PadRecord;        // pad_record.h
 struct PathCurveObject;  // path_curve_object.h
 struct PlayingSound;     // playing_sound.h
 struct PointGraphObject; // point_graph_object.h
 struct PointObject;      // point_object.h
 struct StateGraph;       // state_graph.h
 struct StateWalker;      // state_machine.h
+struct ValueRange;
 struct ZoneShape;        // transform_object.h
 
 // Vehicle::kind.
@@ -206,6 +212,30 @@ void UseNitro(Vehicle* self);
 void RecordLostRace(Vehicle* self);
 void UpdateVehicleMarkers(Vehicle* self, s32 aheadCount);
 void UpdateVehicleSound(Vehicle* self, f32 dt);
+void PushVehicleContacts(Vehicle* self);
+void UpdateVehicle(Vehicle* self, f32 dt);
+void ControlVehicle(Vehicle* self, PadRecord* pad, f32 dt);
+void UpdateVehicleScreenElements(Vehicle* self);
+void ReleaseVehicleContacts(Vehicle* self);
+void CollideVehicleWithObject(Vehicle* self, Collider* other, s32 nodeCount, FaceTreeNode* nodes, FaceTreeNode* cut);
+void ComputeVehicleContactMaterial(Vehicle* self, BodyContact* contact, s32 end);
+void UpdateVehicleBoneMatrices(Vehicle* self, FadedTransform* transform);
+void DrawVehicle(Vehicle* self, Camera* camera, FadedTransform* transform);
+void UpdateVehicleBounds(Vehicle* self);
+void StartVehicleKeyScene(Vehicle* self, s32 mode, PlacedObject* other);
+void LocateVehicleOnPath(Vehicle* self);
+void RecomputeVehicleFrame(Vehicle* self);
+void CaptureVehiclePose(Vehicle* self, f32 dt, ColliderPose* pose);
+void HandleVehicleActivation(Vehicle* self, s32 active);
+void HandleVehicleNotification(Vehicle* self, s32 kind, void* arg);
+void SetVehiclePath(Vehicle* self, PathCurveObject* path);
+void SetVehicleRacingLine(Vehicle* self, PathCurveObject* path);
+void AddVehicleLapMarker(Vehicle* self, ZoneShape* item);
+void AddVehicleZoneMarker(Vehicle* self, ZoneShape* item, f32 grip, f32 maxSpeed, BaseObject* spinEmitter,
+                          BaseObject* trailEmitter);
+void SetVehicleMode(Vehicle* self, s32 mode);
+void ResetVehicle(Vehicle* self);
+Quadword AddWeightedVectors(Quadword firstWeight, Quadword first, Quadword secondWeight, Quadword second);
 
 extern f32 g_pathLookAhead;
 extern s32 g_vehicleTallyGoal;
@@ -276,6 +306,11 @@ extern ValueRange g_tireSlideVolumeRange;
 extern PaddedQuadratic g_tireSlideGainCurve;
 extern ValueRange g_tireSlideGainRange;
 extern f32 g_tireSlideForwardFactor;
+extern Vec4 g_vehiclePushVelocity;
+extern f32 g_vehiclePushVelocityShare;
+extern f32 g_vehiclePushSpinScale;
+extern f32 g_vehicleGripMinSpeed;
+extern RampProfile g_wheelReturnRamp;
 
 // Returns how far a vehicle is through its race, from 0 to 1, by the lap markers it has passed.
 inline f32 GetRaceProgress(const Vehicle* self)
