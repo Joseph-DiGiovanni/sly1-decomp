@@ -78,12 +78,13 @@ alone:
 | Difference | Why |
 |---|---|
 | The functions retail wrote in assembly, the kernel patches and the VU microprograms | their only source is retail's own code, which cannot legally be copied here. Ours do the same work (below) |
-| A `nop` or more in 20 functions of Sony's libraries | not a legal limit: Sony assembled its libraries with another build of the assembler than the SDK has, one that fills more delay slots. The C is the same and matches with that assembler ([matching/README.md](../matching/README.md)) |
+| Without `LIBRARY_AS` only: a `nop` or more in 20 functions of Sony's libraries | Sony assembled its libraries with another build of the assembler than the SDK has, one that fills more delay slots. With that one the 20 are retail's too ([TOOLCHAIN.md](TOOLCHAIN.md), "The assembler of Sony's libraries") |
 | The launch patch, for the oldest consoles: `InstallLaunchPatch` does nothing here, and two functions it uses are left out | the kernel code it installs is retail's assembly, and ours has no replacement for it, as the game never uses it (below). The three functions' own C matches, and is in `matching/launch_patch.cpp` |
 | Addresses, and the checksums' four words | they follow from the rows above and from the order of the files |
 
-Every other C and C++ function, 4,525 in NTSC-U and 4,549 in PAL, compiles to retail's code. `matching/` checks it: it
-puts retail's assembly back from your disc and compares the whole executable.
+Every other C and C++ function compiles to retail's code: 4,545 in NTSC-U and 4,569 in PAL, or 20 fewer without
+`LIBRARY_AS`. `matching/` checks it: it puts retail's assembly back from your disc and compares the whole
+executable.
 
 ## Hand-written code
 

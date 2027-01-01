@@ -23,6 +23,21 @@ Git ignores both links. The Makefile looks for these, in `toolchain/` or in a fo
 `ee-gcc-2.9-991111-01` is a package of its own, unpacked into the folder. It is a 32-bit x86 Linux program and runs
 without wibo, on x86 Linux.
 
+## The assembler of Sony's libraries
+
+Sony assembled its libraries, all but the graphics library (`graph.c`), with the June-2000 build of the assembler of
+2.9-ee-991111-01. It moves an instruction into the delay slot of some calls and returns where the SDK's assembler
+leaves a `nop`. The SDK does not have it. The `as` of the `ee-gcc-2.9-991111-01` package gives the same version number
+but is another build, and does not match. If you have the right one, name it:
+
+```sh
+make LIBRARY_AS=/path/to/ee/bin/as
+```
+
+20 functions depend on it, and the game runs the same without it. The build compiles the libraries again when the
+setting changes, so give it each time, or export it: `export LIBRARY_AS=/path/to/ee/bin/as`. To see which build one is,
+run the check of the match with it ([matching/README.md](../matching/README.md)).
+
 ## Variables
 
 | Variable | Default |
@@ -30,6 +45,7 @@ without wibo, on x86 Linux.
 | `TOOLCHAIN` | `toolchain` |
 | `RUN` | `./wibo`, else `wibo` or `wine` on `PATH`: what runs the Windows programs |
 | `GAME_CC`, `SDK_CC`, `RUNTIME_CC` | the three compilers' commands. A native build of one goes here |
+| `LIBRARY_AS` | none: the SDK's assembler. What assembles Sony's libraries (above) |
 | `VU_AS`, `LD` | the VU assembler's and the linker's |
 
 ## Flags

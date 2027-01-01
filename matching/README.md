@@ -17,9 +17,9 @@ with `DIFFER`, the first address that differs and the function there.
 
 It includes the game's [Makefile](../Makefile) and links the game again:
 
-- **The same objects.** In the NTSC-U check, 193 of the 289 files go to the linker as the very objects `make` compiled. No file
-  has flags, macros or source of its own here.
-- **The same compiler output for the rest.** The other 96 are files retail had assembly in, or libraries (below).
+- **The same objects.** In the NTSC-U check, 193 of the 289 files go to the linker as the very objects `make` compiled,
+  and 201 with `LIBRARY_AS`. No file has flags, macros or source of its own here.
+- **The same compiler output for the rest.** The others are files retail had assembly in, or libraries (below).
   What goes back into them goes into the compiler's output, between functions: no function the compiler made
   is changed.
 - **The same linker and linker script,** in retail's order of files. No address of retail's is given to the
@@ -41,8 +41,8 @@ Everything that is not the source's is one of these. The two versions' tables, `
 
 ### The assembler of Sony's libraries
 
-The June-2000 build of the assembler of GCC 2.9-ee-991111-01 moves an instruction into the delay slot after
-it, where the SDK's leaves a `nop`. With an assembler that does so, nothing rewrites the compiler's output:
+The assembler Sony built its libraries with is not in the SDK ([docs/TOOLCHAIN.md](../docs/TOOLCHAIN.md)). `make` and
+this check both take it as `LIBRARY_AS`, and then nothing rewrites the compiler's output:
 
 ```sh
 make -f matching/Makefile LIBRARY_AS=/path/to/ee/bin/as

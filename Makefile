@@ -32,6 +32,11 @@ GAME_FLAGS := -O2 -G0 -fno-exceptions -fno-rtti -mvu0-use-vf0-vf30
 # Sony's libraries: Sony's GCC 2.9-ee-991111, whose assembler also assembles the .s files.
 SDK_CC ?= $(RUN) $(SDK)/bin/ee-gcc.exe
 SDK_FLAGS := -O2 -G0 -fno-exceptions
+# Sony assembled its libraries, all but the graphics library, with an assembler the SDK does not have: the
+# June-2000 build of 2.9-ee-991111-01's `as`, which moves more instructions into delay slots. LIBRARY_AS names
+# it; without it the SDK's assembler leaves a `nop` or more in 20 of their functions.
+LIBRARY_AS ?=
+LIBRARY_AS_FLAGS := -O2 -G0 -mabi=eabi
 # The C and C++ runtime and the math library: its Linux build, 2.9-ee-991111-01.
 RUNTIME_CC ?= $(RUNTIME_GCC)
 RUNTIME_FLAGS := -O2 -G0
@@ -51,6 +56,8 @@ $(BUILD)/src/game/%: CC = $(GAME_CC)
 $(BUILD)/src/game/%: CFLAGS = $(GAME_FLAGS)
 $(BUILD)/src/sdk/%: CC = $(SDK_CC)
 $(BUILD)/src/sdk/%: CFLAGS = $(SDK_FLAGS)
+$(BUILD)/src/sdk/%: ASSEMBLER = $(LIBRARY_AS)
+$(BUILD)/src/sdk/graph.c.%: ASSEMBLER =
 $(BUILD)/src/runtime/%: CC = $(RUNTIME_CC)
 $(BUILD)/src/runtime/%: CFLAGS = $(RUNTIME_FLAGS)
 $(BUILD)/src/libm/%: CC = $(RUNTIME_CC)
@@ -63,11 +70,13 @@ $(BUILD)/src/game/script/script_memory.cpp.%: CFLAGS += -fconserve-space
 
 COMPILE = $(CC) $(CFLAGS) $(DEFINES) -Iinclude -Isrc
 
-# The compiler names the object without its folder in what it writes for make.
+# The compiler assembles its own output, or ASSEMBLER does. It names the object without its folder in what it
+# writes for make.
 define COMPILE_RULE
 $(BUILD)/%.$(1).o: %.$(1) Makefile | toolchain-check
 	@mkdir -p $$(@D)
-	$$(COMPILE) -c -Wp,-MD,$$(@:.o=.dep) $$< -o $$@
+	$$(COMPILE) $$(if $$(ASSEMBLER),-S,-c) -Wp,-MD,$$(@:.o=.dep) $$< -o $$(if $$(ASSEMBLER),$$(@:.o=.s),$$@)
+	$$(if $$(ASSEMBLER),$$(ASSEMBLER) $$(LIBRARY_AS_FLAGS) $$(@:.o=.s) -o $$@)
 	@sed -e 's|^[^ :]*\.o:|$$@:|' $$(@:.o=.dep) > $$(@:.o=.d)
 	@sed -e 's|^[^:]*\.o:||' -e 's| \\$$$$||' $$(@:.o=.dep) | tr -s ' ' '\n' | sed -n 's|..*|&:|p' >> $$(@:.o=.d)
 	@rm -f $$(@:.o=.dep)
@@ -86,6 +95,12 @@ $(BUILD)/%.dsm.o: %.dsm $(wildcard src/vu/*.vsm) Makefile | toolchain-check
 	@mkdir -p $(@D)
 	$(SDK_CC) -E -P -x c++ $(DEFINES) $< -o $(@:.o=.i)
 	$(VU_AS) $(@:.o=.i) -o $@
+
+# The libraries are compiled again when LIBRARY_AS changes.
+$(BUILD)/library_as.txt: FORCE
+	+@mkdir -p $(@D)
+	+@echo '$(LIBRARY_AS)' | cmp -s - $@ || echo '$(LIBRARY_AS)' > $@
+$(patsubst %,$(BUILD)/%.o,$(filter src/sdk/%.c src/sdk/%.cpp,$(SOURCES))): $(BUILD)/library_as.txt
 
 # What the linker is given, written again only when a source file comes or goes.
 $(BUILD)/objects.txt: FORCE
@@ -107,6 +122,7 @@ assembly: $(ASSEMBLY)
 toolchain-check:
 	@test -n "$(RUN)" || { echo "error: no wibo or wine (docs/TOOLCHAIN.md)"; exit 1; }
 	@test -n "$(SDK)" || { echo "error: no SDK in $(TOOLCHAIN)/ (docs/TOOLCHAIN.md)"; exit 1; }
+	@test -z "$(LIBRARY_AS)" || command -v "$(LIBRARY_AS)" > /dev/null || { echo "error: LIBRARY_AS=$(LIBRARY_AS) is not a program (docs/TOOLCHAIN.md)"; exit 1; }
 	@test -n "$(RUNTIME_CC)" || { echo "error: no ee-gcc-2.9-991111-01 in $(TOOLCHAIN)/ (docs/TOOLCHAIN.md)"; exit 1; }
 
 check:

@@ -29,7 +29,7 @@ make -j8 VERSION=eu               # built: build/eu/SCES_509.17, the PAL version
 
 Run it in a PS2 emulator with your disc for the game's data: `pcsx2-qt -elf build/us/SCUS_971.98 -- <disc image>` (the PAL executable with the PAL disc).
 
-This repository is the source of the game as it shipped, and does not change it: no fixes, features or mods. Each function compiles to retail's code, except where that cannot be done legally: the parts retail wrote in assembly, which are our own here. [`docs/BUILDING.md`](docs/BUILDING.md#where-it-differs-from-retail) lists every difference, with 20 library functions that the SDK's assembler leaves a `nop` in.
+This repository is the source of the game as it shipped, and does not change it: no fixes, features or mods. Each function compiles to retail's code, except where that cannot be done legally: the parts retail wrote in assembly, which are our own here. [`docs/BUILDING.md`](docs/BUILDING.md#where-it-differs-from-retail) lists every difference and how to build 20 library functions exactly, which takes an assembler the SDK does not have.
 
 ### The source
 

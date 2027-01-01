@@ -16,13 +16,11 @@ TABLES := $(wildcard matching/$(VERSION)/*.tsv)
 FILES := $(shell sed -n '2,$$s/\t.*//p' matching/$(VERSION)/files.tsv)
 WITH_ASSEMBLY := $(shell sed -n '2,$$s/\t.*//p' matching/$(VERSION)/assembly.tsv; awk -F'\t' 'NR > 1 && $$2 $$3 != "--" { print $$1 }' matching/$(VERSION)/files.tsv)
 
-# Sony assembled its libraries, all but the graphics library, with an assembler that moves an instruction
-# into the delay slot after it, which the SDK's does not: the June-2000 build of 2.9-ee-991111-01's `as`.
-# LIBRARY_AS names one; without it delay_slots.py moves them in the compiler's output.
-LIBRARY_AS ?=
+# Without the assembler of Sony's libraries (LIBRARY_AS, in the Makefile), delay_slots.py moves the
+# instructions it would move in the compiler's output.
 LIBRARIES := $(filter-out src/sdk/graph.c,$(filter src/sdk/% matching/%,$(FILES)))
 
-AGAIN := $(sort $(filter $(FILES),$(WITH_ASSEMBLY)) $(LIBRARIES))
+AGAIN := $(sort $(filter $(FILES),$(WITH_ASSEMBLY)) $(if $(LIBRARY_AS),$(filter matching/%,$(LIBRARIES)),$(LIBRARIES)))
 RETAIL_OBJECTS := $(foreach f,$(FILES),$(if $(filter $(f),$(AGAIN)),$(RETAIL)/$(f).o,$(BUILD)/$(f).o)) $(RETAIL)/vutext.o
 
 match: $(RETAIL)/$(TARGET)
@@ -39,18 +37,18 @@ $(RETAIL)/src/game/%: CC = $(GAME_CC)
 $(RETAIL)/src/runtime/%: CC = $(RUNTIME_CC)
 $(RETAIL)/src/libm/%: CC = $(RUNTIME_CC)
 $(RETAIL)/src/sdk/% $(RETAIL)/matching/% $(RETAIL)/original/% $(RETAIL)/vutext.o: CC = $(SDK_CC)
-$(patsubst %,$(RETAIL)/%.o,$(LIBRARIES)): OWN_AS = $(LIBRARY_AS)
+$(patsubst %,$(RETAIL)/%.o,$(LIBRARIES)): ASSEMBLER = $(LIBRARY_AS)
 
 $(RETAIL)/original/%.s: $(RETAIL)/retail.elf $(TABLES) matching/retail.py
 	@mkdir -p $(@D)
 	$(PYTHON) matching/retail.py insert $(VERSION) original/$* /dev/null $@
 
-$(RETAIL)/%.s: $(BUILD)/%.s $(RETAIL)/retail.elf $(TABLES) matching/retail.py matching/delay_slots.py
+$(RETAIL)/%.s: $(BUILD)/%.s $(BUILD)/library_as.txt $(RETAIL)/retail.elf $(TABLES) matching/retail.py matching/delay_slots.py
 	@mkdir -p $(@D)
 	$(PYTHON) matching/retail.py insert $(VERSION) $* $< $@ $(if $(filter $*,$(LIBRARIES)),$(if $(LIBRARY_AS),,--fill-delay-slots))
 
 $(RETAIL)/%.o: $(RETAIL)/%.s
-	$(if $(OWN_AS),$(OWN_AS) -G0 -O2 -mabi=eabi $< -o $@,$(CC) -c -O2 -G0 $< -o $@)
+	$(if $(ASSEMBLER),$(ASSEMBLER) $(LIBRARY_AS_FLAGS) $< -o $@,$(CC) -c -O2 -G0 $< -o $@)
 
 $(RETAIL)/vutext.s: $(RETAIL)/retail.elf $(TABLES) matching/retail.py
 	$(PYTHON) matching/retail.py vutext $(VERSION) $@ $(RETAIL)/sly1.ld

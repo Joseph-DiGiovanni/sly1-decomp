@@ -11,7 +11,7 @@ The rules for anyone who works here, people and AI agents alike. Read [README.md
   print `MATCH` ([matching/README.md](matching/README.md)).
 - **It differs only where a match cannot be had legally:** what retail wrote in assembly, and the VU microprograms.
   Ours are written from what they do. docs/BUILDING.md, "Where it differs from retail", lists every difference,
-  with the one that is the SDK's assembler's. Never add another.
+  with the one that is there only without `LIBRARY_AS`. Never add another.
 - **Never write code only to force a match.**
 
 ## The code
